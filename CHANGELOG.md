@@ -6,6 +6,33 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [11.29.2026]
+
+### Changed
+
+- `test/install.test.js` reads the description column in the install page's floor band, the half of
+  the trade nothing asserted. The band added the day before holds the first column at `42ch` from
+  960px to 1030px, and every character it gains the description column beside it gives up; the
+  suite read the first column's width, the names driven onto a third line and what goes out of
+  view, and read a description's text elsewhere, but nothing in it read how that column is laid out
+  at any width, so a floor raised further was judged by the names and by what went out of view and
+  never by what the descriptions became - at `50ch` the narrowest description column is 112px and
+  the longest description runs to 17 lines, which no reading named. The column is now read three
+  ways at the four widths `readFit` already visits, so it costs no page visit of its own: its
+  narrowest width on the page, the most lines any one description is painted on, and the fewest
+  words a line any of them averages, because a width alone does not say whether a description
+  still reads as a sentence.
+  Each is bounded against 1031px rather than against a figure of its own, with a tenth of slack. At
+  960px the narrowest column is 135px, the longest description runs to 14 lines and the worst
+  averages 1.25 words a line - 5 words on 4 lines, one line short of a word a line - which is a
+  wash against the 134px, 14 lines and 1.25 at 1031px with the break off; at 1030px it reads 183px,
+  9 lines and 1.67, a third better than the width above it. The slack is what that wash costs,
+  since a plain comparison sits on exact equality on two of the three readings and would flake on a
+  pixel, and a ratio is read rather than an absolute never one word a line, which a single long
+  description would trip at both widths at once and blame the band for a wrap it had no part in.
+- `docs/testing.md` records that reading under `test:install`, beside the four the file already
+  describes.
+
 ## [11.28.2026]
 
 ### Fixed

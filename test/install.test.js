@@ -56,6 +56,11 @@ var BREAK_AT = 1030;
 // break band carries. The page is read at this width and at one pixel below it.
 var BAND_FROM = 960;
 
+// How far short of the reading above the breakpoint a reading inside the floor band may fall before
+// it is a finding. A tenth, because the two are a wash at the band's narrow edge and a plain
+// comparison would flake there on a pixel; the test that reads it says what it was measured from.
+var BAND_SLACK = 0.1;
+
 // The bookmarklet whose link is clicked, and the element it puts on the page. It is here because it
 // works on any page, says so by adding one element, and takes the same element away when it runs
 // again - so one click proves the path from the href on the page to code running in the browser.
@@ -201,6 +206,28 @@ function readFit() {
   return Array.prototype.slice.call(range.getClientRects())
    .filter(function (r) { return r.width > 0 && r.height > 0; }).length;
  });
+ // The other half of the trade the floor band makes, read off the column the floor takes its
+ // width from. A description is read three ways because a column's width on its own says nothing
+ // about what a reader meets in it: the lines a description is painted on, and the words it
+ // averages a line, are what separate a narrow column from a column reduced to a list of single
+ // words. A range over the cell's own contents returns one client rect a line, the way the file
+ // names above are counted.
+ var said = Array.prototype.slice.call(
+  document.querySelectorAll("td[data-label='What it does']")).map(function (td) {
+   var range = document.createRange();
+   range.selectNodeContents(td);
+   var runs = Array.prototype.slice.call(range.getClientRects()).filter(function (r) {
+    return r.width > 0 && r.height > 0;
+   });
+   var words = (td.textContent || "").trim().split(/\s+/).filter(function (word) {
+    return word.length > 0;
+   }).length;
+   return {
+    width: Math.round(td.getBoundingClientRect().width),
+    lines: runs.length,
+    perLine: runs.length ? words / runs.length : words
+   };
+  });
  return {
   broken: lines.filter(function (n) { return n !== 1; }).length,
   // A name on three or more lines is the shape the floor at the top of the band was raised for: a
@@ -211,6 +238,13 @@ function readFit() {
   column: Math.min.apply(null, Array.prototype.slice.call(
    document.querySelectorAll("th[scope='row']"))
    .map(function (th) { return Math.round(th.getBoundingClientRect().width); })),
+  // The description column beside it, the same page read three ways: the narrowest column on the
+  // page, the most lines any one description is painted on, and the fewest words a line any of
+  // them averages.
+  description: Math.min.apply(null, said.map(function (d) { return d.width; })),
+  descriptionLines: Math.max.apply(null, said.map(function (d) { return d.lines; })),
+  descriptionWords: Math.min.apply(null, said.map(function (d) { return d.perLine; })),
+  descriptions: said.length,
   outOfView: Array.prototype.slice.call(document.querySelectorAll(".rows"))
    .reduce(function (worst, box) { return Math.max(worst, box.scrollWidth - box.clientWidth); }, 0),
   sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -585,6 +619,65 @@ test("the first column is held at the top of the break band, and holds nothing o
    + "the band, the first column is " + below.column + "px, which is already the "
    + fit[BAND_FROM].column + "px it has inside the band. The band's min-width is not holding it "
    + "in: check the min-width in make-install-page.js against BAND_FROM here.");
+ });
+
+// The other half of that trade, which nothing above reads. The floor holds the first column by
+// taking the width from the description column beside it, and no reading above says anything about
+// what is left: they count the names, what goes out of view and the first column's own width, so
+// the descriptions it was paid for could be crushed to a list of single words without any of them
+// changing. What is read here is that column three ways at the two band widths - its narrowest width,
+// the most lines any one description is painted on, and the fewest words a line any of them
+// averages - because a width on its own does not say whether a description still reads as a
+// sentence.
+//
+// It is bounded against BREAK_AT + 1 rather than against figures of its own, since the question is
+// whether the band is worse for a description than the width it trades against, and both sides of
+// that move the moment a longer description is added. Measured on 11.29.2026: at 960px, the band's
+// narrow edge, the narrowest description column is 135px, the longest description runs to 14 lines,
+// and the worst averages 1.25 words a line - 5 words on 4 lines, one line short of a word a line.
+// At 1031px, the break off and the names whole, that same column reads 134px, 14 lines and 1.25, so
+// the narrow edge is a wash. At 1030px, the top of the band, it reads 183px, 9 lines and 1.67,
+// which is the band at its best and a third better than the width above it.
+//
+// A tenth of slack is what that wash costs: a plain comparison sits on exact equality on two of the
+// three readings at 960px and would flake on a pixel. A tenth stays inside both of the steps worth
+// catching - 1.25 words a line down to one word a line is a fifth, and 14 lines up to 15 is a
+// fourteenth - and a ratio is read rather than an absolute never one word a line, which a single
+// long description would trip at both widths at once, blaming the band for a wrap it had no part
+// in. Run against this page with the band's floor at 50ch instead of 42ch it fails at 960px on the
+// width and the lines at once, 112px and 17 lines. It is not the only reading that fails there -
+// the out-of-view assertion above fails at the same floor with 70px out of view, measured on
+// 11.29.2026 - so that floor does not show this reading firing first, and what bound makes it fire
+// first is the open question TODO.md carries.
+test("the description column is no worse inside the floor band than above the breakpoint",
+ function () {
+  var whole = fit[BREAK_AT + 1];
+  var band = [[BAND_FROM, fit[BAND_FROM]], [BREAK_AT, fit[BREAK_AT]]];
+  assert.ok(whole && band.every(function (pair) { return pair[1]; }),
+   "the widths the description column is judged at were not all read: "
+   + JSON.stringify(Object.keys(fit)));
+  assert.ok(whole.descriptions > 0, "no cell on the page carries a data-label of 'What it does', "
+   + "so every reading below says nothing at all. The generator writes that label in "
+   + "make-install-page.js, and readPage above reads each row's description through it.");
+  band.forEach(function (pair) {
+   var read = pair[1];
+   assert.ok(read.description >= whole.description * (1 - BAND_SLACK), "at " + pair[0] + "px, "
+    + "inside the floor band, the narrowest description column is " + read.description
+    + "px against the " + whole.description + "px it has at " + (BREAK_AT + 1) + "px with the "
+    + "break off. The floor is taking more from the description column than the band buys the "
+    + "first one: lower the floor in make-install-page.js, or move the band's min-width up so "
+    + "this width sits outside it.");
+   assert.ok(read.descriptionLines <= whole.descriptionLines * (1 + BAND_SLACK), "at " + pair[0]
+    + "px, inside the floor band, a description is painted on " + read.descriptionLines
+    + " lines against the " + whole.descriptionLines + " the longest one takes at "
+    + (BREAK_AT + 1) + "px with the break off. The band is stacking descriptions higher than the "
+    + "width it trades against: lower the floor in make-install-page.js.");
+   assert.ok(read.descriptionWords >= whole.descriptionWords * (1 - BAND_SLACK), "at " + pair[0]
+    + "px, inside the floor band, a description averages " + read.descriptionWords.toFixed(2)
+    + " words a line against the " + whole.descriptionWords.toFixed(2) + " the worst of them "
+    + "averages at " + (BREAK_AT + 1) + "px with the break off. The column is being read as a "
+    + "list of single words rather than as a sentence: lower the floor in make-install-page.js.");
+  });
  });
 
 // What says the bound is not set too high, which the reading above cannot. That one counts broken

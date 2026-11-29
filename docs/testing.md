@@ -1203,6 +1203,23 @@ the floor back to its base value along with `overflow-wrap`, because a wider
 floor is itself a reason for a column to overflow and would answer the control's
 question for it.
 
+The floor pays for that column out of the one beside it, and a fifth reading
+holds that side of the trade. The description column is read the same three ways
+at both band widths - its narrowest width on the page, the most lines any one
+description is painted on, and the fewest words a line any of them averages -
+and each is bounded against the width above the breakpoint rather than against a
+figure of its own, with a tenth of slack. At 960px, the band's narrow edge, the
+narrowest description column is 135px, the longest description runs to 14 lines
+and the worst averages 1.25 words a line, a wash against the 134px, 14 lines and
+1.25 it reads at 1031px; at 1030px it reads 183px, 9 lines and 1.67, a third
+better than the width above it. The slack is what that wash costs, since a plain
+comparison sits on exact equality on two of the three readings and would flake
+on a pixel, and a ratio is read rather than an absolute never one word a line,
+which a single long description would trip at both widths at once and blame the
+band for a wrap it had no part in. With the floor at `50ch` instead of `42ch`
+the reading fails at 960px on the width and the lines at once, 112px and 17
+lines, which is the state it is there to catch.
+
 The 168 links the generated rows carry are not read over the network here. The
 raw-file links are what `node ._bookmarklet.js verify --online` checks, for every
 bookmarklet at once.
