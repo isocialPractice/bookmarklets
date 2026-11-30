@@ -79,6 +79,7 @@
   - [URI - Anchor Higlighted Text](#uri---anchor-higlighted-text) - ready to use
 - [Media Bookmarklets](#media-bookmarklets)
   - [Audio - Simple Profanity Filter](#audio---simple-profanity-filter) - ready to use
+  - [Image - Image Gallery](#image---image-gallery) - ready to use
 </details>
 
 <!-- Ready to Use Demo -->
@@ -1245,6 +1246,22 @@ The built-in list is near the top of the file, one word to a line: to take a wor
 Gist page for [media_Audio_SimpleProfanityFilter.js](https://gist.github.com/jhauga/d77aa0f5995d78f785f324c98847291f)
 
 The approach, muting while the captions show a filtered word, follows the [Advanced Profanity Filter](https://github.com/FrostCo/AdvancedProfanityFilter) browser extension. No code is taken from it.
+
+</dd></dl></dd></dl>
+
+Image - Image Gallery:
+----
+<dl><dd><dl><dd>
+
+Show every image on the page in one grid, CSS backgrounds and the largest size a srcset or picture offers included, each with its natural size, its alt text and a link to open it. Run it again or press Escape to close the grid <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [media_Image_ImageGallery.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Image_ImageGallery.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [media_Image_ImageGallery.js](https://gist.github.com/jhauga/c8536341fc54ad8b4ea9b1323402b097)
 
 </dd></dl></dd></dl>
 

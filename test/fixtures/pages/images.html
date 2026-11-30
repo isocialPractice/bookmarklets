@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Practice page: images</title>
+ <meta name="description" content="A practice page with images every way a page holds them, for trying the bookmarklets that list, copy or export a page's images.">
+ <link rel="stylesheet" href="fixture.css">
+</head>
+<body class="image_page">
+ <header class="page">
+  <h1>Station gallery</h1>
+  <p>A practice page. It holds images every way a page can: plain images, one offered at three
+   sizes, a picture element, a CSS background, one that loads only when it is scrolled to, and
+   two drawings written into the page as SVG.</p>
+ </header>
+
+ <main>
+  <div class="try">
+   <h2>Try these on this page</h2>
+   <ul>
+    <li><strong>Image - image gallery</strong>: every image here in a grid, with its natural size,
+     its alt text and a link to open it.</li>
+   </ul>
+  </div>
+
+  <h2>Plain images</h2>
+  <figure>
+   <img src="img/wide.png" width="320" height="180" alt="A wide test card">
+   <figcaption>Shown at half its natural size, which is 640 by 360.</figcaption>
+  </figure>
+  <figure>
+   <img src="badge.svg" width="48" height="48" alt="The practice badge">
+   <figcaption>A drawing in a file of its own, 48 by 48.</figcaption>
+  </figure>
+
+  <h2>One image at three sizes</h2>
+  <figure>
+   <img src="img/tile-160.png" srcset="img/tile-160.png 160w, img/tile-320.png 320w, img/tile-640.png 640w"
+    sizes="160px" width="160" height="90" alt="A tile offered at three sizes">
+   <figcaption>The page offers this tile 160, 320 and 640 wide, and the browser picks one for the
+    screen. The largest is 640 by 360.</figcaption>
+  </figure>
+
+  <h2>A picture element</h2>
+  <figure>
+   <picture>
+    <source srcset="img/card-1x.png 1x, img/card-2x.png 2x" media="(min-width: 1px)">
+    <img src="img/card-1x.png" width="240" height="135" alt="A card with a sharper copy for dense screens">
+   </picture>
+   <figcaption>A card at 240 by 135, with a copy twice the size for a dense screen.</figcaption>
+  </figure>
+
+  <h2>A background</h2>
+  <div class="banner" role="img" aria-label="A banner painted as a background"></div>
+  <p>The strip above is a CSS background, 960 by 120, not an image element, so a bookmarklet that
+   reads only the page's images misses it.</p>
+
+  <h2>Drawings in the page</h2>
+  <figure>
+   <svg viewBox="0 0 120 60" width="240" height="120" role="img" aria-labelledby="busTitle">
+    <title id="busTitle">A bus</title>
+    <rect x="6" y="10" width="108" height="34" rx="6" fill="#0969da"/>
+    <rect x="14" y="16" width="20" height="12" fill="#f6f8fa"/>
+    <rect x="40" y="16" width="20" height="12" fill="#f6f8fa"/>
+    <rect x="66" y="16" width="20" height="12" fill="#f6f8fa"/>
+    <circle cx="30" cy="46" r="7" fill="#22272e"/>
+    <circle cx="90" cy="46" r="7" fill="#22272e"/>
+   </svg>
+   <figcaption>An SVG written into the page, with no file of its own.</figcaption>
+  </figure>
+  <figure>
+   <svg viewBox="0 0 60 60" width="120" height="120" role="img" aria-labelledby="stopTitle">
+    <title id="stopTitle">A bus stop sign</title>
+    <rect x="28" y="24" width="4" height="34" fill="#57606a"/>
+    <circle cx="30" cy="18" r="15" fill="#f6f8fa" stroke="#0969da" stroke-width="3"/>
+    <text x="30" y="23" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#0969da">BUS</text>
+   </svg>
+   <figcaption>A second one, with text inside it.</figcaption>
+  </figure>
+
+  <h2>Further down</h2>
+  <p>The last image is a long way down on purpose. It is marked to load only when it is scrolled
+   near, so it has not loaded when a bookmarklet runs at the top of the page.</p>
+  <div class="far_gap"><p>Keep scrolling.</p></div>
+  <figure>
+   <img src="img/far.png" loading="lazy" width="320" height="180" alt="A test card that loads when it is scrolled to">
+   <figcaption>Loaded when scrolled to, 320 by 180.</figcaption>
+  </figure>
+ </main>
+
+ <footer class="page">
+  <a href="index.html">All practice pages</a>
+ </footer>
+</body>
+</html>

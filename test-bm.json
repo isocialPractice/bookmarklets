@@ -266,6 +266,40 @@
   ]
  },
 
+ "media_Image_ImageGallery": {
+  "url": "fixture:images.html",
+  "scheduled": true,
+  "requires": ["img[srcset]", "picture source", ".banner", "img[loading='lazy']"],
+  "steps": [
+   { "run": true },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery", "count": 1 } },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure", "count": 6 } },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery strong", "text": "Image gallery: 6 images" } },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-kind='image']", "count": 2 } },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-kind='srcset'][data-url$='/img/tile-640.png']", "count": 1 } },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-url$='/img/tile-160.png'], #gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-url$='/img/tile-320.png']", "count": 0 } },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-kind='picture'][data-url$='/img/card-2x.png']", "count": 1 } },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-kind='background'][data-url$='/img/banner.png']", "count": 1 } },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-kind='lazy'][data-url$='/img/far.png']", "count": 1 } },
+   { "wait": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-url$='/img/tile-640.png'][data-natural='640x360']" },
+   { "wait": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-url$='/img/card-2x.png'][data-natural='480x270']" },
+   { "wait": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-url$='/img/banner.png'][data-natural='960x120']" },
+   { "wait": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-url$='/img/far.png'][data-natural='320x180']" },
+   { "wait": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-url$='/img/wide.png'][data-natural='640x360']" },
+   { "wait": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-url$='/badge.svg'][data-natural='48x48']" },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-url$='/img/tile-640.png']", "text": "640 × 360" } },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-url$='/img/tile-640.png']", "text": "A tile offered at three sizes" } },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-url$='/img/banner.png']", "text": "A banner painted as a background" } },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure[data-url$='/img/wide.png'] a[href$='/img/wide.png'][rel~='noreferrer']", "count": 1 } },
+   { "run": true },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery", "count": 0 } },
+   { "run": true },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery figure", "count": 6 } },
+   { "press": "Escape" },
+   { "expect": { "selector": "#gallery--__-unlikely_-_name-__--ImageImageGallery", "count": 0 } }
+  ]
+ },
+
  "siteSpecific_Amazon_HideVideoPauseIcon": {
   "url": "https://www.amazon.com/dp/B09B8V1LZ3",
   "drive": "everyday",

@@ -92,6 +92,14 @@ iframe { width: 100%; height: 320px; border: 1px solid var(--rule); border-radiu
 }
 label.check { font-weight: normal; }
 label.check input { width: auto; margin: 0 6px 0 0; }
+.image_page img { max-width: 100%; height: auto; }
+.image_page svg { max-width: 100%; height: auto; }
+.banner {
+ height: 120px;
+ border-radius: 6px;
+ background: #22272e url("img/banner.png") left center / cover no-repeat;
+}
+.far_gap { height: 2600px; margin: 16px 0; padding-left: 12px; border-left: 4px dotted var(--rule); color: var(--quiet); }
 
 .lazy_loader {
  margin: 24px 0;

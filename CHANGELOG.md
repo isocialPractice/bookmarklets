@@ -49,6 +49,19 @@ this file.
   the clean one, the drawn word masked, the badge counting each mute, and a second run taking the
   badge off and turning the track back off. It joins the fixture index, the gallery's practice
   list and `test/pages.test.js`.
+- `media_Image_ImageGallery.js`: every image on the page in one grid, one tile per address, each
+  with its natural size once its thumbnail loads, its alt text, what kind of image it is and a link
+  to open it. It finds plain images, the largest candidate a `srcset` or a `<picture>` offers rather
+  than the one the browser picked, CSS backgrounds on elements and their `::before` and `::after`,
+  video posters, and images that load only when scrolled to, in open shadow roots and frames from
+  the same site too. Thumbnails and links carry no referrer. A second run, Close or Escape takes
+  the grid away.
+- `test/fixtures/pages/images.html`, a practice page with images every way a page holds them, each
+  a file of known size under `img/`: two plain images, one at three widths through `srcset`, a
+  `<picture>` with a 1x and a 2x source, a CSS background, a lazy image far enough down not to have
+  loaded, and two SVGs written into the page. The gallery's scheduled entry reads six tiles, the
+  640-wide candidate and the 2x source and not the smaller ones, every natural size, the alt text,
+  a link that sends no referrer, and the grid gone on a second run and on Escape.
 
 ### Changed
 

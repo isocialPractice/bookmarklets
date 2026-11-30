@@ -583,6 +583,7 @@ the bookmarklet has a demo.
   - No frame shows an unmasked word: record on the captions fixture with the
     filter on before the first filtered line, so the captions read **** and the
     badge counts each mute.
+- [ ] `media_Image_ImageGallery.js`: make and post its short, `Short - Image - Image Gallery`, and its GIF, then put the video block in place of its README entry's comment
 
 ## X Posts
 
@@ -593,6 +594,7 @@ unattended once a run reaches its item. An item is done when X returns the
 post's link; one that could not be posted stays open with the reason.
 
 - [ ] `media_Audio_SimpleProfanityFilter.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+- [ ] `media_Image_ImageGallery.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 
 ## Demo Videos - paused
 
@@ -839,9 +841,10 @@ reuse or record, which makes them a category of their own.
   other sections' introductions, with an empty group in the navigation list,
   and add `templates/media_TEMPLATE.js`
   - The heading must read exactly `# Media Bookmarklets`.
-- [ ] `media_Image_ImageGallery.js` - every image on the page, including CSS
+- [x] `media_Image_ImageGallery.js` - every image on the page, including CSS
   backgrounds and the largest `srcset` candidate, in a grid with natural size,
   alt text and an open link
+  - Built 11.30.2026
 - [ ] `media_Image_CopyImageList.js` - copy every image URL on the page as a
   plain list or Markdown, ready for a download tool
 - [ ] `media_Video_PlaybackSpeed.js` - set any HTML5 video from 0.25x to 4x
