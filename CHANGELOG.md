@@ -25,6 +25,11 @@ this file.
   entry for a speed, a loop, a frame step or a picture-in-picture bookmarklet asserts against. It
   joins the fixture index, the gallery's practice list and `test/pages.test.js`, whose own fixture
   server now serves `.webm` as `video/webm`, as `test-bm.js` already did.
+- `## X Posts` in `TODO.md`, a roadmap section for one post to X per new bookmarklet, announcing
+  its gist. Each is posted through the `cross-os-social` tool, whose recipe and posting rules are
+  kept with the repository's local constants, and published unattended once a run reaches its
+  item; an item is done when X returns the post's link. The section starts empty, and each new
+  `media_` bookmarklet queues its item as it is built.
 
 ### Changed
 

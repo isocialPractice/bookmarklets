@@ -580,6 +580,14 @@ the bookmarklet has a demo.
     toolbar with the page's copy button struck through and the inserted
     Bookmarklet button marked as the one to use)
 
+## X Posts
+
+One post to X per new bookmarklet, announcing its gist. Each is posted through
+the `cross-os-social` tool, with the recipe and the rules for posting kept
+under `## Social Media Posting` in the repository's constants, and published
+unattended once a run reaches its item. An item is done when X returns the
+post's link; one that could not be posted stays open with the reason.
+
 ## Demo Videos - paused
 
 A full walkthrough per bookmarklet, made in After Effects through an MCP server
