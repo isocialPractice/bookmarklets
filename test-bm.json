@@ -232,6 +232,40 @@
    { "expect": { "selector": "p.try-styling u", "text": "Six routes cross the town centre" } }
   ]
  },
+ "media_Audio_SimpleProfanityFilter": {
+  "url": "fixture:captions.html",
+  "scheduled": true,
+  "timeout": 45000,
+  "requires": ["video#reel", "#captionLine", "#play", "#drawCaptions"],
+  "steps": [
+   { "click": "#play" },
+   { "run": true },
+   { "expect": { "selector": "#badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter", "text": "Profanity filter on" } },
+   { "expect": { "selector": "#trackMode[data-mode='none']", "count": 1 } },
+   { "wait": "#sound[data-sound='muted']" },
+   { "expect": { "selector": "#captionLine[data-line='1'], #captionLine[data-line='2']", "count": 1 } },
+   { "expect": { "selector": "#captionLine", "text": "****" } },
+   { "wait": "#captionLine[data-line='3']" },
+   { "wait": "#sound[data-sound='on']" },
+   { "expect": { "selector": "#captionLine[data-line='3']", "count": 1 } },
+   { "expect": { "selector": "#badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter", "text": "Muted 1 time" } },
+   { "click": "#drawCaptions" },
+   { "click": "#addTrack" },
+   { "wait": "#trackMode[data-mode='hidden']" },
+   { "click": "#play" },
+   { "wait": "#sound[data-sound='muted']" },
+   { "expect": { "selector": "#captionLine[data-line='1'], #captionLine[data-line='2']", "count": 1 } },
+   { "expect": { "selector": "#captionLine:empty", "count": 1 } },
+   { "wait": "#captionLine[data-line='3']" },
+   { "wait": "#sound[data-sound='on']" },
+   { "expect": { "selector": "#badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter", "text": "Muted 2 times" } },
+   { "run": true },
+   { "expect": { "selector": "#badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter", "count": 0 } },
+   { "wait": "#trackMode[data-mode='disabled']" },
+   { "expect": { "selector": "#sound[data-sound='on']", "count": 1 } }
+  ]
+ },
+
  "siteSpecific_Amazon_HideVideoPauseIcon": {
   "url": "https://www.amazon.com/dp/B09B8V1LZ3",
   "drive": "everyday",

@@ -579,6 +579,10 @@ the bookmarklet has a demo.
   - **Evidence**: `.user-feedback/img/update-short-chatgpt-paste-ready.png` (local only; the answer
     toolbar with the page's copy button struck through and the inserted
     Bookmarklet button marked as the one to use)
+- [ ] `media_Audio_SimpleProfanityFilter.js`: make and post its short, `Short - Audio - Simple Profanity Filter`, and its GIF, then put the video block in place of its README entry's comment
+  - No frame shows an unmasked word: record on the captions fixture with the
+    filter on before the first filtered line, so the captions read **** and the
+    badge counts each mute.
 
 ## X Posts
 
@@ -587,6 +591,8 @@ the `cross-os-social` tool, with the recipe and the rules for posting kept
 under `## Social Media Posting` in the repository's constants, and published
 unattended once a run reaches its item. An item is done when X returns the
 post's link; one that could not be posted stays open with the reason.
+
+- [ ] `media_Audio_SimpleProfanityFilter.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 
 ## Demo Videos - paused
 
@@ -859,7 +865,7 @@ reuse or record, which makes them a category of their own.
 - [ ] `media_Audio_ListMediaSources.js` - list every audio and video element's
   current source and `<source>` list, flagging `blob:` streams that cannot be
   saved directly
-- [ ] `media_Audio_SimpleProfanityFilter.js` - mute a playing video for as
+- [x] `media_Audio_SimpleProfanityFilter.js` - mute a playing video for as
   long as its captions show a profane word, and mask the word in the
   captions, with one click and nothing to set up
   - It hears the words through the captions, the way the
@@ -875,6 +881,7 @@ reuse or record, which makes them a category of their own.
   - Captions have to be available. Until it has read one, its badge asks
     the reader to turn them on, and a player in a frame from another site is
     named as out of its reach.
+  - Built 11.30.2026
 - [ ] `media_Svg_ExportSvgs.js` - list every inline SVG with a preview, to copy
   or download as a standalone file
 

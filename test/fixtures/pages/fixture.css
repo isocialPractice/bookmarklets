@@ -79,6 +79,19 @@ figure { margin: 16px 0; }
 figcaption { color: var(--quiet); font-size: 14px; }
 video { width: 100%; max-width: 560px; background: #000; border-radius: 6px; }
 iframe { width: 100%; height: 320px; border: 1px solid var(--rule); border-radius: 6px; }
+.player { max-width: 560px; }
+.caption_line {
+ min-height: 2.6em;
+ margin: 8px 0 0;
+ padding: 6px 10px;
+ border-radius: 4px;
+ background: var(--ink);
+ color: #fff;
+ font-size: 17px;
+ line-height: 1.4;
+}
+label.check { font-weight: normal; }
+label.check input { width: auto; margin: 0 6px 0 0; }
 
 .lazy_loader {
  margin: 24px 0;

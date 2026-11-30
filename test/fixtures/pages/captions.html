@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Practice page: a captioned video</title>
+ <meta name="description" content="A practice page with a captioned video that plays, for trying the bookmarklets that read a video's captions.">
+ <link rel="stylesheet" href="fixture.css">
+</head>
+<body>
+ <header class="page">
+  <h1>Depot announcements</h1>
+  <p>A practice page. Its player holds five seconds of footage with captions, and two of the
+   lines hold common profanity, put together by the page's own script so that its source spells
+   none out. The line under the controls is this page's own, not a bookmarklet's.</p>
+ </header>
+
+ <main>
+  <div class="try">
+   <h2>Try these on this page</h2>
+   <ul>
+    <li><strong>Audio - simple profanity filter</strong>: press Play from the start, then run it.
+     The video is muted while a line with a filtered word shows, and the word reads ****.</li>
+   </ul>
+  </div>
+
+  <h2>The player</h2>
+  <figure>
+   <div class="player" id="player">
+    <video id="reel" controls preload="auto" playsinline width="320" height="180"
+     src="test-pattern.webm" title="Depot announcements"></video>
+    <p class="caption_line" id="captionLine" data-line="-1"></p>
+   </div>
+   <figcaption>Captions reach a page two ways, and this page has both: drawn as text under the
+    player, the way most streaming players draw them, and carried as cues on a caption track of the
+    video's own, which the button below adds, turned off, as a player's captions are until someone
+    turns them on.</figcaption>
+  </figure>
+  <p><button type="button" id="play">Play from the start</button>
+   <button type="button" id="addTrack">Give the video its caption track</button></p>
+  <label class="check" for="drawCaptions"><input type="checkbox" id="drawCaptions" checked>
+   Draw the captions under the player</label>
+  <p>The player reports: <output id="playerState" aria-live="off"><span id="sound"
+   data-sound="on">sound on</span>, <span id="trackMode" data-mode="none">no caption
+   track</span></output>.</p>
+
+  <h2>The lines</h2>
+  <p>Four lines in five seconds: one clean, two with a filtered word, and one clean that holds
+   ordinary words with a filtered word's letters inside them, which a filter should leave
+   alone. Turn off the drawn captions and give the video its caption track, and the track is the
+   only way in.</p>
+ </main>
+
+ <footer class="page">
+  <a href="index.html">All practice pages</a>
+ </footer>
+
+ <script>
+  /* The captions, drawn under the player and carried on a caption track, with the line on show
+     and the sound and track state written on the page, so a bookmarklet that reads captions can
+     be seen to have done it. */
+  (function () {
+   var video = document.getElementById("reel");
+   var region = document.getElementById("captionLine");
+   var draw = document.getElementById("drawCaptions");
+   var sound = document.getElementById("sound");
+   var mode = document.getElementById("trackMode");
+
+   /* The words a profanity filter is for, made from harmless ones so this file holds none. */
+   var first = "duck".replace("d", "f");
+   var second = "dam" + "n";
+   var lines = [
+    { from: 0, to: 1.2, text: "The depot opens at nine, and the first bus is on time." },
+    { from: 1.2, to: 2.2, text: "What the " + first + " happened to the timetable?" },
+    { from: 2.2, to: 3.2, text: "Oh " + second + ", the last bus left early." },
+    { from: 3.2, to: 5.1, text: "The class passed the depot on its way to stand four." }
+   ];
+
+   /* The same lines on a caption track of the video's own, added by the button and then turned
+      off, as a player's captions are until someone turns them on. */
+   var track = null;
+   function addTrack() {
+    if (track) { return; }
+    track = video.addTextTrack("captions", "English", "en");
+    lines.forEach(function (line) { track.addCue(new VTTCue(line.from, line.to, line.text)); });
+    track.mode = "disabled";
+    showMode();
+   }
+
+   var shown = -1;
+   function lineAt(t) {
+    for (var i = 0; i < lines.length; i++) {
+     if (t >= lines[i].from && t < lines[i].to) { return i; }
+    }
+    return lines.length - 1;
+   }
+   function drawLine() {
+    var at = video.paused && video.currentTime === 0 ? -1 : lineAt(video.currentTime);
+    if (at === shown) { return; }
+    shown = at;
+    region.setAttribute("data-line", String(at));
+    region.textContent = at >= 0 && draw.checked ? lines[at].text : "";
+   }
+   function showSound() {
+    var off = video.muted || video.volume === 0;
+    sound.setAttribute("data-sound", off ? "muted" : "on");
+    sound.textContent = off ? "muted" : "sound on";
+   }
+   function showMode() {
+    var now = track ? track.mode : "none";
+    mode.setAttribute("data-mode", now);
+    mode.textContent = now === "none" ? "no caption track"
+     : now === "disabled" ? "caption track off" : "caption track " + now;
+   }
+
+   ["timeupdate", "seeked", "play"].forEach(function (type) { video.addEventListener(type, drawLine); });
+   video.addEventListener("volumechange", showSound);
+   video.textTracks.addEventListener("change", showMode);
+   draw.addEventListener("change", function () {
+    region.textContent = shown >= 0 && draw.checked ? lines[shown].text : "";
+   });
+   document.getElementById("addTrack").addEventListener("click", addTrack);
+   document.getElementById("play").addEventListener("click", function () {
+    video.currentTime = 0;
+    video.play();
+   });
+   showSound();
+   showMode();
+  })();
+ </script>
+</body>
+</html>

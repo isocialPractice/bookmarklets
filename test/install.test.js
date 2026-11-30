@@ -524,7 +524,7 @@ test("the rows stack on a phone, labelled, and the page never scrolls sideways",
  });
 });
 
-// Why none of the five tables is a keyboard stop. A box with nothing to scroll that Tab lands on is
+// Why none of the tables, one a type, is a keyboard stop. A box with nothing to scroll that Tab lands on is
 // a stop with nothing to do on it, and the table fits at every width from 320px up - the file names
 // break, and under the breakpoint the rows are blocks. overflow-x is the safety net alone: a cell
 // that ever did overflow would scroll its own box rather than the page, and the keyboard would then
@@ -534,8 +534,11 @@ test("no table has anything to scroll, which is why no box on the page is a keyb
   [["wide", wide, WIDE], ["tight", tight, TIGHT], ["narrow", narrow, NARROW]].forEach(
    function (trio) {
     var scrolls = trio[1].laidOut.boxesScroll;
-    assert.strictEqual(scrolls.length, 5, "at " + trio[2].width + "px there should be five table "
-     + "boxes, there are " + scrolls.length);
+    assert.strictEqual(scrolls.length, trio[1].tables.length, "at " + trio[2].width + "px there "
+     + "should be a table box for each of the " + trio[1].tables.length + " tables, there are "
+     + scrolls.length);
+    assert.ok(scrolls.length >= 6, "at " + trio[2].width + "px only " + scrolls.length + " table "
+     + "boxes were read, fewer than the six types the README has entries in");
     scrolls.forEach(function (past, i) {
      assert.strictEqual(past, 0, "at " + trio[2].width + "px table box " + i + " holds " + past
       + "px out of view. It is reachable by pointer and by nothing else, since the box is not a "

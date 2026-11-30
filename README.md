@@ -78,6 +78,7 @@
   - [Style - Underline Selected Text](#style---underline-selected-text) - ready to use
   - [URI - Anchor Higlighted Text](#uri---anchor-higlighted-text) - ready to use
 - [Media Bookmarklets](#media-bookmarklets)
+  - [Audio - Simple Profanity Filter](#audio---simple-profanity-filter) - ready to use
 </details>
 
 <!-- Ready to Use Demo -->
@@ -1226,6 +1227,26 @@ Gist page for [window_URI_AnchorHighlightedText.js](https://gist.github.com/jhau
 <div>
 The below bookmarklets are for the media on a page (<em>images, video, audio and SVG</em>): finding it, controlling it, and capturing it to keep, reuse or record.
 Copy and paste (<em>making any needed adjustments</em>) to use.
+
+Audio - Simple Profanity Filter:
+----
+<dl><dd><dl><dd>
+
+Mute a video for as long as its captions show common profanity, and mask the word in the captions. One click and it is on, with the word list built in; set the first line to true to filter your own words instead. Captions must be available <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [media_Audio_SimpleProfanityFilter.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Audio_SimpleProfanityFilter.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+The built-in list is near the top of the file, one word to a line: to take a word off it, delete its line.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [media_Audio_SimpleProfanityFilter.js](https://gist.github.com/jhauga/d77aa0f5995d78f785f324c98847291f)
+
+The approach, muting while the captions show a filtered word, follows the [Advanced Profanity Filter](https://github.com/FrostCo/AdvancedProfanityFilter) browser extension. No code is taken from it.
+
+</dd></dl></dd></dl>
 
 </div>
 

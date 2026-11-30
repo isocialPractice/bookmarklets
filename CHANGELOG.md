@@ -30,6 +30,25 @@ this file.
   kept with the repository's local constants, and published unattended once a run reaches its
   item; an item is done when X returns the post's link. The section starts empty, and each new
   `media_` bookmarklet queues its item as it is built.
+- `media_Audio_SimpleProfanityFilter.js`, the first media bookmarklet: one click and a playing
+  video is muted for as long as its captions show common profanity, the word masked as `****` in
+  the captions, and a second run or its Off button puts back everything it changed. It hears the
+  words through the captions only - the video's own caption track, turned on hidden where none is
+  on, and the captions a player draws as page elements, watched in the player around the video -
+  and a video the page adds later is filtered too. It unmutes only a video it muted, and leaves one
+  the reader muted or unmuted while it held it as the reader set it. The built-in list keeps
+  harmless stand-in words that become the filtered words when it runs, so neither the file nor its
+  gist spells one out, and a reader who wants their own words sets one line at the top to `true`.
+  The approach follows the Advanced Profanity Filter browser extension, credited in the README, and
+  no code is taken from it.
+- `test/fixtures/pages/captions.html`, its practice page: the shared footage with four caption
+  lines, two of them with a filtered word built by the page's own script from the same kind of
+  stand-ins, drawn under the player and, from a button, carried on a caption track of the video's
+  own that is added turned off. Turning the drawn captions off leaves the track as the only way in,
+  so its scheduled entry tests each way alone: muted while a filtered line shows, unmuted after
+  the clean one, the drawn word masked, the badge counting each mute, and a second run taking the
+  badge off and turning the track back off. It joins the fixture index, the gallery's practice
+  list and `test/pages.test.js`.
 
 ### Changed
 
@@ -38,6 +57,8 @@ this file.
   `test/install.test.js` reads every type section in the README against those types: a section the
   generator did not name would have put its rows under Other with every row still on the page,
   which nothing read. `docs/testing.md` records the new page, the footage and that reading.
+- `test/install.test.js` counts the install page's table boxes against the tables the page has,
+  one a type, rather than against a fixed five, which the Media table made six.
 
 ## [11.29.2026]
 
