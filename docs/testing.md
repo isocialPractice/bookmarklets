@@ -451,13 +451,21 @@ A `fixture:<file>.html` url is a page in `test/fixtures/pages/`, served from
 clipboard and `location` behave as they do on a site; a `file://` page has an
 opaque origin and refuses all three.
 
-The folder holds nine practice pages (`index.html`, `article.html`,
-`table.html`, `form.html`, `sidebar.html`, `video.html`, `lazy.html`,
-`scroll.html` and `snippet.html`), which the deployed site also links to, and
-three self-test pages: two that `test/harness.test.js` reads, and one that holds an
+The folder holds ten practice pages (`index.html`, `article.html`,
+`table.html`, `form.html`, `sidebar.html`, `video.html`, `footage.html`,
+`lazy.html`, `scroll.html` and `snippet.html`), which the deployed site also
+links to, and three self-test pages: two that `test/harness.test.js` reads, and one that holds an
 answer for `siteSpecific_ChatGPT_PasteReadyBookmarkResponse`. A fixture that names a
 page that is not there, or reaches outside the folder, is a configuration
 error.
+
+`video.html` holds a player with no footage. `footage.html` holds one that
+plays: `test-pattern.webm`, five seconds of a VP9 test pattern at 320x180 and
+ten frames a second with no audio, served as `video/webm`. No expectation reads
+a video's own state, so the page says it in the DOM: `#play` plays and pauses,
+and the line under the player gives the speed, the time to the millisecond,
+whether it is playing, and whether it is in picture-in-picture, for an entry to
+assert against with `text`.
 
 A fixture page is the right place for a bookmarklet whose job can be shown on
 any page of the right shape: a run there needs no network and the page never
@@ -912,7 +920,7 @@ prove the harness reads them correctly. Neither says the pages are fit to show
 anyone, and **`test/pages.test.js` is what keeps the practice pages fit to show
 a reader.**
 
-It renders the nine practice pages at 1280, 880 and 400 pixels wide and checks
+It renders the ten practice pages at 1280, 880 and 400 pixels wide and checks
 that:
 
 - every page is served, titled, and has exactly one `h1`, and no page skips a
@@ -1079,7 +1087,7 @@ because every reading is of the same unchanged page:
   the saved pages paint inline code with, and the `<kbd>` carries a border the
   `<code>` does not: a key is drawn as a key, and a box around an address reads
   as a box;
-- that it lists the eight practice pages with what to try on each;
+- that it lists the nine practice pages with what to try on each;
 - that the open example is marked with `aria-current`, and that nothing on the
   page still carries the `data-active` the style sheet alone used to read;
 - that the address bar names the example a reader is looking at, that two
@@ -1146,7 +1154,10 @@ navigation list, links to each bookmarklet's entry, gist and raw file, a
 deprecated bookmarklet offered as a record rather than as something to install,
 the rows stacked and labelled under 760px with nothing scrolling the page
 sideways at 1280px, 761px or 400px, and one link clicked to show that a click on
-the page runs the bookmarklet it names.
+the page runs the bookmarklet it names. Every type section the README has is one
+of the generator's `TYPES`, so each has a table of its own: a section it did not
+name would put its rows under Other, with every row still on the page, and
+`# Media Bookmarklets` was added to both before its first entry.
 
 Two of those statuses mean opposite things and were painted as one pill until
 11.27.2026: `deprecated` is withdrawn and offered as a record, `tested by hand`

@@ -227,7 +227,8 @@ function statusWords(status) {
  return { kind: "unknown", words: status || "not stated in the README" };
 }
 
-var TYPES = ["DOM", "Navigation", "Style", "Site Specific", "Window", "Other"];
+// The README's own sections, in its order. A section missing here would put its rows under Other.
+var TYPES = ["DOM", "Navigation", "Style", "Site Specific", "Window", "Media", "Other"];
 
 function rowOf(entry) {
  var state = statusWords(entry.status);
@@ -589,4 +590,5 @@ function main(argv) {
 
 if (require.main === module) { process.exit(main(process.argv.slice(2))); }
 
-module.exports = { build: build, addressOf: addressOf, anchorOf: anchorOf, outFile: outFile };
+module.exports = { build: build, addressOf: addressOf, anchorOf: anchorOf, outFile: outFile,
+ types: TYPES };

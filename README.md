@@ -77,6 +77,7 @@
   - [Style - Italic Selected Text](#style---italic-selected-text) - ready to use
   - [Style - Underline Selected Text](#style---underline-selected-text) - ready to use
   - [URI - Anchor Higlighted Text](#uri---anchor-higlighted-text) - ready to use
+- [Media Bookmarklets](#media-bookmarklets)
 </details>
 
 <!-- Ready to Use Demo -->
@@ -1215,6 +1216,16 @@ Gist page for [window_URI_AnchorHighlightedText.js](https://gist.github.com/jhau
 <!-- PASTE VIDEO HERE -->
 
 </dd></dl></dd></dl>
+
+</div>
+
+<hr><br>
+
+# Media Bookmarklets
+
+<div>
+The below bookmarklets are for the media on a page (<em>images, video, audio and SVG</em>): finding it, controlling it, and capturing it to keep, reuse or record.
+Copy and paste (<em>making any needed adjustments</em>) to use.
 
 </div>
 

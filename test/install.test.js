@@ -365,6 +365,24 @@ test("the page opens quietly, with nothing of its own to log and nothing failing
    + "to the console");
  });
 
+// A README section the generator does not name puts its rows in the Other table, under a heading
+// no README section has, and nothing else here notices: every row is still on the page. A new type
+// gets its section, as # Media Bookmarklets did, before its first entry, so the section is the
+// thing read rather than the rows under it.
+test("every type section in the README has a table of its own on the page", function () {
+ var lines = fs.readFileSync(path.join(root, "README.md"), "utf8").split(/\r?\n/);
+ var start = lines.indexOf("<!-- START BOOKMARKLETS -->");
+ assert.ok(start > 0, "the README's start marker should be found");
+ var sections = lines.slice(start).map(function (line) {
+  return /^#\s+(.*?)\s+Bookmarklets\s*:?\s*$/.exec(line);
+ }).filter(Boolean).map(function (m) { return m[1]; });
+ assert.ok(sections.length >= 6, "only " + sections.length + " type sections were read: "
+  + JSON.stringify(sections));
+ var missing = sections.filter(function (type) { return maker.types.indexOf(type) < 0; });
+ assert.deepStrictEqual(missing, [], "make-install-page.js should name every README type section "
+  + "in TYPES, or the section's rows land under Other");
+});
+
 test("there is a row for every bookmarklet in JSFormatted, and no row for anything else",
  function () {
   var files = names().map(function (n) { return n + ".js"; });

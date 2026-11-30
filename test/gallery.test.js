@@ -1744,7 +1744,8 @@ test("the install animation is fetched when a reader opens it, and never on the 
  });
 
 test("the gallery lists the practice pages, each with what to try on it", function () {
- var wanted = ["article", "table", "form", "sidebar", "video", "lazy", "scroll", "snippet"];
+ var wanted = ["article", "table", "form", "sidebar", "video", "footage", "lazy", "scroll",
+  "snippet"];
  wanted.forEach(function (page) {
   var href = "test/fixtures/pages/" + page + ".html";
   assert.ok(site.identity.practice.indexOf(href) >= 0, "the practice list should link " + href

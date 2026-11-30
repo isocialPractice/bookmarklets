@@ -6,6 +6,34 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [11.30.2026]
+
+### Added
+
+- The `media_` type, for finding, controlling and capturing the media on any page. The README has
+  a `# Media Bookmarklets` section, introduced the way the other sections are, with its group in
+  the navigation list and no entries yet, and `templates/media_TEMPLATE.js` is where a `media_`
+  file starts: the settings at the top, a helper that finds the page's `video`, `audio` or `img`
+  elements in open shadow roots and same-site frames as well as the document, the state key with
+  the unlikely-name infix, a CSSOM style helper, a badge with an Off button, and a second run that
+  undoes every change the first made.
+- `test/fixtures/pages/footage.html`, the first practice page with footage that plays:
+  `test-pattern.webm`, five seconds of a VP9 test pattern at 320x180 and ten frames a second, 31 KB
+  with no audio. No expectation in the harness reads a video's own state, so the page says it in
+  the DOM - a `#play` button, and a line under the player giving the speed, the time to the
+  millisecond, whether it is playing and whether it is in picture-in-picture - which is what an
+  entry for a speed, a loop, a frame step or a picture-in-picture bookmarklet asserts against. It
+  joins the fixture index, the gallery's practice list and `test/pages.test.js`, whose own fixture
+  server now serves `.webm` as `video/webm`, as `test-bm.js` already did.
+
+### Changed
+
+- `make-install-page.js` names `Media` among its types, after `Window` as the README orders them,
+  so a `media_` entry gets a table of its own rather than landing under Other, and
+  `test/install.test.js` reads every type section in the README against those types: a section the
+  generator did not name would have put its rows under Other with every row still on the page,
+  which nothing read. `docs/testing.md` records the new page, the footage and that reading.
+
 ## [11.29.2026]
 
 ### Changed

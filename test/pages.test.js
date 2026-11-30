@@ -34,17 +34,18 @@ var types = {
  ".css": "text/css; charset=utf-8",
  ".js": "text/javascript; charset=utf-8",
  ".svg": "image/svg+xml",
- ".png": "image/png"
+ ".png": "image/png",
+ ".webm": "video/webm"
 };
 
-// The nine pages a reader is shown. Three more sit in the same folder and are not among them, for a
+// The ten pages a reader is shown. Three more sit in the same folder and are not among them, for a
 // test to read rather than for anyone to practise on: self-test-noisy.html logs a console error and
 // throws on purpose, self-test-overflow.html paints a heading out of its own cell on purpose, over a
 // heading that paints its words in one table and over one served at font-size 0 in the next, and
 // self-test-answer.html holds an answer with backslash sequences in it, for the entry of the
 // bookmarklet that copies one.
 var PAGES = ["index.html", "article.html", "table.html", "form.html", "sidebar.html",
- "video.html", "lazy.html", "scroll.html", "snippet.html"];
+ "video.html", "footage.html", "lazy.html", "scroll.html", "snippet.html"];
 
 // A desktop width, a tablet width and a phone width. Two of the three defects above showed at the
 // desktop width and not the phone width, or the other way about. 880px is here for a third reason:

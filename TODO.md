@@ -821,7 +821,7 @@ page. The README's `# DOM Bookmarklets` section is about a page's content and
 structure; these are about its images, video and audio as things to keep,
 reuse or record, which makes them a category of their own.
 
-- [ ] Add the `# Media Bookmarklets` section to the README, worded like the
+- [x] Add the `# Media Bookmarklets` section to the README, worded like the
   other sections' introductions, with an empty group in the navigation list,
   and add `templates/media_TEMPLATE.js`
   - The heading must read exactly `# Media Bookmarklets`.
