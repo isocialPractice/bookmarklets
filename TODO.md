@@ -851,6 +851,22 @@ reuse or record, which makes them a category of their own.
 - [ ] `media_Audio_ListMediaSources.js` - list every audio and video element's
   current source and `<source>` list, flagging `blob:` streams that cannot be
   saved directly
+- [ ] `media_Audio_SimpleProfanityFilter.js` - mute a playing video for as
+  long as its captions show a profane word, and mask the word in the
+  captions, with one click and nothing to set up
+  - It hears the words through the captions, the way the
+    [Advanced Profanity Filter](https://github.com/FrostCo/AdvancedProfanityFilter)
+    extension's audio muting does: the video's own caption track, turned on
+    hidden where it has one, and the captions a player draws on the page.
+    No code is taken from that project, which is GPL-3.0.
+  - The word list is built in. The file keeps harmless stand-in words that
+    become the filtered words at run time, so the file, its gist and its
+    README entry never spell one out. A reader who wants their own list sets
+    `useRawArrayAudioSimpleProfanityFilter` to `true` and types the words
+    into `customWordListAudioSimpleProfanityFilter`, at the top of the file.
+  - Captions have to be available. Until it has read one, its badge asks
+    the reader to turn them on, and a player in a frame from another site is
+    named as out of its reach.
 - [ ] `media_Svg_ExportSvgs.js` - list every inline SVG with a preview, to copy
   or download as a standalone file
 
