@@ -11,7 +11,8 @@
  <header class="page">
   <h1>Patronage log</h1>
   <p>A practice page, long on purpose. The readout in the corner is this page's own, not a
-   bookmarklet's.</p>
+   bookmarklet's, and so is the thin scrollbar, which the page's script asks for the way some
+   sites do.</p>
  </header>
 
  <output class="readout" id="offset" aria-live="off">offset 0 (at the top)</output>
@@ -22,6 +23,7 @@
    <ul>
     <li><strong>PageOffset - custom page down</strong>: click anywhere and the page moves down by 500 pixels.</li>
     <li><strong>Sidebar - fix and scroll the side menu</strong>: nothing to fix here, which is also worth seeing.</li>
+    <li><strong>Capture - recording frame</strong>: frames the window at a social video size and hides the scrollbar, then puts the page's own thin one back.</li>
    </ul>
   </div>
 
@@ -38,6 +40,10 @@
  </footer>
 
  <script>
+  /* A thin scrollbar of the page's own, set on the page as some sites set theirs, so a bookmarklet
+     that hides the scrollbars has a setting of the page's to put back. */
+  document.documentElement.style.setProperty("scrollbar-width", "thin");
+
   /* Fill the log, so the page is long without fifty two paragraphs in the source. */
   (function () {
    var weeks = document.getElementById("weeks");

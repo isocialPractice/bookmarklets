@@ -133,6 +133,16 @@ this file.
   font, and reads the JSON whole, then finds a later click on the page, and a pick cancelled with
   Escape, copying nothing. A scratch run at a device pixel ratio of 2, scrolled by 300 pixels,
   read the page box 300 pixels below the window's and the screen's pixels doubled.
+- `media_Capture_RecordingFrame.js`: a screen recording staged in the window, a dashed frame at
+  1280x720, 1080x1080 or 1080x1920 in the screen's own pixels with the rest dimmed, chosen in its
+  panel or set at the top of the file. A size the window is too small for is drawn at the same
+  shape as large as fits, and the panel says at what size. The scrollbars are hidden with
+  `scrollbar-width`, so the page still scrolls, or with `overflow` where a browser has only that,
+  and each inline value it changes is read first, with whether it was important, so a second run,
+  Off or Escape puts the page's own back exactly. Its scheduled entry on `scroll.html`, whose own
+  script now keeps a thin scrollbar of its own, finds 1280x720 drawn at full size, 1080x1080 at
+  720x720 in the middle and 1080x1920 at 405x720, and the page's thin scrollbar back after the
+  second run and after Escape.
 
 ### Changed
 

@@ -80,6 +80,7 @@
 - [Media Bookmarklets](#media-bookmarklets)
   - [Audio - Simple Profanity Filter](#audio---simple-profanity-filter) - ready to use
   - [Capture - Element Bounds](#capture---element-bounds) - ready to use
+  - [Capture - Recording Frame](#capture---recording-frame) - ready to use
   - [Image - Copy Image List](#image---copy-image-list) - ready to use
   - [Image - Image Gallery](#image---image-gallery) - ready to use
   - [Video - Force Picture In Picture](#video---force-picture-in-picture) - ready to use
@@ -1269,6 +1270,22 @@ Copy/paste: open [media_Capture_ElementBounds.js](https://raw.githubusercontent.
 <!-- PASTE VIDEO HERE -->
 
 Gist page for [media_Capture_ElementBounds.js](https://gist.github.com/jhauga/8d59bd9d889fc99b0a41dbff9cc6ca61)
+
+</dd></dl></dd></dl>
+
+Capture - Recording Frame:
+----
+<dl><dd><dl><dd>
+
+Stage a screen recording: a frame at 1280x720, 1080x1080 or 1080x1920 in the screen's own pixels, with the rest dimmed and the scrollbars hidden while the page still scrolls. A second run puts the page's own scrollbar settings back exactly <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [media_Capture_RecordingFrame.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Capture_RecordingFrame.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [media_Capture_RecordingFrame.js](https://gist.github.com/jhauga/be5280d97b49320d1870fd02af6c6be2)
 
 </dd></dl></dd></dl>
 

@@ -515,6 +515,35 @@
   ]
  },
 
+ "media_Capture_RecordingFrame": {
+  "url": "fixture:scroll.html",
+  "scheduled": true,
+  "requires": ["#weeks li", "html[style*='scrollbar-width: thin']"],
+  "steps": [
+   { "run": { "set": { "sizeCaptureRecordingFrame": "1280x720" } } },
+   { "expect": { "selector": "#frame--__-unlikely_-_name-__--CaptureRecordingFrame[data-size='1280x720'][data-drawn='1280x720'][data-exact='yes']", "count": 1 } },
+   { "expect": { "selector": "html[style*='scrollbar-width: none']", "count": 1 } },
+   { "expect": { "selector": "body[style*='scrollbar-width: none']", "count": 1 } },
+   { "click": "#panel--__-unlikely_-_name-__--CaptureRecordingFrame button", "withText": "1080 × 1080" },
+   { "expect": { "selector": "#frame--__-unlikely_-_name-__--CaptureRecordingFrame[data-size='1080x1080'][data-drawn='720x720'][data-exact='no']", "count": 1 } },
+   { "expect": { "selector": "#frame--__-unlikely_-_name-__--CaptureRecordingFrame div[style*='left: 280px'][style*='width: 720px'][style*='height: 720px']", "count": 1 } },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--CaptureRecordingFrame", "text": "is bigger than this window, so the box is the same shape at 720 × 720" } },
+   { "click": "#panel--__-unlikely_-_name-__--CaptureRecordingFrame button", "withText": "1080 × 1920" },
+   { "expect": { "selector": "#frame--__-unlikely_-_name-__--CaptureRecordingFrame[data-size='1080x1920'][data-drawn='405x720']", "count": 1 } },
+   { "run": true },
+   { "expect": { "selector": "#frame--__-unlikely_-_name-__--CaptureRecordingFrame, #panel--__-unlikely_-_name-__--CaptureRecordingFrame", "count": 0 } },
+   { "expect": { "selector": "html[style*='scrollbar-width: thin']", "count": 1 } },
+   { "expect": { "selector": "html[style*='scrollbar-width: none'], body[style*='scrollbar-width']", "count": 0 } },
+   { "run": true },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--CaptureRecordingFrame", "text": "Choose a size." } },
+   { "expect": { "selector": "#frame--__-unlikely_-_name-__--CaptureRecordingFrame", "count": 0 } },
+   { "press": "Escape" },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--CaptureRecordingFrame", "count": 0 } },
+   { "expect": { "selector": "html[style*='scrollbar-width: thin']", "count": 1 } },
+   { "expect": { "selector": "body[style*='scrollbar-width']", "count": 0 } }
+  ]
+ },
+
  "siteSpecific_Amazon_HideVideoPauseIcon": {
   "url": "https://www.amazon.com/dp/B09B8V1LZ3",
   "drive": "everyday",

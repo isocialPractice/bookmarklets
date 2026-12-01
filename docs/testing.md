@@ -486,6 +486,10 @@ test the track alone, and the page writes the line on show (`data-line` on
 `#captionLine`), the sound (`data-sound` on `#sound`) and the track's mode
 (`data-mode` on `#trackMode`) as attributes an entry can wait for.
 
+`scroll.html`'s own script sets `scrollbar-width: thin` on the page, as some
+sites set theirs inline, so a bookmarklet that hides the scrollbars has a
+setting of the page's to put back, and an entry can read it back.
+
 `images.html` holds images every way a page does, each a file of known size
 under `img/`: two plain images, one offered at three widths through `srcset`,
 a `<picture>` with a 1x and a 2x source, a CSS background, one marked
