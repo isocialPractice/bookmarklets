@@ -78,6 +78,7 @@
   - [Style - Underline Selected Text](#style---underline-selected-text) - ready to use
   - [URI - Anchor Higlighted Text](#uri---anchor-higlighted-text) - ready to use
 - [Media Bookmarklets](#media-bookmarklets)
+  - [Audio - List Media Sources](#audio---list-media-sources) - ready to use
   - [Audio - Simple Profanity Filter](#audio---simple-profanity-filter) - ready to use
   - [Capture - Element Bounds](#capture---element-bounds) - ready to use
   - [Capture - Recording Frame](#capture---recording-frame) - ready to use
@@ -1236,6 +1237,22 @@ Gist page for [window_URI_AnchorHighlightedText.js](https://gist.github.com/jhau
 <div>
 The below bookmarklets are for the media on a page (<em>images, video, audio and SVG</em>): finding it, controlling it, and capturing it to keep, reuse or record.
 Copy and paste (<em>making any needed adjustments</em>) to use.
+
+Audio - List Media Sources:
+----
+<dl><dd><dl><dd>
+
+List every audio and video player on the page with what it plays now, its src and every source it offers, the one in use marked. A blob: address the page made itself is flagged, since it cannot be saved from its address, and the list copies as text <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [media_Audio_ListMediaSources.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Audio_ListMediaSources.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [media_Audio_ListMediaSources.js](https://gist.github.com/jhauga/5c8bc8b550cee633bf524f8065f9c665)
+
+</dd></dl></dd></dl>
 
 Audio - Simple Profanity Filter:
 ----

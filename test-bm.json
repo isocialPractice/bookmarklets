@@ -544,6 +544,33 @@
   ]
  },
 
+ "media_Audio_ListMediaSources": {
+  "url": "fixture:footage.html",
+  "scheduled": true,
+  "requires": ["video#reel", "audio#chime source", "video#clip"],
+  "permissions": ["clipboard-read", "clipboard-write"],
+  "steps": [
+   { "wait": "video#clip[src^='blob:']" },
+   { "run": true },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--AudioListMediaSources > ol > li", "count": 3 } },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--AudioListMediaSources strong", "text": "3 players on this page" } },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--AudioListMediaSources > ol > li[data-kind='video'][data-current$='/test-pattern.webm'][data-blob='no']", "count": 1 } },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--AudioListMediaSources > ol > li[data-kind='audio'][data-current$='/chime.webm']", "count": 1 } },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--AudioListMediaSources > ol > li[data-kind='audio'] li", "count": 2 } },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--AudioListMediaSources > ol > li[data-kind='audio'] li[data-used='yes']", "text": "chime.webm (audio/webm), in use" } },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--AudioListMediaSources > ol > li[data-kind='audio'] li[data-used='no']", "text": "chime.wav (audio/wav)" } },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--AudioListMediaSources > ol > li[data-blob='yes'][data-kind='video'][data-current^='blob:https://fixtures.test/']", "count": 1 } },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--AudioListMediaSources > ol > li[data-blob='yes']", "text": "cannot be saved from its address" } },
+   { "click": "#panel--__-unlikely_-_name-__--AudioListMediaSources button", "withText": "Copy" },
+   { "expect": { "clipboard": { "startsWith": "1. video video#reel (Test pattern reel)", "nonEmpty": true } } },
+   { "run": true },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--AudioListMediaSources", "count": 0 } },
+   { "run": true },
+   { "press": "Escape" },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--AudioListMediaSources", "count": 0 } }
+  ]
+ },
+
  "siteSpecific_Amazon_HideVideoPauseIcon": {
   "url": "https://www.amazon.com/dp/B09B8V1LZ3",
   "drive": "everyday",

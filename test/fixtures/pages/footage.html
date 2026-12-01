@@ -29,6 +29,8 @@
      strip along the bottom moves once a step, at a tenth of a second each.</li>
     <li><strong>Video - grab frame</strong>: saves the frame on screen as a PNG, 320 by 180,
      named for the reel and the time.</li>
+    <li><strong>Audio - list media sources</strong>: the reel, the chime and the clip, what each
+     plays and offers, with the clip's blob: address flagged.</li>
    </ul>
   </div>
 
@@ -48,6 +50,24 @@
    picture-in-picture</span></output>.</p>
   <label for="note">A note about the reel</label>
   <input type="text" id="note" placeholder="Type here: a bookmarklet's keys are yours while you do">
+
+  <h2>Other sources</h2>
+  <p>A page holds media more ways than one. The chime below offers two sources and leaves the
+   choice to the browser, and the small clip plays the reel from an address the page made itself,
+   a <code>blob:</code> address, which works only inside this page.</p>
+  <figure>
+   <audio id="chime" controls preload="metadata" title="A short chime">
+    <source src="chime.webm" type="audio/webm">
+    <source src="chime.wav" type="audio/wav">
+   </audio>
+   <figcaption>A chime of half a second, offered as WebM and as WAV.</figcaption>
+  </figure>
+  <figure>
+   <video id="clip" class="small_clip" muted playsinline controls width="160" height="90"
+    title="Test pattern clip"></video>
+   <figcaption>The reel again, at a quarter of its width, from a <code>blob:</code> address this
+    page's script made.</figcaption>
+  </figure>
 
   <h2>Why footage</h2>
   <p>A player with no footage is all a bookmarklet needs to find a video. Changing its speed,
@@ -91,6 +111,15 @@
     if (video.paused) { video.play(); } else { video.pause(); }
    });
    show();
+  })();
+
+  /* The small clip plays the reel from a blob: address made here, the way a site that assembles
+     its stream in the page hands its player an address that means nothing outside it. */
+  (function () {
+   var clip = document.getElementById("clip");
+   fetch("test-pattern.webm").then(function (answer) { return answer.blob(); }).then(function (blob) {
+    clip.src = URL.createObjectURL(blob);
+   });
   })();
  </script>
 </body>

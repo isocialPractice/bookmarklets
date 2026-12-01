@@ -143,6 +143,17 @@ this file.
   script now keeps a thin scrollbar of its own, finds 1280x720 drawn at full size, 1080x1080 at
   720x720 in the middle and 1080x1920 at 405x720, and the page's thin scrollbar back after the
   second run and after Escape.
+- `media_Audio_ListMediaSources.js`: every audio and video player on the page listed with what it
+  plays now, the address in its `src`, every `<source>` it offers with the one in use marked, and
+  whether it is playing and for how long. A `blob:` address the page made itself is flagged, since
+  it means nothing outside the page and cannot be saved from its address, and a live stream, an
+  inline address and a player with nothing chosen yet are each named. Copy puts the list on the
+  clipboard as text, and a second run, Close or Escape takes it away. Its scheduled entry on
+  `footage.html` finds the three players, the chime's WebM source in use and its WAV one not, and
+  the clip's `blob:` address flagged.
+- `footage.html` gains two players below the reel: `#chime`, half a second of sound offered by two
+  `<source>` elements, and `#clip`, the reel from a `blob:` address the page's own script makes.
+  Both are smaller than the reel, and every entry that acts on the largest video still passes.
 
 ### Changed
 

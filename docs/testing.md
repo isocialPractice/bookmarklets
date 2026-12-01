@@ -475,7 +475,12 @@ carries `data-furthest`, the furthest point the player has been, so a loop that
 went back at its end can be told from one that played on. Its text field,
 `#note`, is where an entry types to show a bookmarklet's keys leave a field
 alone. Its video carries `disablepictureinpicture`, as some sites mark theirs,
-which `media_Video_ForcePictureInPicture` takes off and puts back.
+which `media_Video_ForcePictureInPicture` takes off and puts back. Below the
+reel are two more players: `#chime`, half a second of sound offered by two
+`<source>` elements (`chime.webm`, then `chime.wav`), and `#clip`, the reel at
+a quarter of its width from a `blob:` address the page's own script makes, so
+an entry waits for `video#clip[src^='blob:']`. Both are smaller than the reel,
+which stays the largest video in view.
 
 `captions.html` plays the same footage with captions, both ways a page gives
 them: drawn as text under the player, and as cues on a caption track of the
