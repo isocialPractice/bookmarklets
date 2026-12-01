@@ -588,6 +588,7 @@ the bookmarklet has a demo.
 - [ ] `media_Video_PlaybackSpeed.js`: make and post its short, `Short - Video - Playback Speed`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_ForcePictureInPicture.js`: make and post its short, `Short - Video - Force Picture In Picture`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_LoopSection.js`: make and post its short, `Short - Video - Loop Section`, and its GIF, then put the video block in place of its README entry's comment
+- [ ] `media_Video_FrameStep.js`: make and post its short, `Short - Video - Frame Step`, and its GIF, then put the video block in place of its README entry's comment
 
 ## X Posts
 
@@ -603,6 +604,7 @@ post's link; one that could not be posted stays open with the reason.
 - [ ] `media_Video_PlaybackSpeed.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_ForcePictureInPicture.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_LoopSection.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+- [ ] `media_Video_FrameStep.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 
 ## Demo Videos - paused
 
@@ -866,8 +868,9 @@ reuse or record, which makes them a category of their own.
 - [x] `media_Video_LoopSection.js` - set A and B points on a video and loop
   between them
   - Built 11.30.2026
-- [ ] `media_Video_FrameStep.js` - pause and step one frame at a time, with the
+- [x] `media_Video_FrameStep.js` - pause and step one frame at a time, with the
   current time shown to the millisecond
+  - Built 11.30.2026
 - [ ] `media_Video_GrabFrame.js` - save the current video frame as a PNG
   - A cross-origin video taints the canvas; say so plainly rather than
     downloading a blank image.

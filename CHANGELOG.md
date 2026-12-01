@@ -102,6 +102,17 @@ this file.
   top of the file, which is how its scheduled entry on `footage.html` loops from 1 to 2: it
   finds two loops with the video never past three seconds, Set A taking the time at the press, a
   third loop after it, and the video playing on to its end after Clear.
+- `media_Video_FrameStep.js`: the largest video in view paused and stepped one frame at a time,
+  back with `,` and forward with `.` or with its buttons, the time shown to the millisecond with
+  the frame's number. A frame is one over the frame rate, read where the browser says when each
+  frame is shown, from the gap between frames shown one after another: a video already playing
+  is read for a few frames and then paused on the start of the frame on screen, and one paused
+  is read as soon as it plays. Elsewhere 30 frames a second is assumed, and the badge says which
+  it is using. A step lands a microsecond past its frame's start, so a start a hair short in
+  floating point cannot show the frame before it, and a key typed into a text field is left to
+  the page. Its scheduled entry on `footage.html` reads 10 fps from the footage, steps back past
+  the first frame and finds it held at 0.000, steps forward to 0.300 and frame 3, steps back by
+  the button, and finds a key in the text field and a key after the second run moving nothing.
 
 ### Changed
 

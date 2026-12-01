@@ -82,6 +82,7 @@
   - [Image - Copy Image List](#image---copy-image-list) - ready to use
   - [Image - Image Gallery](#image---image-gallery) - ready to use
   - [Video - Force Picture In Picture](#video---force-picture-in-picture) - ready to use
+  - [Video - Frame Step](#video---frame-step) - ready to use
   - [Video - Loop Section](#video---loop-section) - ready to use
   - [Video - Playback Speed](#video---playback-speed) - ready to use
 </details>
@@ -1300,6 +1301,22 @@ Copy/paste: open [media_Video_ForcePictureInPicture.js](https://raw.githubuserco
 <!-- PASTE VIDEO HERE -->
 
 Gist page for [media_Video_ForcePictureInPicture.js](https://gist.github.com/jhauga/c90c360ea0aba77614c63ca3743b8e20)
+
+</dd></dl></dd></dl>
+
+Video - Frame Step:
+----
+<dl><dd><dl><dd>
+
+Pause a video and step it one frame at a time, back with , and forward with . or with its buttons, the time shown to the millisecond. The frame rate is read from the video as it plays where the browser allows, and 30 fps is assumed otherwise <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [media_Video_FrameStep.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Video_FrameStep.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [media_Video_FrameStep.js](https://gist.github.com/jhauga/7e0dd4cbc6633782f3f85a2354f54c58)
 
 </dd></dl></dd></dl>
 
