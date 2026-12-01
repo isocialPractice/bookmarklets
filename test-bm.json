@@ -392,6 +392,30 @@
   ]
  },
 
+ "media_Video_LoopSection": {
+  "url": "fixture:footage.html",
+  "scheduled": true,
+  "requires": ["video#reel", "#play", "#time"],
+  "steps": [
+   { "run": { "set": { "startAVideoLoopSection": "1", "endBVideoLoopSection": "2" } } },
+   { "expect": { "selector": "#badge--__-unlikely_-_name-__--VideoLoopSection", "text": "A 1.000 s, B 2.000 s" } },
+   { "expect": { "selector": "#badge--__-unlikely_-_name-__--VideoLoopSection[data-looping='yes']", "count": 1 } },
+   { "click": "#play" },
+   { "wait": "#badge--__-unlikely_-_name-__--VideoLoopSection[data-loops='2']" },
+   { "expect": { "selector": "#time[data-furthest^='1.'], #time[data-furthest^='2.']", "count": 1 } },
+   { "expect": { "selector": "#playing[data-state='playing']", "count": 1 } },
+   { "click": "#badge--__-unlikely_-_name-__--VideoLoopSection button", "withText": "Set A" },
+   { "expect": { "selector": "#badge--__-unlikely_-_name-__--VideoLoopSection", "text": "A 1." } },
+   { "wait": "#badge--__-unlikely_-_name-__--VideoLoopSection[data-loops='3']" },
+   { "click": "#badge--__-unlikely_-_name-__--VideoLoopSection button", "withText": "Clear" },
+   { "expect": { "selector": "#badge--__-unlikely_-_name-__--VideoLoopSection[data-looping='no']", "count": 1 } },
+   { "wait": "#time[data-time='5.000']" },
+   { "expect": { "selector": "#badge--__-unlikely_-_name-__--VideoLoopSection[data-loops='3']", "count": 1 } },
+   { "run": true },
+   { "expect": { "selector": "#badge--__-unlikely_-_name-__--VideoLoopSection", "count": 0 } }
+  ]
+ },
+
  "siteSpecific_Amazon_HideVideoPauseIcon": {
   "url": "https://www.amazon.com/dp/B09B8V1LZ3",
   "drive": "everyday",

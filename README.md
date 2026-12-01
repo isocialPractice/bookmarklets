@@ -82,6 +82,7 @@
   - [Image - Copy Image List](#image---copy-image-list) - ready to use
   - [Image - Image Gallery](#image---image-gallery) - ready to use
   - [Video - Force Picture In Picture](#video---force-picture-in-picture) - ready to use
+  - [Video - Loop Section](#video---loop-section) - ready to use
   - [Video - Playback Speed](#video---playback-speed) - ready to use
 </details>
 
@@ -1299,6 +1300,22 @@ Copy/paste: open [media_Video_ForcePictureInPicture.js](https://raw.githubuserco
 <!-- PASTE VIDEO HERE -->
 
 Gist page for [media_Video_ForcePictureInPicture.js](https://gist.github.com/jhauga/c90c360ea0aba77614c63ca3743b8e20)
+
+</dd></dl></dd></dl>
+
+Video - Loop Section:
+----
+<dl><dd><dl><dd>
+
+Loop part of a video: press Set A where it starts and Set B where it ends, and the video goes back to A each time it reaches B. Clear stops the loop and keeps playing, and A and B can be set in seconds at the top of the file instead <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [media_Video_LoopSection.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Video_LoopSection.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [media_Video_LoopSection.js](https://gist.github.com/jhauga/647ad615fa7859dbc392f90f3a67ebc8)
 
 </dd></dl></dd></dl>
 

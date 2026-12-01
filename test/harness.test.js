@@ -282,6 +282,46 @@ test("a fixture url reaching outside the fixture pages is a configuration error"
  }
 });
 
+// A media element seeks only in a resource that answers byte ranges. Served a plain 200 every
+// time, as the fixture origin was until 11.30.2026, Chromium held the footage seekable from 0 to 0
+// and a seek to 2.5 seconds landed back at 0, so a loop bookmarklet's jump back to its start went
+// to the start of the video instead, and nothing said why. The bookmarklet here seeks and writes
+// where it landed and how far the video is seekable, which is the reader's view of the answer.
+test("a fixture video answers byte ranges, so a bookmarklet can seek it", function () {
+ var js = fs.mkdtempSync(path.join(os.tmpdir(), "test-bm-ranges-"));
+ fs.writeFileSync(path.join(js, "fixture_Range_SeeksTheFootage.js"), [
+  "javascript:(function() {",
+  " /* seeks the footage to two and a half seconds, then writes where it landed */",
+  " var videoFixtureRangeSeeksTheFootage = document.getElementById(\"reel\");",
+  " var outFixtureRangeSeeksTheFootage = document.createElement(\"output\");",
+  " outFixtureRangeSeeksTheFootage.id = \"landedFixtureRangeSeeksTheFootage\";",
+  " document.body.appendChild(outFixtureRangeSeeksTheFootage);",
+  " videoFixtureRangeSeeksTheFootage.addEventListener(\"seeked\", function() {",
+  "  var seekable = videoFixtureRangeSeeksTheFootage.seekable;",
+  "  outFixtureRangeSeeksTheFootage.textContent = \"landed \" + videoFixtureRangeSeeksTheFootage.currentTime.toFixed(3)",
+  "   + \", seekable to \" + (seekable.length ? seekable.end(seekable.length - 1).toFixed(3) : \"nothing\");",
+  " }, { once: true });",
+  " videoFixtureRangeSeeksTheFootage.currentTime = 2.5;",
+  "})();"
+ ].join("\n"));
+ fs.writeFileSync(path.join(js, "test-bm.json"), JSON.stringify({ fixture_Range_SeeksTheFootage: {
+  url: "fixture:footage.html",
+  requires: ["video#reel"],
+  steps: [
+   { run: true },
+   { wait: "#landedFixtureRangeSeeksTheFootage:not(:empty)" },
+   { expect: { selector: "#landedFixtureRangeSeeksTheFootage", text: "landed 2.500, seekable to 5.000" } }
+  ]
+ } }));
+ try {
+  var run = runHarness(["fixture_Range_SeeksTheFootage"], { TEST_BM_JS_DIR: js, TEST_BM_CONFIG: path.join(js, "test-bm.json") });
+  assert.strictEqual(run.status, 0, run.out + run.err);
+  assert.match(run.out, /fixture_Range_SeeksTheFootage\s+pass/);
+ } finally {
+  removeDir(js);
+ }
+});
+
 // ----------------------------------------------------------------------------------------------- //
 // Signed-in sites
 // ----------------------------------------------------------------------------------------------- //

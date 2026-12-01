@@ -449,7 +449,9 @@ A `fixture:<file>.html` url is a page in `test/fixtures/pages/`, served from
 `https://fixtures.test/` without a network. A hash may follow the file name, as
 `fixture:sidebar.html#intro`. The origin is a real one, so `localStorage`, the
 clipboard and `location` behave as they do on a site; a `file://` page has an
-opaque origin and refuses all three.
+opaque origin and refuses all three. Its files answer byte ranges as a web
+server's do (`206` for a range, `416` for one past the end), which is what lets
+a page's video seek: answered whole every time, a video is seekable only at 0.
 
 The folder holds twelve practice pages (`index.html`, `article.html`,
 `table.html`, `form.html`, `sidebar.html`, `video.html`, `footage.html`,
@@ -466,7 +468,9 @@ a video's own state, so the page says it in the DOM: `#play` plays and pauses,
 and the line under the player gives the speed, the time to the millisecond,
 whether it is playing, and whether it is in picture-in-picture, each also as an
 attribute an entry can wait for (`data-rate` on `#rate`, `data-time` on
-`#time`, `data-state` on `#playing`, `data-pip` on `#pip`). Its text field,
+`#time`, `data-state` on `#playing`, `data-pip` on `#pip`), and `#time` also
+carries `data-furthest`, the furthest point the player has been, so a loop that
+went back at its end can be told from one that played on. Its text field,
 `#note`, is where an entry types to show a bookmarklet's keys leave a field
 alone. Its video carries `disablepictureinpicture`, as some sites mark theirs,
 which `media_Video_ForcePictureInPicture` takes off and puts back.

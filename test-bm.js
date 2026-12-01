@@ -38,6 +38,7 @@
 // An entry's url may be "fixture:<file>.html", which is a page in test/fixtures/pages served from
 // https://fixtures.test/ without a network. A real origin is what makes localStorage, the clipboard
 // and location behave as they do on a site; file:// gives an opaque origin and refuses all three.
+// Its files answer byte ranges as a web server's do, which is what lets a page's video seek.
 //
 // A state only the site's own server can put the page in is reachable without waiting for the site
 // to produce it. An "answer" step answers every request to a host from the entry itself, with a
@@ -2282,12 +2283,45 @@ async function serveFixtures(page) {
     body: "no fixture page: " + (asked || "index.html") }).catch(function () { });
    return;
   }
-  await route.fulfill({
-   status: 200,
-   contentType: fixtureTypes[path.extname(file).toLowerCase()] || "application/octet-stream",
-   body: fs.readFileSync(file)
-  }).catch(function () { });
+  var type = fixtureTypes[path.extname(file).toLowerCase()] || "application/octet-stream";
+  var body = fs.readFileSync(file);
+  var range = byteRange(route.request().headers()["range"], body.length);
+  if (range === false) {
+   await route.fulfill({ status: 416, contentType: "text/plain; charset=utf-8",
+    headers: { "accept-ranges": "bytes", "content-range": "bytes */" + body.length },
+    body: "no such range in " + asked }).catch(function () { });
+   return;
+  }
+  if (range) {
+   await route.fulfill({ status: 206, contentType: type,
+    headers: { "accept-ranges": "bytes", "content-range": "bytes " + range.start + "-" + range.end + "/" + body.length },
+    body: body.subarray(range.start, range.end + 1) }).catch(function () { });
+   return;
+  }
+  await route.fulfill({ status: 200, contentType: type, headers: { "accept-ranges": "bytes" }, body: body })
+   .catch(function () { });
  });
+}
+
+// The bytes a Range header asks for, as a web server answers it: { start, end } for one range,
+// false for a range past the end of the file, and null for no header, or one this server answers
+// whole - several ranges at once, or another unit. A media element seeks only in a resource that
+// answers ranges: given a plain 200 every time, Chromium holds the footage seekable from 0 to 0,
+// and a seek to 2.5 seconds lands back at 0, which is how a loop's jump back to its start became a
+// jump back to the start of the video.
+function byteRange(header, size) {
+ var m = /^bytes=(\d*)-(\d*)$/.exec(String(header || "").trim());
+ if (!m || (m[1] === "" && m[2] === "")) { return null; }
+ var start, end;
+ if (m[1] === "") {
+  start = Math.max(0, size - Number(m[2]));
+  end = size - 1;
+ } else {
+  start = Number(m[1]);
+  end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1);
+ }
+ if (start >= size || end < start) { return false; }
+ return { start: start, end: end };
 }
 
 // A host answered by the entry rather than by the network, so a state only the site's own server

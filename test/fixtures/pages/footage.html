@@ -23,6 +23,8 @@
      4x, and the line under the player follows.</li>
     <li><strong>Video - force picture-in-picture</strong>: opens the reel in a picture-in-picture
      window although the player refuses one, and closes it on a second run.</li>
+    <li><strong>Video - loop section</strong>: Set A, then Set B a second or two later, and the
+     reel goes back to A each time it reaches B.</li>
    </ul>
   </div>
 
@@ -65,8 +67,13 @@
     el.setAttribute(attr, String(value));
     el.textContent = words;
    }
+   /* The furthest the player has been, kept as an attribute only, so a loop that never reached
+      past its end can be told from one that played on. */
+   var furthest = 0;
    function show() {
     var pip = document.pictureInPictureElement === video;
+    furthest = Math.max(furthest, video.currentTime);
+    document.getElementById("time").setAttribute("data-furthest", furthest.toFixed(3));
     say("rate", "data-rate", video.playbackRate, "speed " + video.playbackRate + "x");
     say("time", "data-time", video.currentTime.toFixed(3), "at " + video.currentTime.toFixed(3) + " s");
     say("playing", "data-state", video.paused ? "paused" : "playing", video.paused ? "paused" : "playing");

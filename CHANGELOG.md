@@ -95,6 +95,13 @@ this file.
   Firefox. Headless Chromium opens the window, so its scheduled entry on `footage.html`, whose
   video now carries `disablepictureinpicture`, reads the page's own line saying the video went
   in and out of picture-in-picture, the attribute gone while it was and back after.
+- `media_Video_LoopSection.js`: part of a video looped, from A to B. Set A and Set B take the
+  video's time where it is, Clear stops the loop and lets it play on, and a second run or Off
+  takes it all away. It goes back to A on every frame while the tab is shown and on each time
+  update while it is not, and counts its loops in its badge. A and B can be set in seconds at the
+  top of the file, which is how its scheduled entry on `footage.html` loops from 1 to 2: it
+  finds two loops with the video never past three seconds, Set A taking the time at the press, a
+  third loop after it, and the video playing on to its end after Clear.
 
 ### Changed
 
@@ -105,6 +112,14 @@ this file.
   which nothing read. `docs/testing.md` records the new page, the footage and that reading.
 - `test/install.test.js` counts the install page's table boxes against the tables the page has,
   one a type, rather than against a fixed five, which the Media table made six.
+- `test-bm.js` answers a byte range on the fixture origin as a web server does: `206` with the
+  bytes asked for, `416` for a range past the end, and `Accept-Ranges` on every answer. A media
+  element seeks only in a resource that answers ranges, and served a plain `200` every time,
+  Chromium held the footage seekable from 0 to 0 and a seek to 2.5 seconds landed back at 0, so a
+  loop's jump back to its start went to the start of the video. `test/harness.test.js` seeks the
+  footage from a bookmarklet and reads where it landed, which fails without the change.
+- `footage.html` keeps the furthest point its player has been as `data-furthest` on `#time`, so a
+  loop that went back at its end can be told from one that played on.
 
 ## [11.29.2026]
 
