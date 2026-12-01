@@ -593,6 +593,7 @@ the bookmarklet has a demo.
 - [ ] `media_Capture_ElementBounds.js`: make and post its short, `Short - Capture - Element Bounds`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Capture_RecordingFrame.js`: make and post its short, `Short - Capture - Recording Frame`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Audio_ListMediaSources.js`: make and post its short, `Short - Audio - List Media Sources`, and its GIF, then put the video block in place of its README entry's comment
+- [ ] `media_Svg_ExportSvgs.js`: make and post its short, `Short - Svg - Export Svgs`, and its GIF, then put the video block in place of its README entry's comment
 
 ## X Posts
 
@@ -613,6 +614,7 @@ post's link; one that could not be posted stays open with the reason.
 - [ ] `media_Capture_ElementBounds.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Capture_RecordingFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Audio_ListMediaSources.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+- [ ] `media_Svg_ExportSvgs.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 
 ## Demo Videos - paused
 
@@ -912,8 +914,9 @@ reuse or record, which makes them a category of their own.
     the reader to turn them on, and a player in a frame from another site is
     named as out of its reach.
   - Built 11.30.2026
-- [ ] `media_Svg_ExportSvgs.js` - list every inline SVG with a preview, to copy
+- [x] `media_Svg_ExportSvgs.js` - list every inline SVG with a preview, to copy
   or download as a standalone file
+  - Built 11.30.2026
 
 ## Browser Extensions
 

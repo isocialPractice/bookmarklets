@@ -154,6 +154,18 @@ this file.
 - `footage.html` gains two players below the reel: `#chime`, half a second of sound offered by two
   `<source>` elements, and `#clip`, the reel from a `blob:` address the page's own script makes.
   Both are smaller than the reel, and every entry that acts on the largest video still passes.
+- `media_Svg_ExportSvgs.js`: every SVG drawing written into the page listed with a preview, to
+  copy or download as a standalone `.svg` file. A drawing on a page leans on the page, and the
+  file each one becomes brings what it leant on: the SVG namespace from the serializer, a copy of
+  every element it points to by `#id` elsewhere on the page, as a `<use>` points to a symbol in a
+  sprite, its colour where it draws in `currentColor`, and a width and height where it gave none.
+  The preview is drawn from the file itself, so a file that would not open on its own shows as
+  one. Drawings with no size on the page, as sprites are, are left out unless a setting at the top
+  says otherwise. Its scheduled entry on `images.html` finds the three drawings and not the
+  sprite, every preview drawn, the bus copied with its namespace, the map pin copied whole with
+  its symbol and its colour, and the pin saved as `a-map-pin.svg`.
+- `images.html` gains a hidden sprite holding a symbol and a third drawing, a map pin drawn from it
+  in `currentColor`.
 
 ### Changed
 

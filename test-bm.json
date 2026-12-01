@@ -571,6 +571,35 @@
   ]
  },
 
+ "media_Svg_ExportSvgs": {
+  "url": "fixture:images.html",
+  "scheduled": true,
+  "requires": ["svg[aria-labelledby='busTitle']", "svg.pin use", "svg.svg_sprite symbol"],
+  "permissions": ["clipboard-read", "clipboard-write"],
+  "steps": [
+   { "run": true },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--SvgExportSvgs li[data-name]", "count": 3 } },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--SvgExportSvgs strong", "text": "3 SVG drawings on this page" } },
+   { "wait": "#panel--__-unlikely_-_name-__--SvgExportSvgs li[data-name='A bus'][data-preview='loaded'][data-brought='0']" },
+   { "wait": "#panel--__-unlikely_-_name-__--SvgExportSvgs li[data-name='A bus stop sign'][data-preview='loaded']" },
+   { "wait": "#panel--__-unlikely_-_name-__--SvgExportSvgs li[data-name='A map pin'][data-preview='loaded'][data-brought='1']" },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--SvgExportSvgs li[data-name='A map pin']", "text": "1 part brought from elsewhere on the page" } },
+   { "click": "#panel--__-unlikely_-_name-__--SvgExportSvgs li[data-name='A bus'] button", "withText": "Copy" },
+   { "wait": "#panel--__-unlikely_-_name-__--SvgExportSvgs li[data-name='A bus'][data-copied='yes']" },
+   { "expect": { "clipboard": { "startsWith": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 60\"", "nonEmpty": true } } },
+   { "click": "#panel--__-unlikely_-_name-__--SvgExportSvgs li[data-name='A map pin'] button", "withText": "Copy" },
+   { "wait": "#panel--__-unlikely_-_name-__--SvgExportSvgs li[data-name='A map pin'][data-copied='yes']" },
+   { "expect": { "clipboard": "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"pin\" viewBox=\"0 0 24 24\" width=\"48\" height=\"48\" role=\"img\" aria-labelledby=\"pinTitle\" style=\"color: rgb(209, 36, 47);\">\r\n    <title id=\"pinTitle\">A map pin</title><defs><symbol id=\"pinSymbol\" viewBox=\"0 0 24 24\">\r\n    <path d=\"M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z\"/>\r\n   </symbol></defs>\r\n    <use href=\"#pinSymbol\" fill=\"currentColor\"/>\r\n   </svg>" } },
+   { "click": "#panel--__-unlikely_-_name-__--SvgExportSvgs li[data-name='A map pin'] button", "withText": "Download" },
+   { "expect": { "download": "a-map-pin.svg" } },
+   { "run": true },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--SvgExportSvgs", "count": 0 } },
+   { "run": true },
+   { "press": "Escape" },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--SvgExportSvgs", "count": 0 } }
+  ]
+ },
+
  "siteSpecific_Amazon_HideVideoPauseIcon": {
   "url": "https://www.amazon.com/dp/B09B8V1LZ3",
   "drive": "everyday",

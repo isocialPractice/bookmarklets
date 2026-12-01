@@ -96,6 +96,8 @@ label.check { font-weight: normal; }
 label.check input { width: auto; margin: 0 6px 0 0; }
 .image_page img { max-width: 100%; height: auto; }
 .image_page svg { max-width: 100%; height: auto; }
+.svg_sprite { display: none; }
+.pin { color: #d1242f; }
 .banner {
  height: 120px;
  border-radius: 6px;

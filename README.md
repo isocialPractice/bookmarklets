@@ -84,6 +84,7 @@
   - [Capture - Recording Frame](#capture---recording-frame) - ready to use
   - [Image - Copy Image List](#image---copy-image-list) - ready to use
   - [Image - Image Gallery](#image---image-gallery) - ready to use
+  - [Svg - Export Svgs](#svg---export-svgs) - ready to use
   - [Video - Force Picture In Picture](#video---force-picture-in-picture) - ready to use
   - [Video - Frame Step](#video---frame-step) - ready to use
   - [Video - Grab Frame](#video---grab-frame) - ready to use
@@ -1337,6 +1338,22 @@ Copy/paste: open [media_Image_ImageGallery.js](https://raw.githubusercontent.com
 <!-- PASTE VIDEO HERE -->
 
 Gist page for [media_Image_ImageGallery.js](https://gist.github.com/jhauga/c8536341fc54ad8b4ea9b1323402b097)
+
+</dd></dl></dd></dl>
+
+Svg - Export Svgs:
+----
+<dl><dd><dl><dd>
+
+List every SVG drawing written into the page with a preview, to copy or download as a standalone .svg file. Each file brings what the page lent it: the SVG namespace, the symbols and gradients it points to elsewhere on the page, and its colour <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [media_Svg_ExportSvgs.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Svg_ExportSvgs.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [media_Svg_ExportSvgs.js](https://gist.github.com/jhauga/65a8943871f2e851484896c039e49127)
 
 </dd></dl></dd></dl>
 

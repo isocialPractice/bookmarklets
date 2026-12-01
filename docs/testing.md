@@ -498,8 +498,11 @@ setting of the page's to put back, and an entry can read it back.
 `images.html` holds images every way a page does, each a file of known size
 under `img/`: two plain images, one offered at three widths through `srcset`,
 a `<picture>` with a 1x and a 2x source, a CSS background, one marked
-`loading="lazy"` far enough down that it has not loaded at the top, and two
-SVGs written into the page.
+`loading="lazy"` far enough down that it has not loaded at the top, and three
+SVGs written into the page, none with an `xmlns` of its own: a bus, a bus stop
+sign, and a map pin drawn with `<use>` from a `<symbol>` in a hidden sprite
+elsewhere on the page and coloured by `currentColor`, which a standalone copy
+has to bring with it.
 
 A fixture page is the right place for a bookmarklet whose job can be shown on
 any page of the right shape: a run there needs no network and the page never
