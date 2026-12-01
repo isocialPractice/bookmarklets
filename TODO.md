@@ -857,66 +857,10 @@ page. The README's `# DOM Bookmarklets` section is about a page's content and
 structure; these are about its images, video and audio as things to keep,
 reuse or record, which makes them a category of their own.
 
-- [x] Add the `# Media Bookmarklets` section to the README, worded like the
-  other sections' introductions, with an empty group in the navigation list,
-  and add `templates/media_TEMPLATE.js`
-  - The heading must read exactly `# Media Bookmarklets`.
-- [x] `media_Image_ImageGallery.js` - every image on the page, including CSS
-  backgrounds and the largest `srcset` candidate, in a grid with natural size,
-  alt text and an open link
-  - Built 11.30.2026
-- [x] `media_Image_CopyImageList.js` - copy every image URL on the page as a
-  plain list or Markdown, ready for a download tool
-  - Built 11.30.2026
-- [x] `media_Video_PlaybackSpeed.js` - set any HTML5 video from 0.25x to 4x
-  with keys, beyond what a site's own menu offers
-  - Built 11.30.2026
-- [x] `media_Video_ForcePictureInPicture.js` - open the largest video on the
-  page in picture-in-picture, including where the site sets
-  `disablePictureInPicture`
-  - Built 11.30.2026
-- [x] `media_Video_LoopSection.js` - set A and B points on a video and loop
-  between them
-  - Built 11.30.2026
-- [x] `media_Video_FrameStep.js` - pause and step one frame at a time, with the
-  current time shown to the millisecond
-  - Built 11.30.2026
-- [x] `media_Video_GrabFrame.js` - save the current video frame as a PNG
-  - A cross-origin video taints the canvas; say so plainly rather than
-    downloading a blank image.
-  - Built 11.30.2026
-- [x] `media_Capture_ElementBounds.js` - click an element to copy its page
-  position, size and device pixel ratio as JSON, for cropping a screen
-  recording to exactly that element
-  - Built 11.30.2026
-- [x] `media_Capture_RecordingFrame.js` - overlay a frame at a social video
-  size (1280x720, 1080x1080 or 1080x1920) and hide the scrollbars, to stage a
-  screen recording
-  - Built 11.30.2026
-- [x] `media_Audio_ListMediaSources.js` - list every audio and video element's
-  current source and `<source>` list, flagging `blob:` streams that cannot be
-  saved directly
-  - Built 11.30.2026
-- [x] `media_Audio_SimpleProfanityFilter.js` - mute a playing video for as
-  long as its captions show a profane word, and mask the word in the
-  captions, with one click and nothing to set up
-  - It hears the words through the captions, the way the
-    [Advanced Profanity Filter](https://github.com/FrostCo/AdvancedProfanityFilter)
-    extension's audio muting does: the video's own caption track, turned on
-    hidden where it has one, and the captions a player draws on the page.
-    No code is taken from that project, which is GPL-3.0.
-  - The word list is built in. The file keeps harmless stand-in words that
-    become the filtered words at run time, so the file, its gist and its
-    README entry never spell one out. A reader who wants their own list sets
-    `useRawArrayAudioSimpleProfanityFilter` to `true` and types the words
-    into `customWordListAudioSimpleProfanityFilter`, at the top of the file.
-  - Captions have to be available. Until it has read one, its badge asks
-    the reader to turn them on, and a player in a frame from another site is
-    named as out of its reach.
-  - Built 11.30.2026
-- [x] `media_Svg_ExportSvgs.js` - list every inline SVG with a preview, to copy
-  or download as a standalone file
-  - Built 11.30.2026
+Every item here was done on 11.30.2026 and moved to `## Complete`: the type,
+with its README section and template, and its twelve bookmarklets, each built
+with a scheduled test and posted as a gist. Their shorts wait in
+`## Short Videos` and their posts to X in `## X Posts`.
 
 ## Browser Extensions
 
@@ -2472,5 +2416,78 @@ roadmap section each one came from.
     say in the test's comment which numbers it was measured from, as the band
     reading above it does.
   - From: UI/UX Override - the install page's break band and the saved page's heading rule
+- [x] Add the `# Media Bookmarklets` section to the README, worded like the
+  other sections' introductions, with an empty group in the navigation list,
+  and add `templates/media_TEMPLATE.js`
+  - The heading must read exactly `# Media Bookmarklets`.
+  - From: New Category - Media
+- [x] `media_Image_ImageGallery.js` - every image on the page, including CSS
+  backgrounds and the largest `srcset` candidate, in a grid with natural size,
+  alt text and an open link
+  - Built 11.30.2026
+  - From: New Category - Media
+- [x] `media_Image_CopyImageList.js` - copy every image URL on the page as a
+  plain list or Markdown, ready for a download tool
+  - Built 11.30.2026
+  - From: New Category - Media
+- [x] `media_Video_PlaybackSpeed.js` - set any HTML5 video from 0.25x to 4x
+  with keys, beyond what a site's own menu offers
+  - Built 11.30.2026
+  - From: New Category - Media
+- [x] `media_Video_ForcePictureInPicture.js` - open the largest video on the
+  page in picture-in-picture, including where the site sets
+  `disablePictureInPicture`
+  - Built 11.30.2026
+  - From: New Category - Media
+- [x] `media_Video_LoopSection.js` - set A and B points on a video and loop
+  between them
+  - Built 11.30.2026
+  - From: New Category - Media
+- [x] `media_Video_FrameStep.js` - pause and step one frame at a time, with the
+  current time shown to the millisecond
+  - Built 11.30.2026
+  - From: New Category - Media
+- [x] `media_Video_GrabFrame.js` - save the current video frame as a PNG
+  - A cross-origin video taints the canvas; say so plainly rather than
+    downloading a blank image.
+  - Built 11.30.2026
+  - From: New Category - Media
+- [x] `media_Capture_ElementBounds.js` - click an element to copy its page
+  position, size and device pixel ratio as JSON, for cropping a screen
+  recording to exactly that element
+  - Built 11.30.2026
+  - From: New Category - Media
+- [x] `media_Capture_RecordingFrame.js` - overlay a frame at a social video
+  size (1280x720, 1080x1080 or 1080x1920) and hide the scrollbars, to stage a
+  screen recording
+  - Built 11.30.2026
+  - From: New Category - Media
+- [x] `media_Audio_ListMediaSources.js` - list every audio and video element's
+  current source and `<source>` list, flagging `blob:` streams that cannot be
+  saved directly
+  - Built 11.30.2026
+  - From: New Category - Media
+- [x] `media_Audio_SimpleProfanityFilter.js` - mute a playing video for as
+  long as its captions show a profane word, and mask the word in the
+  captions, with one click and nothing to set up
+  - It hears the words through the captions, the way the
+    [Advanced Profanity Filter](https://github.com/FrostCo/AdvancedProfanityFilter)
+    extension's audio muting does: the video's own caption track, turned on
+    hidden where it has one, and the captions a player draws on the page.
+    No code is taken from that project, which is GPL-3.0.
+  - The word list is built in. The file keeps harmless stand-in words that
+    become the filtered words at run time, so the file, its gist and its
+    README entry never spell one out. A reader who wants their own list sets
+    `useRawArrayAudioSimpleProfanityFilter` to `true` and types the words
+    into `customWordListAudioSimpleProfanityFilter`, at the top of the file.
+  - Captions have to be available. Until it has read one, its badge asks
+    the reader to turn them on, and a player in a frame from another site is
+    named as out of its reach.
+  - Built 11.30.2026
+  - From: New Category - Media
+- [x] `media_Svg_ExportSvgs.js` - list every inline SVG with a preview, to copy
+  or download as a standalone file
+  - Built 11.30.2026
+  - From: New Category - Media
 
 </details>

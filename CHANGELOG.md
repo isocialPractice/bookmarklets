@@ -176,6 +176,9 @@ this file.
   which nothing read. `docs/testing.md` records the new page, the footage and that reading.
 - `test/install.test.js` counts the install page's table boxes against the tables the page has,
   one a type, rather than against a fixed five, which the Media table made six.
+- `## New Category - Media` in `TODO.md` is built: the type and its twelve bookmarklets, each with
+  a scheduled test, a gist and a README entry, are in `## Complete`, and the section says that
+  their shorts wait in `## Short Videos` and their posts to X in `## X Posts`, twelve of each.
 - `test-bm.js` answers a byte range on the fixture origin as a web server does: `206` with the
   bytes asked for, `416` for a range past the end, and `Accept-Ranges` on every answer. A media
   element seeks only in a resource that answers ranges, and served a plain `200` every time,
