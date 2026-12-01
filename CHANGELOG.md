@@ -70,6 +70,22 @@ this file.
   browser refuses can be made by hand. Its scheduled entry on `images.html` reads both formats
   off the clipboard, one per answer to the question, the setting skipping the question, and the
   panel gone on a second run and on Escape.
+- `media_Video_PlaybackSpeed.js`: any HTML5 video from 0.25x to 4x with keys, D faster, S slower
+  and R normal by default and changeable at the top of the file, in steps of a quarter. Each press
+  acts on the largest video in view, and a small badge shows its speed, following the site's own
+  speed menu too. A key typed into a text field, a select or an editable region, or pressed with
+  Ctrl, Alt or the Windows or Command key, is left to the page. A second run or Off takes the keys
+  back off, leaving each video at the speed it was set to. Its scheduled entry on `footage.html`
+  steps up past 4x and down past 0.25x and finds both held, resets to 1x, types a key into a text
+  field and finds the speed unchanged, and finds a key pressed after the second run doing nothing.
+- `footage.html`'s line under the player carries each part as an attribute an entry can wait for
+  as well as text, and the page gains a text field, `#note`.
+- The profanity filter's entry waits for the first filtered line before the mute in its second
+  part, where the caption track alone mutes. The track's cue starts on the moment and the page
+  writes which line is on show at its next time update, up to a quarter second later, so the
+  mute could land first and the check that a filtered line was showing read the clean one before
+  it. It failed once that way in five runs; the first part, where the drawn captions mute, cannot,
+  since the line is written before the text that mutes it.
 
 ### Changed
 

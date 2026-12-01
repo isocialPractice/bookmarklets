@@ -19,6 +19,8 @@
    <h2>Try these on this page</h2>
    <ul>
     <li><strong>Video - take video notes</strong>: adds a notebox beside the player.</li>
+    <li><strong>Video - playback speed</strong>: D faster, S slower and R normal, from 0.25x to
+     4x, and the line under the player follows.</li>
    </ul>
   </div>
 
@@ -31,9 +33,12 @@
     bottom moves on every frame, so a step of one frame shows as the strip moving once.</figcaption>
   </figure>
   <p><button type="button" id="play">Play or pause</button></p>
-  <p>The player reports: <output id="playerState" aria-live="off"><span id="rate">speed 1x</span>,
-   <span id="time">at 0.000 s</span>, <span id="playing">paused</span>,
-   <span id="pip">not in picture-in-picture</span></output>.</p>
+  <p>The player reports: <output id="playerState" aria-live="off"><span id="rate"
+   data-rate="1">speed 1x</span>, <span id="time" data-time="0.000">at 0.000 s</span>,
+   <span id="playing" data-state="paused">paused</span>, <span id="pip" data-pip="off">not in
+   picture-in-picture</span></output>.</p>
+  <label for="note">A note about the reel</label>
+  <input type="text" id="note" placeholder="Type here: a bookmarklet's keys are yours while you do">
 
   <h2>Why footage</h2>
   <p>A player with no footage is all a bookmarklet needs to find a video. Changing its speed,
@@ -51,12 +56,18 @@
      have done it. */
   (function () {
    var video = document.getElementById("reel");
+   /* Each part also carries what it says as an attribute, for an entry to wait for. */
+   function say(id, attr, value, words) {
+    var el = document.getElementById(id);
+    el.setAttribute(attr, String(value));
+    el.textContent = words;
+   }
    function show() {
-    document.getElementById("rate").textContent = "speed " + video.playbackRate + "x";
-    document.getElementById("time").textContent = "at " + video.currentTime.toFixed(3) + " s";
-    document.getElementById("playing").textContent = video.paused ? "paused" : "playing";
-    document.getElementById("pip").textContent = document.pictureInPictureElement === video
-     ? "in picture-in-picture" : "not in picture-in-picture";
+    var pip = document.pictureInPictureElement === video;
+    say("rate", "data-rate", video.playbackRate, "speed " + video.playbackRate + "x");
+    say("time", "data-time", video.currentTime.toFixed(3), "at " + video.currentTime.toFixed(3) + " s");
+    say("playing", "data-state", video.paused ? "paused" : "playing", video.paused ? "paused" : "playing");
+    say("pip", "data-pip", pip ? "on" : "off", pip ? "in picture-in-picture" : "not in picture-in-picture");
    }
    ["loadedmetadata", "ratechange", "timeupdate", "seeked", "play", "pause",
     "enterpictureinpicture", "leavepictureinpicture"].forEach(function (type) {

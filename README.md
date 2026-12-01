@@ -81,6 +81,7 @@
   - [Audio - Simple Profanity Filter](#audio---simple-profanity-filter) - ready to use
   - [Image - Copy Image List](#image---copy-image-list) - ready to use
   - [Image - Image Gallery](#image---image-gallery) - ready to use
+  - [Video - Playback Speed](#video---playback-speed) - ready to use
 </details>
 
 <!-- Ready to Use Demo -->
@@ -1281,6 +1282,22 @@ Copy/paste: open [media_Image_ImageGallery.js](https://raw.githubusercontent.com
 <!-- PASTE VIDEO HERE -->
 
 Gist page for [media_Image_ImageGallery.js](https://gist.github.com/jhauga/c8536341fc54ad8b4ea9b1323402b097)
+
+</dd></dl></dd></dl>
+
+Video - Playback Speed:
+----
+<dl><dd><dl><dd>
+
+Set any HTML5 video from 0.25x to 4x with keys, beyond what a site's own speed menu offers: D faster, S slower and R normal, on the largest video in view. A key typed into a text field stays the page's, and the keys can be changed at the top of the file <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [media_Video_PlaybackSpeed.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Video_PlaybackSpeed.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [media_Video_PlaybackSpeed.js](https://gist.github.com/jhauga/2a7961c9ba8ee4b340ce7f8ec96b8fad)
 
 </dd></dl></dd></dl>
 

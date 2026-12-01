@@ -585,6 +585,7 @@ the bookmarklet has a demo.
     badge counts each mute.
 - [ ] `media_Image_ImageGallery.js`: make and post its short, `Short - Image - Image Gallery`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Image_CopyImageList.js`: make and post its short, `Short - Image - Copy Image List`, and its GIF, then put the video block in place of its README entry's comment
+- [ ] `media_Video_PlaybackSpeed.js`: make and post its short, `Short - Video - Playback Speed`, and its GIF, then put the video block in place of its README entry's comment
 
 ## X Posts
 
@@ -597,6 +598,7 @@ post's link; one that could not be posted stays open with the reason.
 - [ ] `media_Audio_SimpleProfanityFilter.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Image_ImageGallery.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Image_CopyImageList.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+- [ ] `media_Video_PlaybackSpeed.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 
 ## Demo Videos - paused
 
@@ -850,8 +852,9 @@ reuse or record, which makes them a category of their own.
 - [x] `media_Image_CopyImageList.js` - copy every image URL on the page as a
   plain list or Markdown, ready for a download tool
   - Built 11.30.2026
-- [ ] `media_Video_PlaybackSpeed.js` - set any HTML5 video from 0.25x to 4x
+- [x] `media_Video_PlaybackSpeed.js` - set any HTML5 video from 0.25x to 4x
   with keys, beyond what a site's own menu offers
+  - Built 11.30.2026
 - [ ] `media_Video_ForcePictureInPicture.js` - open the largest video on the
   page in picture-in-picture, including where the site sets
   `disablePictureInPicture`

@@ -464,8 +464,11 @@ plays: `test-pattern.webm`, five seconds of a VP9 test pattern at 320x180 and
 ten frames a second with no audio, served as `video/webm`. No expectation reads
 a video's own state, so the page says it in the DOM: `#play` plays and pauses,
 and the line under the player gives the speed, the time to the millisecond,
-whether it is playing, and whether it is in picture-in-picture, for an entry to
-assert against with `text`.
+whether it is playing, and whether it is in picture-in-picture, each also as an
+attribute an entry can wait for (`data-rate` on `#rate`, `data-time` on
+`#time`, `data-state` on `#playing`, `data-pip` on `#pip`). Its text field,
+`#note`, is where an entry types to show a bookmarklet's keys leave a field
+alone.
 
 `captions.html` plays the same footage with captions, both ways a page gives
 them: drawn as text under the player, and as cues on a caption track of the
