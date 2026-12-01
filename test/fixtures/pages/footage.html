@@ -21,16 +21,19 @@
     <li><strong>Video - take video notes</strong>: adds a notebox beside the player.</li>
     <li><strong>Video - playback speed</strong>: D faster, S slower and R normal, from 0.25x to
      4x, and the line under the player follows.</li>
+    <li><strong>Video - force picture-in-picture</strong>: opens the reel in a picture-in-picture
+     window although the player refuses one, and closes it on a second run.</li>
    </ul>
   </div>
 
   <h2>The player</h2>
   <figure>
-   <video id="reel" controls preload="auto" playsinline width="320" height="180"
-    src="test-pattern.webm" title="Test pattern reel"></video>
+   <video id="reel" controls preload="auto" playsinline disablepictureinpicture width="320"
+    height="180" src="test-pattern.webm" title="Test pattern reel"></video>
    <figcaption>Five seconds of a test pattern at ten frames a second, 320 by 180, with no audio
     track. The number in the pattern is the second it is on, and the strip of colour along the
-    bottom moves on every frame, so a step of one frame shows as the strip moving once.</figcaption>
+    bottom moves on every frame, so a step of one frame shows as the strip moving once. The player
+    refuses picture-in-picture, as some sites mark theirs to.</figcaption>
   </figure>
   <p><button type="button" id="play">Play or pause</button></p>
   <p>The player reports: <output id="playerState" aria-live="off"><span id="rate"

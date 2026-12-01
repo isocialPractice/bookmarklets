@@ -86,6 +86,15 @@ this file.
   mute could land first and the check that a filtered line was showing read the clean one before
   it. It failed once that way in five runs; the first part, where the drawn captions mute, cannot,
   since the line is written before the text that mutes it.
+- `media_Video_ForcePictureInPicture.js`: the largest video on the page opens in a
+  picture-in-picture window, including where the site sets `disablePictureInPicture` to refuse
+  one. The refusal is taken off and the window asked for at once, while the click that ran it
+  still counts as one, and a second run closes the window; when it closes, however it closes, the
+  site's own setting is put back. A short note says what happened, and says plainly when the
+  video has not loaded yet or the browser has no picture-in-picture a page can ask for, as in
+  Firefox. Headless Chromium opens the window, so its scheduled entry on `footage.html`, whose
+  video now carries `disablepictureinpicture`, reads the page's own line saying the video went
+  in and out of picture-in-picture, the attribute gone while it was and back after.
 
 ### Changed
 

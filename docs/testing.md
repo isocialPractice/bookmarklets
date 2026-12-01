@@ -468,7 +468,8 @@ whether it is playing, and whether it is in picture-in-picture, each also as an
 attribute an entry can wait for (`data-rate` on `#rate`, `data-time` on
 `#time`, `data-state` on `#playing`, `data-pip` on `#pip`). Its text field,
 `#note`, is where an entry types to show a bookmarklet's keys leave a field
-alone.
+alone. Its video carries `disablepictureinpicture`, as some sites mark theirs,
+which `media_Video_ForcePictureInPicture` takes off and puts back.
 
 `captions.html` plays the same footage with captions, both ways a page gives
 them: drawn as text under the player, and as cues on a caption track of the

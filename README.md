@@ -81,6 +81,7 @@
   - [Audio - Simple Profanity Filter](#audio---simple-profanity-filter) - ready to use
   - [Image - Copy Image List](#image---copy-image-list) - ready to use
   - [Image - Image Gallery](#image---image-gallery) - ready to use
+  - [Video - Force Picture In Picture](#video---force-picture-in-picture) - ready to use
   - [Video - Playback Speed](#video---playback-speed) - ready to use
 </details>
 
@@ -1282,6 +1283,22 @@ Copy/paste: open [media_Image_ImageGallery.js](https://raw.githubusercontent.com
 <!-- PASTE VIDEO HERE -->
 
 Gist page for [media_Image_ImageGallery.js](https://gist.github.com/jhauga/c8536341fc54ad8b4ea9b1323402b097)
+
+</dd></dl></dd></dl>
+
+Video - Force Picture In Picture:
+----
+<dl><dd><dl><dd>
+
+Open the largest video on the page in a picture-in-picture window, including where the site sets disablePictureInPicture to refuse one. Run it again to close the window, and the site's own setting goes back as it was <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [media_Video_ForcePictureInPicture.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Video_ForcePictureInPicture.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [media_Video_ForcePictureInPicture.js](https://gist.github.com/jhauga/c90c360ea0aba77614c63ca3743b8e20)
 
 </dd></dl></dd></dl>
 
