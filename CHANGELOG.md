@@ -6,6 +6,86 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.01.2026]
+
+### Changed
+
+- The install page gives its first column a share of the table instead of a floor set in
+  characters, and the file-name break is on at every width instead of under a media query. Those
+  two rules put two cliffs in the page, and a cliff is what a floor is: it holds one value until a
+  media query changes it, and at the width it changes the first column jumps and the description
+  column beside it falls by as much. Stepping every width from 761px to 1280px a pixel at a time,
+  the narrowest description column climbed from 149px at 761px to 269px at 959px, dropped to 135px
+  at 960px where the second floor of `42ch` turned on, climbed to 183px at 1030px, dropped to
+  134px at 1031px where the break turned off and the whole 57 character name set the column, then
+  climbed to 313px at 1280px. So widening the window made the page worse at exactly two pixels in
+  the range, by 49.8% and 26.8%, while the tallest description rose by 133.3% and 55.6% at those
+  same two, and the page grew 4030px taller for one pixel of extra width at 960px and 1044px at
+  1031px.
+  `tbody th { width: 27% }` from 761px up has no step in it, because the first column grows with
+  the table, and `overflow-wrap: anywhere` on `code.file` with no media query around it needs no
+  bound: the share reaches the longest name's own 446px at 1713px, where every name is painted
+  whole and the break goes idle on its own. Read off the page a pixel at a time afterwards, the
+  description column drops 0.00% and the tallest description rises 0.00% at every one of the 520
+  widths.
+- 27% is the narrowest share that keeps what the `42ch` band was added for, which was that no file
+  name is painted on three lines from 960px up. Walked a point at a time, the width above which
+  none is reads 1090px at 23%, 1047px at 24%, 1008px at 25%, 971px at 26%, 938px at 27% and 906px
+  at 28%, so 26% would be a regression at 960px to 970px and 27% is the first value that is not.
+  Every point above it costs the description column the share exists to stop charging: at 1031px
+  the column reads 266px at 27% against 259px at 28% and 252px at 29%.
+- What a reader of the install page meets, measured before and after at the widths worth naming.
+  The description column is wider and shorter at every width from 960px up - 229px and 8 lines
+  against 135px and 14 at 960px, 263px and 6 against 179px and 9 at 1024px, 266px and 6 against
+  134px and 14 at 1031px, 397px and 4 against 313px and 5 at 1280px - and the page is 3975px
+  shorter at 960px and 2943px shorter at 1031px. The 57 character name is painted on two lines at
+  a desktop width rather than whole, which is what buys that: 20 of the 66 names are broken at
+  1280px where none was, and 49 at 1024px where 10 were. From 761px to 959px the trade goes the
+  other way, and it is the one place the page is worse than it was: the description column is
+  narrower at all 199 of those widths, worst at 782px where it is 135px against 162px, and a line
+  or two taller. What it buys there is names: no name is painted on three or more lines from 938px
+  up where the old page carried them to 959px, and 23 are at 761px where 32 were.
+- `test/install.test.js` reads the two columns across the whole range rather than at four named
+  widths. Every reading there was taken at 761px, 960px, 1030px, 1031px and 1280px, so a defect
+  between them was invisible, and both of the page's cliffs were defects between them, each one
+  pixel wide. The sweep steps 761px to 1280px a pixel at a time and asserts that the narrowest
+  description column never falls, and the tallest description never rises, by more than a
+  twentieth from one width to the next. A resize and a reading cost about 3ms on this page, so the
+  file runs in 2.6 to 2.8 seconds at a pixel a step against 1.16 at five, and a pixel is what
+  reads a cliff that recovers before the next sample. Three readings were rewritten with it: the
+  name-on-one-line reading moved from 1280px to the 1713px the share reaches the longest name at,
+  with the width below it read back to say the figure is not set too high; the floor-band reading
+  became the share read as a ceiling, that no table gives the first column more than its share at
+  any swept width, that every table gives it exactly that at the widest, and that no name is on
+  three lines from 938px up; and the control that says the break is needed where it is applied
+  moved to 761px, where a table box holds 270px out of view with `overflow-wrap` put back to
+  `normal`.
+
+### Fixed
+
+- The description column's reading in `test/install.test.js` is bounded against figures of its own
+  rather than against the column one pixel above the old breakpoint. That width was the bottom of
+  a cliff: 1031px and 1032px were the two worst widths in the range at 134px, 14 lines and 1.25
+  words a line, so the reading asked whether the band was nine tenths as good as the page's own
+  worst figure and the band cleared it by a pixel. What passed was "Resize repository directory
+  table columns." painted on four lines at 960px, three of them holding one word, which is the
+  state the reading was written to catch. The slack it left was also wider than the band could be
+  pushed: re-measured on 12.01.2026 by putting the old rules and the old reading back on the live
+  page and walking the floor up a character at a time, it still passed at 48ch with 122px and 15
+  lines and first failed at 49ch, while the out-of-view assertion beside it already failed at 43ch
+  with 8px out of view - so it never fired first. It now reads the description column three ways
+  at every swept width, each against a figure of its own: its share of its own table at `0.17`,
+  its width against the first column in the same table at `0.6`, and the most lines any one
+  description is painted on at `15`. The page reads 0.1861, 0.690 and 14 lines at its worst, where
+  the old cliff bottoms read 0.1495 and 0.360, and walking the share up a point at a time the
+  reading first fails at 30% with 0.595. Nothing else on the page fails at any share at all,
+  because a share is a width and has no minimum to overflow, so this is the only reading guarding
+  the trade and it cannot lose the race to another. A comparison width is still printed in every
+  message, since the comparison is worth having; it is the widest width swept rather than the
+  width above a breakpoint that no longer exists, and it is not what the assertions divide by.
+- `docs/testing.md` describes the share, the sweep and the new bound in place of the break band
+  and the floor set in characters.
+
 ## [11.30.2026]
 
 ### Fixed

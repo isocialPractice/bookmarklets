@@ -91,122 +91,6 @@ repository:
   its video block in the README
   - From: Short Videos
 
-### UI/UX Override - the install page's description column
-
-#### Resolve Issues
-
-- [ ] Description Bound 1: the reading is bounded against the worst width on
-  the page, and an assertion already in the file fails before it does
-  - **Issue**: `BREAK_AT + 1` is not a neutral baseline, it is the floor of
-    the whole range. Stepping every width from 761px to 1280px and reading the
-    narrowest `td[data-label='What it does']` on the page at each, 1031px and
-    1032px are the two worst widths in the range at 134px, with 960px and
-    961px next at 135px. All four sit at 14 lines and 1.25 words a line, which
-    are also the worst figures in the range. So the test asks whether the band
-    is at least nine tenths as good as the page's own worst reading, and the
-    band clears it by a pixel.
-  - **Issue**: the slack that leaves is wider than the band can be pushed.
-    Walking the floor up a character at a time with the rule added to the live
-    page, the new reading still passes at 43ch, 44ch, 45ch, 46ch, 47ch and
-    48ch, and first fails at 49ch with 115px and 16 lines. But
-    `the first column is held at the top of the break band, and holds nothing
-    out of view` asserts `strictEqual(outOfView, 0)`, and that fails at 43ch
-    with 8px out of view. For the failure the new test's own comment names -
-    the floor at `50ch`, 112px and 17 lines - the out-of-view assertion has
-    already failed seven characters earlier. The new reading never fires
-    first, so it does not guard the change it says it guards.
-  - **Issue**: what passes the bound is the state the item was written to
-    catch. At 960px `siteSpecific_GitHub_ResizeRepoTableColumns.js` carries
-    "Resize repository directory table columns." painted on four lines -
-    `Resize` / `repository` / `directory table` / `columns.` - three of the
-    four holding one word. The item asked for a reading that fails when
-    descriptions are "crushed to a list of single words"; that is a list of
-    single words, and it is green.
-  - **Goal**: bound the band against a width that is not itself a cliff
-    bottom. 1280px reads 313px, 5 lines and 2.50 words a line, and 1030px -
-    the band at its best - reads 183px, 9 lines and 1.67, so either gives a
-    bound with somewhere to fall. Keep `BREAK_AT + 1` as a reported figure in
-    the message, since the comparison to the width above the breakpoint is
-    worth printing, but do not make it the thing the assertion divides by.
-    Re-measure the floor walk afterwards and state the character at which the
-    new bound fails, so it can be checked against the 43ch the out-of-view
-    assertion fails at - a bound that still fails later than 43ch is a bound
-    that still never fires.
-  - **Note**: the three readings are a page-wide minimum, maximum and minimum,
-    and at every width from 960px up all three come from the Site Specific
-    table, which carries 36 of the 54 rows. That is correct for a guard and
-    worth saying in the comment, because the other four tables never reach the
-    bound and the reading says nothing about them.
-  - From: UI/UX Override - the install page's break band and the saved page's heading rule
-
-#### Found Issues
-
-- [ ] The band's narrow edge at 960px costs the reader more than it buys
-  - **Issue**: one pixel decides it. At 959px the first column sits at its
-    17ch floor of 175px with 53 of 54 names broken and 13 on three lines,
-    and the description column is 269px with the tallest description on 6
-    lines and 2.50 words a line, the page 8102px tall. At 960px the 42ch
-    floor turns on: the first column goes to 374px and the names recover -
-    10 of 54 broken, none on three lines - but the description column halves
-    to 135px, the tallest description goes to 14 lines, the worst averages
-    1.25 words a line, and the page grows to 11297px, 3195px and 39% taller
-    for a pixel of extra width. The narrowest tail left on a broken name is
-    7px at both widths, so the floor does not improve the worst break, only
-    the count of them.
-  - **Goal**: decide whether the band should start higher than 960px. It
-    reads as worth making from about 1000px up, where the description column
-    is 162px and 10 lines and climbing, and clearly worth it at 1024px and
-    1030px, 179px and 183px at 9 lines. At 960px it is not: the names are
-    bought with descriptions a reader meets as a stack. The figures in
-    `make-install-page.js` say 44ch fits from 1000px up and 41ch at 950px,
-    which is what put the edge at 960px - the edge was chosen by what fits,
-    not by what reads. Walking the band's `min-width` up to 1000px and the
-    floor to 44ch is the shape to measure first.
-  - From: UI/UX Override - the install page's description column
-- [ ] One 57-character file name sets the Site Specific first column from
-  1031px to 1280px, and the description column pays for it
-  - **Issue**: above the breakpoint no break applies, so the longest name is
-    an unbreakable word and the column is as wide as it.
-    `siteSpecific_YouTube_takeNotesAndAddRemovableTimeMarks.js` is 57
-    characters and holds the Site Specific first column at 446px from 1031px
-    all the way to 1280px, while the other four tables sit at 282px to 306px.
-    The description column in that table is 134px at 1031px against the
-    279px to 296px the other four have at the same width. Crossing out of the
-    band upward is therefore a regression a reader sees: at 1030px the page
-    is 8999px tall with descriptions at 183px and 9 lines, and at 1031px it is
-    10319px with the same descriptions at 134px and 14 lines. The page gets
-    1320px taller when the window is widened by one pixel.
-  - **Goal**: let the name break above the breakpoint too, rather than only
-    below it. `overflow-wrap: anywhere` on `code.file` with the first column's
-    floor holding it open would keep the 1031px column near the 374px the band
-    gives it instead of 446px, and the readings to check afterwards are the
-    ones already in `test/install.test.js`: no name on three or more lines,
-    nothing out of view, and the page not scrolling sideways. The alternative
-    is shortening that one file name, which is a rename across the gallery,
-    the README and `test-bm.json`, and buys the same pixels only until the
-    next long name.
-  - From: UI/UX Override - the install page's description column
-- [ ] Propose a reading that no width is worse than a narrower one, which is
-  what would have caught both cliffs without anybody looking
-  - **Issue**: every reading in `test/install.test.js` is taken at four named
-    widths, so a defect between them is invisible, and both of the page's
-    cliffs are defects between them. The sweep that found them stepped 761px
-    to 1280px one pixel at a time, 520 readings, and the shape it drew is a
-    sawtooth: the description column climbs from 149px at 761px to 269px at
-    959px, drops to 135px at 960px, climbs to 183px at 1030px, drops to 134px
-    at 1031px, then climbs to 313px at 1280px. Widening the window makes the
-    page worse at exactly two pixels in the range, and nothing in the suite
-    can see either.
-  - **Goal**: step the range and assert the narrowest description column never
-    falls, and the tallest description never rises, by more than a stated
-    fraction from one width to the next. It fails on the page as it stands,
-    at 960px and at 1031px, so it is the reading to write after the two found
-    issues above are resolved rather than before. A pixel step over 520 widths
-    in one browser took about 90 seconds here; a 5px step reads both cliffs
-    just as clearly and costs a fifth of that, since each cliff is a drop of
-    about 50px and 5 lines rather than a rounding.
-  - From: UI/UX Override - the install page's description column
-
 ### Create and Deploy GitHub Pages Override
 
 - No site
@@ -2489,5 +2373,132 @@ roadmap section each one came from.
   or download as a standalone file
   - Built 11.30.2026
   - From: New Category - Media
+- [x] Description Bound 1: the reading is bounded against the worst width on
+  the page, and an assertion already in the file fails before it does
+  - **Issue**: `BREAK_AT + 1` is not a neutral baseline, it is the floor of
+    the whole range. Stepping every width from 761px to 1280px and reading the
+    narrowest `td[data-label='What it does']` on the page at each, 1031px and
+    1032px are the two worst widths in the range at 134px, with 960px and
+    961px next at 135px. All four sit at 14 lines and 1.25 words a line, which
+    are also the worst figures in the range. So the test asks whether the band
+    is at least nine tenths as good as the page's own worst reading, and the
+    band clears it by a pixel.
+  - **Issue**: the slack that leaves is wider than the band can be pushed.
+    Walking the floor up a character at a time with the rule added to the live
+    page, the new reading still passes at 43ch, 44ch, 45ch, 46ch, 47ch and
+    48ch, and first fails at 49ch with 115px and 16 lines. But
+    `the first column is held at the top of the break band, and holds nothing
+    out of view` asserts `strictEqual(outOfView, 0)`, and that fails at 43ch
+    with 8px out of view. For the failure the new test's own comment names -
+    the floor at `50ch`, 112px and 17 lines - the out-of-view assertion has
+    already failed seven characters earlier. The new reading never fires
+    first, so it does not guard the change it says it guards.
+  - **Issue**: what passes the bound is the state the item was written to
+    catch. At 960px `siteSpecific_GitHub_ResizeRepoTableColumns.js` carries
+    "Resize repository directory table columns." painted on four lines -
+    `Resize` / `repository` / `directory table` / `columns.` - three of the
+    four holding one word. The item asked for a reading that fails when
+    descriptions are "crushed to a list of single words"; that is a list of
+    single words, and it is green.
+  - **Goal**: bound the band against a width that is not itself a cliff
+    bottom. 1280px reads 313px, 5 lines and 2.50 words a line, and 1030px -
+    the band at its best - reads 183px, 9 lines and 1.67, so either gives a
+    bound with somewhere to fall. Keep `BREAK_AT + 1` as a reported figure in
+    the message, since the comparison to the width above the breakpoint is
+    worth printing, but do not make it the thing the assertion divides by.
+    Re-measure the floor walk afterwards and state the character at which the
+    new bound fails, so it can be checked against the 43ch the out-of-view
+    assertion fails at - a bound that still fails later than 43ch is a bound
+    that still never fires.
+  - **Note**: the three readings are a page-wide minimum, maximum and minimum,
+    and at every width from 960px up all three come from the Site Specific
+    table, which carries 36 of the 54 rows. That is correct for a guard and
+    worth saying in the comment, because the other four tables never reach the
+    bound and the reading says nothing about them.
+  - From: UI/UX Override - the install page's break band and the saved page's heading rule
+- [x] The band's narrow edge at 960px costs the reader more than it buys
+  - **Issue**: one pixel decides it. At 959px the first column sits at its
+    17ch floor of 175px with 53 of 54 names broken and 13 on three lines,
+    and the description column is 269px with the tallest description on 6
+    lines and 2.50 words a line, the page 8102px tall. At 960px the 42ch
+    floor turns on: the first column goes to 374px and the names recover -
+    10 of 54 broken, none on three lines - but the description column halves
+    to 135px, the tallest description goes to 14 lines, the worst averages
+    1.25 words a line, and the page grows to 11297px, 3195px and 39% taller
+    for a pixel of extra width. The narrowest tail left on a broken name is
+    7px at both widths, so the floor does not improve the worst break, only
+    the count of them.
+  - **Goal**: decide whether the band should start higher than 960px. It
+    reads as worth making from about 1000px up, where the description column
+    is 162px and 10 lines and climbing, and clearly worth it at 1024px and
+    1030px, 179px and 183px at 9 lines. At 960px it is not: the names are
+    bought with descriptions a reader meets as a stack. The figures in
+    `make-install-page.js` say 44ch fits from 1000px up and 41ch at 950px,
+    which is what put the edge at 960px - the edge was chosen by what fits,
+    not by what reads. Walking the band's `min-width` up to 1000px and the
+    floor to 44ch is the shape to measure first.
+  - **Decided** 12.01.2026: the band does not start higher, it goes. Walking
+    its edge up relocates the cliff rather than removing it - at 1000px a 44ch
+    floor is still 40% of the table, so the first column still jumps and the
+    description column still falls by as much, at whatever pixel the edge sits
+    at. The floor is replaced by a share, `tbody th { width: 27% }` from 761px
+    up, which grows with the table and has no edge. The 960px reading goes
+    from 135px, 14 lines and 1.25 words a line to 229px, 8 lines and 2.50, and
+    959px to 960px is no longer a step at all. 27% is the narrowest share that
+    keeps what the band was added for - no name on three lines from 960px up -
+    which 26% loses at 960px to 970px, and every point above it costs the
+    description column 7px at 1031px.
+  - From: UI/UX Override - the install page's description column
+- [x] One 57-character file name sets the Site Specific first column from
+  1031px to 1280px, and the description column pays for it
+  - **Issue**: above the breakpoint no break applies, so the longest name is
+    an unbreakable word and the column is as wide as it.
+    `siteSpecific_YouTube_takeNotesAndAddRemovableTimeMarks.js` is 57
+    characters and holds the Site Specific first column at 446px from 1031px
+    all the way to 1280px, while the other four tables sit at 282px to 306px.
+    The description column in that table is 134px at 1031px against the
+    279px to 296px the other four have at the same width. Crossing out of the
+    band upward is therefore a regression a reader sees: at 1030px the page
+    is 8999px tall with descriptions at 183px and 9 lines, and at 1031px it is
+    10319px with the same descriptions at 134px and 14 lines. The page gets
+    1320px taller when the window is widened by one pixel.
+  - **Goal**: let the name break above the breakpoint too, rather than only
+    below it. `overflow-wrap: anywhere` on `code.file` with the first column's
+    floor holding it open would keep the 1031px column near the 374px the band
+    gives it instead of 446px, and the readings to check afterwards are the
+    ones already in `test/install.test.js`: no name on three or more lines,
+    nothing out of view, and the page not scrolling sideways. The alternative
+    is shortening that one file name, which is a rename across the gallery,
+    the README and `test-bm.json`, and buys the same pixels only until the
+    next long name.
+  - From: UI/UX Override - the install page's description column
+- [x] Propose a reading that no width is worse than a narrower one, which is
+  what would have caught both cliffs without anybody looking
+  - **Issue**: every reading in `test/install.test.js` is taken at four named
+    widths, so a defect between them is invisible, and both of the page's
+    cliffs are defects between them. The sweep that found them stepped 761px
+    to 1280px one pixel at a time, 520 readings, and the shape it drew is a
+    sawtooth: the description column climbs from 149px at 761px to 269px at
+    959px, drops to 135px at 960px, climbs to 183px at 1030px, drops to 134px
+    at 1031px, then climbs to 313px at 1280px. Widening the window makes the
+    page worse at exactly two pixels in the range, and nothing in the suite
+    can see either.
+  - **Goal**: step the range and assert the narrowest description column never
+    falls, and the tallest description never rises, by more than a stated
+    fraction from one width to the next. It fails on the page as it stands,
+    at 960px and at 1031px, so it is the reading to write after the two found
+    issues above are resolved rather than before. A pixel step over 520 widths
+    in one browser took about 90 seconds here; a 5px step reads both cliffs
+    just as clearly and costs a fifth of that, since each cliff is a drop of
+    about 50px and 5 lines rather than a rounding.
+  - **Done** 12.01.2026: written rather than only proposed, at a pixel a step
+    rather than five. A resize and a reading cost about 3ms on this page, so
+    the whole of `test/install.test.js` runs in 2.6 to 2.8 seconds at a pixel
+    against 1.16 at five, and a pixel is what reads a cliff that recovers
+    before the next sample - which neither of these two did, but is the same
+    class of defect. It fails on the old rules put back on the live page, at
+    960px and 1031px on the width and the lines at once, and the page as it
+    stands drops 0.00% and rises 0.00% at every one of the 520 widths.
+  - From: UI/UX Override - the install page's description column
 
 </details>

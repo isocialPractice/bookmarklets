@@ -1206,67 +1206,117 @@ sees no colour at all still reads, and that is what the reading holds: something
 other than the words apart, and that something not the colour.
 
 One reading is there to explain an absence. No table on the page holds a column
-out of view at any width, because the rows become blocks under 760px and the
-file names break from 761px to 1030px - so no box on the page is a keyboard
-stop, since a box with nothing to scroll that Tab lands on is a stop with
-nothing to do on it. `overflow-x: auto` stays as the safety net alone, and the
-day a cell does overflow is the day that reading fails and the box wants the
-run-time `tabindex` the saved pages add.
+out of view at any width, because the rows become blocks under 760px and the file
+names break at every width above it - so no box on the page is a keyboard stop,
+since a box with nothing to scroll that Tab lands on is a stop with nothing to do
+on it. `overflow-x: auto` stays as the safety net alone, and the day a cell does
+overflow is the day that reading fails and the box wants the run-time `tabindex`
+the saved pages add.
 
-Where the names break, and how far, is a reading of its own, because the one
-above passes either way. `overflow-wrap: anywhere` is the only value that lowers
-the minimum width a box reports - `break-word` leaves it where it was - so it is
-what holds a 57 character name inside a narrow viewport, and it costs a name
-broken mid-word wherever it applies. It sat in `code.file` unconditionally as
-well as in a media query until 11.27.2026, and the page then broke every name at
-every width: 51 of the 54 at 1280px and 53 of 54 at 761px, with every table
-fitting its box and the page scrolling neither way, which is why nothing read
-it. A range over a name's own text returns one client rect a line, which is the
-only thing on the page that says so, and three readings use it: every name whole
-at 1280px, the bound itself read back - at 1030px a name breaks, at 1031px every
-name is whole and no column is out of view - and the bound shown to be needed
-where it is turned on rather than merely applied there, off a copy of the page
-with `overflow-wrap` put back to `normal`, since a broken name at the bound says
-only that the rule is on and never that it has a reason. That second figure is
-about this list's longest name and the four columns beside it, so a longer name
-added later moves it, and the failure names the width to raise the media query
-to.
+Where the names break, and what holds the column they are in, is a reading of its
+own, because the one above passes either way. `overflow-wrap: anywhere` is the
+only value that lowers the minimum width a box reports - `break-word` leaves it
+where it was - so it is what holds a 57 character name inside a narrow viewport,
+and it costs a name broken mid-word wherever the column is narrower than the name.
+It sat in `code.file` unconditionally with no floor at all until 11.27.2026, and
+the page then broke every name at every width: 51 of the 54 at 1280px and 53 of 54
+at 761px, with every table fitting its box and the page scrolling neither way,
+which is why nothing read it. A range over a name's own text returns one client
+rect a line, which is the only thing on the page that says so.
 
-The break has a cost, and a fourth reading is what bounds it. Letting a name
-break lets the browser crush the column it is in, so a floor under the first
-column is what stops that, and one floor for the whole band is tuned for the
-narrow end of it: at 761px `17ch` is within two characters of the most that
-fits. At the top of the band it gave up 101px of column to recover one pixel of
-overflow in one table of five - 282px at 1031px against 181px at 1030px, with 53
-of the 54 names broken and 11 of them in three pieces - and a 1024px laptop sits
-in the worst of it. A second band from 960px up holds the floor at `42ch` there,
-`42ch` being the widest that still leaves every table inside its box at that
-edge. What is read back is the shape of that band and not its figures, since the
-figures move with the longest name and the longest description: inside the band
-no name is painted on a third line, nothing is held out of view, and the first
-column is no narrower than it is at 1031px with the break off, which is the
-defect stated as a rule. One pixel below the band the base floor is back, which
-is what says the band is a band. The control that shows the break is needed puts
-the floor back to its base value along with `overflow-wrap`, because a wider
-floor is itself a reason for a column to overflow and would answer the control's
-question for it.
+The break was then bounded by a media query, with a floor under the first column
+set in characters, and the two of them put two cliffs in the page. From 12.01.2026
+the break is on at every width and the first column is given a **share** of its
+table, `27%` from 761px up, and there is no bound to read back: the share reaches
+the longest name's own 446px at 1713px, where every name on the page is painted
+whole and the break goes idle on its own. What the readings hold instead is the
+share and what it is paid out of.
 
-The floor pays for that column out of the one beside it, and a fifth reading
-holds that side of the trade. The description column is read the same three ways
-at both band widths - its narrowest width on the page, the most lines any one
-description is painted on, and the fewest words a line any of them averages -
-and each is bounded against the width above the breakpoint rather than against a
-figure of its own, with a tenth of slack. At 960px, the band's narrow edge, the
-narrowest description column is 135px, the longest description runs to 14 lines
-and the worst averages 1.25 words a line, a wash against the 134px, 14 lines and
-1.25 it reads at 1031px; at 1030px it reads 183px, 9 lines and 1.67, a third
-better than the width above it. The slack is what that wash costs, since a plain
-comparison sits on exact equality on two of the three readings and would flake
-on a pixel, and a ratio is read rather than an absolute never one word a line,
-which a single long description would trip at both widths at once and blame the
-band for a wrap it had no part in. With the floor at `50ch` instead of `42ch`
-the reading fails at 960px on the width and the lines at once, 112px and 17
-lines, which is the state it is there to catch.
+27% is the narrowest share that keeps what the floor's upper band was added for,
+which was that no file name is painted on three lines from 960px up. Walked a
+point at a time, the width above which none is reads 1090px at 23%, 1047px at
+24%, 1008px at 25%, 971px at 26%, 938px at 27% and 906px at 28%, so 26% would be
+a regression at 960px to 970px and 27% is the first value that is not. Every
+point above it costs the description column the share exists to stop charging: at
+1031px the column reads 266px at 27% against 259px at 28% and 252px at 29%.
+
+Why a share rather than a floor is the whole of what changed, and it is a reading
+as much as a rule. A floor set in characters holds one value until a media query
+changes it, and at the width it changes the first column jumps and the column
+beside it falls by as much. The page carried two such steps. Stepping every width
+from 761px to 1280px a pixel at a time, the narrowest description column climbed
+from 149px at 761px to 269px at 959px, dropped to 135px at 960px where the second
+floor of `42ch` turned on, climbed to 183px at 1030px, dropped to 134px at 1031px
+where the break turned off and the whole name set the column, then climbed to
+313px at 1280px. The tallest description went from 6 lines to 14 at the first of
+those pixels and from 9 to 14 at the second, and the page grew 4030px taller for
+one pixel of extra width at 960px and 1044px at 1031px. A share has no step in
+it, because the first column grows with the table, and the page as it stands
+drops 0.00% and rises 0.00% at every one of the 520 widths.
+
+What that buys and what it costs is worth stating, because it is not free. The
+description column is wider and shorter at every width from 960px up - 229px and
+8 lines against 135px and 14 at 960px, 263px and 6 against 179px and 9 at 1024px,
+266px and 6 against 134px and 14 at 1031px, 397px and 4 against 313px and 5 at
+1280px - and the page is 3975px shorter at 960px and 2943px shorter at 1031px.
+The 57 character name is painted on two lines at a desktop width rather than
+whole, which is what pays for it: 20 of the 66 names are broken at 1280px where
+none was, and 49 at 1024px where 10 were. From 761px to 959px the trade goes the
+other way, and it is the one place the page is worse than it was: the description
+column is narrower at all 199 of those widths, worst at 782px where it is 135px
+against 162px. What it buys there is names - none on three or more lines from
+938px up where the old page carried them to 959px, and 23 at 761px where 32 were.
+
+So the sweep is a reading of its own, and the one that would have caught both
+cliffs with nobody looking. Every reading here was taken at four named widths
+until 12.01.2026, and a defect between them was invisible - both cliffs were one
+pixel wide. The step is a pixel rather than five, because a cliff that recovers
+before the next sample is exactly what a coarser grid cannot see: a resize and a
+reading cost about 3ms on this page, so the whole file runs in 2.6 to 2.8 seconds
+at a pixel a step against 1.16 at five.
+
+The share itself is read back off every table at every swept width, and it is read
+as a ceiling rather than as a floor: no table may give the first column more than
+its share, at the widest width swept every table gives it exactly that, and no
+name is painted on three or more lines from 938px up - a broken name is the price
+of the break, a name in three pieces is the column having been crushed. At the
+narrow end a table may give the column less than its share, which is the four
+columns beside it asking for room and the share conceding it; at 761px the
+narrowest of the six first columns is 176px against the 189px the share asks for,
+and that is a concession rather than a defect.
+
+The control that shows the break is needed where it is applied leaves the share
+standing, because a share is a width rather than a minimum and so neither creates
+nor hides the overflow the control is looking for: with `overflow-wrap` put back
+to `normal` at 761px a table box holds 270px out of view.
+
+The share pays for that column out of the one beside it, and the last reading
+holds that side of the trade. The description column is read three ways at every
+swept width - its share of its own table, its width against the first column in
+the same table, and the most lines any one description is painted on - and all
+three are bounded against figures of their own. That is what changed here on
+12.01.2026, and the reason is the reading it replaced: that one divided by the
+column one pixel above the old breakpoint, and that width was the bottom of a
+cliff. 1031px and 1032px were the two worst widths in the whole range at 134px, so
+the band being judged was asked to be nine tenths as good as the page's own worst
+reading and cleared it by a pixel - and what passed was "Resize repository
+directory table columns." painted on four lines, three of them holding one word,
+which is the state the reading exists to catch. Both of the old cliff bottoms sat
+at a description share of 0.1495 and 0.360 against the first column. The page as
+it stands reads 0.1861 and 0.690 at its worst, and 14 lines, and walking the share
+up a point at a time the reading first fails at 30% with 0.595. Nothing else on
+the page fails at any share at all - the out-of-view assertion that used to fire
+first holds to 40% and beyond - so this is the only reading guarding the trade,
+and it cannot lose the race to another.
+
+The old reading's other half was that the slack it left was wider than the band
+could be pushed, so it never fired first whatever it was measuring. Re-measured on
+12.01.2026 by putting the old rules and the old reading back on the live page and
+walking the floor up a character at a time, it still passed at `48ch` with 122px
+and 15 lines and first failed at `49ch`, while the out-of-view assertion beside it
+already failed at `43ch` with 8px out of view. The reading that replaced it is the
+only one that fails at any share at all, which is the same test put the other way
+round.
 
 The 168 links the generated rows carry are not read over the network here. The
 raw-file links are what `node ._bookmarklet.js verify --online` checks, for every

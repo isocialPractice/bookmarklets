@@ -47,19 +47,74 @@ var TIGHT = { width: 761, height: 900 };
 var NARROW = { width: 400, height: 900 };
 var WIDTHS = [WIDE, TIGHT, NARROW];
 
-// The widest viewport the file names are still broken at, which is the max-width the break is
-// written under in make-install-page.js. The page is read at this width and at one pixel above it.
-var BREAK_AT = 1030;
+// The share of its table the first column is given from 761px up, the width it is written under in
+// make-install-page.js. It replaced a floor set in characters on 12.01.2026: a floor is one value
+// until a media query changes it, and at the width it changes the first column jumps and the
+// description column beside it falls by as much, which a reader meets as a cliff. A share grows
+// with the table and has no such step in it.
+//
+// 27% is the narrowest share that keeps what the floor's upper band was added for, which was that
+// no name is painted on three lines from 960px up. Walked a point at a time, the width above which
+// none is reads 971px at 26% and 938px at 27%, so 26% would be a regression at 960px to 970px.
+// Every point above 27% costs the description column the share exists to stop charging: at 1031px
+// it reads 266px at 27% against 259px at 28% and 252px at 29%.
+var SHARE = 0.27;
 
-// The narrow edge of the second floor band, the min-width it is written under in
-// make-install-page.js. Below it the first column falls back to the 17ch floor the rest of the
-// break band carries. The page is read at this width and at one pixel below it.
-var BAND_FROM = 960;
+// The width the share reaches the longest file name's own 446px at, where every name on the page is
+// painted whole and the break goes idle with nothing to switch it off. It is a figure about this
+// list's own longest name, so it moves when a longer one is added, and the two readings at it are
+// what name the new figure when it does.
+var WHOLE_AT = 1713;
 
-// How far short of the reading above the breakpoint a reading inside the floor band may fall before
-// it is a finding. A tenth, because the two are a wash at the band's narrow edge and a plain
-// comparison would flake there on a pixel; the test that reads it says what it was measured from.
-var BAND_SLACK = 0.1;
+// The narrowest width at which no file name is painted on three or more lines. A broken name is the
+// price of the break; a name in three pieces is the column having been crushed, which is the state
+// the floor's upper band was added to end and the share keeps ended, from a width below the 960px
+// that band started at.
+var NO_THREE = 938;
+
+// The range the two columns are swept across, and the step. The table is a table from 761px up, so
+// the range starts there: below it the rows are blocks, and a reading taken there is of a different
+// layout rather than of a narrower one. 1280px is the widest viewport the rest of the file reads at.
+//
+// The step is a pixel, because a cliff can be a pixel wide and both of the page's old ones were:
+// the page was worse at 960px than at 959px and worse at 1031px than at 1030px. A 5px step reads
+// both of those, since each was a drop of about 130px that the two widths bracketing it still show,
+// but it cannot see one that recovers before the next sample. Measured on 12.01.2026: a resize and
+// a reading cost about 3ms on this page, so the whole file runs in 2.6 to 2.8 seconds at a pixel a
+// step against 1.16 at five, and a second and a half is not a reason to read 104 of the 520.
+var SWEEP_FROM = 761;
+var SWEEP_TO = 1280;
+var SWEEP_STEP = 1;
+
+// How far the description column may fall, and how far the tallest description may rise, from one
+// swept width to the next. Both read 0.00% on the page as it stands, so the slack is for font
+// rounding alone; the two cliffs it is written against were a 49.8% drop at 960px and a 133.3% rise
+// at the same pixel, measured on 12.01.2026.
+var SWEEP_SLACK = 0.05;
+
+// What the description column keeps at every swept width, which is the half of the share's trade
+// nothing else on the page reads. Three figures because a width on its own does not say whether a
+// description still reads as a sentence: its share of its own table, its width against the first
+// column the share sets, and the most lines any one description is painted on.
+//
+// They are bounded against figures of their own rather than against a reading taken at another
+// width. The reading they replaced divided by the width one pixel above the old breakpoint, and
+// that width was the bottom of a cliff: the band it judged cleared it by a pixel, and what passed
+// was a description painted "Resize / repository / directory table / columns." on four lines. On
+// this page the committed share reads 0.1861, 0.690 and 14 lines, and walking the share up a point
+// at a time the first of the three to fail is the width against the first column: 29% still reads
+// 0.624 and passes, 30% reads 0.595 and fails. Nothing else on the page fails at any share at all:
+// the out-of-view assertion that used to fire first holds to 40% and beyond, because a share is a
+// width and has no minimum to overflow. So this is the only reading guarding the trade, and it
+// cannot lose the race to another.
+//
+// The old reading's other half was that its slack was wider than the band could be pushed. Measured
+// on 12.01.2026 by putting the old rules and the old reading back on the live page and walking the
+// floor up a character at a time, it still passed at 48ch with 122px and 15 lines and first failed
+// at 49ch, while the out-of-view assertion beside it already failed at 43ch with 8px out of view.
+var DESC_SHARE = 0.17;
+var DESC_OF_FIRST = 0.6;
+var DESC_LINES = 15;
 
 // The bookmarklet whose link is clicked, and the element it puts on the page. It is here because it
 // works on any page, says so by adding one element, and takes the same element away when it runs
@@ -196,54 +251,83 @@ function readPage() {
  };
 }
 
-// The two readings the bound is judged on, at whatever width the viewport is set to. One page
+// The two columns the share trades between, read at whatever width the viewport is set to. One page
 // stepped across the widths rather than a context apiece: what is being read is the layout, and the
 // page carries no script to re-run.
+//
+// Every reading is taken per table, because the page carries six of them and a figure taken across
+// all six says nothing about any one: the narrowest description column and the first column it is
+// paid for can sit in different tables, and a share is a ratio within one table or it is not a
+// share. The Site Specific table carries 36 of the 66 rows and the longest file name, so above
+// 900px every worst reading below comes out of it, which is correct for a guard and worth saying
+// because the other five never reach the bound.
 function readFit() {
- var lines = Array.prototype.slice.call(document.querySelectorAll("code.file")).map(function (code) {
+ function linesOf(el) {
   var range = document.createRange();
-  range.selectNodeContents(code);
-  return Array.prototype.slice.call(range.getClientRects())
-   .filter(function (r) { return r.width > 0 && r.height > 0; }).length;
- });
- // The other half of the trade the floor band makes, read off the column the floor takes its
- // width from. A description is read three ways because a column's width on its own says nothing
- // about what a reader meets in it: the lines a description is painted on, and the words it
- // averages a line, are what separate a narrow column from a column reduced to a list of single
- // words. A range over the cell's own contents returns one client rect a line, the way the file
- // names above are counted.
- var said = Array.prototype.slice.call(
-  document.querySelectorAll("td[data-label='What it does']")).map(function (td) {
-   var range = document.createRange();
-   range.selectNodeContents(td);
-   var runs = Array.prototype.slice.call(range.getClientRects()).filter(function (r) {
-    return r.width > 0 && r.height > 0;
-   });
-   var words = (td.textContent || "").trim().split(/\s+/).filter(function (word) {
-    return word.length > 0;
-   }).length;
-   return {
-    width: Math.round(td.getBoundingClientRect().width),
-    lines: runs.length,
-    perLine: runs.length ? words / runs.length : words
-   };
+  range.selectNodeContents(el);
+  return Array.prototype.slice.call(range.getClientRects()).filter(function (r) {
+   return r.width > 0 && r.height > 0;
+  }).length;
+ }
+ // How many lines each file name is painted on. A range over the name's own text returns one client
+ // rect a line, which is the only thing on the page that says whether a name was broken: the cell's
+ // own box is the same height either way, and the text is still all there.
+ var names = Array.prototype.slice.call(document.querySelectorAll("code.file"))
+  .map(function (code) {
+   return { file: (code.textContent || "").trim(), lines: linesOf(code) };
   });
+ // The description column, read three ways in each table beside the first column it trades with.
+ var said = [];
+ var shares = Array.prototype.slice.call(document.querySelectorAll("table")).map(function (table) {
+  var wide = table.getBoundingClientRect().width;
+  var first = Math.max.apply(null, Array.prototype.slice.call(
+   table.querySelectorAll("th[scope='row']")).map(function (th) {
+    return th.getBoundingClientRect().width;
+   }));
+  Array.prototype.slice.call(table.querySelectorAll("td[data-label='What it does']"))
+   .forEach(function (td) {
+    var runs = linesOf(td);
+    var words = (td.textContent || "").trim().split(/\s+/).filter(function (word) {
+     return word.length > 0;
+    }).length;
+    var box = td.getBoundingClientRect().width;
+    said.push({
+     width: Math.round(box),
+     lines: runs,
+     perLine: runs ? words / runs : words,
+     share: wide ? box / wide : 0,
+     ofFirst: first ? box / first : 0
+    });
+   });
+  return {
+   caption: ((table.querySelector("caption") || {}).textContent || "").replace(/\s+/g, " ").trim(),
+   table: Math.round(wide),
+   first: Math.round(first),
+   share: wide ? first / wide : 0
+  };
+ });
+ function least(of) { return said.length ? Math.min.apply(null, said.map(of)) : 0; }
  return {
-  broken: lines.filter(function (n) { return n !== 1; }).length,
-  // A name on three or more lines is the shape the floor at the top of the band was raised for: a
-  // broken name is the price of the break, a name in three pieces is the column having been crushed.
-  three: lines.filter(function (n) { return n > 2; }).length,
-  names: lines.length,
-  // The narrowest first column on the page, which is what a floor sets.
+  broken: names.filter(function (n) { return n.lines !== 1; }).length,
+  // A name on three or more lines is the shape the share was raised for: a broken name is the price
+  // of the break, a name in three pieces is the column having been crushed.
+  three: names.filter(function (n) { return n.lines > 2; }).length,
+  names: names.length,
+  brokenNames: names.filter(function (n) { return n.lines !== 1; }).slice(0, 4),
+  // The narrowest first column on the page, and what each table gives it as a share of itself.
   column: Math.min.apply(null, Array.prototype.slice.call(
    document.querySelectorAll("th[scope='row']"))
    .map(function (th) { return Math.round(th.getBoundingClientRect().width); })),
-  // The description column beside it, the same page read three ways: the narrowest column on the
-  // page, the most lines any one description is painted on, and the fewest words a line any of
-  // them averages.
-  description: Math.min.apply(null, said.map(function (d) { return d.width; })),
-  descriptionLines: Math.max.apply(null, said.map(function (d) { return d.lines; })),
-  descriptionWords: Math.min.apply(null, said.map(function (d) { return d.perLine; })),
+  shares: shares,
+  // The description column: its narrowest width, the most lines any one description is painted on,
+  // the fewest words a line any of them averages, and the two ratios the bound is read on.
+  description: least(function (d) { return d.width; }),
+  descriptionLines: said.length ? Math.max.apply(null, said.map(function (d) {
+   return d.lines;
+  })) : 0,
+  descriptionWords: least(function (d) { return d.perLine; }),
+  descriptionShare: least(function (d) { return d.share; }),
+  descriptionOfFirst: least(function (d) { return d.ofFirst; }),
   descriptions: said.length,
   outOfView: Array.prototype.slice.call(document.querySelectorAll(".rows"))
    .reduce(function (worst, box) { return Math.max(worst, box.scrollWidth - box.clientWidth); }, 0),
@@ -271,29 +355,44 @@ function percentDecode(text) {
 // Tests
 // ----------------------------------------------------------------------------------------------- //
 
-var wide, tight, narrow, noise, clicked, fit, control;
+var wide, tight, narrow, noise, clicked, sweep, fit, control;
 
 test.before(async function () {
  var browser = await playwright.chromium.launch();
  try {
   fit = {};
-  var bound = await browser.newContext({ viewport: { width: BREAK_AT + 1, height: 900 } });
+  sweep = [];
+  var bound = await browser.newContext({ viewport: { width: WHOLE_AT, height: 900 } });
   var at = await bound.newPage();
   await serveRoot(at);
   await at.goto(origin + "/install.html", { waitUntil: "load" });
-  var edges = [BAND_FROM - 1, BAND_FROM, BREAK_AT, BREAK_AT + 1];
+  // The sweep: every SWEEP_STEPth width across the range the table is a table, and the widest of
+  // them whether or not the step lands on it. What is read for is a width that is worse than a
+  // narrower one, and a reading taken at four named widths cannot see one between them - which is
+  // what let both of this page's old cliffs stand, each of them a pixel wide.
+  var steps = [];
+  for (var w = SWEEP_FROM; w <= SWEEP_TO; w += SWEEP_STEP) { steps.push(w); }
+  if (steps[steps.length - 1] !== SWEEP_TO) { steps.push(SWEEP_TO); }
+  for (var s = 0; s < steps.length; s++) {
+   await at.setViewportSize({ width: steps[s], height: 900 });
+   var read = await at.evaluate(readFit);
+   read.width = steps[s];
+   sweep.push(read);
+   fit[steps[s]] = read;
+  }
+  // The two widths either side of the one the longest name goes whole at, which is where the share
+  // stops costing a name anything and the break goes idle on its own.
+  var edges = [WHOLE_AT - 1, WHOLE_AT];
   for (var b = 0; b < edges.length; b++) {
    await at.setViewportSize({ width: edges[b], height: 900 });
    fit[edges[b]] = await at.evaluate(readFit);
   }
-  // The control: the same reading at the bound with the break taken back off. It is taken last,
-  // because it adds a rule to the page every other reading here wants unaltered. The floor goes
-  // back to its base value with it: the wider floor from BAND_FROM up exists only because the break
-  // is on, so a control that left it standing would read the floor's own overflow and report the
-  // break as needed whatever the names did.
-  await at.setViewportSize({ width: BREAK_AT, height: 900 });
-  await at.addStyleTag({ content: "code.file { overflow-wrap: normal !important; }"
-   + " tbody th { min-width: 17ch !important; }" });
+  // The control: the same reading at the narrow end of the range with the break taken back off. It
+  // is taken last, because it adds a rule to the page every other reading here wants unaltered. The
+  // share stands: it is a width rather than a minimum, so it neither creates nor hides the overflow
+  // the control is looking for, and taking it off as well would read a page this one never is.
+  await at.setViewportSize({ width: SWEEP_FROM, height: 900 });
+  await at.addStyleTag({ content: "code.file { overflow-wrap: normal !important; }" });
   control = await at.evaluate(readFit);
   await bound.close();
   for (var i = 0; i < WIDTHS.length; i++) {
@@ -550,171 +649,189 @@ test("no table has anything to scroll, which is why no box on the page is a keyb
    });
  });
 
-// The break, and what it costs where it is not needed. overflow-wrap: anywhere is the one value
-// that lowers the minimum width a box reports, which is what holds a 57 character file name inside
-// a narrow viewport - and it breaks the name mid-word wherever it applies. It sat in code.file
-// unconditionally, as well as in a media query, until 11.27.2026, and the reading below it passed
-// throughout, because nothing counted the lines a name is painted on: 51 of the 54 names were on
-// more than one line at 1280px and 53 of 54 at 761px, with every table fitting its box and the page
-// scrolling neither way.
-test("a file name is painted on one line at a width wide enough to hold it whole", function () {
- var read = wide.nameLines;
- assert.ok(read.length > 40, "at " + WIDE.width + "px only " + read.length + " file names were "
-  + "read, which is too few to be the whole list");
- var broken = read.filter(function (name) { return name.lines !== 1; });
- assert.deepStrictEqual(broken, [], "at " + WIDE.width + "px " + broken.length + " of "
-  + read.length + " file names are painted on more than one line: "
-  + broken.slice(0, 4).map(function (n) { return n.file + " on " + n.lines; }).join(", ")
-  + ". A name is one unbreakable word, so a break here is mid-word, and at this width the column "
-  + "is wide enough for the longest of them whole.");
- // Where the break is on, a name is expected on more than one line; the reading there is only that
- // each is still painted at all.
- [["tight", tight, TIGHT], ["narrow", narrow, NARROW]].forEach(function (trio) {
-  assert.ok(trio[1].nameLines.every(function (name) { return name.lines >= 1; }), "at "
-   + trio[2].width + "px a file name is painted on no line at all");
+// The break, and what it costs. overflow-wrap: anywhere is the one value that lowers the minimum
+// width a box reports, which is what holds a 57 character file name inside a narrow viewport - and
+// it breaks the name mid-word wherever the column is narrower than the name. It is on at every
+// width from 12.01.2026, so there is no bound to read back and nothing to assert one pixel either
+// side of one. What holds the name column open instead is the share, and what the share decides is
+// the width at which a name stops being broken at all: the share reaches the longest name's own
+// 446px at WHOLE_AT, and above that the break is still on with nothing left to do.
+//
+// It sat in code.file unconditionally with no floor at all until 11.27.2026, and the reading below
+// it passed throughout, because nothing counted the lines a name is painted on: 51 of the 54 names
+// were on more than one line at 1280px and 53 of 54 at 761px, with every table fitting its box and
+// the page scrolling neither way. The share is what makes an unconditional break safe - with it the
+// first column at 1280px is 329px and 20 of the 66 names are broken, against 183px at that same
+// width with a name already in three pieces when the break ran with nothing holding it open, and
+// 125px with 55 of them in three pieces at 761px, the narrow end of the same page.
+test("a file name is painted on one line once the column is wide enough to hold it whole",
+ function () {
+  var whole = fit[WHOLE_AT];
+  var under = fit[WHOLE_AT - 1];
+  assert.ok(whole && under, "the two widths either side of " + WHOLE_AT + "px were not read; "
+   + Object.keys(fit).length + " width(s) were, from " + SWEEP_FROM + "px to " + SWEEP_TO + "px");
+  assert.ok(whole.names > 40, "at " + WHOLE_AT + "px only " + whole.names + " file names were "
+   + "read, which is too few to be the whole list");
+  assert.deepStrictEqual(whole.brokenNames, [], "at " + WHOLE_AT + "px " + whole.broken + " of "
+   + whole.names + " file names are painted on more than one line: "
+   + whole.brokenNames.map(function (n) { return n.file + " on " + n.lines; }).join(", ")
+   + ". A name is one unbreakable word, so a break here is mid-word, and at this width the share "
+   + "gives the first column " + whole.column + "px, which is the longest name's own width. Raise "
+   + "WHOLE_AT here to the width the share reaches the new longest name at.");
+  assert.ok(under.broken > 0, "at " + (WHOLE_AT - 1) + "px, one pixel below it, every name is "
+   + "already painted whole, so WHOLE_AT is higher than the width the names start fitting at. "
+   + "Lower it here to the narrowest width at which none of them is broken.");
+  // Below that width a name is expected on more than one line; the reading there is only that each
+  // is still painted at all.
+  [["wide", wide, WIDE], ["tight", tight, TIGHT], ["narrow", narrow, NARROW]].forEach(
+   function (trio) {
+    assert.ok(trio[1].nameLines.every(function (name) { return name.lines >= 1; }), "at "
+     + trio[2].width + "px a file name is painted on no line at all");
+   });
+ });
+
+// The share, read back off every table at every swept width. The first column was floored in
+// characters until 12.01.2026 - 17ch across the break band, with a second band holding it at 42ch
+// from 960px to 1030px - and a floor in characters is a step: at 960px the first column went from
+// 173px to 374px for one pixel of extra viewport, and at 1031px the break turned off and the whole
+// 57 character name set it to 446px. A share is a ceiling rather than a floor, so it is read the
+// other way about: no table may give the first column more than its share, and at the widest width
+// swept every table gives it exactly that. At the narrow end a table may give it less, which is the
+// four columns beside it asking for room and the share conceding it - at 761px the narrowest of the
+// six first columns is 176px against the 189px the share asks for - and that is a concession rather
+// than a defect.
+test("the first column takes the share of its table it is given, and never more", function () {
+ assert.ok(sweep.length > 50, "the sweep read only " + sweep.length + " widths, which is too few "
+  + "to be the range " + SWEEP_FROM + "px to " + SWEEP_TO + "px in steps of " + SWEEP_STEP + "px");
+ sweep.forEach(function (read) {
+  assert.ok(read.shares.length > 1, "at " + read.width + "px only " + read.shares.length
+   + " table(s) were read, so the share below says nothing about the page");
+  read.shares.forEach(function (one) {
+   assert.ok(one.share <= SHARE + 0.005, "at " + read.width + "px the " + one.caption
+    + " table gives its first column " + one.first + "px of " + one.table + "px, a share of "
+    + one.share.toFixed(4) + " against the " + SHARE + " it is written for in "
+    + "make-install-page.js. A column over its share is taking width the description column beside "
+    + "it is paid out of.");
+  });
+  assert.strictEqual(read.outOfView, 0, "at " + read.width + "px a table box holds "
+   + read.outOfView + "px out of view, and nothing on this page is a keyboard stop. The share is a "
+   + "width and not a minimum, so a box with something to scroll is the break having been turned "
+   + "off rather than the share being too wide.");
+  assert.ok(read.sideways <= 1, "at " + read.width + "px the document scrolls " + read.sideways
+   + "px sideways");
+  if (read.width >= NO_THREE) {
+   assert.strictEqual(read.three, 0, "at " + read.width + "px " + read.three + " of " + read.names
+    + " file names are painted on three or more lines, and NO_THREE here says none is from "
+    + NO_THREE + "px up. The column has been crushed rather than merely broken: raise the share "
+    + "in make-install-page.js, or raise NO_THREE to the width this list clears.");
+  }
+ });
+ var widest = sweep[sweep.length - 1];
+ widest.shares.forEach(function (one) {
+  assert.ok(Math.abs(one.share - SHARE) < 0.005, "at " + widest.width + "px the " + one.caption
+   + " table gives its first column a share of " + one.share.toFixed(4) + " rather than the "
+   + SHARE + " it is written for. At this width every column has the room it asks for, so a share "
+   + "short of it means the rule in make-install-page.js is not reaching this table.");
  });
 });
 
-// The width the break is bounded at, read back off the page. It is a figure about this list's own
-// longest name and the four columns beside it, so it moves when a bookmarklet with a longer name is
-// added - and the two readings here are what name the new figure when it does. Below the bound the
-// name breaks and the table fits; one pixel above it the name is whole and the table still fits,
-// which is what says the bound is in the right place rather than merely somewhere.
-test("the break is bounded at the width the names start fitting whole, and not short of it",
- function () {
-  var under = fit[BREAK_AT];
-  var over = fit[BREAK_AT + 1];
-  assert.ok(under && over, "the two widths either side of the bound were not read: "
-   + JSON.stringify(Object.keys(fit)));
-  [[BREAK_AT, under], [BREAK_AT + 1, over]].forEach(function (pair) {
-   assert.strictEqual(pair[1].outOfView, 0, "at " + pair[0] + "px a table box holds "
-    + pair[1].outOfView + "px out of view, and nothing on this page is a keyboard stop");
-   assert.ok(pair[1].sideways <= 1, "at " + pair[0] + "px the document scrolls "
-    + pair[1].sideways + "px sideways");
-  });
-  assert.strictEqual(over.broken, 0, "at " + (BREAK_AT + 1) + "px, one pixel above the bound, "
-   + over.broken + " of " + over.names + " names are still broken. The bound is too low: the "
-   + "break is off here and the column is not yet wide enough for the longest name whole, so raise "
-   + "the max-width in make-install-page.js to the width where it is.");
-  assert.ok(under.broken > 0, "at " + BREAK_AT + "px, one pixel below the bound, every name is "
-   + "painted whole with nothing out of view, so the break is not needed at this width either. The "
-   + "bound is too high: lower the max-width in make-install-page.js to the width where a whole "
-   + "name does push a column out of view.");
- });
-
-// The floor under the first column was one value for the whole break band, and 17ch is within two
-// characters of the most that fits at 761px, the narrow end of it - which is why it read as correct
-// whenever it was checked there alone. At the top of the band it gave up 101px of column to recover
-// one pixel of overflow in one table of five: 282px at 1031px against 181px at 1030px, with 53 of
-// the 54 names broken mid-word and 11 of them in three pieces, beside roughly 340px of empty row,
-// and a 1024px laptop square in the worst of it. A second band from BAND_FROM up holds the floor at
-// 42ch there. What is read back is the shape of that band rather than the pixel counts, because the
-// counts move the moment a longer name or a longer description is added: inside the band the break
-// no longer costs the column any width at all, no name is driven onto a third line, and the wider
-// floor pushes nothing out of view. One pixel below the band the base floor is back, which is what
-// says the band is a band and not a rule that leaked across the whole range.
-test("the first column is held at the top of the break band, and holds nothing out of view",
- function () {
-  var below = fit[BAND_FROM - 1];
-  var band = [[BAND_FROM, fit[BAND_FROM]], [BREAK_AT, fit[BREAK_AT]]];
-  var whole = fit[BREAK_AT + 1];
-  assert.ok(below && whole && band.every(function (pair) { return pair[1]; }),
-   "the widths the band is judged at were not all read: " + JSON.stringify(Object.keys(fit)));
-  band.forEach(function (pair) {
-   assert.strictEqual(pair[1].outOfView, 0, "at " + pair[0] + "px, inside the floor band, a table "
-    + "box holds " + pair[1].outOfView + "px out of view. The floor in the band is wider than this "
-    + "list can carry here: walk it down a character at a time in make-install-page.js until every "
-    + "table fits, and move the band's min-width up if it reaches the base floor first.");
-   assert.ok(pair[1].sideways <= 1, "at " + pair[0] + "px, inside the floor band, the document "
-    + "scrolls " + pair[1].sideways + "px sideways");
-   assert.strictEqual(pair[1].three, 0, "at " + pair[0] + "px, inside the floor band, "
-    + pair[1].three + " of " + pair[1].names + " file names are painted on three or more lines. "
-    + "The column has been crushed rather than merely broken, which is the state the band was "
-    + "added to end: raise the floor in make-install-page.js to the widest that still fits.");
-   assert.ok(pair[1].column >= whole.column, "at " + pair[0] + "px, inside the floor band, the "
-    + "first column is " + pair[1].column + "px, narrower than the " + whole.column + "px it has "
-    + "at " + (BREAK_AT + 1) + "px with the break off. Turning the break on is costing the column "
-    + "width, which is what the band exists to stop: raise the floor in make-install-page.js.");
-  });
-  assert.ok(below.column < fit[BAND_FROM].column, "at " + (BAND_FROM - 1) + "px, one pixel below "
-   + "the band, the first column is " + below.column + "px, which is already the "
-   + fit[BAND_FROM].column + "px it has inside the band. The band's min-width is not holding it "
-   + "in: check the min-width in make-install-page.js against BAND_FROM here.");
- });
-
-// The other half of that trade, which nothing above reads. The floor holds the first column by
-// taking the width from the description column beside it, and no reading above says anything about
-// what is left: they count the names, what goes out of view and the first column's own width, so
-// the descriptions it was paid for could be crushed to a list of single words without any of them
-// changing. What is read here is that column three ways at the two band widths - its narrowest width,
-// the most lines any one description is painted on, and the fewest words a line any of them
-// averages - because a width on its own does not say whether a description still reads as a
-// sentence.
+// What no reading taken at named widths can see. Every reading here was taken at four widths until
+// 12.01.2026, so a defect between them was invisible - and both of the page's cliffs were defects
+// between them, each one pixel wide. Stepping the range instead and comparing each width with the
+// one below it draws the shape: a page that reads better the wider it gets, with no width in it
+// worse than a narrower one. The step is a pixel, so a cliff one pixel wide is read as readily as
+// a wide one - which is what both of this page's old cliffs were.
 //
-// It is bounded against BREAK_AT + 1 rather than against figures of its own, since the question is
-// whether the band is worse for a description than the width it trades against, and both sides of
-// that move the moment a longer description is added. Measured on 11.29.2026: at 960px, the band's
-// narrow edge, the narrowest description column is 135px, the longest description runs to 14 lines,
-// and the worst averages 1.25 words a line - 5 words on 4 lines, one line short of a word a line.
-// At 1031px, the break off and the names whole, that same column reads 134px, 14 lines and 1.25, so
-// the narrow edge is a wash. At 1030px, the top of the band, it reads 183px, 9 lines and 1.67,
-// which is the band at its best and a third better than the width above it.
-//
-// A tenth of slack is what that wash costs: a plain comparison sits on exact equality on two of the
-// three readings at 960px and would flake on a pixel. A tenth stays inside both of the steps worth
-// catching - 1.25 words a line down to one word a line is a fifth, and 14 lines up to 15 is a
-// fourteenth - and a ratio is read rather than an absolute never one word a line, which a single
-// long description would trip at both widths at once, blaming the band for a wrap it had no part
-// in. Run against this page with the band's floor at 50ch instead of 42ch it fails at 960px on the
-// width and the lines at once, 112px and 17 lines. It is not the only reading that fails there -
-// the out-of-view assertion above fails at the same floor with 70px out of view, measured on
-// 11.29.2026 - so that floor does not show this reading firing first, and what bound makes it fire
-// first is the open question TODO.md carries.
-test("the description column is no worse inside the floor band than above the breakpoint",
- function () {
-  var whole = fit[BREAK_AT + 1];
-  var band = [[BAND_FROM, fit[BAND_FROM]], [BREAK_AT, fit[BREAK_AT]]];
-  assert.ok(whole && band.every(function (pair) { return pair[1]; }),
-   "the widths the description column is judged at were not all read: "
-   + JSON.stringify(Object.keys(fit)));
-  assert.ok(whole.descriptions > 0, "no cell on the page carries a data-label of 'What it does', "
-   + "so every reading below says nothing at all. The generator writes that label in "
-   + "make-install-page.js, and readPage above reads each row's description through it.");
-  band.forEach(function (pair) {
-   var read = pair[1];
-   assert.ok(read.description >= whole.description * (1 - BAND_SLACK), "at " + pair[0] + "px, "
-    + "inside the floor band, the narrowest description column is " + read.description
-    + "px against the " + whole.description + "px it has at " + (BREAK_AT + 1) + "px with the "
-    + "break off. The floor is taking more from the description column than the band buys the "
-    + "first one: lower the floor in make-install-page.js, or move the band's min-width up so "
-    + "this width sits outside it.");
-   assert.ok(read.descriptionLines <= whole.descriptionLines * (1 + BAND_SLACK), "at " + pair[0]
-    + "px, inside the floor band, a description is painted on " + read.descriptionLines
-    + " lines against the " + whole.descriptionLines + " the longest one takes at "
-    + (BREAK_AT + 1) + "px with the break off. The band is stacking descriptions higher than the "
-    + "width it trades against: lower the floor in make-install-page.js.");
-   assert.ok(read.descriptionWords >= whole.descriptionWords * (1 - BAND_SLACK), "at " + pair[0]
-    + "px, inside the floor band, a description averages " + read.descriptionWords.toFixed(2)
-    + " words a line against the " + whole.descriptionWords.toFixed(2) + " the worst of them "
-    + "averages at " + (BREAK_AT + 1) + "px with the break off. The column is being read as a "
-    + "list of single words rather than as a sentence: lower the floor in make-install-page.js.");
-  });
- });
+// The shape it is written against is a sawtooth. Read off the page as it stood on 11.29.2026 one
+// pixel at a time, the narrowest description column climbed from 149px at 761px to 269px at 959px,
+// dropped to 135px at 960px, climbed to 183px at 1030px, dropped to 134px at 1031px, then climbed
+// to 313px at 1280px - so widening the window made the page worse at exactly two pixels in the
+// range, by 49.8% and 26.8%, while the tallest description rose by 133.3% and 55.6% at those same
+// two. The page as it stands drops 0.00% and rises 0.00% at every step of the sweep.
+test("no width is worse than a narrower one, across the range the table is a table", function () {
+ assert.ok(sweep.length > 50, "the sweep read only " + sweep.length + " widths");
+ for (var i = 1; i < sweep.length; i++) {
+  var under = sweep[i - 1];
+  var over = sweep[i];
+  assert.ok(over.description >= under.description * (1 - SWEEP_SLACK), "the narrowest description "
+   + "column falls from " + under.description + "px at " + under.width + "px to " + over.description
+   + "px at " + over.width + "px, a drop of "
+   + (((under.description - over.description) / under.description) * 100).toFixed(1) + "%. "
+   + "Widening the window should not make the page worse: something between those two widths is a "
+   + "step - a media query that changes a column's width, or a break that turns off - and the "
+   + "column beside it pays for it.");
+  assert.ok(over.descriptionLines <= under.descriptionLines * (1 + SWEEP_SLACK), "the tallest "
+   + "description rises from " + under.descriptionLines + " lines at " + under.width + "px to "
+   + over.descriptionLines + " at " + over.width + "px, a rise of "
+   + (((over.descriptionLines - under.descriptionLines) / under.descriptionLines) * 100).toFixed(1)
+   + "%. A description painted on more lines at a wider viewport is the first column having taken "
+   + "the width at that step.");
+ }
+});
 
-// What says the bound is not set too high, which the reading above cannot. That one counts broken
-// names at the bound, and a name there is broken because the rule is on: the count is satisfied by
-// the break having an effect, never by its having a reason. Run against this page with the bound
-// moved to 1280px it passes unchanged - 51 of the 54 names broken at 1280px, 0 at 1281px, every
-// table in view at both - and that is the state the page was actually in until 11.27.2026. So the
-// break is needed at a width only if taking it off at that width pushes a column out of view, and
-// that is read directly here, off a copy of the page with overflow-wrap put back to normal.
-test("the break is needed at the width it is turned on at, and not only applied there", function () {
- assert.ok(control, "the control reading at " + BREAK_AT + "px was not taken");
+// The other half of the trade, which nothing above reads. The share holds the first column by
+// taking the width from the description column beside it, and the readings above say nothing about
+// what is left: they count the names, what goes out of view and the first column's own share, so
+// the descriptions it is paid out of could be crushed to a list of single words without any of them
+// changing. What is read here is that column three ways at every swept width - its share of its own
+// table, its width against the first column in the same table, and the most lines any one
+// description is painted on.
+//
+// It is bounded against figures of its own, and that is what changed here on 12.01.2026. The
+// reading it replaced divided by the column one pixel above the old breakpoint, and that width was
+// the bottom of a cliff: stepping the range, 1031px and 1032px were the two worst widths in it at
+// 134px, and the band the reading judged cleared nine tenths of that by a pixel. So what passed was
+// "Resize repository directory table columns." painted on four lines, three of them holding one
+// word, which is the state this reading exists to catch. Both of the old page's cliff bottoms sat
+// at a description share of 0.1495 and 0.360 against the first column; the page as it stands reads
+// 0.1861 and 0.690 at its worst, and 14 lines.
+//
+// A comparison width is still printed in every message, because the comparison is worth having -
+// but it is the widest width swept rather than the width one pixel above the old breakpoint, which
+// is no longer a landmark on this page: the break is on at every width, so 1031px is an ordinary
+// width in the middle of the range and naming it would tell a reader nothing. What changed either
+// way is that the printed figure is not what the assertions divide by.
+test("the description column keeps its share of the table at every width", function () {
+ assert.ok(sweep.length > 50, "the sweep read only " + sweep.length + " widths");
+ var widest = sweep[sweep.length - 1];
+ assert.ok(widest.descriptions > 0, "no cell on the page carries a data-label of 'What it does', "
+  + "so every reading below says nothing at all. The generator writes that label in "
+  + "make-install-page.js, and readFit above reads each row's description through it.");
+ var against = " At " + widest.width + "px, the widest width swept, the same three readings are "
+  + widest.descriptionShare.toFixed(4) + ", " + widest.descriptionOfFirst.toFixed(3) + " and "
+  + widest.descriptionLines + " lines.";
+ sweep.forEach(function (read) {
+  assert.ok(read.descriptionShare >= DESC_SHARE, "at " + read.width + "px the narrowest "
+   + "description column is " + read.description + "px, a share of "
+   + read.descriptionShare.toFixed(4) + " of its own table, under the " + DESC_SHARE + " this page "
+   + "holds. The share in make-install-page.js is taking more from the description column than it "
+   + "buys the first one: lower it." + against);
+  assert.ok(read.descriptionOfFirst >= DESC_OF_FIRST, "at " + read.width + "px the narrowest "
+   + "description column is " + read.descriptionOfFirst.toFixed(3) + " of the first column in the "
+   + "same table, under the " + DESC_OF_FIRST + " this page holds. The two columns carry the same "
+   + "kind of text and the first one is a file name: lower the share in make-install-page.js."
+   + against);
+  assert.ok(read.descriptionLines <= DESC_LINES, "at " + read.width + "px a description is painted "
+   + "on " + read.descriptionLines + " lines, over the " + DESC_LINES + " this page holds. A "
+   + "description stacked that high is read as a list of single words rather than as a sentence - "
+   + "the worst of them averages " + read.descriptionWords.toFixed(2) + " words a line here - so "
+   + "lower the share in make-install-page.js." + against);
+ });
+});
+
+// What says the break is needed where it is applied, which nothing above can. The readings above
+// count broken names and the column's share, and a name is broken because the rule is on: the count
+// is satisfied by the break having an effect, never by its having a reason. So the reason is read
+// directly, off a copy of the page at the narrow end of the range with overflow-wrap put back to
+// normal. The share is left standing, because it is a width rather than a minimum and so neither
+// creates nor hides the overflow being looked for.
+test("the break is needed where it is applied, and not only applied there", function () {
+ assert.ok(control, "the control reading at " + SWEEP_FROM + "px was not taken");
  assert.ok(control.outOfView > 0 || control.sideways > 1,
-  "at " + BREAK_AT + "px with overflow-wrap put back to normal, every table still fits its box and "
-  + "the page scrolls " + control.sideways + "px sideways, so nothing at this width needs the break "
-  + "at all. The bound is too high: lower the max-width in make-install-page.js to the widest width "
-  + "where a whole name does push a column out of view.");
+  "at " + SWEEP_FROM + "px with overflow-wrap put back to normal, every table still fits its box "
+  + "and the page scrolls " + control.sideways + "px sideways, so nothing at this width needs the "
+  + "break at all. Either the longest file name now fits the first column's share whole here, in "
+  + "which case the break can go, or this reading is being taken at the wrong width.");
 });
 
 // The two grey statuses mean opposite things - deprecated is withdrawn and not offered to install,
