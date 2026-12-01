@@ -466,6 +466,26 @@
   ]
  },
 
+ "media_Video_GrabFrame": {
+  "url": "fixture:footage.html",
+  "scheduled": true,
+  "requires": ["video#reel", "#play"],
+  "steps": [
+   { "click": "#play" },
+   { "wait": "#playing[data-state='playing']" },
+   { "wait": 500 },
+   { "click": "#play" },
+   { "wait": "#playing[data-state='paused']" },
+   { "run": true },
+   { "expect": { "download": "test-pattern-reel-", "png": "320x180" } },
+   { "wait": "#note--__-unlikely_-_name-__--VideoGrabFrame[data-result='saved']" },
+   { "expect": { "selector": "#note--__-unlikely_-_name-__--VideoGrabFrame", "text": "320 × 180, the frame at " } },
+   { "run": true },
+   { "wait": "#note--__-unlikely_-_name-__--VideoGrabFrame[data-result='saved']" },
+   { "expect": { "selector": "#note--__-unlikely_-_name-__--VideoGrabFrame", "count": 1 } }
+  ]
+ },
+
  "siteSpecific_Amazon_HideVideoPauseIcon": {
   "url": "https://www.amazon.com/dp/B09B8V1LZ3",
   "drive": "everyday",

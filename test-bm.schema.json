@@ -316,7 +316,7 @@
   },
   "expect": {
    "type": "object",
-   "description": "What should be true. A selector that is visible or hidden, paints its text clear of its neighbours, matches a count, matches as many elements as another selector, or holds some text; or a clipboard value; or where the page is; or where a new tab went; or how many requests the bookmarklet sent to a host; or what the bookmarklet stored; or, in an everyday entry, a check the everyday driver holds.",
+   "description": "What should be true. A selector that is visible or hidden, paints its text clear of its neighbours, matches a count, matches as many elements as another selector, or holds some text; or a clipboard value; or where the page is; or where a new tab went; or a file the page saved; or how many requests the bookmarklet sent to a host; or what the bookmarklet stored; or, in an everyday entry, a check the everyday driver holds.",
    "additionalProperties": false,
    "properties": {
     "selector": { "type": "string", "minLength": 1, "description": "The elements to look at." },
@@ -352,6 +352,8 @@
     "check": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "In an everyday entry, the name of a check the everyday driver holds, for what no selector can say, such as a distance read within a tolerance. Takes no selector.", "examples": ["maps-distance"] },
     "location": { "type": "string", "description": "Text the page's address holds somewhere in it, for a bookmarklet that navigates. Chromium keeps a text fragment directive out of the address, so a bookmarklet that writes one is read off the page it moved instead." },
     "popup": { "type": "string", "minLength": 1, "description": "Text the address of a new tab the bookmarklet opened holds somewhere in it, for a bookmarklet that opens a link in a new tab. Waits for the tab, up to the entry's timeout or ten seconds." },
+    "download": { "type": "string", "minLength": 1, "description": "Text the name of a file the page saved holds somewhere in it, for a bookmarklet that saves a file. Waits for the download, up to the entry's timeout or ten seconds, and fails on a file that holds nothing. Takes no selector.", "examples": [".png"] },
+    "png": { "type": "string", "pattern": "^[1-9][0-9]*x[1-9][0-9]*$", "description": "With download, the width and height the saved file's PNG header gives. A file that is not a PNG fails.", "examples": ["320x180"] },
     "requests": { "type": "string", "pattern": "^(\\*\\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:\\d+)?$", "description": "A host, counted against how many requests the bookmarklet made to it since the last expect that counted the same host, or since the page opened. Takes count for an exact number or atMost for a bound, and no selector. It is what says a directory change costs one request rather than seven, which is a thing no selector on the page can show. A host answered by the entry is counted the same way a host answered by the network is.", "examples": ["api.example.com"] },
     "atMost": { "type": "number", "description": "A bound on a count of requests rather than an exact number, for a span a site's own re-render can legitimately add one to." }
    },
@@ -359,6 +361,7 @@
     { "required": ["clipboard"] },
     { "required": ["location"] },
     { "required": ["popup"] },
+    { "required": ["download"] },
     { "required": ["requests", "count"] },
     { "required": ["requests", "atMost"] },
     { "required": ["selector", "visible"] },

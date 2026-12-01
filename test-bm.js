@@ -117,6 +117,12 @@
 // { "startsWith": "<text>", "singleLine": true, "nonEmpty": true } } its shape, for a value no entry
 // could write down in full. Neither form says what the clipboard held.
 //
+// expect { "download": "<text>", "png": "320x180" } waits, up to the entry's timeout or ten seconds, for
+// a file the page saves whose name holds the text, and fails on one that holds nothing; with png,
+// the file is a PNG whose header gives that width and height. A failure counts the files saved
+// under other names and never says what they were, and a signed-in page's file names are not
+// written down.
+//
 // --browser firefox runs the same checks in Firefox, the second most likely place a reader pastes a
 // bookmarklet, and bookmarklets are handled differently there. Chromium stays the default, and the
 // only engine --scheduled uses unless an entry asks for more with "browsers": ["chromium", "firefox"].
@@ -338,7 +344,8 @@ var stepActions = ["run", "bookmarklet", "click", "hover", "fill", "press", "sel
 var viewportLimits = { least: 100, most: 4000 };
 var stepExtras = ["value", "text", "selector", "as", "button", "withText", "at", "via"];
 var expectKeys = ["selector", "visible", "hidden", "clear", "count", "matches", "text", "clipboard",
- "location", "popup", "requests", "atMost", "storage", "newKeys", "valueIncludes", "remove", "check"];
+ "location", "popup", "download", "png", "requests", "atMost", "storage", "newKeys", "valueIncludes", "remove",
+ "check"];
 var answerKeys = ["host", "status", "contentType", "body", "pass"];
 // What a click or a hover may say about where it lands, and the mouse buttons a click may press. An
 // offset further than this from an element's centre is a typing slip rather than a point on a page.
@@ -389,6 +396,7 @@ var everydayRefusedExpects = {
  clear: "it reads geometry in the harness's own browser",
  location: "a page's address could carry what the account holds",
  popup: "a new tab's address could carry what the account holds",
+ download: "a file the page saves could hold what the account holds",
  requests: "the everyday browser does not watch the requests a bookmarklet sends"
 };
 // A check the driver holds is named the way a site is, so the name carries nothing else.
@@ -1178,10 +1186,11 @@ function validateStep(step, where, problems) {
    if (expectKeys.indexOf(k) < 0) { problems.push(where + ": expect has no " + k); }
   });
   var valueOnly = want.clipboard !== undefined || want.location !== undefined || want.popup !== undefined
-   || want.requests !== undefined || want.storage !== undefined || want.check !== undefined;
+   || want.download !== undefined || want.requests !== undefined || want.storage !== undefined
+   || want.check !== undefined;
   if (!valueOnly && typeof want.selector != "string") {
-   problems.push(where + ": expect takes a selector, a clipboard value, a location, a popup, a count of requests,"
-    + " storage, or a check");
+   problems.push(where + ": expect takes a selector, a clipboard value, a location, a popup, a download, a count"
+    + " of requests, storage, or a check");
   }
   if (want.clipboard !== undefined) { validateClipboard(want.clipboard, where, problems); }
   if (want.storage !== undefined) {
@@ -1227,6 +1236,18 @@ function validateStep(step, where, problems) {
   if (want.location !== undefined && typeof want.location != "string") { problems.push(where + ": location takes a string"); }
   if (want.popup !== undefined && (typeof want.popup != "string" || !want.popup.length)) {
    problems.push(where + ": popup takes the text the new tab's address holds");
+  }
+  if (want.download !== undefined) {
+   if (typeof want.download != "string" || !want.download.length) {
+    problems.push(where + ": download takes the text the saved file's name holds");
+   }
+   if (want.selector !== undefined) { problems.push(where + ": download reads a file the page saved, and takes no selector"); }
+  }
+  if (want.png !== undefined) {
+   if (typeof want.png != "string" || !/^[1-9]\d*x[1-9]\d*$/.test(want.png)) {
+    problems.push(where + ": png takes the image's size, as 320x180");
+   }
+   if (want.download === undefined) { problems.push(where + ": png is the size of a saved image, and goes with download"); }
   }
   if (!valueOnly && want.visible === undefined && want.hidden === undefined && want.clear === undefined
    && want.count === undefined && want.matches === undefined && want.text === undefined) {
@@ -2480,6 +2501,33 @@ function attachListeners(page, result, ctx) {
   result.popups.push({ url: ctx.private ? null : scrubbed(ctx, popup.url()) });
   popup.close().catch(function () { });
  });
+
+ // A file the page saves is kept in memory for an expect on it, and its name is written down only
+ // off a signed-in page. Playwright holds the file until the context closes; what is read here is
+ // its bytes, for its size and, for a PNG, the width and height its header gives.
+ page.on("download", function (download) {
+  var named = String(download.suggestedFilename() || "");
+  var noted = { name: ctx.private ? null : scrubbed(ctx, named), bytes: null };
+  var held = { name: named, bytes: null, done: null };
+  result.downloads.push(noted);
+  held.done = download.path().then(function (file) {
+   held.bytes = file ? fs.readFileSync(file) : null;
+   noted.bytes = held.bytes ? held.bytes.length : null;
+  }).catch(function () { held.bytes = null; });
+  ctx.downloads.push(held);
+ });
+}
+
+// The width and height a PNG's header gives, or null for a file that is not a PNG: the eight bytes
+// every PNG opens with, then the IHDR chunk that holds its size.
+function pngSize(bytes) {
+ var signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+ if (!bytes || bytes.length < 24) { return null; }
+ for (var i = 0; i < signature.length; i++) {
+  if (bytes[i] !== signature[i]) { return null; }
+ }
+ if (bytes.toString("latin1", 12, 16) !== "IHDR") { return null; }
+ return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
 }
 
 // The after shot a run of the bookmarklet has asked for, taken at the next moment that ends its
@@ -2929,6 +2977,32 @@ async function doExpect(page, ctx, want, where) {
   }
   return;
  }
+ // A file the page saved, waited for the way a new tab is: its name, that it holds something, and
+ // for a PNG its size. A failure says how many files were saved under other names, never what.
+ if (want.download !== undefined) {
+  var savedAs = function (d) { return d.name.indexOf(String(want.download)) >= 0; };
+  var by = Date.now() + Math.min(ctx.timeout, requiresTimeout);
+  while (!ctx.downloads.some(savedAs) && Date.now() < by) { await page.waitForTimeout(100); }
+  var saved = ctx.downloads.filter(savedAs)[0];
+  var asked = ctx.private ? withheldText : JSON.stringify(cut(want.download));
+  if (!saved) {
+   throw failure(where + ": no download saved a file whose name holds " + asked
+    + (ctx.downloads.length ? " (" + ctx.downloads.length + " saved under other names)" : ""));
+  }
+  await saved.done;
+  if (!saved.bytes || !saved.bytes.length) {
+   throw failure(where + ": the download whose name holds " + asked + " saved nothing");
+  }
+  if (want.png !== undefined) {
+   var size = pngSize(saved.bytes);
+   if (!size) { throw failure(where + ": the download whose name holds " + asked + " is not a PNG"); }
+   if (size.width + "x" + size.height !== want.png) {
+    throw failure(where + ": the download whose name holds " + asked + " is a " + size.width + "x"
+     + size.height + " PNG, not " + want.png);
+   }
+  }
+  return;
+ }
  if (want.location !== undefined) {
   var at = page.url();
   if (at.indexOf(String(want.location)) < 0) {
@@ -3292,6 +3366,7 @@ async function runOne(browser, name, entry, session, options, engine, signedInRu
   notes: [],
   dialogs: [],
   popups: [],
+  downloads: [],
   console: [],
   errors: []
  };
@@ -3410,6 +3485,7 @@ async function runOne(browser, name, entry, session, options, engine, signedInRu
   ran: false,
   runs: 0,
   popupUrls: [],
+  downloads: [],
   network: (entry && entry.network) || [],
   offHosts: [],
   requestCounts: {},

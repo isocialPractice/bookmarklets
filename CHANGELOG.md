@@ -113,6 +113,16 @@ this file.
   the page. Its scheduled entry on `footage.html` reads 10 fps from the footage, steps back past
   the first frame and finds it held at 0.000, steps forward to 0.300 and frame 3, steps back by
   the button, and finds a key in the text field and a key after the second run moving nothing.
+- `media_Video_GrabFrame.js`: the frame the largest video in view is showing, saved as a PNG at
+  the video's own size and named for its title and the frame's time, by a download link on a blob
+  address it makes and takes back once the click is done. A video from another site that does
+  not let a page read its pictures taints the copy, and the browser's refusal becomes a plain
+  note with nothing saved; a frame that comes out all black, as a video protected against copying
+  draws, is not saved either. A second run saves another frame and replaces the note. Its
+  scheduled entry on `footage.html` reads the saved file as a 320x180 PNG. The second host the
+  tainted case needs is not one the harness serves, so that case is checked by reading, and was
+  seen once in a scratch run serving the footage from a second origin: tainted and nothing saved
+  without CORS, saved with it.
 
 ### Changed
 
@@ -131,6 +141,13 @@ this file.
   footage from a bookmarklet and reads where it landed, which fails without the change.
 - `footage.html` keeps the furthest point its player has been as `data-furthest` on `#time`, so a
   loop that went back at its end can be told from one that played on.
+- `test-bm.js` reads a file the page saves: `expect { "download": "<text>" }` waits for a download
+  whose name holds the text, up to the entry's timeout or ten seconds, and fails on one that holds
+  nothing, and `"png": "320x180"` with it reads the size the file's PNG header gives. A failure
+  counts files saved under other names without naming them, a signed-in page's file names are not
+  written down, and an everyday entry takes none. `report.json` lists each download's name and
+  size. `test/harness.test.js` saves a four by two PNG from a bookmarklet and reads it right, at
+  the wrong size and under the wrong name, and `png` without `download` is a configuration error.
 
 ## [11.29.2026]
 

@@ -322,6 +322,56 @@ test("a fixture video answers byte ranges, so a bookmarklet can seek it", functi
  }
 });
 
+// A bookmarklet that saves a file is judged on the file, which nothing on the page can show. The one
+// here draws a canvas four pixels by two and saves it the way a frame grabber does, by a download
+// link on a blob address. Its entry is right about the file, then wrong about its size, then wrong
+// about its name, and a png with no download to read is a configuration error before any browser.
+test("a download is read by its name and, for a PNG, by the size its header gives", function () {
+ var js = fs.mkdtempSync(path.join(os.tmpdir(), "test-bm-download-"));
+ fs.writeFileSync(path.join(js, "fixture_Download_SavesAPng.js"), [
+  "javascript:(function() {",
+  " /* draws a canvas four pixels by two and saves it as a PNG */",
+  " var canvasFixtureDownloadSavesAPng = document.createElement(\"canvas\");",
+  " canvasFixtureDownloadSavesAPng.width = 4;",
+  " canvasFixtureDownloadSavesAPng.height = 2;",
+  " canvasFixtureDownloadSavesAPng.toBlob(function(blob) {",
+  "  var link = document.createElement(\"a\");",
+  "  link.href = URL.createObjectURL(blob);",
+  "  link.download = \"dots-four-by-two.png\";",
+  "  document.body.appendChild(link);",
+  "  link.click();",
+  "  link.remove();",
+  " }, \"image/png\");",
+  "})();"
+ ].join("\n"));
+ var configFor = function (want) {
+  var file = path.join(js, "test-bm.json");
+  fs.writeFileSync(file, JSON.stringify({ fixture_Download_SavesAPng: {
+   url: "fixture:article.html", steps: [{ run: true }, { expect: want }]
+  } }));
+  return { TEST_BM_JS_DIR: js, TEST_BM_CONFIG: file };
+ };
+ try {
+  var right = runHarness(["fixture_Download_SavesAPng"], configFor({ download: "four-by-two", png: "4x2" }));
+  assert.strictEqual(right.status, 0, right.out + right.err);
+  assert.match(right.out, /fixture_Download_SavesAPng\s+pass/);
+
+  var size = runHarness(["fixture_Download_SavesAPng"], configFor({ download: "four-by-two", png: "4x4" }));
+  assert.strictEqual(size.status, 1, size.out + size.err);
+  assert.match(size.out, /the download whose name holds "four-by-two" is a 4x2 PNG, not 4x4/);
+
+  var name = runHarness(["fixture_Download_SavesAPng"], configFor({ download: "elsewhere" }));
+  assert.strictEqual(name.status, 1, name.out + name.err);
+  assert.match(name.out, /no download saved a file whose name holds "elsewhere" \(1 saved under other names\)/);
+
+  var alone = runHarness(["--list"], configFor({ selector: "body", count: 1, png: "4x2" }));
+  assert.strictEqual(alone.status, 2, "a configuration error exits 2");
+  assert.match(alone.err, /png is the size of a saved image, and goes with download/);
+ } finally {
+  removeDir(js);
+ }
+});
+
 // ----------------------------------------------------------------------------------------------- //
 // Signed-in sites
 // ----------------------------------------------------------------------------------------------- //

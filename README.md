@@ -83,6 +83,7 @@
   - [Image - Image Gallery](#image---image-gallery) - ready to use
   - [Video - Force Picture In Picture](#video---force-picture-in-picture) - ready to use
   - [Video - Frame Step](#video---frame-step) - ready to use
+  - [Video - Grab Frame](#video---grab-frame) - ready to use
   - [Video - Loop Section](#video---loop-section) - ready to use
   - [Video - Playback Speed](#video---playback-speed) - ready to use
 </details>
@@ -1317,6 +1318,22 @@ Copy/paste: open [media_Video_FrameStep.js](https://raw.githubusercontent.com/is
 <!-- PASTE VIDEO HERE -->
 
 Gist page for [media_Video_FrameStep.js](https://gist.github.com/jhauga/7e0dd4cbc6633782f3f85a2354f54c58)
+
+</dd></dl></dd></dl>
+
+Video - Grab Frame:
+----
+<dl><dd><dl><dd>
+
+Save the frame a video is showing as a PNG at the video's own size, named for its title and the time. A video from another site that does not let a page read its pictures is said plainly to be out of reach, and a frame that comes out all black is not saved <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [media_Video_GrabFrame.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Video_GrabFrame.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [media_Video_GrabFrame.js](https://gist.github.com/jhauga/1f52bfc69e1679acf998392d114e5625)
 
 </dd></dl></dd></dl>
 

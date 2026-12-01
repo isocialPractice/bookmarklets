@@ -199,7 +199,7 @@ written into it, so a quiet run of one bookmarklet leaves none.
 
 | File | Written by | Holds |
 | --- | --- | --- |
-| `report.json` | `--all` and `--scheduled` | The mode, the engine asked for and the engines used, the start and finish times, the counts, and every result: name, engine, verdict, reason, page, time, notes, dialogs, popups, console messages and errors. |
+| `report.json` | `--all` and `--scheduled` | The mode, the engine asked for and the engines used, the start and finish times, the counts, and every result: name, engine, verdict, reason, page, time, notes, dialogs, popups, downloads (name and size), console messages and errors. |
 | `summary.txt` | `--all` and `--scheduled` | One line per result, then the tally, such as `test-bm: 12 run, 10 passed, 1 failed, 1 skipped`. A run that met a deprecated or a by-hand entry adds both counts, as `, 1 deprecated, 1 by hand`. |
 | `failure.md` | any run where something failed, a run of one included | One section per failing bookmarklet, holding what is needed to act on it without running anything again. |
 | `capture/<name>/` | `--capture`, `"capture": true`, and any failure | The screenshots and the video. A failure keeps `failure.png`, the page as it stood when it failed, whether or not the entry was captured. |
@@ -436,6 +436,8 @@ beside it at 1024. Width and height are whole pixels from 100 to 4000.
 | `check` | A check the everyday driver holds, by name, for what no selector can say, such as a distance read within a tolerance. Only in an everyday entry. | `{ "check": "map-distance" }` |
 | `location` | The page's address holds that text, for a bookmarklet that navigates. | `{ "location": "#section-2" }` |
 | `popup` | The address of a new tab the bookmarklet opened holds that text. | `{ "popup": "example.org" }` |
+| `download` | A file the page saved has a name holding that text, and holds something. Waits up to the entry's timeout or ten seconds. A failure counts files saved under other names and never names them. | `{ "download": ".png" }` |
+| `download` + `png` | The same file, a PNG whose header gives that width and height. | `{ "download": "frame", "png": "320x180" }` |
 | `requests` + `count` | The bookmarklet sent exactly that many requests to the host since the last expect that counted it, or since the page opened. | `{ "requests": "api.example.com", "count": 1 }` |
 | `requests` + `atMost` | The same count, bounded rather than fixed, for a span a site's own re-render can add one to. | `{ "requests": "api.example.com", "atMost": 2 }` |
 
@@ -705,8 +707,8 @@ its sign-in from the launcher:
   `Escape`, the arrows, `Home`, `End`, `PageUp`, `PageDown`, `Backspace` and
   `Delete`.
 - It has no `select`, `answer`, `detach`, `attach` or `viewport` step, and no
-  `clear`, `location`, `popup` or `requests` expectation. Each of those needs
-  the harness's own browser.
+  `clear`, `location`, `popup`, `download` or `requests` expectation. Each of
+  those needs the harness's own browser.
 - `signedIn` is a selector only the signed-in page has, which the driver looks
   for first. A page without it is a skip reading `sign-in wall`, since nothing
   here signs in.
