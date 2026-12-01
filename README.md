@@ -79,6 +79,7 @@
   - [URI - Anchor Higlighted Text](#uri---anchor-higlighted-text) - ready to use
 - [Media Bookmarklets](#media-bookmarklets)
   - [Audio - Simple Profanity Filter](#audio---simple-profanity-filter) - ready to use
+  - [Image - Copy Image List](#image---copy-image-list) - ready to use
   - [Image - Image Gallery](#image---image-gallery) - ready to use
 </details>
 
@@ -1246,6 +1247,24 @@ The built-in list is near the top of the file, one word to a line: to take a wor
 Gist page for [media_Audio_SimpleProfanityFilter.js](https://gist.github.com/jhauga/d77aa0f5995d78f785f324c98847291f)
 
 The approach, muting while the captions show a filtered word, follows the [Advanced Profanity Filter](https://github.com/FrostCo/AdvancedProfanityFilter) browser extension. No code is taken from it.
+
+</dd></dl></dd></dl>
+
+Image - Copy Image List:
+----
+<dl><dd><dl><dd>
+
+Copy the address of every image on the page, one to a line, as a plain list for a download tool or as Markdown images with their alt text. CSS backgrounds and the largest size a srcset offers are included <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [media_Image_CopyImageList.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Image_CopyImageList.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+It asks which of the two to copy each time. To skip the question, set `formatImageCopyImageList` at the top of the file to `"list"` or `"markdown"`.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [media_Image_CopyImageList.js](https://gist.github.com/jhauga/dc144a70018577ec7f39091a24f9b679)
 
 </dd></dl></dd></dl>
 

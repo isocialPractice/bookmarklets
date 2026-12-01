@@ -62,6 +62,14 @@ this file.
   loaded, and two SVGs written into the page. The gallery's scheduled entry reads six tiles, the
   640-wide candidate and the 2x source and not the smaller ones, every natural size, the alt text,
   a link that sends no referrer, and the grid gone on a second run and on Escape.
+- `media_Image_CopyImageList.js`: the address of every image on the page, once each and one to a
+  line, copied as a plain list for a download tool or as Markdown images with their alt text. It
+  finds what the image gallery finds and leaves out inline images, which have no address, saying
+  how many. It asks which of the two each time, unless `formatImageCopyImageList` at the top of
+  the file says `list` or `markdown`, and a small panel shows what was copied, so a copy the
+  browser refuses can be made by hand. Its scheduled entry on `images.html` reads both formats
+  off the clipboard, one per answer to the question, the setting skipping the question, and the
+  panel gone on a second run and on Escape.
 
 ### Changed
 

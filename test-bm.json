@@ -300,6 +300,33 @@
   ]
  },
 
+ "media_Image_CopyImageList": {
+  "url": "fixture:images.html",
+  "scheduled": true,
+  "requires": ["img[srcset]", "picture source", ".banner", "img[loading='lazy']"],
+  "permissions": ["clipboard-read", "clipboard-write"],
+  "dialogs": [{ "accept": false }, { "accept": true }],
+  "steps": [
+   { "run": true },
+   { "wait": "#panel--__-unlikely_-_name-__--ImageCopyImageList[data-copied='yes']" },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--ImageCopyImageList", "text": "Copied 6 image addresses as a plain list." } },
+   { "expect": { "clipboard": "https://fixtures.test/img/wide.png\r\nhttps://fixtures.test/badge.svg\r\nhttps://fixtures.test/img/tile-640.png\r\nhttps://fixtures.test/img/card-2x.png\r\nhttps://fixtures.test/img/far.png\r\nhttps://fixtures.test/img/banner.png" } },
+   { "run": true },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--ImageCopyImageList", "count": 0 } },
+   { "run": true },
+   { "wait": "#panel--__-unlikely_-_name-__--ImageCopyImageList[data-copied='yes']" },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--ImageCopyImageList", "text": "Copied 6 image addresses as Markdown." } },
+   { "expect": { "clipboard": "![A wide test card](https://fixtures.test/img/wide.png)\r\n![The practice badge](https://fixtures.test/badge.svg)\r\n![A tile offered at three sizes](https://fixtures.test/img/tile-640.png)\r\n![A card with a sharper copy for dense screens](https://fixtures.test/img/card-2x.png)\r\n![A test card that loads when it is scrolled to](https://fixtures.test/img/far.png)\r\n![A banner painted as a background](https://fixtures.test/img/banner.png)" } },
+   { "press": "Escape" },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--ImageCopyImageList", "count": 0 } },
+   { "run": { "set": { "formatImageCopyImageList": "list" } } },
+   { "wait": "#panel--__-unlikely_-_name-__--ImageCopyImageList[data-copied='yes']" },
+   { "expect": { "clipboard": "https://fixtures.test/img/wide.png\r\nhttps://fixtures.test/badge.svg\r\nhttps://fixtures.test/img/tile-640.png\r\nhttps://fixtures.test/img/card-2x.png\r\nhttps://fixtures.test/img/far.png\r\nhttps://fixtures.test/img/banner.png" } },
+   { "run": true },
+   { "expect": { "selector": "#panel--__-unlikely_-_name-__--ImageCopyImageList", "count": 0 } }
+  ]
+ },
+
  "siteSpecific_Amazon_HideVideoPauseIcon": {
   "url": "https://www.amazon.com/dp/B09B8V1LZ3",
   "drive": "everyday",
