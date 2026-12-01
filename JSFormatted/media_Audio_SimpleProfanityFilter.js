@@ -2,13 +2,20 @@ javascript:(function(){
  /* ---- settings: the one place a reader edits ---- */
  var useRawArrayAudioSimpleProfanityFilter = false; /* true: filter the words typed below, not the built-in list */
  var customWordListAudioSimpleProfanityFilter = []; /* for example ["heck", "darn"], read when the line above is true */
+ var muteMsAudioSimpleProfanityFilter = 1500; /* how long one mute lasts, in milliseconds; 0 holds the mute for as long as the word is on screen */
+ var captionsAudioSimpleProfanityFilter = "mask"; /* the captions on screen: "mask", "hide" or "hideLine" */
 
 /*
  AUDIO - SIMPLE PROFANITY FILTER:
-  One click and it is on. While a video plays, it mutes the video for as long
-  as the captions show a filtered word, unmutes it when they move on, and masks
-  the word in the captions as ****. Run it again, or press Off, and it puts
-  back everything it changed.
+  One click and it is on. While a video plays, it mutes the video when the
+  captions show a filtered word, for a second and a half or until the word
+  leaves, whichever is first, and masks the word in the captions as ****.
+  The settings at the top change how long a mute lasts (0: as long as the
+  word is on screen), and what the captions on screen do: "mask" masks the
+  word, "hide" keeps the captions off the screen while the filter still reads
+  them, and "hideLine" hides a caption only while it holds a filtered word.
+  YouTube's own censored captions, written [ __ ], are filtered too. Run it
+  again, or press Off, and it puts back everything it changed.
   It hears the words through the captions, the way the Advanced Profanity
   Filter browser extension (github.com/FrostCo/AdvancedProfanityFilter) does
   its audio muting: the video's own caption track, and the captions a player
@@ -28,7 +35,8 @@ javascript:(function(){
   { word: "dam",     add: "n",           match: "any" },
   { word: "custard", swap: ["cu", "ba"], match: "start" },
   { word: "dock",    swap: ["o", "i"],   match: "whole", ends: ["s", "head", "heads"] },
-  { word: "kiss",    swap: ["k", "p"],   match: "start" }
+  { word: "kiss",    swap: ["k", "p"],   match: "start" },
+  { raw: "\\[\\s*_+\\s*\\]|\\(\\s*_+\\s*\\)|\\b_{2,}\\b", match: "any" } /* YouTube's own censoring, written [ __ ] */
  ];
  var badWordListAudioSimpleProfanityFilter = []; /* the filtered words, built by makeBadWordListAudioSimpleProfanityFilter */
  var noteAudioSimpleProfanityFilter = "";        /* a line for the badge, such as an empty custom list */
@@ -57,19 +65,24 @@ javascript:(function(){
    }
    noteAudioSimpleProfanityFilter = "The custom list is empty, so the built-in list is in use.";
   }
-  badWordListAudioSimpleProfanityFilter = list.map((e) => ({
-   word: e.add ? e.word + e.add : e.word.replace(e.swap[0], e.swap[1]),
-   match: e.match,
-   ends: e.ends || []
-  }));
+  /* swap first: an entry that adds nothing is not one that swaps; raw passes through as written */
+  badWordListAudioSimpleProfanityFilter = list.map(function(e) {
+   if (e.raw) { return { raw: e.raw, match: e.match, ends: [] }; }
+   return {
+    word: e.swap ? e.word.replace(e.swap[0], e.swap[1]) : e.word + (e.add || ""),
+    match: e.match,
+    ends: e.ends || []
+   };
+  });
   return badWordListAudioSimpleProfanityFilter;
  };
 
  const escapeAudioSimpleProfanityFilter = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
  /* One pattern without g for testing and one with g for masking: a g pattern's test() keeps its
-    lastIndex between calls. */
+    lastIndex between calls. A raw entry is its own pattern, joined in unescaped and unwrapped. */
  const makePatternAudioSimpleProfanityFilter = (bad, flags) => new RegExp(bad.map((e) => {
+  if (e.raw) { return e.raw; }
   const w = escapeAudioSimpleProfanityFilter(e.word);
   if (e.match === "any") { return "[a-z]*" + w + "[a-z]*"; }
   if (e.match === "whole") {
@@ -153,9 +166,24 @@ javascript:(function(){
     watch.mutedByUs = true;
     state.count++;
     showBadgeAudioSimpleProfanityFilter(state);
+    /* The mute ends at the cap or when the word leaves, whichever is first. The hold stays on
+       until the word leaves, so one line is not muted twice. */
+    let cap = Math.max(0, Number(muteMsAudioSimpleProfanityFilter) || 0);
+    if (cap > 0) {
+     watch.capTimer = setTimeout(function() {
+      watch.capTimer = 0;
+      if (watch.mutedByUs && v.muted) {
+       watch.pending++;
+       v.muted = false;
+      }
+      watch.mutedByUs = false;
+     }, cap);
+    }
    }
   } else if (!want && watch.holding) {
    watch.holding = false;
+   clearTimeout(watch.capTimer);
+   watch.capTimer = 0;
    if (watch.mutedByUs && v.muted) {
     watch.pending++;
     v.muted = false;
@@ -175,17 +203,53 @@ javascript:(function(){
     caption layer, as caption, subtitle, timedtext, text-track or cue. Every text the player adds is
     still filtered; this only says whether the captions are on. */
  const captionLikeAudioSimpleProfanityFilter = (node, player) => {
+  return captionLayersAudioSimpleProfanityFilter(node, player).length > 0;
+ };
+
+ /* The caption-like elements around a text node inside the player, innermost first. */
+ const captionLayersAudioSimpleProfanityFilter = (node, player) => {
+  let out = [];
   for (let el = node.parentElement; el && el !== player; el = el.parentElement) {
-   if (/caption|subtitle|timedtext|text-?track|cue/i.test(String(el.className) + " " + el.id)) { return true; }
+   if (/caption|subtitle|timedtext|text-?track|cue/i.test(String(el.className) + " " + el.id)) { out.push(el); }
   }
-  return false;
+  return out;
+ };
+
+ /* "mask", "hide" or "hideLine", as the setting at the top asks. */
+ const captionsModeAudioSimpleProfanityFilter = () => {
+  let m = String(captionsAudioSimpleProfanityFilter).toLowerCase();
+  return m === "hide" ? "hide" : m === "hideline" ? "hideLine" : "mask";
+ };
+
+ /* Take a caption element off the screen through the CSSOM, keeping the display it had. */
+ const hideAudioSimpleProfanityFilter = (state, el) => {
+  if (state.hidden.has(el)) { return; }
+  state.hidden.set(el, { value: el.style.getPropertyValue("display"), priority: el.style.getPropertyPriority("display") });
+  el.style.setProperty("display", "none", "important");
+ };
+ const showAgainAudioSimpleProfanityFilter = (state, el) => {
+  let was = state.hidden.get(el);
+  if (!was) { return; }
+  state.hidden.delete(el);
+  if (was.value) { el.style.setProperty("display", was.value, was.priority); } else { el.style.removeProperty("display"); }
+ };
+
+ /* A track the browser draws is not something css can reach, so it is hidden by its mode, and the
+    mode it had is kept to put back. */
+ const hideTrackAudioSimpleProfanityFilter = (state, t) => {
+  if (t.mode !== "showing") { return false; }
+  if (!state.modes.has(t)) { state.modes.set(t, t.mode); }
+  t.mode = "hidden";
+  return true;
  };
 
  /* The video's own caption track: test each active cue, and mask it where the track is showing. */
  const onCueAudioSimpleProfanityFilter = (state, watch) => {
   let hit = false;
+  let mode = captionsModeAudioSimpleProfanityFilter();
   watch.tracks.forEach(function(entry) {
-   let t = entry.track;
+   let t = entry.track, lineHit = false;
+   if (mode === "hide") { hideTrackAudioSimpleProfanityFilter(state, t); }
    if (t.mode === "disabled" || !t.activeCues) { return; }
    Array.prototype.forEach.call(t.activeCues, function(cue) {
     if (typeof cue.text !== "string") { return; }
@@ -193,11 +257,20 @@ javascript:(function(){
     heardAudioSimpleProfanityFilter(state, text);
     if (!state.test.test(text)) { return; }
     hit = true;
+    lineHit = true;
     if (t.mode === "showing" && !state.cueText.has(cue)) {
      state.cueText.set(cue, cue.text);
      cue.text = cue.text.replace(state.mask, maskAudioSimpleProfanityFilter);
     }
    });
+   /* hideLine: off the screen while a filtered cue is on, and back once it has gone */
+   if (mode === "hideLine") {
+    if (lineHit && hideTrackAudioSimpleProfanityFilter(state, t)) { watch.lineTracks.add(t); }
+    if (!lineHit && watch.lineTracks.has(t)) {
+     watch.lineTracks.delete(t);
+     t.mode = "showing";
+    }
+   }
   });
   watch.trackHit = hit;
   decideAudioSimpleProfanityFilter(state, watch);
@@ -225,12 +298,21 @@ javascript:(function(){
   if (/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/.test(parent.tagName)) { return; }
   let text = node.nodeValue || "", mine = state.masked.get(node);
   if (mine && text === mine.masked) { return; } /* its own edit, which it does not read again */
-  if (captionLikeAudioSimpleProfanityFilter(node, watch.player)) { heardAudioSimpleProfanityFilter(state, text); }
+  let layers = captionLayersAudioSimpleProfanityFilter(node, watch.player), mode = captionsModeAudioSimpleProfanityFilter();
+  if (layers.length) { heardAudioSimpleProfanityFilter(state, text); }
+  /* hide: the whole caption layer off the screen, while the filter goes on reading it */
+  if (mode === "hide" && layers.length) { hideAudioSimpleProfanityFilter(state, layers[layers.length - 1]); }
   if (state.test.test(text)) {
    let masked = text.replace(state.mask, maskAudioSimpleProfanityFilter);
    state.masked.set(node, { original: text, masked: masked });
    node.nodeValue = masked;
    watch.domHits.add(node);
+   /* hideLine: the caption holding the word, until the word has gone */
+   if (mode === "hideLine") {
+    let line = layers[0] || node.parentElement;
+    hideAudioSimpleProfanityFilter(state, line);
+    watch.lineEls.add(line);
+   }
   } else {
    watch.domHits.delete(node);
    state.masked.delete(node); /* the page wrote over it, so there is nothing to put back */
@@ -251,6 +333,14 @@ javascript:(function(){
     state.masked.delete(node);
    }
   });
+  watch.lineEls.forEach(function(el) {
+   let holds = false;
+   watch.domHits.forEach(function(node) { if (el.contains(node)) { holds = true; } });
+   if (!holds) {
+    watch.lineEls.delete(el);
+    showAgainAudioSimpleProfanityFilter(state, el);
+   }
+  });
   decideAudioSimpleProfanityFilter(state, watch);
  };
 
@@ -260,7 +350,7 @@ javascript:(function(){
   let watch = {
    video: video, player: playerOfAudioSimpleProfanityFilter(video), tracks: [], trackHit: false,
    domHits: new Set(), holding: false, mutedByUs: false, pending: 0, observer: null,
-   onVolume: null, onAddTrack: null
+   onVolume: null, onAddTrack: null, capTimer: 0, lineEls: new Set(), lineTracks: new Set()
   };
   state.watches.push(watch);
 
@@ -279,6 +369,11 @@ javascript:(function(){
     turnOnTrackAudioSimpleProfanityFilter(state, watch);
    };
    video.textTracks.addEventListener("addtrack", watch.onAddTrack);
+   if (captionsModeAudioSimpleProfanityFilter() === "hide") {
+    Array.prototype.forEach.call(video.textTracks, function(t) {
+     if (isCaptionTrackAudioSimpleProfanityFilter(t)) { hideTrackAudioSimpleProfanityFilter(state, t); }
+    });
+   }
   }
 
   watch.observer = new MutationObserver(function(records) { onMutationsAudioSimpleProfanityFilter(state, watch, records); });
@@ -299,8 +394,11 @@ javascript:(function(){
   } else if (!state.heard && state.hintDue) {
    hint = "Turn captions on (CC) so the filter can read them.";
   }
-  state.noteLine.textContent = noteAudioSimpleProfanityFilter;
-  styleAudioSimpleProfanityFilter(state.noteLine, { display: noteAudioSimpleProfanityFilter ? "block" : "none" });
+  let mode = captionsModeAudioSimpleProfanityFilter();
+  let notes = [noteAudioSimpleProfanityFilter, mode === "hide" ? "Captions are hidden while the filter reads them."
+   : mode === "hideLine" ? "A caption with a filtered word is hidden while it shows." : ""].filter(Boolean).join(" ");
+  state.noteLine.textContent = notes;
+  styleAudioSimpleProfanityFilter(state.noteLine, { display: notes ? "block" : "none" });
   state.hintLine.textContent = hint;
   styleAudioSimpleProfanityFilter(state.hintLine, { display: hint ? "block" : "none" });
  };
@@ -340,8 +438,10 @@ javascript:(function(){
    watch.tracks.forEach(function(entry) { entry.track.removeEventListener("cuechange", entry.listener); });
    if (watch.onAddTrack) { watch.video.textTracks.removeEventListener("addtrack", watch.onAddTrack); }
    watch.video.removeEventListener("volumechange", watch.onVolume);
+   clearTimeout(watch.capTimer);
    if (watch.mutedByUs && watch.video.muted) { watch.video.muted = false; }
   });
+  state.hidden.forEach(function(was, el) { showAgainAudioSimpleProfanityFilter(state, el); });
   state.modes.forEach(function(was, track) { if (track.mode === "hidden") { track.mode = was; } });
   state.cueText.forEach(function(original, cue) { cue.text = original; });
   state.masked.forEach(function(m, node) {
@@ -362,7 +462,7 @@ javascript:(function(){
    test: makePatternAudioSimpleProfanityFilter(bad, "i"),
    mask: makePatternAudioSimpleProfanityFilter(bad, "gi"),
    watches: [], farFrames: 0, count: 0, heard: false, hintDue: false, hintTimer: 0,
-   modes: new Map(), cueText: new Map(), masked: new Map(), pageObserver: null,
+   modes: new Map(), cueText: new Map(), masked: new Map(), hidden: new Map(), pageObserver: null,
    badge: null, countLine: null, noteLine: null, hintLine: null
   };
   makeBadgeAudioSimpleProfanityFilter(state);

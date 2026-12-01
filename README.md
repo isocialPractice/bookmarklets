@@ -1259,13 +1259,15 @@ Audio - Simple Profanity Filter:
 ----
 <dl><dd><dl><dd>
 
-Mute a video for as long as its captions show common profanity, and mask the word in the captions. One click and it is on, with the word list built in; set the first line to true to filter your own words instead. Captions must be available <br><br>
+Mute a video while its captions show common profanity, for up to a second and a half, and mask the word in the captions or hide them. One click and it is on, with the word list built in, YouTube's own censored captions included; set the first line to true to filter your own words instead. Captions must be available <br><br>
 
 <strong>USE - ready to use</strong>
 
 Copy/paste: open [media_Audio_SimpleProfanityFilter.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Audio_SimpleProfanityFilter.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
 The built-in list is near the top of the file, one word to a line: to take a word off it, delete its line.
+
+Two more settings sit at the top: `muteMsAudioSimpleProfanityFilter`, how long one mute lasts in milliseconds (0 holds it for as long as the word is on screen), and `captionsAudioSimpleProfanityFilter`, `"mask"`, `"hide"` to keep the captions off the screen while the filter still reads them, or `"hideLine"` to hide only a caption holding a filtered word.
 
 <!-- PASTE VIDEO HERE -->
 

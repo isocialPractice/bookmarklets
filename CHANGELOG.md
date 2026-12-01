@@ -8,6 +8,24 @@ this file.
 
 ## [11.30.2026]
 
+### Fixed
+
+- `media_Audio_SimpleProfanityFilter.js` takes four changes after a run on YouTube. A word-list
+  entry that adds nothing (`add: ""`) is no longer read as one that swaps letters, which threw
+  before a video was ever found. YouTube's own censored captions, written with a run of
+  underscores in brackets or parentheses or alone, are caught by a pattern entry joined in as it
+  is written, and a file name with one underscore in it is left alone. Each mute now lasts a
+  second and a half at most, or until the word leaves if that is sooner, since a caption line can
+  hold the screen for several seconds; the hold stays until the word leaves, so one line is not
+  muted twice, and `muteMsAudioSimpleProfanityFilter` at the top sets the length, 0 holding the
+  mute as before. `captionsAudioSimpleProfanityFilter` chooses what the captions on screen do:
+  `mask` as before, `hide` to keep them off the screen while the filter still reads them, or
+  `hideLine` to hide only a caption holding a filtered word, by `display` through the CSSOM for
+  drawn captions and by `mode` for a track the browser draws, each put back by Off or a second
+  run. The scheduled entry is unchanged and passes: its mute check lands inside the cap, and its
+  unmute check waits for the clean line, by which time the cap has already ended the mute. The
+  README entry describes the cap and the two settings.
+
 ### Added
 
 - The `media_` type, for finding, controlling and capturing the media on any page. The README has
