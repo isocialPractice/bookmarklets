@@ -486,6 +486,35 @@
   ]
  },
 
+ "media_Capture_ElementBounds": {
+  "url": "fixture:article.html",
+  "scheduled": true,
+  "requires": ["header.page h1", "main h2"],
+  "permissions": ["clipboard-read", "clipboard-write"],
+  "steps": [
+   { "run": true },
+   { "expect": { "selector": "#pick--__-unlikely_-_name-__--CaptureElementBounds [data-role='hint']", "visible": true } },
+   { "hover": "header.page h1" },
+   { "expect": { "selector": "#pick--__-unlikely_-_name-__--CaptureElementBounds [data-role='label']", "text": "1216 × 44.8" } },
+   { "click": "header.page h1" },
+   { "wait": "#note--__-unlikely_-_name-__--CaptureElementBounds[data-result='copied']" },
+   { "expect": { "clipboard": "{\"element\":\"h1\",\"devicePixelRatio\":1,\"page\":{\"x\":32,\"y\":24,\"width\":1216,\"height\":44.8},\"viewport\":{\"x\":32,\"y\":24,\"width\":1216,\"height\":44.8},\"devicePixels\":{\"x\":32,\"y\":24,\"width\":1216,\"height\":45}}" } },
+   { "expect": { "selector": "#pick--__-unlikely_-_name-__--CaptureElementBounds", "count": 0 } },
+   { "expect": { "selector": "#note--__-unlikely_-_name-__--CaptureElementBounds", "text": "Copied the bounds of h1, 1216 × 44.8 at 32, 24 on the page" } },
+   { "click": "main h2" },
+   { "wait": 300 },
+   { "expect": { "clipboard": "{\"element\":\"h1\",\"devicePixelRatio\":1,\"page\":{\"x\":32,\"y\":24,\"width\":1216,\"height\":44.8},\"viewport\":{\"x\":32,\"y\":24,\"width\":1216,\"height\":44.8},\"devicePixels\":{\"x\":32,\"y\":24,\"width\":1216,\"height\":45}}" } },
+   { "run": true },
+   { "expect": { "selector": "#pick--__-unlikely_-_name-__--CaptureElementBounds [data-role='hint']", "visible": true } },
+   { "press": "Escape" },
+   { "expect": { "selector": "#pick--__-unlikely_-_name-__--CaptureElementBounds", "count": 0 } },
+   { "expect": { "selector": "#note--__-unlikely_-_name-__--CaptureElementBounds[data-result='cancelled']", "count": 1 } },
+   { "click": "main h2" },
+   { "wait": 300 },
+   { "expect": { "clipboard": "{\"element\":\"h1\",\"devicePixelRatio\":1,\"page\":{\"x\":32,\"y\":24,\"width\":1216,\"height\":44.8},\"viewport\":{\"x\":32,\"y\":24,\"width\":1216,\"height\":44.8},\"devicePixels\":{\"x\":32,\"y\":24,\"width\":1216,\"height\":45}}" } }
+  ]
+ },
+
  "siteSpecific_Amazon_HideVideoPauseIcon": {
   "url": "https://www.amazon.com/dp/B09B8V1LZ3",
   "drive": "everyday",

@@ -79,6 +79,7 @@
   - [URI - Anchor Higlighted Text](#uri---anchor-higlighted-text) - ready to use
 - [Media Bookmarklets](#media-bookmarklets)
   - [Audio - Simple Profanity Filter](#audio---simple-profanity-filter) - ready to use
+  - [Capture - Element Bounds](#capture---element-bounds) - ready to use
   - [Image - Copy Image List](#image---copy-image-list) - ready to use
   - [Image - Image Gallery](#image---image-gallery) - ready to use
   - [Video - Force Picture In Picture](#video---force-picture-in-picture) - ready to use
@@ -1252,6 +1253,22 @@ The built-in list is near the top of the file, one word to a line: to take a wor
 Gist page for [media_Audio_SimpleProfanityFilter.js](https://gist.github.com/jhauga/d77aa0f5995d78f785f324c98847291f)
 
 The approach, muting while the captions show a filtered word, follows the [Advanced Profanity Filter](https://github.com/FrostCo/AdvancedProfanityFilter) browser extension. No code is taken from it.
+
+</dd></dl></dd></dl>
+
+Capture - Element Bounds:
+----
+<dl><dd><dl><dd>
+
+Click any element to copy its position on the page and in the window, its size and the device pixel ratio as one line of JSON, for cropping a screen recording to exactly that element. Escape cancels the pick <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [media_Capture_ElementBounds.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Capture_ElementBounds.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [media_Capture_ElementBounds.js](https://gist.github.com/jhauga/8d59bd9d889fc99b0a41dbff9cc6ca61)
 
 </dd></dl></dd></dl>
 

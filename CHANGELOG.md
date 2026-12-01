@@ -123,6 +123,16 @@ this file.
   tainted case needs is not one the harness serves, so that case is checked by reading, and was
   seen once in a scratch run serving the footage from a second origin: tainted and nothing saved
   without CORS, saved with it.
+- `media_Capture_ElementBounds.js`: click any element to copy where it is and how big as one line
+  of JSON, for cropping a screen recording to exactly that element: its box on the page and in
+  the window in CSS pixels, the device pixel ratio, and the same box in the screen's own pixels,
+  edges rounded so the width and height add up. While it picks, the element under the pointer is
+  outlined with its size and the page gets no press; the pick ends on the click, on Escape or on
+  a second run, and takes every listener with it. Its scheduled entry on `article.html` copies
+  the page's heading, whose box the page's own padding, width and line height fix whatever the
+  font, and reads the JSON whole, then finds a later click on the page, and a pick cancelled with
+  Escape, copying nothing. A scratch run at a device pixel ratio of 2, scrolled by 300 pixels,
+  read the page box 300 pixels below the window's and the screen's pixels doubled.
 
 ### Changed
 

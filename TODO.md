@@ -590,6 +590,7 @@ the bookmarklet has a demo.
 - [ ] `media_Video_LoopSection.js`: make and post its short, `Short - Video - Loop Section`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_FrameStep.js`: make and post its short, `Short - Video - Frame Step`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_GrabFrame.js`: make and post its short, `Short - Video - Grab Frame`, and its GIF, then put the video block in place of its README entry's comment
+- [ ] `media_Capture_ElementBounds.js`: make and post its short, `Short - Capture - Element Bounds`, and its GIF, then put the video block in place of its README entry's comment
 
 ## X Posts
 
@@ -607,6 +608,7 @@ post's link; one that could not be posted stays open with the reason.
 - [ ] `media_Video_LoopSection.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_FrameStep.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_GrabFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+- [ ] `media_Capture_ElementBounds.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 
 ## Demo Videos - paused
 
@@ -877,9 +879,10 @@ reuse or record, which makes them a category of their own.
   - A cross-origin video taints the canvas; say so plainly rather than
     downloading a blank image.
   - Built 11.30.2026
-- [ ] `media_Capture_ElementBounds.js` - click an element to copy its page
+- [x] `media_Capture_ElementBounds.js` - click an element to copy its page
   position, size and device pixel ratio as JSON, for cropping a screen
   recording to exactly that element
+  - Built 11.30.2026
 - [ ] `media_Capture_RecordingFrame.js` - overlay a frame at a social video
   size (1280x720, 1080x1080 or 1080x1920) and hide the scrollbars, to stage a
   screen recording
