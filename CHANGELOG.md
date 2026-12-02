@@ -6,6 +6,101 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.02.2026]
+
+### Added
+
+- Four readings in `test/gallery.test.js` for the corner badge's own label. The
+  sweep added on 11.25.2026 steps each example's layout width from 320px to
+  1600px and measures how far the label's last glyph run is from the curve the
+  block is clipped by, which is a distance: it cannot say what the label says,
+  so four ways of being wrong sat inside its shape and passed it. A word the
+  wrap cut in half, a line that stopped starting where the icon above it
+  starts, a wrap that came and went twice as the page widened, and five inline
+  copies of the rule that had drifted apart. `readBadgeLabel` reads the label a
+  character at a time, because a text node's client rects say where the lines
+  are and not which words landed on them, and the characters grouped by their
+  own rect's top are that line's words. It is evaluated in the sweep's own
+  width loop, so the four readings cost one more evaluate a width rather than a
+  second pass over the five pages.
+- What the four assert: that each line is one or more of the label's own whole
+  words broken at its spaces, so `"Chat GPT Boo kma rk"` against
+  `"ChatGPT Bookmark"` is a failure with the width and both strings in it; that
+  every line starts at one left edge, and at the icon's own while the label
+  sits under it; that the badge takes its three shapes - the label stacked
+  under the icon, on one line under it, on one line beside it - once each and
+  in that order, run length encoded so an oscillating wrap reads as more runs
+  than there are shapes; and that the five pages read alike at every one of the
+  1281 widths, compared against the first of them with the first three
+  differences named. The shapes change at 884px and at 1231px, identically on
+  all five. The words come from the label's own text rather than from a
+  constant, so renaming the badge in the bookmarklet does not have to be
+  mirrored in the test.
+- `docs/extensions.md`, linked from the README beside the testing paragraph:
+  which bookmarklets here, alone or as a set, are worth porting to a browser
+  extension. All 66 are covered in 16 rows across four verdicts - five sets
+  worth an extension, four lighter as a userscript, four that stay bookmarklets,
+  and three rows that are never ported - each row carrying what a port would
+  gain, the manifest keys it would ask for, what would block it, and whether a
+  userscript does the same for less. The document opens with what `activeTab`
+  buys against `host_permissions`, because that is the line nearly every
+  verdict turns on: the question is never whether an extension is more powerful
+  but whether the bookmarklet needs to run when nobody clicked. Nothing is
+  built; the document decides what would be, and names its build order as the
+  selection marks, the page and video notes, the markdown converter, then the
+  GitHub repository table only if a shared API client and the reader's own token
+  are wanted.
+
+### Changed
+
+- The five committed example pages follow the reader's colour scheme. All five
+  were saved before the `<meta name='color-scheme' content='light dark'>` the
+  bookmarklet added on 11.25.2026, so the `rgb(47 79 79 / 3%)` on their body
+  composited over a canvas that never darkened and each was painted
+  rgb(249,250,250) whatever the reader asked for - while the gallery showed a
+  reader in dark mode five pages that did not behave like the bookmarklet's own
+  output. Each head now carries the meta, and each sheet the `hr` rule it never
+  declared plus a `@media (prefers-color-scheme: dark)` block holding the
+  overrides for the rules that page carries. It is an edit to the five files
+  rather than a re-save, because re-running the bookmarklet wants the original
+  answers on a signed-in site and no run reaches one; each page's own title and
+  heading, set on 11.20.2026, are kept.
+- Read as painted afterwards, all five give rgb(249,250,250) in light and
+  rgb(19,20,20) in dark, which are the two canvases
+  `test/paste-ready.test.js` reads on the page the bookmarklet writes. The
+  focus ring is #0969da then #58a6ff; the badge's 2px border 20.08:1 against
+  the light canvas then #6e7681 at 4.02:1 against the dark, where black had
+  read 1.14:1 and taken the block's outline and rounded corner with it; the
+  heading's rule #afb8c1 at 1.92:1 then #484f58 at 2.23:1, where the browser's
+  own inset border had been the one near-white rule on a near-black page; and
+  the table's grid 1.34:1 then #3d444d at 1.87:1, where #d9d9e3 had read
+  13.17:1. The code block keeps its black surface and gains a 1px edge, black
+  in light where the block is black and #3d444d in dark, so both schemes lay
+  the box out alike and the block still reads as a block on a canvas it is only
+  1.14:1 from.
+- The reading in `test/gallery.test.js` that asserted these five are painted
+  alike in both schemes is now the one that asserts they are not. It was right
+  while it held, and its own message said what to put in its place: the
+  surfaces must differ by more than `SCHEMES_APART`, the dark one must be the
+  darker, and the ring must carry a colour per scheme. `shootRing` records the
+  `outline-color` the scheme declares, as the framed reading already did, so
+  the third of those is read off the page rather than inferred from the pixels.
+- A new bookmarklet's short is the last step of that bookmarklet's own item.
+  `TODO.md`'s opening paragraph now runs file, `test-bm.json` entry, passing
+  `node test-bm.js <name>`, gist, README entry, short posted, video block in
+  place of the entry's `<!-- PASTE VIDEO HERE -->` comment, with a bullet for
+  the short that points at `## Create and Post Short` in the repository's
+  constants for when one is owed and at the social media skill for how it is
+  made. One case is named for a short a run genuinely could not make - a site
+  that blocks a headless recording, a YouTube check that is not usable, a GIF
+  that would be older than its MP4 - where the bookmarklet's item finishes at
+  its README entry and the short becomes an item of its own with the reason.
+  `## Short Videos` says it is the backlog of what was published before that
+  rule, so it stops growing with every new bookmarklet.
+- The test counts recorded under `## Test Harness` in `TODO.md` match what the
+  suites run: `test/harness.test.js` 140, `test/gallery.test.js` 41 and
+  `test/install.test.js` 18, against the 138, 37 and 17 recorded there.
+
 ## [12.01.2026]
 
 ### Changed
