@@ -32,17 +32,18 @@
 //
 // The sixth's guard reads pixels, because a declared colour cannot say what surface it landed on: a
 // clip of the box is shot focused and shot again unfocused, and the difference is the ring and the
-// page behind it. Its companion asserts these five are painted alike in both schemes, which is the
-// whole reason one outline-color serves them.
+// page behind it. Its companion asserts the surface is two surfaces - one per scheme - which is the
+// whole reason the ring carries two colours.
 //
-// That is a reading of the five pages committed here and of nothing else. They were saved before the
-// color-scheme meta the bookmarklet added on 11.25.2026 and carry neither it nor a dark rule, so
-// they cannot darken and one ring colour is right for them. The page the bookmarklet writes now
-// does darken, and is read in test/paste-ready.test.js, which builds one from the file as it stands:
-// the canvas there is rgb(249,250,250) in light and rgb(19,20,20) in dark, and the ring carries
-// #0969da and #58a6ff. Bringing these five in step with it - the meta and the two dark rules, by
-// hand or by a re-save - is what would bring that reading here, and the pages would then want the
-// ring measured on both surfaces.
+// It asserted the opposite until 12.02.2026, and was right to. These five were saved before the
+// color-scheme meta the bookmarklet added on 11.25.2026 and carried neither it nor a dark rule, so
+// the background on their body composited over a canvas that never darkened and they were painted
+// rgb(249,250,250) whatever the reader asked for - one surface, and one ring colour right for it.
+// They carry the meta and the dark block now, by an edit rather than a re-save, since re-running
+// the bookmarklet wants the original answers on a signed-in site. So the canvas here is the canvas
+// test/paste-ready.test.js reads on the page the bookmarklet writes, rgb(249,250,250) in light and
+// rgb(19,20,20) in dark, and the ring, the badge's border, the heading's rule, the table's grid and
+// the code block's edge are each read against the surface their own scheme paints.
 //
 // That ring is read twice, because a reader meets it two ways and neither stands for the other: on
 // the example opened on its own, and on the example as index.html frames it, which is how the
@@ -64,6 +65,14 @@
 // the edge and 3x5px of the h1 on the page opened on its own. The frame is 330px of a 390px
 // viewport and lays the example out in 328px of that.
 //
+// The seventh's own sweep steps each example's layout width from 320px to 1600px and reads how far
+// the label's last run is from the curve the block is clipped by. That is a distance, and a
+// distance cannot say what the label says, so four ways of being wrong sat inside its shape and
+// passed it: a word the wrap cut in half, a line that stopped starting where the icon above it
+// starts, a wrap that came and went twice as the page widened, and five inline copies of the rule
+// that had drifted apart. The label is read as words at the same widths, in the same loop, which is
+// what makes it one more evaluate a width rather than a second sweep of the five pages.
+
 // What this file holds are the guards for those, measured from the rendered page. The wider gallery
 // reading - the sizing interval, the navigation and frame at three widths, Tab order, the slide
 // show pause control - is the roadmap item under ## Test Harness in TODO.md, which proposes the
@@ -142,6 +151,12 @@ var CHANGED = 8;
 // color-scheme meta was saved with it, and the ring alone was recoloured for a dark surface, so the
 // dark branch made it harder to see rather than easier.
 var RING_CONTRAST = 3;
+
+// How far the two canvases must differ, in any channel, to count as two surfaces rather than one.
+// test/paste-ready.test.js reads the same figure off the page the bookmarklet writes: light paints
+// rgb(249,250,250) and dark rgb(19,20,20), 230 apart, so anything near a channel's whole range is
+// two surfaces and a handful of levels is one surface read twice.
+var SCHEMES_APART = 16;
 var SCHEMES = ["light", "dark"];
 
 // The widths the byline block's own layout is stepped across, and the step between them. The two
@@ -156,6 +171,18 @@ var SCHEMES = ["light", "dark"];
 // and every width it can hand an example inside this range is a width stepped here. A viewport of
 // 1137px to 1146px laid one out at 840px to 847px, and 1576px to 1584px at 1191px to 1197px.
 var CORNER_WIDTHS = { from: 320, to: 1600, step: 1 };
+
+// The three layouts the corner badge takes across that range, in the order a widening page brings
+// them. The block is a share of the page wide and the icon on it is a fixed 41px, so the label's
+// room grows faster than the label does: at a phone width it goes under the icon and wraps, then
+// fits under it on one line, then fits beside it. On the five pages committed here the changes fall
+// at 884px and at 1231px of the example's own layout width.
+//
+// The order is asserted as well as the set, because a wrap that comes and goes - one line at 900px,
+// two at 950px, one again at 1000px - is a defect a reader watching a window resize sees and a
+// reading of any one width cannot. Three shapes, one run each, is what says it happens once.
+var BADGE_SHAPES = ["stacked under the icon", "on one line under the icon",
+ "on one line beside the icon"];
 
 // The contrast the corner badge's own 2px border owes the canvas beside it. It is 1.4.11 again
 // rather than 1.4.3: the border is the block's outline and the 80px rounded corner that is the
@@ -420,6 +447,85 @@ function readBadgeCorner() {
   radius: Math.round(rx * 10) / 10 + "x" + Math.round(ry * 10) / 10,
   runs: runs,
   worst: worst
+ };
+}
+
+// The badge's own label, read as words rather than as a distance. readBadgeCorner above answers
+// where the label's runs end; it cannot say what they say, so every way the label can be wrong
+// while staying clear of the curve is inside its shape and passes it: a word broken across two
+// lines, a line that stops starting where the icon starts, a wrap that comes and goes twice as the
+// page widens, and five inline copies of the rule that have drifted apart.
+//
+// The label is read a character at a time, because a line box is what has to be named and a text
+// node's client rects do not say which words landed in which. Each character's own rect gives the
+// line it is on by its top, and the characters grouped by that top are that line's words. A
+// character whose rect has no width is the space a break was taken at, which belongs to whichever
+// line Chromium put it on and is trimmed out of both.
+//
+// A space is the only place the label may break, so a line's text is right when it is one or more
+// of the label's whole words: "ChatGPT Bookmark", or "ChatGPT" and "Bookmark" one to a line, and
+// never "ChatG" and "PT Bookmark". The words come from the label's own text rather than from a
+// constant here, so renaming the badge in the bookmarklet does not have to be mirrored in this
+// file - what is asserted is that the words survive the wrap, whatever they are.
+//
+// The shape is which of the three layouts the block is in: the label stacked under the icon, on one
+// line under it, or on one line beside it. Under and beside are told apart by the left edge rather
+// than by the tops, since both are inline-block and the label is pulled 15px up out of its line
+// box: a label beside the icon starts at or past the icon's right edge, and a label under it starts
+// back at the icon's own left edge.
+function readBadgeLabel() {
+ var block = document.querySelector("div[data-side='1']");
+ if (!block) { return { error: "the page carries no byline block" }; }
+ var icon = block.querySelector("svg");
+ var h2 = block.querySelector("h2");
+ if (!icon || !h2) { return { error: "the byline block carries no icon and label pair" }; }
+ var walker = document.createTreeWalker(h2, NodeFilter.SHOW_TEXT, null);
+ var node = null;
+ var found = null;
+ while ((found = walker.nextNode())) {
+  if (found.nodeValue && found.nodeValue.trim()) { node = found; break; }
+ }
+ if (!node) { return { error: "the badge's label carries no words" }; }
+ var text = node.nodeValue;
+ var lines = [];
+ for (var i = 0; i < text.length; i++) {
+  var range = document.createRange();
+  range.setStart(node, i);
+  range.setEnd(node, i + 1);
+  var rect = range.getBoundingClientRect();
+  if (!(rect.height > 0)) { continue; }
+  var at = null;
+  for (var j = 0; j < lines.length; j++) {
+   // A line box is one top to every character on it; a pixel either way is a rounding edge.
+   if (Math.abs(lines[j].top - rect.top) <= 1) { at = lines[j]; break; }
+  }
+  if (!at) {
+   at = { top: rect.top, left: rect.left, right: rect.right, said: "" };
+   lines.push(at);
+  }
+  // The break's own space has no width and no side of its own to report.
+  if (rect.width > 0) {
+   at.left = Math.min(at.left, rect.left);
+   at.right = Math.max(at.right, rect.right);
+  }
+  at.said += text.charAt(i);
+ }
+ lines.sort(function (a, b) { return a.top - b.top; });
+ var iconBox = icon.getBoundingClientRect();
+ var said = lines.map(function (l) { return l.said.trim(); });
+ var lefts = lines.map(function (l) { return Math.round(l.left * 10) / 10; });
+ var beside = lines.length > 0 && lines[0].left >= iconBox.right;
+ return {
+  page: document.documentElement.clientWidth,
+  words: text.trim().split(/\s+/),
+  said: said,
+  lefts: lefts,
+  iconLeft: Math.round(iconBox.left * 10) / 10,
+  iconRight: Math.round(iconBox.right * 10) / 10,
+  beside: beside,
+  shape: lines.length === 0 ? "no label"
+   : (lines.length > 1 ? "stacked under the icon"
+    : (beside ? "on one line beside the icon" : "on one line under the icon"))
  };
 }
 
@@ -1098,7 +1204,8 @@ async function shootRing(page, decoder) {
   var a = document.activeElement;
   a.scrollLeft = 0;
   var r = a.getBoundingClientRect();
-  return { focusVisible: a.matches(":focus-visible"), x: r.left, y: r.top, w: r.width, h: r.height };
+  return { focusVisible: a.matches(":focus-visible"), outline: getComputedStyle(a).outlineColor,
+   x: r.left, y: r.top, w: r.width, h: r.height };
  });
  // A margin either side of the box, so the ring and the page it is drawn over are both in the clip,
  // and no more of a tall box than the viewport holds.
@@ -1121,6 +1228,7 @@ async function shootRing(page, decoder) {
  var blurred = (await page.screenshot({ clip: clip })).toString("base64");
  var read = await decoder.evaluate(diffShots, { focused: focused, blurred: blurred, changed: CHANGED });
  read.focusVisible = box.focusVisible;
+ read.outline = box.outline;
  return read;
 }
 
@@ -1458,6 +1566,16 @@ async function readCornerSweep() {
    var closest = null;
    var steps = 0;
    var broke = null;
+   // The label's own readings, taken at the same widths and in the same loop. Every one of them is
+   // a width where something is wrong, so the lists are empty on a page that is right and name the
+   // width and what was read on a page that is not. The shapes are run length encoded: a width is
+   // only recorded where it reads differently from the width before it, so the whole sweep comes
+   // back as three rows on these five pages and as however many rows a wrap that oscillates takes.
+   var split = [];
+   var offLeft = [];
+   var offIcon = [];
+   var shapes = [];
+   var layout = [];
    for (var w = CORNER_WIDTHS.from; w <= CORNER_WIDTHS.to; w += CORNER_WIDTHS.step) {
     await page.setViewportSize({ width: w, height: 900 });
     var read = await page.evaluate(readBadgeCorner);
@@ -1481,9 +1599,53 @@ async function readCornerSweep() {
       + read.worst.gap + "px above the bottom edge (block " + read.block + ", radius "
       + read.radius + ")");
     }
+    var words = await page.evaluate(readBadgeLabel);
+    if (words.error) {
+     broke = w + "px: " + words.error;
+     break;
+    }
+    if (!words.said.length) {
+     broke = w + "px: the badge holds no label line to read";
+     break;
+    }
+    // The lines, read in order and taken apart at their spaces, are the label's own words and
+    // nothing else. A wrap that cut a word in half shows here as the halves: "Chat GPT Boo kma rk"
+    // against "ChatGPT Bookmark", which is what a break-all on this label reads as at 420px.
+    var carried = [];
+    for (var l = 0; l < words.said.length; l++) {
+     carried = carried.concat(words.said[l].split(/\s+/).filter(function (piece) {
+      return piece.length > 0;
+     }));
+    }
+    if (carried.join(" ") !== words.words.join(" ")) {
+     split.push(w + "px: the label reads " + JSON.stringify(words.said.join(" / "))
+      + ", which is not " + JSON.stringify(words.words.join(" ")) + " broken at its spaces");
+    }
+    // Every line starts at one left edge, and at the icon's own while they sit under it. A tenth
+    // of a pixel either way is the rounding the used margin is reported with.
+    for (var k = 1; k < words.lefts.length; k++) {
+     if (Math.abs(words.lefts[k] - words.lefts[0]) > 0.2) {
+      offLeft.push(w + "px: the lines start at " + words.lefts.join(", "));
+      break;
+     }
+    }
+    if (!words.beside && Math.abs(words.lefts[0] - words.iconLeft) > 0.2) {
+     offIcon.push(w + "px: the label is " + words.shape + " and starts at " + words.lefts[0]
+      + ", where the icon starts at " + words.iconLeft);
+    }
+    var reads = words.shape + ": " + words.said.join(" / ");
+    if (!shapes.length || shapes[shapes.length - 1].reads !== reads) {
+     shapes.push({ from: w, reads: reads });
+    }
+    // One short line a width, for reading the five against each other. The lefts are absolute, and
+    // all five are laid out at the same page width at the same step, so a copy that has drifted
+    // shows here as well as in the shape.
+    layout.push(reads + " @" + words.lefts.join(",") + " icon " + words.iconLeft + ".."
+     + words.iconRight);
    }
    found[EXAMPLES[e].file] = broke ? { error: broke }
-    : { steps: steps, on: on, closest: closest };
+    : { steps: steps, on: on, closest: closest,
+     split: split, offLeft: offLeft, offIcon: offIcon, shapes: shapes, layout: layout };
   }
   await ctx.close();
  } finally {
@@ -1984,20 +2146,25 @@ test("the focus ring survives the gallery frame, on every side the frame holds, 
   });
  });
 
-// The reading that explains the one above: each of these five carries a single colour because there
-// is a single surface to draw it on. It is about the pages committed here and not about the
-// bookmarklet, whose own page has darkened with the reader's scheme since 11.25.2026 and is read in
-// test/paste-ready.test.js. What would change this reading is bringing these five in step with that
-// bookmarklet, which brings the color-scheme meta with it; the ring then wants measuring on each
-// surface, as it is measured there.
-test("each committed example is painted alike in both schemes, which is why its ring carries one colour",
+// The reading that explains the one above: the ring carries a colour per scheme because the page
+// carries a surface per scheme. These five were painted alike in both until 12.02.2026 - saved
+// before the color-scheme meta the bookmarklet added on 11.25.2026, so the background on their body
+// composited over a canvas that never darkened - and one outline-color was right for them while
+// that held. They carry the meta and the dark block now, so the ring is read the way
+// test/paste-ready.test.js reads it on the page the bookmarklet writes: #0969da against the
+// rgb(249,250,250) light paints, #58a6ff against the rgb(19,20,20) dark paints.
+//
+// Both halves are asserted, and neither stands for the other. A page that stopped darkening would
+// leave the dark colour on a light surface, which is the 2.42:1 the ring read before 11.22.2026; a
+// page that darkened while one colour served both would be the same defect from the other side.
+test("each committed example darkens with the reader's scheme, so its ring carries a colour per surface",
  function () {
   var byPage = {};
   Object.keys(rings).forEach(function (id) {
    var r = rings[id];
    if (r.error) { return; }
    byPage[r.at] = byPage[r.at] || {};
-   byPage[r.at][r.scheme] = r.behindColor;
+   byPage[r.at][r.scheme] = { behind: r.behindColor, outline: r.outline };
   });
   var pages = Object.keys(byPage);
   assert.ok(pages.length > 0, "no ring was read, so there is nothing to compare");
@@ -2005,13 +2172,21 @@ test("each committed example is painted alike in both schemes, which is why its 
    var light = byPage[at].light;
    var dark = byPage[at].dark;
    assert.ok(light && dark, at + ": the page was not read in both schemes");
-   var apart = Math.max(Math.abs(light[0] - dark[0]), Math.abs(light[1] - dark[1]),
-    Math.abs(light[2] - dark[2]));
-   assert.ok(apart <= 2, at + ": the page behind the box is rgb(" + light + ") in light and rgb("
-    + dark + ") in dark, " + apart + " apart per channel. It was alike in both until now, which is "
-    + "why one outline-color serves it. This page now darkens, so it was saved from a bookmarklet "
-    + "carrying the color-scheme meta: give it the ring's two colours, #0969da and #58a6ff, and "
-    + "measure each against the surface its own scheme paints here.");
+   var apart = Math.max(Math.abs(light.behind[0] - dark.behind[0]),
+    Math.abs(light.behind[1] - dark.behind[1]), Math.abs(light.behind[2] - dark.behind[2]));
+   assert.ok(apart > SCHEMES_APART, at + ": the page behind the box is rgb(" + light.behind
+    + ") in light and rgb(" + dark.behind + ") in dark, " + apart + " apart per channel, where "
+    + SCHEMES_APART + " is the least that is two surfaces rather than one read twice. The "
+    + "color-scheme meta in the head and the background on the body are what darken it, and a page "
+    + "painted alike in both has lost one of them - which leaves the ring's two colours one "
+    + "surface to be read on.");
+   assert.ok(lumOf(dark.behind) < lumOf(light.behind), at + ": the dark scheme should paint the "
+    + "darker surface behind the box, it painted rgb(" + dark.behind + ") against the rgb("
+    + light.behind + ") light paints");
+   assert.notStrictEqual(light.outline, dark.outline, at + ": both schemes draw the ring "
+    + light.outline + ". The page is painted light or dark with the reader's scheme, so one colour "
+    + "is read on two surfaces: #0969da is 4.97:1 on the light canvas and 3.55:1 on the dark, "
+    + "#58a6ff 2.42:1 on the light and 7.31:1 on the dark.");
   });
  });
 
@@ -2094,6 +2269,77 @@ test("the byline block's label lands on the block's rounded corner at no width",
   // reserve on the label leaves 6px between the two at the closest approach.
   assert.deepStrictEqual(read.on, [], file + ": the label lands on the block's rounded corner at "
    + read.on.length + " of " + read.steps + " widths, the first of them " + read.on[0]);
+ });
+});
+
+// The same sweep, read for what the label says rather than for where it ends. The reading above is
+// of a distance, so every one of these four passes it: a word the wrap cut in half, a line that
+// stopped starting where the icon starts, a wrap that comes and goes twice as the page widens, and
+// five inline copies of the rule that have drifted apart. Each is read at the widths the sweep
+// already steps, which is why it costs one evaluate a width and not a second pass over the pages.
+function eachCornerSweep(run) {
+ var names = Object.keys(cornerSweep);
+ assert.strictEqual(names.length, EXAMPLES.length, "the sweep should cover all five examples, it "
+  + "covers " + names.length + ": " + JSON.stringify(names));
+ var expected = Math.floor((CORNER_WIDTHS.to - CORNER_WIDTHS.from) / CORNER_WIDTHS.step) + 1;
+ names.forEach(function (file) {
+  var read = cornerSweep[file];
+  assert.ok(read && !read.error, file + ": " + (read ? read.error : "no corner reading"));
+  assert.strictEqual(read.layout.length, expected, file + ": the label should be read at "
+   + expected + " widths from " + CORNER_WIDTHS.from + "px, it was read at "
+   + read.layout.length);
+  run(file, read, expected);
+ });
+}
+
+test("the badge's label reads as its own whole words at every width", function () {
+ eachCornerSweep(function (file, read, expected) {
+  assert.deepStrictEqual(read.split, [], file + ": the wrap breaks a word of the label at "
+   + read.split.length + " of " + expected + " widths, the first of them " + read.split[0]);
+ });
+});
+
+test("the badge's label starts at one left edge, and at the icon's while it sits under it",
+ function () {
+  eachCornerSweep(function (file, read, expected) {
+   assert.deepStrictEqual(read.offLeft, [], file + ": the label's lines start at different left "
+    + "edges at " + read.offLeft.length + " of " + expected + " widths, the first of them "
+    + read.offLeft[0]);
+   assert.deepStrictEqual(read.offIcon, [], file + ": the label sits under the icon and starts "
+    + "somewhere else at " + read.offIcon.length + " of " + expected + " widths, the first of "
+    + "them " + read.offIcon[0]);
+  });
+ });
+
+test("the badge takes its three shapes once each, and in that order, as the page widens",
+ function () {
+  eachCornerSweep(function (file, read) {
+   var order = read.shapes.map(function (row) { return row.reads.split(":")[0]; });
+   assert.deepStrictEqual(order, BADGE_SHAPES, file + ": the badge should take its three shapes "
+    + "once each in order, it reads as " + read.shapes.length + " run(s): "
+    + JSON.stringify(read.shapes.map(function (row) { return row.from + "px " + row.reads; })));
+  });
+ });
+
+test("the five examples lay the badge's label out alike at every width", function () {
+ var names = Object.keys(cornerSweep);
+ var first = names[0];
+ var reference = cornerSweep[first];
+ assert.ok(reference && !reference.error,
+  first + ": " + (reference ? reference.error : "no corner reading"));
+ names.slice(1).forEach(function (file) {
+  var read = cornerSweep[file];
+  assert.ok(read && !read.error, file + ": " + (read ? read.error : "no corner reading"));
+  var differs = [];
+  for (var i = 0; i < reference.layout.length && differs.length < 3; i++) {
+   if (read.layout[i] !== reference.layout[i]) {
+    differs.push((CORNER_WIDTHS.from + i * CORNER_WIDTHS.step) + "px: " + first + " reads "
+     + JSON.stringify(reference.layout[i]) + " and " + file + " reads "
+     + JSON.stringify(read.layout[i]));
+   }
+  }
+  assert.deepStrictEqual(differs, [], "the rule is copied inline into each of the five pages and "
+   + "these two copies have parted company: " + JSON.stringify(differs));
  });
 });
 

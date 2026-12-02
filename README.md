@@ -153,6 +153,12 @@ entry in `test-bm.json`, and refuses anything that could pass for malicious.
 [docs/testing.md](docs/testing.md) covers installing, running, configuring
 and scheduling the tests.
 
+<strong>Extensions:</strong> some of these do more as a browser extension, and
+most do not.
+[docs/extensions.md](docs/extensions.md) surveys every bookmarklet here, alone
+or as a set, for what a port would gain, what it would ask the reader to grant,
+and whether a userscript is the lighter route.
+
 </div>
 <hr><br>
 <!-- START BOOKMARKLETS -->
