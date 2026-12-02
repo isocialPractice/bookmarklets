@@ -50,6 +50,10 @@ this file.
   selection marks, the page and video notes, the markdown converter, then the
   GitHub repository table only if a shared API client and the reader's own token
   are wanted.
+- `useBothListsAudioSimpleProfanityFilter` in `media_Audio_SimpleProfanityFilter.js`, the line
+  under `useRawArrayAudioSimpleProfanityFilter`: `true` filters the built-in list and the words
+  typed into `customWordListAudioSimpleProfanityFilter` together. It wins over the line above it,
+  and a custom list that holds no word leaves the built-in list in use, which the badge says.
 
 ### Changed
 
@@ -100,6 +104,29 @@ this file.
 - The test counts recorded under `## Test Harness` in `TODO.md` match what the
   suites run: `test/harness.test.js` 140, `test/gallery.test.js` 41 and
   `test/install.test.js` 18, against the 138, 37 and 17 recorded there.
+
+### Fixed
+
+- `media_Audio_SimpleProfanityFilter.js` muted only the first of several filtered words close
+  together. The mute was held from the first word until no filtered word was left on screen, so
+  on YouTube, whose automatic captions keep a line up for several seconds, a word that arrived
+  while an earlier one still showed was masked but never muted, and once the cap ended the first
+  mute nothing muted again until the screen was clear. Each word is now keyed by its caption line
+  up to and including the word, what is on screen is compared with the last reading, and every
+  word new on screen mutes: it pushes the end of the mute to `muteMsAudioSimpleProfanityFilter`
+  past when the word is due, never earlier, and the mute still ends once no filtered word is
+  left. A line drawn again, or one that grows a word at a time, keeps its keys, so it is not
+  muted twice. When a caption shows its whole line at once, a word further along it keeps the
+  mute on until about when it is said, guessed at 12 characters a second from where the newly
+  shown text begins. A change of volume during a mute no longer leaves the video muted after it.
+  The scheduled entry's badge counts move from 1 and 2 to 2 and 4: each of the fixture's two
+  filtered lines now mutes on its own, and the old count was the second word going unmuted.
+- `"hide"` took YouTube's whole player off the screen rather than its captions. The player's own
+  element carries the class `ytp-modern-caption`, which the caption-layer test matched, so the
+  outermost caption layer was `#movie_player`. The climb from a caption's text now stops at any
+  element that holds the video, and `"hide"` takes `#ytp-caption-window-container` off alone, with
+  `display: none` through the CSSOM, while the filter goes on reading and muting. The README
+  entry names the new setting and says how the mute works.
 
 ## [12.01.2026]
 
