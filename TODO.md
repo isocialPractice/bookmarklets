@@ -11,11 +11,15 @@ The testing sections come first on purpose. Once `test-bm.js` exists, every
 bookmarklet a later section adds lands with a `test-bm.json` entry and a
 passing run, rather than being tested after the fact.
 
-A new bookmarklet is one item from file to gist: its file in `JSFormatted/`,
-its entry in `test-bm.json`, a passing `node test-bm.js <name>`, its gist, and
-its README entry linking that gist. Runs post and update gists with
-`gitHubTask`, a local tool on the maintainer's `PATH` and not part of this
-repository:
+A new bookmarklet is one item from its file to its short: its file in
+`JSFormatted/`, its entry in `test-bm.json`, a passing `node test-bm.js <name>`,
+its gist, its README entry linking that gist, and its short posted with the
+video block in place of that entry's `<!-- PASTE VIDEO HERE -->` comment. The
+short is the last step of the item rather than a thing to come back for, which
+is what keeps `## Short Videos` a backlog of the bookmarklets published before
+this rule rather than a backlog that grows with every new one. Runs post and
+update gists with `gitHubTask`, a local tool on the maintainer's `PATH` and not
+part of this repository:
 
 - **New bookmarklet**: post its gist with
   `gitHubTask /gr "JSFormatted\<name>.js" "<description>"`, add the README
@@ -25,98 +29,25 @@ repository:
   `gitHubTask /rg -m "update: <what changed>"`, which updates the posted gist
   from the working copy before it commits. Leave the file unstaged until then,
   because the gist step reads only unstaged changes.
+- **Its short**: record, render and post it as `## Short Videos` below
+  describes, then put that section's video block in place of the entry's
+  `<!-- PASTE VIDEO HERE -->` comment. `## Create and Post Short` in
+  `.claude/constants.md` says when a short is owed - always for a new
+  bookmarklet, and again for a repaired one that has no short link yet - and
+  `.claude/skills/bookmarklets-social-media-manager/SKILL.md` holds how one is
+  made and posted. Only a masked video goes up: a recording showing a login
+  screen or real data is shot again rather than posted, and the entry keeps its
+  comment until a short that meets `## Video Masking` is up.
+
+**When the short cannot be made in the same run** - a site that blocks a
+headless recording, a `gitHubTask /V --check` that is not `usable`, a GIF that
+would be older than its MP4 - the bookmarklet's own item is finished at its
+README entry and the short is carried as its own item under `## Short Videos`,
+naming the file and the reason the run could not post it. That is the one way a
+new bookmarklet reaches that section, and the reason is what makes it different
+from an item nobody got to.
 
 ## Current
-
-- [ ] Read the badge's label itself in the corner sweep, not only its distance
-  from the corner
-  - The sweep added on 11.25.2026 steps each example's own layout width from
-    320px to 1600px on all five pages and asserts that no glyph run of the
-    label crosses the rounded corner the block is clipped by. It cannot see
-    the label. A word broken across two lines, a label that stops lining up
-    with the icon above it, a wrap that comes and goes twice as the page
-    widens, and five inline copies that have drifted apart are all inside the
-    shape, and all pass it.
-  - Read the label's own words at the steps that sweep already takes, so the
-    pass costs one more evaluate a width rather than a second sweep of its
-    own. Assert at every width that the label reads `ChatGPT Bookmark` on one
-    line, or `ChatGPT` and `Bookmark` one whole word to a line, and never a
-    word broken across two; that its lines start at one left edge, and at the
-    icon's left edge while they sit under it; that the badge takes its three
-    shapes - the label stacked under the icon, the label on one line under it,
-    the label on one line beside it - once each and in that order as the page
-    widens; and that the five pages lay the label out alike at every width.
-  - The reading that verified the reserve is in `.tmp/ui-ux-badge-wrap/`, as a
-    `node --test` file with those collectors. `_BADGE_WRAP_BARE=1` takes the
-    label's `padding-right` back off, which is the control: run that way it
-    fails at 840px and at 1191px, standalone and framed, and passes the rest.
-  - From: Test Harness
-- [ ] Bring the five committed examples in step with the page the bookmarklet
-  writes now, so they follow the reader's colour scheme
-  - All five predate the `<meta name='color-scheme' content='light dark'>` the
-    bookmarklet added on 11.25.2026, and carry neither it nor the dark rules on
-    the code blocks and the focus ring. So each is painted near-white in both
-    schemes, where a page saved today is rgb(249,250,250) in light and
-    rgb(19,20,20) in dark, and the gallery shows a reader in dark mode five
-    pages that do not behave like the bookmarklet's own output.
-  - It is an edit to the five files, not a re-save: re-running the bookmarklet
-    needs the original answers on a signed-in site, which no run reaches. Add
-    the meta to each head and the two `@media (prefers-color-scheme: dark)`
-    blocks to each style, copied from the bookmarklet, the way the badge and
-    ring work of 11.22.2026 and 11.25.2026 edited these same pages.
-  - The reading in `test/gallery.test.js` that each committed example is
-    painted alike in both schemes is the one to change when they are: its
-    message says what to put in its place, which is the ring measured at
-    `#0969da` against the light canvas and `#58a6ff` against the dark, as
-    `test/paste-ready.test.js` measures them on the page the bookmarklet
-    writes.
-  - Each example's own title and heading, set on 11.20.2026, are kept. Found on
-    11.26.2026, working the dark colour scheme item.
-  - From: Improve GitHub Pages Site
-- [ ] Document which bookmarklets, alone or as a set, are worth porting to a
-  browser extension, in `docs/extensions.md` linked from the README
-  - One row per bookmarklet or set: what the port would gain, the permissions
-    it would ask for (`activeTab` rather than broad host permissions wherever
-    it can), what would block it, and whether a userscript is the lighter
-    route.
-  - Sets that belong together, such as the `window_style_` family, the
-    YouTube notes and time-mark bookmarklets, the GitHub repository-table
-    bookmarklets, and the ChatGPT answer bookmarklets.
-  - A port keeps the safety rule under `## Test Harness`, and asks for no
-    permission it does not use.
-  - Nothing is built here; the document decides what would be.
-  - From: Browser Extensions
-- [ ] Make a short part of every new bookmarklet: extend the paragraph at the
-  top of this file so a new bookmarklet's item ends with its short posted and
-  its video block in the README
-  - From: Short Videos
-
-### Create and Deploy GitHub Pages Override
-
-- No site
-
-## Test Harness
-
-A script that answers one question for any bookmarklet: does it still work on
-the page it was written for? Playwright drives a real Chromium, which is the
-nearest thing to a user clicking the bookmark: real layout, real content
-security policies, real dialogs and clipboard. It records video when asked, and
-it can reuse a signed-in session without the session ever entering the
-repository. Puppeteer covers Chromium only, and Selenium needs a driver per
-browser for the same result.
-
-Every item that built this section is finished and archived in `## Complete`,
-the last of them on 11.23.2026. What they built is `test-bm.js` with its
-`test-bm.json` schema, `docs/testing.md`, and the first three of the five
-`node --test` files `npm test` runs ahead of the bookmarklets:
-`test/harness.test.js` (138), `test/pages.test.js` (17),
-`test/gallery.test.js` (37), `test/install.test.js` (17) and
-`test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
-and is the unattended run's second command rather than an `npm test` stage,
-since it is the one reading here that needs a network and a build. New harness work is queued here when there is
-some; the section stays as the record of what the harness is and why it is
-Playwright. Its one open item, the badge label reading in the corner sweep, was
-queued into `## Current` on 11.26.2026.
 
 - [ ] Say what the server answered when the page an entry opened is not that page
   - `playEntry` throws away the response `page.goto` returns, so an entry whose
@@ -138,59 +69,9 @@ queued into `## Current` on 11.26.2026.
     a verdict that cannot tell them apart costs a triage cycle each time.
   - The `requires` check stays the judge for a page that was served. This is
     about a page that was not.
-
-## Test Configurations
-
-Entries in `test-bm.json` for the bookmarklets already published. The default
-safe run covers anything without an entry; these entries add the assertions
-that show a bookmarklet did its job, rather than merely not crashing.
-
-## User - Resolve Test Procedures
-
-Tests the automated runs could not finish. Each item is the maintainer's to
-resolve; a run never works one.
-
-- [ ] **User todo**: `siteSpecific_chatGPT_PasteReadyBookmarkResponse.js` breaks on an answer
-  holding a `\u` sequence
-  - **Issue**: An answer containing `\u` is written out without the backslash
-    being doubled, so the pasted bookmarklet carries a broken escape.
-  - **Goal**: Escape the sequence where the answer is encoded. The file already
-    turns a backslash into `&#x5c;` when it encodes a code block, so decide
-    whether that path is the one missing the case, or whether the plain text
-    path needs its own. The entry for this bookmarklet needs an answer holding
-    `\u` to paste. Close the issue with `Fixes #4`.
-  - <https://github.com/isocialPractice/bookmarklets/issues/4>
-  - Tested on 11.16.2026 on a fixture page only, built from the markup the file reads (its turn, answer area, code block and copy button selectors) rather than read from the site, with a placeholder answer holding `\u` in plain text, in inline code and in a code block. The file as it stands passes: the bookmarklet it puts on the clipboard parses with its line breaks dropped and with each one replaced by a space, and shows every `\u` as written. A copy of the file without its first `RUNNING_FIX` item fails the same check with "Invalid Unicode escape sequence", the error this issue reports. So the backslash escapes added since the issue was filed (`&#92;` in plain text, `&#x5c;` in a code block) cover the case on that markup. The fixture page and its entry are not in the repository, because `test-bm.json` holds one entry per file and this file's entry is the signed-in run.
-  - Not tested: the same answer on the site's own markup, and the signed-in entry.
-  - Why: on 11.16.2026 the site was signed out for the automated run, which never signs in, and a guest run met the site's bot check before any page loaded. The automated run never answers a bot check, so no answer of the site's own was read, and no prompt was sent.
-  - On 11.18.2026 the maintainer's everyday browser was signed in to the site, and this bookmarklet was not run there. Its live check needs an answer holding `\u`, which only a prompt would give, and no run sends a prompt; and its result is on the clipboard, which a run on a page that shows what the account holds never reads. The issue stays open.
-  - Tested on 11.25.2026 on a fixture page, which is now this bookmarklet's entry: a page built from the selectors the file reads, with a placeholder answer holding `\u` in plain text, in inline code and in a code block, and it passes. A copy of the file without its first `RUNNING_FIX` item fails with "Invalid Unicode escape sequence". The signed-in run beside it is a skip, `signed out of chatgpt: #history is not on the page`, so the issue stays open.
-  - Ways an AI-safe automated procedure could resolve it:
-    - a dedicated test account whose login lives in the OS credential vault and is read only at sign-in, with a saved conversation that already holds such an answer, so the signed-in run copies it and no prompt is ever sent;
-    - a recorded page state of such an answer, saved once with its text replaced by placeholders and replayed offline, so the fixture check runs on the site's own markup.
-  - Done when an entry with an answer holding `\u` passes in both places, the signed-in entry still passes, and the issue is closed with `Fixes #4`.
-- [ ] **User todo**: `siteSpecific_YouTube_ShowShortReleaseDate.js` breaks on a short behind a
-  viewer discretion notice
-  - **Issue**: A short that opens with an approval request has a different DOM,
-    and the bookmarklet breaks on it rather than skipping it.
-  - **Goal**: Read the DOM of a short behind the notice, and leave that short
-    alone instead of breaking. Close the issue with `Fixes #11`.
-  - <https://github.com/isocialPractice/bookmarklets/issues/11>
-  - Not tested: the bookmarklet on a short behind a viewer discretion notice. One signed-out search on 11.16.2026 found no such short to read, so no fixture page holds the notice's structure.
-  - Why: no short behind the notice could be reached signed out, and the automated run never signs in.
-  - Since the first visit fix of 11.16.2026 the bookmarklet waits up to ten seconds for the short's description and action bar, and leaves the short alone when they never come rather than throwing. Whether that is enough behind the notice is what this test would show.
-  - Ways an AI-safe automated procedure could resolve it:
-    - a local fixture page that reproduces a notice short's structure, the description and action bar markup the bookmarklet reads, filled with placeholder text and graphics;
-    - a recorded page state of a short behind the notice, saved once and replayed offline, with its content replaced by placeholders.
-  - Done when an entry for the notice's structure passes and the issue is closed with `Fixes #11`.
-
-## Existing Bookmarklets
-
-Fixes and changes to bookmarklets already published. The first full test run
-files its failures here. A fix is finished when its posted gist carries it too.
-
-- [ ] Add an `s, s` key sequence to `siteSpecific_ChatGPT_NavigateAnswers.js`
-  that returns the page to normal
+  - From: Test Harness
+- [ ] `media_Audio_SimpleProfanityFilter.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+  - From: X Posts
 - [ ] `bookmarklet-file-names`: Name every remaining bookmarklet file
   `type_Focus_ShortDescription`, so the folder sorts and reads alike throughout
   - **Issue**: Twelve files in `JSFormatted/` and one file in `templates/`
@@ -246,6 +127,164 @@ files its failures here. A fix is finished when its posted gist carries it too.
   - **Done when**: `git ls-files JSFormatted templates` lists no name failing
     the pattern, `npm test` passes, the README check reports no error, and
     `node ._bookmarklet.js gists --check <name>` passes for every renamed file.
+  - From: Existing Bookmarklets
+- [ ] Add the `# Accessibility Bookmarklets` section to the README, worded like
+  the other sections' introductions, with an empty group in the navigation
+  list, and add `templates/accessibility_TEMPLATE.js`
+  - The heading must read exactly `# Accessibility Bookmarklets`.
+  - From: New Category - Accessibility
+
+### Found Issue - the gallery stays light while the examples it frames darken
+
+- [ ] `index.html` and `install.html` do not follow the reader's colour scheme,
+  so a dark reader meets two light pages and five dark ones
+  - **Issue**: the five examples were brought in step with the bookmarklet's
+    own output on 12.02.2026, so each paints rgb(19,20,20) when the reader asks
+    for dark. Neither `index.html` nor `install.html` declares a
+    `color-scheme`, and neither puts a background on its body, so the browser
+    paints both light whatever the reader asked for. In dark mode the gallery
+    is now a white page with black prose framing a near-black example, and the
+    install page beside it is white too. Nothing in the suite reads either
+    page's own surface, so every reading in `test/gallery.test.js` and
+    `test/install.test.js` passes on it.
+  - **Goal**: give both pages the two schemes the saved pages have - the
+    `<meta name='color-scheme' content='light dark'>` in the head and a
+    `@media (prefers-color-scheme: dark)` block for the surfaces each paints
+    itself. On `index.html` that is the `code` and `kbd` wash, the `kbd`
+    border, the frame's own edge, the marked navigation link and the pause
+    control; on `install.html` the table, its header row, the status pills and
+    the `code.file` wash. `install.html` is generated by
+    `make-install-page.js`, so its rules are edited there and the page
+    regenerated with `npm run install-page`, never by hand. Read both as
+    painted in each scheme, the way `test/gallery.test.js` reads the examples,
+    rather than asserting declared values.
+  - From: Found Issue - the gallery stays light while the examples it frames darken
+
+### UI/UX Override - the examples in the reader's colour scheme
+
+#### Resolve Issues
+
+- [ ] Badge Icon Fill 1: the corner badge's ChatGPT mark is painted white on
+  its own white disc in dark mode, so the badge opens on a blank disc
+  - **Issue**: the canvases, the rules and the ring are right, and the page
+    reads as one design in both schemes. The badge's mark does not. The icon is
+    `<path fill='currentColor'>` on an `svg` carrying `background: white`, and
+    `div[data-side='1'] svg` in these five sheets sets no colour of its own, so
+    the fill comes from the inherited `color` - which is exactly what the
+    `color-scheme` meta added on 12.02.2026 lets the browser flip. Signed out,
+    Chromium, all five examples opened directly at 1280x900 and again inside
+    `index.html`'s frame, read from the pixels inside the disc's own box: in
+    light the fill computes `rgb(0,0,0)` and 714 of the 1436 pixels in the disc
+    are the mark; in dark the fill computes `rgb(255,255,255)` and **0 of 1436**
+    are. Ten of ten dark readings, every page, both views. The block's outline,
+    its 80px corner and the white label are all unaffected, so the shape still
+    reads as a badge and only its mark is gone - and because the disc is the
+    brightest thing on a near-black page, it is the first thing a reader's eye
+    lands on. No contrast reading can catch it: there is no text run in the
+    disc, and the block's border still passes 1.4.11 at 4.02:1.
+  - The bookmarklet does not share the defect. `div[data-side='1'] svg` in
+    `JSFormatted/siteSpecific_ChatGPT_PasteReadyBookmarkResponse.js` carries
+    `color: #000;`, added after these five were saved. The 12.02.2026 edit
+    copied the meta, the `hr` rule and the dark block across from that sheet
+    and left this one declaration behind, and it is the only declaration in
+    either sheet the scheme flip can strand: `background: white` appears once
+    per example, on this svg, and every other colour in these sheets is pinned.
+  - **Goal**: add `color: #000;` to the `div[data-side='1'] svg` rule in each
+    of the five `examples/chatGPT_Bookmark_*.html` sheets, so the mark stays
+    black on its white disc in both schemes, as the bookmarklet's own sheet
+    already has it. Nothing else in the sheets changes.
+  - **Done when**: a reading in `test/gallery.test.js` beside the badge's other
+    four asserts the mark is painted in both schemes - the svg's own box shot
+    in each scheme and the pixels inside the disc that differ from it counted,
+    which is hundreds on a mark a reader can see and none on a mark painted in
+    the disc's own white - and it passes on all five pages. It belongs with the
+    badge readings rather than with the surface readings: the question is not
+    what ratio the mark makes against the disc but whether anything was drawn
+    on it at all. `npm test` passes.
+  - From: Improve GitHub Pages Site
+
+### Create and Deploy GitHub Pages Override
+
+- No site
+
+## Test Harness
+
+A script that answers one question for any bookmarklet: does it still work on
+the page it was written for? Playwright drives a real Chromium, which is the
+nearest thing to a user clicking the bookmark: real layout, real content
+security policies, real dialogs and clipboard. It records video when asked, and
+it can reuse a signed-in session without the session ever entering the
+repository. Puppeteer covers Chromium only, and Selenium needs a driver per
+browser for the same result.
+
+Every item that built this section is finished and archived in `## Complete`,
+the last of them on 11.23.2026. What they built is `test-bm.js` with its
+`test-bm.json` schema, `docs/testing.md`, and the first three of the five
+`node --test` files `npm test` runs ahead of the bookmarklets:
+`test/harness.test.js` (140), `test/pages.test.js` (17),
+`test/gallery.test.js` (41), `test/install.test.js` (18) and
+`test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
+and is the unattended run's second command rather than an `npm test` stage,
+since it is the one reading here that needs a network and a build. New harness work is queued here when there is
+some; the section stays as the record of what the harness is and why it is
+Playwright. The badge label reading in the corner sweep was queued into
+`## Current` on 11.26.2026 and finished on 12.02.2026, which is the four
+readings `test/gallery.test.js` grew by. The section's other item - say what
+the server answered when the page an entry opened is not that page - was queued
+into `## Current` on 12.02.2026, which leaves it with none.
+
+## Test Configurations
+
+Entries in `test-bm.json` for the bookmarklets already published. The default
+safe run covers anything without an entry; these entries add the assertions
+that show a bookmarklet did its job, rather than merely not crashing.
+
+## User - Resolve Test Procedures
+
+Tests the automated runs could not finish. Each item is the maintainer's to
+resolve; a run never works one.
+
+- [ ] **User todo**: `siteSpecific_chatGPT_PasteReadyBookmarkResponse.js` breaks on an answer
+  holding a `\u` sequence
+  - **Issue**: An answer containing `\u` is written out without the backslash
+    being doubled, so the pasted bookmarklet carries a broken escape.
+  - **Goal**: Escape the sequence where the answer is encoded. The file already
+    turns a backslash into `&#x5c;` when it encodes a code block, so decide
+    whether that path is the one missing the case, or whether the plain text
+    path needs its own. The entry for this bookmarklet needs an answer holding
+    `\u` to paste. Close the issue with `Fixes #4`.
+  - <https://github.com/isocialPractice/bookmarklets/issues/4>
+  - Tested on 11.16.2026 on a fixture page only, built from the markup the file reads (its turn, answer area, code block and copy button selectors) rather than read from the site, with a placeholder answer holding `\u` in plain text, in inline code and in a code block. The file as it stands passes: the bookmarklet it puts on the clipboard parses with its line breaks dropped and with each one replaced by a space, and shows every `\u` as written. A copy of the file without its first `RUNNING_FIX` item fails the same check with "Invalid Unicode escape sequence", the error this issue reports. So the backslash escapes added since the issue was filed (`&#92;` in plain text, `&#x5c;` in a code block) cover the case on that markup. The fixture page and its entry are not in the repository, because `test-bm.json` holds one entry per file and this file's entry is the signed-in run.
+  - Not tested: the same answer on the site's own markup, and the signed-in entry.
+  - Why: on 11.16.2026 the site was signed out for the automated run, which never signs in, and a guest run met the site's bot check before any page loaded. The automated run never answers a bot check, so no answer of the site's own was read, and no prompt was sent.
+  - On 11.18.2026 the maintainer's everyday browser was signed in to the site, and this bookmarklet was not run there. Its live check needs an answer holding `\u`, which only a prompt would give, and no run sends a prompt; and its result is on the clipboard, which a run on a page that shows what the account holds never reads. The issue stays open.
+  - Tested on 11.25.2026 on a fixture page, which is now this bookmarklet's entry: a page built from the selectors the file reads, with a placeholder answer holding `\u` in plain text, in inline code and in a code block, and it passes. A copy of the file without its first `RUNNING_FIX` item fails with "Invalid Unicode escape sequence". The signed-in run beside it is a skip, `signed out of chatgpt: #history is not on the page`, so the issue stays open.
+  - Ways an AI-safe automated procedure could resolve it:
+    - a dedicated test account whose login lives in the OS credential vault and is read only at sign-in, with a saved conversation that already holds such an answer, so the signed-in run copies it and no prompt is ever sent;
+    - a recorded page state of such an answer, saved once with its text replaced by placeholders and replayed offline, so the fixture check runs on the site's own markup.
+  - Done when an entry with an answer holding `\u` passes in both places, the signed-in entry still passes, and the issue is closed with `Fixes #4`.
+- [ ] **User todo**: `siteSpecific_YouTube_ShowShortReleaseDate.js` breaks on a short behind a
+  viewer discretion notice
+  - **Issue**: A short that opens with an approval request has a different DOM,
+    and the bookmarklet breaks on it rather than skipping it.
+  - **Goal**: Read the DOM of a short behind the notice, and leave that short
+    alone instead of breaking. Close the issue with `Fixes #11`.
+  - <https://github.com/isocialPractice/bookmarklets/issues/11>
+  - Not tested: the bookmarklet on a short behind a viewer discretion notice. One signed-out search on 11.16.2026 found no such short to read, so no fixture page holds the notice's structure.
+  - Why: no short behind the notice could be reached signed out, and the automated run never signs in.
+  - Since the first visit fix of 11.16.2026 the bookmarklet waits up to ten seconds for the short's description and action bar, and leaves the short alone when they never come rather than throwing. Whether that is enough behind the notice is what this test would show.
+  - Ways an AI-safe automated procedure could resolve it:
+    - a local fixture page that reproduces a notice short's structure, the description and action bar markup the bookmarklet reads, filled with placeholder text and graphics;
+    - a recorded page state of a short behind the notice, saved once and replayed offline, with its content replaced by placeholders.
+  - Done when an entry for the notice's structure passes and the issue is closed with `Fixes #11`.
+
+## Existing Bookmarklets
+
+Fixes and changes to bookmarklets already published. The first full test run
+files its failures here. A fix is finished when its posted gist carries it too.
+
+- [ ] Add an `s, s` key sequence to `siteSpecific_ChatGPT_NavigateAnswers.js`
+  that returns the page to normal
 
 ### From the Open Issues
 
@@ -323,6 +362,12 @@ maintainer's After Effects project on this machine. The project, its folders
 and the accounts posted to are local, and the skill
 `.claude/skills/bookmarklets-social-media-manager/SKILL.md` keeps them, with
 how a short is made and posted.
+
+The items here are the bookmarklets published before the opening paragraph of
+this file made a short the last step of a new bookmarklet's own item. A
+bookmarklet added now is posted, linked and finished in one item and never
+reaches this section, unless its short is one a run could not make, which that
+paragraph covers.
 
 Each README entry links its videos from a block that takes the place of its
 `<!-- PASTE VIDEO HERE -->` comment, below the gist paragraph:
@@ -487,7 +532,6 @@ under `## Social Media Posting` in the repository's constants, and published
 unattended once a run reaches its item. An item is done when X returns the
 post's link; one that could not be posted stays open with the reason.
 
-- [ ] `media_Audio_SimpleProfanityFilter.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Image_ImageGallery.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Image_CopyImageList.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_PlaybackSpeed.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
@@ -704,10 +748,6 @@ type's section by turning the prefix into words, so `accessibility_` lands in
 `# Accessibility Bookmarklets` with no change to that tooling, where `a11y_`
 would land in `# A11y Bookmarklets`.
 
-- [ ] Add the `# Accessibility Bookmarklets` section to the README, worded like
-  the other sections' introductions, with an empty group in the navigation
-  list, and add `templates/accessibility_TEMPLATE.js`
-  - The heading must read exactly `# Accessibility Bookmarklets`.
 - [ ] `accessibility_Headings_ShowOutline.js` - the page's heading outline in a
   panel, with skipped levels and missing or multiple `h1`s flagged
 - [ ] `accessibility_Images_ShowAltText.js` - label every image with its alt
@@ -757,8 +797,12 @@ so a port means a WebExtension: Manifest V3 for Chrome and Edge, and
 Firefox's WebExtensions.
 
 Its one item, the `docs/extensions.md` survey, was queued into `## Current` on
-11.26.2026. Nothing is left here until that document says which ports are worth
-making.
+11.26.2026 and finished on 12.02.2026. That document covers all 66 bookmarklets
+in 17 rows and four verdicts, and names three ports worth making in order - the
+selection marks, the page and video notes, the markdown converter - with the
+GitHub repository table a fourth only if a shared API client and the reader's
+own token are wanted. A port becomes an item here when the maintainer decides
+to build one; the survey decides what would be built, not that anything is.
 
 ## User Use Only
 
@@ -2500,5 +2544,103 @@ roadmap section each one came from.
     960px and 1031px on the width and the lines at once, and the page as it
     stands drops 0.00% and rises 0.00% at every one of the 520 widths.
   - From: UI/UX Override - the install page's description column
+- [x] Read the badge's label itself in the corner sweep, not only its distance
+  from the corner
+  - The sweep added on 11.25.2026 steps each example's own layout width from
+    320px to 1600px on all five pages and asserts that no glyph run of the
+    label crosses the rounded corner the block is clipped by. It cannot see
+    the label. A word broken across two lines, a label that stops lining up
+    with the icon above it, a wrap that comes and goes twice as the page
+    widens, and five inline copies that have drifted apart are all inside the
+    shape, and all pass it.
+  - Read the label's own words at the steps that sweep already takes, so the
+    pass costs one more evaluate a width rather than a second sweep of its
+    own. Assert at every width that the label reads `ChatGPT Bookmark` on one
+    line, or `ChatGPT` and `Bookmark` one whole word to a line, and never a
+    word broken across two; that its lines start at one left edge, and at the
+    icon's left edge while they sit under it; that the badge takes its three
+    shapes - the label stacked under the icon, the label on one line under it,
+    the label on one line beside it - once each and in that order as the page
+    widens; and that the five pages lay the label out alike at every width.
+  - The reading that verified the reserve is in `.tmp/ui-ux-badge-wrap/`, as a
+    `node --test` file with those collectors. `_BADGE_WRAP_BARE=1` takes the
+    label's `padding-right` back off, which is the control: run that way it
+    fails at 840px and at 1191px, standalone and framed, and passes the rest.
+  - Done 12.02.2026: `readBadgeLabel` reads the label a character at a time, so
+    each line box is named by its own words, and it is evaluated in the corner
+    sweep's own width loop - one more evaluate a width, no second pass over the
+    five pages. Four readings in `test/gallery.test.js`: the lines are the
+    label's whole words broken at its spaces, they share one left edge and the
+    icon's while they sit under it, the three shapes come once each and in the
+    order `BADGE_SHAPES` names, and the five pages read alike at every width.
+    The shapes change at 884px and 1231px on all five. The file is 41 readings,
+    all passing.
+  - From: Test Harness
+- [x] **Badge Icon Fill**: Bring the five committed examples in step with the
+  page the bookmarklet writes now, so they follow the reader's colour scheme
+  - All five predate the `<meta name='color-scheme' content='light dark'>` the
+    bookmarklet added on 11.25.2026, and carry neither it nor the dark rules on
+    the code blocks and the focus ring. So each is painted near-white in both
+    schemes, where a page saved today is rgb(249,250,250) in light and
+    rgb(19,20,20) in dark, and the gallery shows a reader in dark mode five
+    pages that do not behave like the bookmarklet's own output.
+  - It is an edit to the five files, not a re-save: re-running the bookmarklet
+    needs the original answers on a signed-in site, which no run reaches. Add
+    the meta to each head and the two `@media (prefers-color-scheme: dark)`
+    blocks to each style, copied from the bookmarklet, the way the badge and
+    ring work of 11.22.2026 and 11.25.2026 edited these same pages.
+  - The reading in `test/gallery.test.js` that each committed example is
+    painted alike in both schemes is the one to change when they are: its
+    message says what to put in its place, which is the ring measured at
+    `#0969da` against the light canvas and `#58a6ff` against the dark, as
+    `test/paste-ready.test.js` measures them on the page the bookmarklet
+    writes.
+  - Each example's own title and heading, set on 11.20.2026, are kept. Found on
+    11.26.2026, working the dark colour scheme item.
+  - Done 12.02.2026: each head carries the meta, and each sheet the `hr` rule it
+    never had plus a dark block holding the overrides for the rules that page
+    declares. Measured as painted, all five now give rgb(249,250,250) in light
+    and rgb(19,20,20) in dark, the figures the bookmarklet's own page gives: the
+    ring #0969da then #58a6ff, the badge's border 20.08:1 then #6e7681 at
+    4.02:1, the heading's rule #afb8c1 at 1.92:1 then #484f58 at 2.23:1, the
+    table's grid 1.34:1 then #3d444d at 1.87:1. The code block keeps its black
+    surface and gains a 1px edge, black in light where the block is black and
+    #3d444d in dark, so the two schemes lay out alike and the block still reads
+    as a block on a near-black canvas. The reading that asserted one surface is
+    now the one that asserts two, with the ring's two colours beside it.
+  - From: Improve GitHub Pages Site
+- [x] Document which bookmarklets, alone or as a set, are worth porting to a
+  browser extension, in `docs/extensions.md` linked from the README
+  - One row per bookmarklet or set: what the port would gain, the permissions
+    it would ask for (`activeTab` rather than broad host permissions wherever
+    it can), what would block it, and whether a userscript is the lighter
+    route.
+  - Sets that belong together, such as the `window_style_` family, the
+    YouTube notes and time-mark bookmarklets, the GitHub repository-table
+    bookmarklets, and the ChatGPT answer bookmarklets.
+  - A port keeps the safety rule under `## Test Harness`, and asks for no
+    permission it does not use.
+  - Nothing is built here; the document decides what would be.
+  - Done 12.02.2026: `docs/extensions.md`, linked from the README beside the
+    testing paragraph. All 66 bookmarklets are covered, in 17 rows across four
+    verdicts: five sets worth an extension, five lighter as a userscript, four
+    that stay bookmarklets, and three rows that are never ported. Each row
+    carries the gain, the manifest keys, the obstacle and the userscript
+    answer, and the document opens with what `activeTab` buys against
+    `host_permissions`, which is the line nearly every verdict turns on. The
+    build order is the selection marks, the notes, the markdown converter, then
+    the GitHub table only if a shared API client and the reader's own token are
+    wanted.
+  - From: Browser Extensions
+- [x] Make a short part of every new bookmarklet: extend the paragraph at the
+  top of this file so a new bookmarklet's item ends with its short posted and
+  its video block in the README
+  - Done 12.02.2026: the opening paragraph runs file, test entry, passing test,
+    gist, README entry, short posted, video block in place of the comment, with
+    a third bullet for the short and a paragraph for the one case a run cannot
+    make one. `## Short Videos` says it is the backlog of what was published
+    before the rule, and the social media skill records the same under "The
+    work in TODO.md" and in its `## Changes`.
+  - From: Short Videos
 
 </details>
