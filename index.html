@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Bookmarklet Examples</title>
 <meta name="description" content="Pages the ChatGPT - Paste Ready Bookmark Response bookmarklet saved as bookmarks, shown as a reader sees them on opening one, with practice pages for the bookmarklets that work anywhere.">
 <link rel="icon" href="favicon.png">
@@ -129,6 +130,56 @@ iframe {
  min-height: 420px;
  border: 1px solid #021;
  border-radius: 5px;
+}
+/* The reader's own scheme. Until 12.03.2026 this page declared none and put no background on its
+   body, so the browser painted it light whatever the reader asked for - and since 12.02.2026 the
+   five examples it frames darken with the reader, which left a dark reader a white page of black
+   prose framing a near-black example. The meta in the head hands the canvas and the prose to the
+   browser; what follows is the surfaces this page paints itself, which the browser cannot know
+   about and which are each a light wash, a light face or a near-black edge chosen for a white
+   page. The values are the ones the examples and the bookmarklet already paint a dark surface
+   with: #3d444d for a subtle edge, #6e7681 for an edge a reader has to make out (4.02:1 on the
+   near-black canvas), #262c36 for a surface raised off the canvas, and rgba(101, 108, 118, .2)
+   for the wash under a mark. */
+@media (prefers-color-scheme: dark) {
+ code,
+ kbd {
+  background-color: rgba(101, 108, 118, .2);
+ }
+ kbd {
+  border-color: #3d444d;
+ }
+ .install img {
+  border-color: #6e7681;
+ }
+ /* The pause control is a white face with #021 words on it and a #021 edge, and the line beside it
+    saying what the show is doing is #021 on the canvas itself - which on the dark canvas is 1.07:1
+    and gone, the one reading on this page that is a contrast break rather than a light face left
+    on a dark page. */
+ .showControl button {
+  border-color: #6e7681;
+  background: #262c36;
+  color: #f0f6fc;
+ }
+ .showState {
+  color: #f0f6fc;
+ }
+ /* The navigation paints its own #021 block, which on a white page is the shape of the list and on
+    the near-black canvas is the canvas: 1.02:1, so the block loses its edge and the marked link is
+    a white bar floating on the page with nothing holding it. Raising the block off the canvas is
+    what gives the marked link something to be marked against again. */
+ .sideNav,
+ .sideNav a,
+ .sideNav h3 {
+  background: #262c36;
+ }
+ .sideNav a[aria-current="page"] {
+  background: #f0f6fc;
+  color: #010409;
+ }
+ iframe {
+  border-color: #6e7681;
+ }
 }
 </style>
 </head>

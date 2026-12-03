@@ -122,6 +122,72 @@ var DESC_LINES = 15;
 var CLICKED = "dom_Clutter_ClickToHide";
 var CLICKED_ADDS = "#clutterClickToHide--__-unlikely_-_name-__--clutterClickToHide";
 
+// The two schemes a reader can ask for, and the readings taken of each. Until 12.03.2026 this page
+// declared no color-scheme and put no background on its body, so the browser painted it light
+// whatever the reader asked for, exactly as index.html did beside it - and from 12.02.2026 the five
+// saved pages the gallery frames darken, which left a dark reader two light pages and five dark
+// ones. Nothing here read the page's own surface, so every reading in this file passed on it.
+//
+// The figures are the ones test/gallery.test.js carries, and for the same reasons: SCHEMES_APART is
+// the least step that is two surfaces rather than one read twice, TEXT_CONTRAST is WCAG 1.4.3 at
+// this page's sizes, EDGE_CONTRAST is 1.4.11 for a shape a reader has to make out, and DRAWN_APART
+// is what is asked of a rule between rows instead - #d1d9e0 on white is 1.43:1 and #3d444d on the
+// dark canvas 1.9:1, and a row rule is a separator rather than a shape.
+var SCHEMES = ["light", "dark"];
+var SCHEMES_APART = 16;
+var TEXT_CONTRAST = 4.5;
+var EDGE_CONTRAST = 3;
+var DRAWN_APART = 8;
+
+// The surfaces this page paints itself, read as painted. `on` says where the words on it are read -
+// `own` for an element that paints its own face, `canvas` for one whose words sit on the page - and
+// `edge` names a border to read against what is behind it. The pills carry no face of their own, so
+// their border and their words are both read on the row, which is the canvas: measured on
+// 12.03.2026 they read 5.08:1, 4.87:1 and 6.11:1 on the light row and 7.37:1, 7.42:1 and 6.43:1 on
+// the dark one, the three-way reading the light values were chosen for kept in both schemes.
+//
+// code.file is here with no wash of its own to read, which is the point: the file names are the
+// browser's own prose in either scheme, so what is read of them is that they are legible on
+// whatever the page is painted.
+var INSTALL_SURFACES = [
+ { at: "caption", on: "canvas" },
+ { at: "thead th", on: "own" },
+ { at: "tbody th", on: "canvas", edge: "border-bottom-color", edgeOn: "canvas", rule: true },
+ { at: ".state.ready", on: "canvas", edge: "border-top-color", edgeOn: "canvas" },
+ { at: ".state.changes", on: "canvas", edge: "border-top-color", edgeOn: "canvas" },
+ { at: ".state.deprecated", on: "canvas", edge: "border-top-color", edgeOn: "canvas" },
+ { at: ".state.byHand", on: "canvas", edge: "border-top-color", edgeOn: "canvas" },
+ { at: ".drag", on: "own", edge: "border-top-color", edgeOn: "canvas" },
+ { at: ".noDrag", on: "canvas" },
+ { at: "code.file", on: "canvas" }
+];
+
+function lumOf(c) {
+ var f = [c[0], c[1], c[2]].map(function (v) {
+  v = v / 255;
+  return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+ });
+ return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
+}
+
+function contrastOf(a, b) {
+ var la = lumOf(a);
+ var lb = lumOf(b);
+ return Math.round(((Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)) * 100) / 100;
+}
+
+function rgbOf(text) {
+ var m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(String(text || ""));
+ return m ? [Math.round(+m[1]), Math.round(+m[2]), Math.round(+m[3])] : null;
+}
+
+// The widest step between two colours, per channel. It is how one surface is told from the same
+// surface read twice, which a contrast ratio cannot do: two near-black values are 1.02:1 apart and
+// so are two values a reader sees as one.
+function apartOf(a, b) {
+ return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
+}
+
 function names() {
  return fs.readdirSync(jsDir).filter(function (f) { return /\.js$/i.test(f); })
   .map(function (f) { return f.replace(/\.js$/i, ""); }).sort();
@@ -335,6 +401,115 @@ function readFit() {
  };
 }
 
+// The mean of a clip and the commonest pixel in one, each decoded in a page of its own: a canvas is
+// the one PNG decoder to hand, as it is in test/gallery.test.js, so no image library joins the
+// manifest for this. The mean is right for the page's own canvas, which is one flat colour; the mode
+// is right for a face with words on it, where a mean answers a colour neither the face nor the words
+// are. Measured on 12.03.2026 the face is 0.91 of the table header's box and 0.80 of a drag link's.
+function meanOfShot(shot) {
+ return new Promise(function (res, rej) {
+  var img = new Image();
+  img.onerror = rej;
+  img.onload = function () {
+   var c = document.createElement("canvas");
+   c.width = img.naturalWidth;
+   c.height = img.naturalHeight;
+   var g = c.getContext("2d", { willReadFrequently: true });
+   g.drawImage(img, 0, 0);
+   var d = g.getImageData(0, 0, c.width, c.height).data;
+   var sum = [0, 0, 0];
+   var n = d.length / 4;
+   for (var i = 0; i < d.length; i += 4) {
+    sum[0] += d[i]; sum[1] += d[i + 1]; sum[2] += d[i + 2];
+   }
+   res([Math.round(sum[0] / n), Math.round(sum[1] / n), Math.round(sum[2] / n)]);
+  };
+  img.src = "data:image/png;base64," + shot;
+ });
+}
+
+function modeOfShot(shot) {
+ return new Promise(function (res, rej) {
+  var img = new Image();
+  img.onerror = rej;
+  img.onload = function () {
+   var c = document.createElement("canvas");
+   c.width = img.naturalWidth;
+   c.height = img.naturalHeight;
+   var g = c.getContext("2d", { willReadFrequently: true });
+   g.drawImage(img, 0, 0);
+   var d = g.getImageData(0, 0, c.width, c.height).data;
+   var seen = {};
+   var best = null;
+   var most = 0;
+   for (var i = 0; i < d.length; i += 4) {
+    var key = d[i] + "," + d[i + 1] + "," + d[i + 2];
+    seen[key] = (seen[key] || 0) + 1;
+    if (seen[key] > most) { most = seen[key]; best = key; }
+   }
+   res({ rgb: best.split(",").map(Number),
+    share: Math.round(most / (d.length / 4) * 100) / 100 });
+  };
+  img.src = "data:image/png;base64," + shot;
+ });
+}
+
+// Every surface the page paints itself, read as painted in the scheme the context was opened in. The
+// canvas comes back as a pixel because the browser paints it and nothing in the CSSOM says what came
+// out: this page declares no background of its own, so getComputedStyle answers rgba(0, 0, 0, 0) in
+// both schemes while the page is white in one and near-black in the other. The words and the edges
+// are the computed values, which are what the generator's sheet pins; what each is read against is
+// painted.
+async function readPaintedSurfaces(page, decoder, spec, clip) {
+ var canvas = await decoder.evaluate(meanOfShot,
+  (await page.screenshot({ clip: clip })).toString("base64"));
+ var prose = await page.evaluate(function () { return getComputedStyle(document.body).color; });
+ var found = { canvas: canvas, prose: rgbOf(prose), at: {} };
+ for (var i = 0; i < spec.length; i++) {
+  var want = spec[i];
+  var el = page.locator(want.at).first();
+  if (!(await el.count())) {
+   found.at[want.at] = { error: "the page carries nothing matching " + want.at };
+   continue;
+  }
+  var styles = await el.evaluate(function (node, which) {
+   var s = getComputedStyle(node);
+   return { color: s.getPropertyValue("color"),
+    edge: which ? s.getPropertyValue(which) : null };
+  }, want.edge || null);
+  var read = { color: rgbOf(styles.color), edge: rgbOf(styles.edge) };
+  if (want.on === "own" || want.edgeOn === "own") {
+   var mode = await decoder.evaluate(modeOfShot, (await el.screenshot()).toString("base64"));
+   read.face = mode.rgb;
+   read.share = mode.share;
+  }
+  read.surface = want.on === "own" ? read.face : canvas;
+  read.edgeSurface = want.edgeOn === "own" ? read.face : canvas;
+  found.at[want.at] = read;
+ }
+ return found;
+}
+
+// install.html in each of the two schemes, one context each. The canvas is clipped from the top
+// right corner, where the body's own 20px padding is the one place on this page nothing is painted
+// over it.
+async function readSchemes(browser) {
+ var decoder = await (await browser.newContext()).newPage();
+ await decoder.goto("about:blank");
+ var found = {};
+ for (var s = 0; s < SCHEMES.length; s++) {
+  var ctx = await browser.newContext({ viewport: WIDE, colorScheme: SCHEMES[s] });
+  var page = await ctx.newPage();
+  await serveRoot(page);
+  await page.goto(origin + "/install.html", { waitUntil: "load" });
+  await page.waitForTimeout(300);
+  found[SCHEMES[s]] = await readPaintedSurfaces(page, decoder, INSTALL_SURFACES,
+   { x: WIDE.width - 14, y: 4, width: 8, height: 8 });
+  await ctx.close();
+ }
+ return found;
+}
+
 // Percent escapes decoded the way a browser decodes a javascript: URL, as test-bm.js and
 // paste-ready.test.js do it.
 function percentDecode(text) {
@@ -355,7 +530,7 @@ function percentDecode(text) {
 // Tests
 // ----------------------------------------------------------------------------------------------- //
 
-var wide, tight, narrow, noise, clicked, sweep, fit, control;
+var wide, tight, narrow, noise, clicked, sweep, fit, control, schemes;
 
 test.before(async function () {
  var browser = await playwright.chromium.launch();
@@ -439,6 +614,7 @@ test.before(async function () {
    }
    await context.close();
   }
+  schemes = await readSchemes(browser);
  } finally {
   await browser.close();
  }
@@ -873,3 +1049,75 @@ test("a link clicked on the page runs the bookmarklet it names", function () {
   + "page, not navigated away from it; the page is now " + clicked.at);
  assert.deepStrictEqual(clicked.errors, [], "running it from the page should throw nothing");
 });
+
+// ----------------------------------------------------------------------------------------------- //
+// The page in the reader's own colour scheme
+// ----------------------------------------------------------------------------------------------- //
+
+// The same pair of readings test/gallery.test.js takes of index.html, because the two pages carried
+// the same defect and are reached from each other: until 12.03.2026 neither declared a color-scheme
+// nor put a background on its body, so a reader who asks for dark met two light pages framing five
+// dark ones. The canvas is the reading that catches a page that did not darken; the sweep below is
+// the reading that catches one that darkened and left its own surfaces behind. Neither stands for
+// the other, and no declared value answers either: this page's background computes rgba(0, 0, 0, 0)
+// in both schemes.
+test("the install page darkens with the reader's scheme, as the gallery beside it does", function () {
+ var light = schemes.light;
+ var dark = schemes.dark;
+ assert.ok(light && dark, "the page was not read in both schemes");
+ var apart = apartOf(light.canvas, dark.canvas);
+ assert.ok(apart > SCHEMES_APART, "the page's canvas is rgb(" + light.canvas + ") in light and rgb("
+  + dark.canvas + ") in dark, " + apart + " apart per channel, where " + SCHEMES_APART + " is the "
+  + "least that is two surfaces rather than one read twice. The color-scheme meta in the head is "
+  + "what hands the canvas to the browser, and make-install-page.js is where it is written: this "
+  + "page is generated, so a dark reader meeting a white one is a change to the generator rather "
+  + "than to the page");
+ assert.ok(lumOf(dark.canvas) < lumOf(light.canvas), "the dark scheme should paint the darker "
+  + "canvas, it painted rgb(" + dark.canvas + ") against the rgb(" + light.canvas + ") light "
+  + "paints");
+ SCHEMES.forEach(function (scheme) {
+  var read = schemes[scheme];
+  var got = contrastOf(read.prose, read.canvas);
+  assert.ok(got >= TEXT_CONTRAST, scheme + ": the page's own prose is rgb(" + read.prose + ") on "
+   + "the rgb(" + read.canvas + ") it paints, a contrast of " + got + ":1, under the "
+   + TEXT_CONTRAST + ":1 WCAG 1.4.3 asks");
+ });
+});
+
+test("every surface the install page paints itself is read on what it is painted on, in both schemes",
+ function () {
+  SCHEMES.forEach(function (scheme) {
+   var read = schemes[scheme];
+   assert.ok(read, "the page was not read in " + scheme);
+   INSTALL_SURFACES.forEach(function (want) {
+    var found = read.at[want.at];
+    var at = scheme + " " + want.at;
+    assert.ok(found && !found.error, at + ": " + (found ? found.error : "no surface reading"));
+    assert.ok(found.surface, at + ": nothing was read of the surface behind it");
+    assert.ok(found.color, at + ": no colour to read the words in");
+    var got = contrastOf(found.color, found.surface);
+    assert.ok(got >= TEXT_CONTRAST, at + ": the words are rgb(" + found.color + ") on the rgb("
+     + found.surface + ") painted behind them, a contrast of " + got + ":1, under the "
+     + TEXT_CONTRAST + ":1 WCAG 1.4.3 asks at this page's sizes. Every pill colour on this page "
+     + "was chosen against the white row, so each needs a value read against the row the reader's "
+     + "scheme actually paints");
+    if (want.edge) {
+     assert.ok(found.edge, at + ": no edge colour to read, and " + want.edge + " is what draws it");
+     if (want.rule) {
+      var step = apartOf(found.edge, found.edgeSurface);
+      assert.ok(step >= DRAWN_APART, at + ": the rule between the rows is rgb(" + found.edge
+       + ") on the rgb(" + found.edgeSurface + ") behind it, " + step + " apart per channel, under "
+       + "the " + DRAWN_APART + " that is a rule drawn at all. It is what separates one row from "
+       + "the next, and a near-black rule on a near-black canvas separates nothing");
+     } else {
+      var edged = contrastOf(found.edge, found.edgeSurface);
+      assert.ok(edged >= EDGE_CONTRAST, at + ": the edge is rgb(" + found.edge + ") on the rgb("
+       + found.edgeSurface + ") painted behind it, " + edged + ":1, under the " + EDGE_CONTRAST
+       + ":1 WCAG 1.4.11 asks of a shape a reader has to make out. The edge is this pill's or this "
+       + "link's whole outline, so under it the shape is gone and only the words are left");
+     }
+    }
+   });
+  });
+ });
+

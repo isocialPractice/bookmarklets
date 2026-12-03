@@ -6,6 +6,63 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.03.2026]
+
+### Changed
+
+- `index.html` and `install.html` follow the reader's colour scheme. Neither
+  declared a `color-scheme` nor put a background on its body, so the browser
+  painted both light whatever the reader asked for - and since the five saved
+  examples were brought in step with the bookmarklet on 12.02.2026, a dark
+  reader met a white gallery of black prose framing a near-black example, with
+  the install page beside it white too. Both now carry
+  `<meta name="color-scheme" content="light dark">`, which hands the canvas and
+  the prose to the browser, and a `@media (prefers-color-scheme: dark)` block
+  for the surfaces each paints itself, which no browser can pair with anything.
+- On the gallery that is the `code` and `kbd` wash, the `kbd` border, the pause
+  control and the line beside it, the navigation block and the link marked in
+  it, the frame's own edge and the install animation's. The two that were
+  contrast breaks rather than a light face left on a dark page are the control's
+  words and that line: `#021` on the near-black canvas reads 1.07:1.
+- On the install page that is the caption, the rule between the rows, the header
+  row, the four status pills, the drag link and the one offered as a record.
+  Every pill colour was chosen against the white row, so each carries a dark
+  value read against the dark one: `#3fb950` at 7.37:1, `#d29922` at 7.42:1 and
+  `#9198a1` at 6.43:1, keeping the three-way reading the light values were
+  picked for. The page is generated, so the rules are in
+  `make-install-page.js` and the page was regenerated with `npm run install-page`.
+- The corner badge's mark stays black on its disc in dark mode, on all five
+  saved examples. The icon is a `<path fill='currentColor'>` on an `svg`
+  carrying `background: white`, and `div[data-side='1'] svg` in these five
+  sheets set no colour of its own, so the fill came from the inherited colour -
+  which is what the `color-scheme` meta added on 12.02.2026 let the browser
+  flip. In dark the fill computed `rgb(255,255,255)` and the badge opened on a
+  blank white disc, the brightest thing on a near-black page. `color: #000;` is
+  added to that rule in each of the five, as the bookmarklet's own sheet has
+  had it since after the five were saved; nothing else in the sheets changed.
+
+### Added
+
+- Five readings, and nothing in the suite read either deployed page's own
+  surface before them. In `test/gallery.test.js`: that the gallery darkens with
+  the reader's scheme, the canvas read as a pixel in each scheme because the
+  page declares no background and `getComputedStyle` answers
+  `rgba(0, 0, 0, 0)` in both; that every surface the gallery paints itself is
+  read on what is painted behind it, a face taken as the commonest pixel in the
+  element's own box, words held to 4.5:1, a control's whole outline to 3:1, and
+  a wash or a key's edge to standing off what is behind it at all; and that the
+  badge's own mark is painted on its disc in both schemes, counted as the pixels
+  inside the circle inscribed in the svg's box that differ from the colour the
+  disc is painted - 758 of 1517 where a reader can see the mark and 0 of 1517
+  where it is painted in the disc's white. In `test/install.test.js`: the same
+  pair of canvas and surface readings for the install page.
+- The two scheme readings are different failures and neither stands for the
+  other: the canvas catches a page that did not darken, the surface sweep
+  catches one that darkened and left its own surfaces behind. With the meta
+  stripped back out, the dark canvas reads `rgb(255,255,255)`, nothing apart
+  from the light one, while the dark block still fires on the reader's scheme
+  and paints near-white words on it - so each reading fails from its own side.
+
 ## [12.02.2026]
 
 ### Added

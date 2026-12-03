@@ -191,6 +191,60 @@ var BADGE_SHAPES = ["stacked under the icon", "on one line under the icon",
 // none of them is of whether the block reads against what is behind it.
 var BADGE_CONTRAST = 3;
 
+// The contrast a run of words owes the surface it is painted on, and the contrast an edge that is a
+// control's whole outline owes what is behind it. The first is WCAG 1.4.3 at this page's sizes, the
+// second 1.4.11 again, which is the figure RING_CONTRAST and BADGE_CONTRAST already carry. Both are
+// read once per scheme, because a value chosen for a white page is read on whatever the reader's
+// scheme actually paints: #021 is 16.98:1 on white and 1.07:1 on the near-black canvas, and nothing
+// about the declaration changes between the two.
+var TEXT_CONTRAST = 4.5;
+var EDGE_CONTRAST = 3;
+
+// How far a wash or a quiet edge must stand off what is behind it to have been drawn at all. Asking
+// 3:1 of either would be asking this page to stop drawing a key as a key: #d1d9e0 on the wash is
+// 1.26:1 in light and #3d444d on it 1.58:1 in dark, and both are the edge a reader reads as a key.
+// What is read of them is that something is there. Measured on 12.03.2026 at 1280px: the code and
+// kbd wash composites to rgb(240,241,242) on the light canvas and rgb(34,36,38) on the dark, 15 and
+// 16 off each, and a wash that stopped compositing reads 0.
+var DRAWN_APART = 8;
+
+// The badge's mark, read as pixels rather than as a fill. The icon is a path taking its fill from
+// the inherited colour on an svg carrying `background: white`, so a scheme that flips that colour
+// paints the mark in the disc's own white and nothing in the CSSOM says the disc went blank - the
+// fill computes rgb(255,255,255) and reads as a colour like any other. Inside the disc at 1280x900
+// the mark is 758 of the 1517 pixels the circle inscribed in the svg's 47x47 box holds, and a mark
+// painted in the disc's white is 0 of them, read ten times out of ten on 12.03.2026 with the fill
+// forced to #fff. 100 is well clear of either. 32 per channel is past a lossless screenshot's own
+// noise and far under the step from white to the #000 the bookmarklet's own sheet pins.
+var MARK_DIFFERS = 32;
+var MARK_PIXELS = 100;
+
+// The surfaces index.html paints itself, each named with what it is read against. The browser paints
+// the canvas and the prose on it, which is what the color-scheme meta in the head hands it; these
+// are the ones no browser can know about, so each is a light wash, a light face or a near-black edge
+// chosen for a white page until a dark rule says otherwise.
+//
+// `on` says where the words on it are read: `own` for an element that paints its own face, `canvas`
+// for one whose words sit on the page itself. `edge` names a border to read and `edgeOn` what it is
+// read against - on the canvas it is a control's outline and owes EDGE_CONTRAST, on the element's
+// own face it is a mark's quiet edge and owes DRAWN_APART. `wash` asks that the face stand off the
+// canvas at all, which is what marks a run of code off from the prose around it.
+//
+// The border on the install animation is not here. It is inside a closed <details> holding an 11 MB
+// GIF, so reading it as painted means fetching that twice for one 1px edge, and the reading two
+// tests below is of the page not fetching it until a reader opens it. Its dark value is in the
+// sheet with the rest.
+var GALLERY_SURFACES = [
+ { at: ".intro code", on: "own", wash: true },
+ { at: ".intro kbd", on: "own", wash: true, edge: "border-top-color", edgeOn: "own" },
+ { at: ".showControl button", on: "own", edge: "border-top-color", edgeOn: "canvas" },
+ { at: ".showState", on: "canvas" },
+ { at: ".sideNav h3", on: "own" },
+ { at: ".sideNav a[data-example]:not([aria-current])", on: "own" },
+ { at: ".sideNav a[aria-current='page']", on: "own" },
+ { at: "iframe", on: "canvas", edge: "border-top-color", edgeOn: "canvas", noText: true }
+];
+
 // The repository root, so index.html finds examples/ and the frame shares the origin of the page
 // framing it, as it does on the deployed site. A path that climbs out of the root is a 404 the page
 // sees.
@@ -1481,17 +1535,98 @@ function meanOfShot(shot) {
  });
 }
 
-// The block's own surface and border, as declared for the scheme in force.
+// The widest step between two colours, per channel. It is how one surface is told from the same
+// surface read twice, which a contrast ratio cannot do: two near-black values are 1.02:1 apart and
+// so are two values a reader sees as one.
+function apartOf(a, b) {
+ return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
+}
+
+// The commonest pixel in a clip, decoded in the page meanOfShot is decoded in. A mean is the wrong
+// reading of a face with words on it - it answers a colour neither the face nor the words are -
+// while the commonest pixel in every box read here is the face: measured on 12.03.2026 it is 0.67
+// of the kbd's box, 0.77 of the pause control's, 0.88 of a navigation link's and 0.91 of the table
+// header's, the rest being the glyphs on it.
+function modeOfShot(shot) {
+ return new Promise(function (res, rej) {
+  var img = new Image();
+  img.onerror = rej;
+  img.onload = function () {
+   var c = document.createElement("canvas");
+   c.width = img.naturalWidth;
+   c.height = img.naturalHeight;
+   var g = c.getContext("2d", { willReadFrequently: true });
+   g.drawImage(img, 0, 0);
+   var d = g.getImageData(0, 0, c.width, c.height).data;
+   var seen = {};
+   var best = null;
+   var most = 0;
+   for (var i = 0; i < d.length; i += 4) {
+    var key = d[i] + "," + d[i + 1] + "," + d[i + 2];
+    seen[key] = (seen[key] || 0) + 1;
+    if (seen[key] > most) { most = seen[key]; best = key; }
+   }
+   res({ rgb: best.split(",").map(Number),
+    share: Math.round(most / (d.length / 4) * 100) / 100 });
+  };
+  img.src = "data:image/png;base64," + shot;
+ });
+}
+
+// The mark on the badge's disc, counted in the same decoder page. The disc is the svg's own box with
+// border-radius: 100% on it, so the circle inscribed in the shot is the disc and the four corners
+// outside it are the block showing through; stopping a pixel short of the rim keeps the disc's own
+// antialiased edge out of the count. What comes back is how many pixels inside the disc are not the
+// colour the disc is painted, which is the mark: hundreds where a reader can see one, none where it
+// is painted in the disc's own white.
+function markOfShot(job) {
+ return new Promise(function (res, rej) {
+  var img = new Image();
+  img.onerror = rej;
+  img.onload = function () {
+   var c = document.createElement("canvas");
+   c.width = img.naturalWidth;
+   c.height = img.naturalHeight;
+   var g = c.getContext("2d", { willReadFrequently: true });
+   g.drawImage(img, 0, 0);
+   var d = g.getImageData(0, 0, c.width, c.height).data;
+   var cx = (c.width - 1) / 2;
+   var cy = (c.height - 1) / 2;
+   var r = Math.min(cx, cy) - 1;
+   var inside = 0;
+   var drawn = 0;
+   for (var y = 0; y < c.height; y++) {
+    for (var x = 0; x < c.width; x++) {
+     if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > r * r) { continue; }
+     inside++;
+     var i = (y * c.width + x) * 4;
+     if (Math.abs(d[i] - job.base[0]) > job.differs
+      || Math.abs(d[i + 1] - job.base[1]) > job.differs
+      || Math.abs(d[i + 2] - job.base[2]) > job.differs) { drawn++; }
+    }
+   }
+   res({ inside: inside, drawn: drawn, box: c.width + "x" + c.height });
+  };
+  img.src = "data:image/png;base64," + job.shot;
+ });
+}
+
+// The block's own surface and border, as declared for the scheme in force, and the two values the
+// mark on its disc is read with: the fill the path inherits and the colour the disc is painted.
 function readBadgeSurface() {
  var block = document.querySelector("div[data-side='1']");
  if (!block) { return { error: "the page carries no byline block" }; }
  var s = getComputedStyle(block);
  var box = block.getBoundingClientRect();
+ var svg = block.querySelector("svg");
+ var icon = svg ? getComputedStyle(svg) : null;
  return {
   border: s.getPropertyValue("border-top-color"),
   width: s.getPropertyValue("border-top-width"),
   face: s.getPropertyValue("background-color"),
   radius: s.getPropertyValue("border-bottom-right-radius"),
+  markFill: icon ? icon.getPropertyValue("color") : null,
+  disc: icon ? icon.getPropertyValue("background-color") : null,
   block: Math.round(box.left) + "," + Math.round(box.top) + " "
    + Math.round(box.width) + "x" + Math.round(box.height)
  };
@@ -1531,6 +1666,14 @@ async function readBadges() {
      var shot = (await page.screenshot({ clip: { x: 1266, y: 4, width: 8, height: 8 } }))
       .toString("base64");
      read.canvas = await decoder.evaluate(meanOfShot, shot);
+     // The mark on the disc, from the svg's own box rather than from a clip of the page: the box
+     // is 47x47 and fixed to the top left corner, and the element's own shot is what keeps the
+     // count independent of where the block happens to sit.
+     var disc = rgbOf(read.disc) || [255, 255, 255];
+     var icon = (await page.locator("div[data-side='1'] svg").first().screenshot())
+      .toString("base64");
+     read.mark = await decoder.evaluate(markOfShot,
+      { shot: icon, base: disc, differs: MARK_DIFFERS });
     }
     found[at] = read;
    }
@@ -1654,6 +1797,74 @@ async function readCornerSweep() {
  return found;
 }
 
+// Every surface a page paints itself, read as painted in the scheme the context was opened in. The
+// canvas comes back as a pixel because the browser paints it and nothing in the CSSOM says what came
+// out: index.html declares no background of its own, so getComputedStyle answers rgba(0, 0, 0, 0)
+// in both schemes while the page is white in one and near-black in the other. Each named face comes
+// back as the commonest pixel in the element's own shot, because a wash is a translucent colour over
+// whatever is behind it and a face with words on it is mostly face. The words and the edges are the
+// computed values, which are what a sheet pins; what each is read against is painted.
+async function readPaintedSurfaces(page, decoder, spec, clip) {
+ var canvas = await decoder.evaluate(meanOfShot,
+  (await page.screenshot({ clip: clip })).toString("base64"));
+ var prose = await page.evaluate(function () { return getComputedStyle(document.body).color; });
+ var found = { canvas: canvas, prose: rgbOf(prose), at: {} };
+ for (var i = 0; i < spec.length; i++) {
+  var want = spec[i];
+  var el = page.locator(want.at).first();
+  if (!(await el.count())) {
+   found.at[want.at] = { error: "the page carries nothing matching " + want.at };
+   continue;
+  }
+  var styles = await el.evaluate(function (node, which) {
+   var s = getComputedStyle(node);
+   return { color: s.getPropertyValue("color"),
+    edge: which ? s.getPropertyValue(which) : null };
+  }, want.edge || null);
+  var read = { color: rgbOf(styles.color), edge: rgbOf(styles.edge) };
+  if (want.on === "own" || want.edgeOn === "own") {
+   var mode = await decoder.evaluate(modeOfShot, (await el.screenshot()).toString("base64"));
+   read.face = mode.rgb;
+   read.share = mode.share;
+  }
+  read.surface = want.on === "own" ? read.face : canvas;
+  read.edgeSurface = want.edgeOn === "own" ? read.face : canvas;
+  found.at[want.at] = read;
+ }
+ return found;
+}
+
+// index.html in each of the two schemes, one context each. The slide show is stopped first and focus
+// taken off the control that stopped it, so every box read is still and none of them carries a focus
+// ring the reading would take for part of the face.
+async function readGallerySchemes() {
+ var browser = await playwright.chromium.launch();
+ var found = {};
+ try {
+  var decoder = await (await browser.newContext()).newPage();
+  await decoder.goto("about:blank");
+  for (var s = 0; s < SCHEMES.length; s++) {
+   var ctx = await browser.newContext({ viewport: { width: GALLERY_WIDTHS[0], height: 900 },
+    colorScheme: SCHEMES[s] });
+   var page = await ctx.newPage();
+   await serveRoot(page);
+   await page.goto(origin + "/index.html", { waitUntil: "load" });
+   await page.waitForTimeout(900);
+   await page.locator("#showToggle").click();
+   await page.evaluate(function () {
+    if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); }
+   });
+   await page.waitForTimeout(200);
+   found[SCHEMES[s]] = await readPaintedSurfaces(page, decoder, GALLERY_SURFACES,
+    { x: GALLERY_WIDTHS[0] - 14, y: 4, width: 8, height: 8 });
+   await ctx.close();
+  }
+ } finally {
+  await browser.close();
+ }
+ return found;
+}
+
 var watched = null;
 var cornerSweep = null;
 var badges = null;
@@ -1665,6 +1876,7 @@ var site = null;
 var paused = null;
 var reduced = null;
 var install = null;
+var schemes = null;
 
 function eachExample(run) {
  Object.keys(examples).forEach(function (at) { run(at, examples[at]); });
@@ -1701,6 +1913,7 @@ test.before(async function () {
  framedBylines = await readFramedBylines();
  cornerSweep = await readCornerSweep();
  badges = await readBadges();
+ schemes = await readGallerySchemes();
 }, { timeout: 600000 });
 
 // ----------------------------------------------------------------------------------------------- //
@@ -2392,6 +2605,40 @@ test("the corner badge reads against the canvas behind it, in both schemes", fun
  });
 });
 
+// The sixth reading of the block, and the first of what is drawn on the disc rather than of the
+// block or the label. The other five all answer where something sits or what it reads against; this
+// one answers whether anything was drawn at all. It is a pixel count rather than a ratio because
+// there is no text run inside the disc to measure and the block's own border still passed 1.4.11 at
+// 4.02:1 while the mark was gone: the icon is `<path fill='currentColor'>` on an svg carrying
+// `background: white`, and these five sheets set no colour on `div[data-side='1'] svg`, so the fill
+// came from the inherited colour - which is exactly what the color-scheme meta added on 12.02.2026
+// let the browser flip. Read on 12.02.2026 signed out of everything: in light the fill computed
+// rgb(0,0,0) and the mark was most of the disc, in dark it computed rgb(255,255,255) and none of it
+// was, on every page and in both views. The bookmarklet's own sheet pins `color: #000` on that rule
+// and has since after these five were saved, which is the one declaration in either sheet a scheme
+// flip can strand.
+test("the badge's own mark is painted on its disc, in both schemes", function () {
+ var ids = Object.keys(badges);
+ assert.strictEqual(ids.length, EXAMPLES.length * SCHEMES.length, "the mark should have been read "
+  + "on all five examples in both schemes, it was read at " + ids.length + ": "
+  + JSON.stringify(ids));
+ ids.forEach(function (id) {
+  var read = badges[id];
+  assert.ok(read && !read.error, id + ": " + (read ? read.error : "no badge reading"));
+  assert.ok(read.mark, id + ": the block carries no disc to read a mark off");
+  assert.ok(read.mark.inside > 0, id + ": the disc's shot is " + read.mark.box + " and holds no "
+   + "pixel inside the circle inscribed in it, so there was nowhere for a mark to be");
+  assert.ok(read.mark.drawn >= MARK_PIXELS, id + ": " + read.mark.drawn + " of the "
+   + read.mark.inside + " pixels inside the disc differ from the " + read.disc + " the disc is "
+   + "painted, where " + MARK_PIXELS + " is the least that is a mark a reader can see. The icon "
+   + "takes its fill from the inherited colour, which computes " + read.markFill + " here, so a "
+   + "scheme that flips it paints the mark in the disc's own colour and the badge opens on a blank "
+   + "disc - the brightest thing on a near-black page, and the first thing a reader's eye lands "
+   + "on. `color: #000` on div[data-side='1'] svg is what pins it, as the bookmarklet's own sheet "
+   + "has it.");
+ });
+});
+
 // The address and the keys in the two Installing one paragraphs, added to the page on 11.26.2026.
 // install.html names a monospace stack for its own file names and is painted in it; index.html
 // opens with `* { font-family: sans-serif, system-ui, helvetica; }` and carried no code or kbd rule
@@ -2428,3 +2675,90 @@ test("the address and the keys in the Installing one paragraphs are drawn as mar
    + JSON.stringify(marks.code.words) + " is boxed in a " + marks.code.borderStyle + " border, "
    + "which draws an address as a key");
  });
+
+// ----------------------------------------------------------------------------------------------- //
+// The gallery in the reader's own colour scheme
+// ----------------------------------------------------------------------------------------------- //
+
+// The page the five examples are framed by, read the way the examples themselves are read above.
+// Until 12.03.2026 index.html declared no color-scheme and put no background on its body, so the
+// browser painted it light whatever the reader asked for - and from 12.02.2026 the five examples it
+// frames darken, which left a dark reader a white page of black prose framing a near-black example,
+// with install.html beside it white too. Nothing in the suite read either page's own surface, so
+// every reading in this file and in test/install.test.js passed on it: the canvas is not a declared
+// value, and each of the two tests here is of something no CSSOM answers.
+test("the gallery darkens with the reader's scheme, as the examples it frames do", function () {
+ var light = schemes.light;
+ var dark = schemes.dark;
+ assert.ok(light && dark, "the gallery was not read in both schemes");
+ var apart = apartOf(light.canvas, dark.canvas);
+ assert.ok(apart > SCHEMES_APART, "the gallery's canvas is rgb(" + light.canvas + ") in light and "
+  + "rgb(" + dark.canvas + ") in dark, " + apart + " apart per channel, where " + SCHEMES_APART
+  + " is the least that is two surfaces rather than one read twice. The color-scheme meta in the "
+  + "head is what hands the canvas to the browser, and a page that declares none is painted light "
+  + "whatever the reader asked for - which frames five examples that darken in a page that does "
+  + "not.");
+ assert.ok(lumOf(dark.canvas) < lumOf(light.canvas), "the dark scheme should paint the darker "
+  + "canvas, it painted rgb(" + dark.canvas + ") against the rgb(" + light.canvas + ") light "
+  + "paints");
+ SCHEMES.forEach(function (scheme) {
+  var read = schemes[scheme];
+  var got = contrastOf(read.prose, read.canvas);
+  assert.ok(got >= TEXT_CONTRAST, scheme + ": the page's own prose is rgb(" + read.prose + ") on "
+   + "the rgb(" + read.canvas + ") it paints, a contrast of " + got + ":1, under the "
+   + TEXT_CONTRAST + ":1 WCAG 1.4.3 asks. The browser pairs the two when the meta names both "
+   + "schemes, so a page that reads badly here has pinned one of them and left the other to the "
+   + "browser.");
+ });
+});
+
+// The surfaces the page paints itself, which the browser cannot pair with anything: each is a light
+// wash, a light face or a near-black edge chosen for a white page, and a scheme flip moves the
+// canvas out from under every one of them at once. The two readings are different failures - the one
+// above is a page that did not darken, this one a page that darkened and left its own surfaces
+// behind - and neither stands for the other. #021 words on the near-black canvas read 1.07:1 and a
+// #021 frame edge on it 1.02:1, which is a frame with no edge around the example a reader came for.
+test("every surface the gallery paints itself is read on what it is painted on, in both schemes",
+ function () {
+  SCHEMES.forEach(function (scheme) {
+   var read = schemes[scheme];
+   assert.ok(read, "the gallery was not read in " + scheme);
+   GALLERY_SURFACES.forEach(function (want) {
+    var found = read.at[want.at];
+    var at = scheme + " " + want.at;
+    assert.ok(found && !found.error, at + ": " + (found ? found.error : "no surface reading"));
+    assert.ok(found.surface, at + ": nothing was read of the surface behind it");
+    if (!want.noText) {
+     assert.ok(found.color, at + ": no colour to read the words in");
+     var got = contrastOf(found.color, found.surface);
+     assert.ok(got >= TEXT_CONTRAST, at + ": the words are rgb(" + found.color + ") on the rgb("
+      + found.surface + ") painted behind them, a contrast of " + got + ":1, under the "
+      + TEXT_CONTRAST + ":1 WCAG 1.4.3 asks at this page's sizes");
+    }
+    if (want.wash) {
+     var off = apartOf(found.surface, read.canvas);
+     assert.ok(off >= DRAWN_APART, at + ": the wash composites to rgb(" + found.surface
+      + ") over the rgb(" + read.canvas + ") canvas, " + off + " apart per channel, under the "
+      + DRAWN_APART + " that is a wash drawn at all rather than the canvas read twice. The wash is "
+      + "the whole of what marks the run off from the prose around it");
+    }
+    if (want.edge) {
+     assert.ok(found.edge, at + ": no edge colour to read, and " + want.edge + " is what draws it");
+     if (want.edgeOn === "canvas") {
+      var edged = contrastOf(found.edge, found.edgeSurface);
+      assert.ok(edged >= EDGE_CONTRAST, at + ": the edge is rgb(" + found.edge + ") on the rgb("
+       + found.edgeSurface + ") painted behind it, " + edged + ":1, under the " + EDGE_CONTRAST
+       + ":1 WCAG 1.4.11 asks of a shape a reader has to make out. The edge is this control's "
+       + "whole outline, so under it there is no control there to see");
+     } else {
+      var step = apartOf(found.edge, found.edgeSurface);
+      assert.ok(step >= DRAWN_APART, at + ": the edge is rgb(" + found.edge + ") on the rgb("
+       + found.edgeSurface + ") it is drawn on, " + step + " apart per channel, under the "
+       + DRAWN_APART + " that is an edge drawn at all. A key reads as a key because it is drawn "
+       + "with one");
+     }
+    }
+   });
+  });
+ });
+

@@ -1008,20 +1008,22 @@ where a canvas is the PNG decoder: only focus changed, so every changed pixel is
 the ring and what the second shot holds under those pixels is the page behind it.
 The contrast between the two has to reach the 3:1 WCAG 1.4.11 asks of a focus
 indicator. A declared colour cannot say what surface it landed on, which is the
-whole reason this reading exists: each of these five carries a background on its
-body that propagates to the canvas, so it is painted near-white whatever a
-reader's scheme asks for, and a dark branch that recoloured the ring alone read
-2.42:1. Its companion asserts the five are painted alike in both schemes, which
-is why one `outline-color` serves them.
+whole reason this reading exists: each of these five carried a background on its
+body that propagated to the canvas and no `color-scheme` meta beside it, so it
+was painted near-white whatever a reader's scheme asked for, and a dark branch
+that recoloured the ring alone read 2.42:1.
 
-That is a reading of the five pages committed in `examples/` and of nothing else.
-They were saved before the `color-scheme` meta the bookmarklet added on
-11.25.2026 and carry neither it nor a dark rule, so they cannot darken. The page
-the bookmarklet writes now does, and is read in
-[`test:paste-ready`](#testpaste-ready): rgb(249,250,250) in light and
-rgb(19,20,20) in dark, with the ring `#0969da` on the one and `#58a6ff` on the
-other. Bringing these five in step with it is what would bring that reading
-here.
+Its companion asserts the opposite of what it asserted then. The five were
+brought in step with the bookmarklet on 12.02.2026 and carry the meta and the
+dark block now, so each darkens with the reader: the reading is that the page
+behind the box is two surfaces rather than one read twice, that the dark scheme
+paints the darker of them, and that the ring carries a colour per surface -
+`#0969da` on the rgb(249,250,250) light paints and `#58a6ff` on the
+rgb(19,20,20) dark paints, the same pair [`test:paste-ready`](#testpaste-ready)
+reads off the page the bookmarklet writes. Both halves are held, and neither
+stands for the other: a page that stopped darkening would leave the dark colour
+on a light surface, and a page that darkened while one colour served both is the
+same defect from the other side.
 
 That ring is read a second time on the page as `index.html` frames it, which is
 how the deployed site shows it, and that reading is split by side: a frame paints
@@ -1081,10 +1083,23 @@ for the reason the ring reading gives: the body is half the page wide and centre
 and the block is fixed to the left, so the top right corner is the one place the
 canvas shows on its own. On a near-white canvas black reads 20.08:1; on the
 rgb(19,20,20) the bookmarklet paints in dark it read 1.14:1, which is what put
-`#6e7681` and its 4.02:1 in the dark block of the bookmarklet on 11.27.2026. What
-these five say is one surface read twice until they are brought in step with it,
-as above; the live per-scheme reading is in
-[`test:paste-ready`](#testpaste-ready).
+`#6e7681` and its 4.02:1 in the dark block of the bookmarklet on 11.27.2026.
+Since 12.02.2026 the five darken too, so that is a reading of both surfaces here
+as well as in [`test:paste-ready`](#testpaste-ready).
+
+A fifth reading is of the mark on the badge's disc, added on 12.03.2026, and it
+is a pixel count rather than a ratio because there is no text run inside the disc
+to measure and the block's border still passed its 3:1 while the mark was gone.
+The icon is a `<path fill='currentColor'>` on an `svg` carrying
+`background: white`, so its fill comes from the inherited colour - and the
+`color-scheme` meta the five gained on 12.02.2026 is exactly what lets a browser
+flip that. The fill then computes `rgb(255,255,255)` and reads as a colour like
+any other, while the disc a reader sees is blank. So the svg's own box is shot in
+each scheme and the pixels inside the circle inscribed in it that differ from the
+colour the disc is painted are counted: 758 of 1517 where a reader can see the
+mark, and 0 of 1517 where it is painted in the disc's own white. `color: #000` on
+`div[data-side='1'] svg` is what pins it, as the bookmarklet's own sheet has had
+it since after these five were saved.
 
 The keyboard readings press a key until the box has come to rest rather than a
 fixed number of times. Chromium carries 40px a press and animates it, and a
@@ -1133,6 +1148,33 @@ because every reading is of the same unchanged page:
   address shows that example;
 - that the page's script raises nothing over a run that opens it, resizes it
   three times, walks it with Tab and clicks through it.
+
+Two readings of 12.03.2026 are of the gallery page in the reader's own colour
+scheme, which nothing had read. `index.html` declared no `color-scheme` and put
+no background on its body, so the browser painted it light whatever a reader
+asked for - and from 12.02.2026 the five examples it frames darken, which left a
+dark reader a white page of black prose framing a near-black example, with
+`install.html` beside it white too. Neither page's own surface was read anywhere,
+so the whole suite passed on it.
+
+The first opens the gallery in each scheme and reads the canvas as a pixel, for
+the reason every reading here does: the page declares no background, so
+`getComputedStyle` answers `rgba(0, 0, 0, 0)` in both schemes while the page is
+white in one and near-black in the other. It holds that the two canvases are two
+surfaces rather than one read twice, that the dark scheme paints the darker of
+them, and that the page's own prose reaches 4.5:1 on each.
+
+The second is of the surfaces the page paints itself, which no browser can pair
+with anything: the `code` and `kbd` wash, the `kbd` border, the pause control and
+the line beside it, the navigation and the link marked in it, and the frame's own
+edge. Each is read against what is painted behind it - a face as the commonest
+pixel in the element's own box, since a mean of a face with words on it answers a
+colour neither is - and the words on each face are held to 4.5:1, an edge that is
+a control's whole outline to 3:1, and a wash or a key's edge to standing off what
+is behind it at all. The two are different failures: the first catches a page that
+did not darken, the second a page that darkened and left its own surfaces behind.
+`#021` words on the near-black canvas read 1.07:1, and a `#021` frame edge on it
+1.02:1, which is a frame with no edge around the example a reader came for.
 
 The pause control and reduced motion are each read in a browser of their own,
 because both are about what the show does over time rather than what the markup
@@ -1317,6 +1359,25 @@ and 15 lines and first failed at `49ch`, while the out-of-view assertion beside 
 already failed at `43ch` with 8px out of view. The reading that replaced it is the
 only one that fails at any share at all, which is the same test put the other way
 round.
+
+Two readings of 12.03.2026 are of the page in the reader's own colour scheme,
+and they are the pair [`test:gallery`](#testgallery) takes of `index.html`,
+because the two pages carried the same defect and are reached from each other.
+The canvas is read as a pixel in each scheme and held to being two surfaces with
+the dark one the darker, and then every surface the page paints itself is read
+against what is painted behind it: the caption, the table's own rule between the
+rows, the header row, the four status pills, the drag link and the one offered as
+a record, and the file names. The words on each reach 4.5:1 and each pill's
+border - its whole outline, so losing it leaves the words alone - reaches 3:1.
+Every pill colour on the page was chosen against the white row, which is why each
+needs a value read against the row a reader's scheme actually paints: measured on
+12.03.2026 the three read 5.08:1, 4.87:1 and 6.11:1 on the light row and 7.37:1,
+7.42:1 and 6.43:1 on the dark one, so the three-way reading the light values were
+picked for is kept in both. `code.file` is read with no wash of its own, which is
+the point of reading it: the file names are the browser's own prose in either
+scheme, so what is held is that they are legible on whatever the page is painted.
+Because the page is generated, every one of those values is written in
+`make-install-page.js` and the page regenerated, never edited in place.
 
 The 168 links the generated rows carry are not read over the network here. The
 raw-file links are what `node ._bookmarklet.js verify --online` checks, for every
