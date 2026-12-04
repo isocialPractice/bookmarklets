@@ -402,6 +402,15 @@ bookmarklet added now is posted, linked and finished in one item and never
 reaches this section, unless its short is one a run could not make, which that
 paragraph covers.
 
+Since 12.04.2026 every run makes one of these on its own, outside `## Current`:
+the first open `media_*.js` item, then the rest in the order listed, one
+bookmarklet a run. The signed-in group and `update-short-chatgpt-paste-ready`
+stay the maintainer's. A short a run could not make keeps its item open with a
+dated line saying why, and the same step failing two runs in a row adds a
+`- Waiting on the maintainer:` line, which stops the attempts until the
+maintainer removes it. `## Create and Post Short` in `.claude/constants.md` is
+the rule.
+
 Each README entry links its videos from a block that takes the place of its
 `<!-- PASTE VIDEO HERE -->` comment, below the gist paragraph:
 
