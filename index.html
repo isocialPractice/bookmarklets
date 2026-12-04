@@ -149,6 +149,21 @@ iframe {
  kbd {
   border-color: #3d444d;
  }
+ /* The ring a reader is given on Tab is drawn at a 2px offset, which puts it outside the element's
+    own box and on whatever the parent paints - and the one parent this page paints a face on is
+    the navigation block, raised to #262c36 below. #0969da on that block is 2.7:1, under the 3:1
+    WCAG 1.4.11 asks of a shape a reader has to make out, and both navigation links are drawn on
+    it, the plain one and the one marked aria-current. #58a6ff is 5.56:1 there and 7.42:1 on the
+    canvas the pause control and the prose links are ringed against, and it is the value the two
+    saved examples that draw a ring of their own already give it in dark - the two that hold a
+    table, the only box on a saved page a reader can Tab to - so the three pages a reader moves
+    between draw the same thing the same way. The light scheme is untouched: #0969da on the #021
+    block is 3.27:1. */
+ a:focus-visible,
+ button:focus-visible,
+ iframe:focus-visible {
+  outline-color: #58a6ff;
+ }
  .install img {
   border-color: #6e7681;
  }

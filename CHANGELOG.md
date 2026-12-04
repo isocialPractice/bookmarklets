@@ -6,6 +6,46 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.04.2026]
+
+### Fixed
+
+- The focus ring on the gallery's navigation reads against the block the dark
+  scheme raises behind it. `a:focus-visible` on `index.html` draws a 3px
+  `#0969da` ring at a 2px offset, and the offset puts it outside the link's own
+  box and on whatever the parent paints. On 12.03.2026 the navigation block was
+  raised from `#021` to `#262c36` in dark so the marked link had something to be
+  marked against, which moved a surface under the one shape the scheme work did
+  not repaint: the ring read 2.7:1 there, under the 3:1 WCAG 1.4.11 asks of a
+  shape a reader has to make out, on both navigation links. The dark block now
+  carries `outline-color: #58a6ff` for `a`, `button` and `iframe`, which reads
+  5.56:1 on that block and 7.42:1 on the canvas, and is the value the two saved
+  examples that draw a ring of their own already give it in dark - the two that
+  hold a table, which is the only box on a saved page a reader can Tab to. The
+  light scheme is untouched at 3.27:1.
+
+### Added
+
+- A reading in `test/gallery.test.js` for the ring itself, beside the surface
+  readings. It presses Tab to each kind of focusable thing the gallery carries -
+  a prose link, the pause control, a navigation link and the marked navigation
+  link - in both schemes, and holds the outline to 3:1 against the surface
+  painted behind it rather than against the canvas, which is the only place the
+  navigation's own block is visible to a reading at all.
+- The ring is reached by pressing the key and never by `focus()`.
+  `:focus-visible` answers to how a box was reached, so a programmatic focus
+  leaves the rule unmatched and `outline-color` at its initial `currentColor` -
+  the box's own text colour, which on every box read clears 3:1 several times
+  over in both schemes, so it passes any threshold and says nothing about the
+  ring a reader sees. The walk's own first Tab is what
+  stops the slide show, since `index.html` stops it on any keydown, click or
+  focusin away from its control, so the marked link is already still when the
+  walk reaches the navigation; the control is then reached with its key rather
+  than with a click, because a click moves the sequential focus navigation
+  starting point and a walk begun after one starts in the navigation and never
+  meets the stops above it. With the rule taken back off, the navigation link
+  fails at 2.7:1 and the prose link and the pause control pass.
+
 ## [12.03.2026]
 
 ### Changed

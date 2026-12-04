@@ -245,6 +245,31 @@ var GALLERY_SURFACES = [
  { at: "iframe", on: "canvas", edge: "border-top-color", edgeOn: "canvas", noText: true }
 ];
 
+// The ring a reader is given on Tab, and what each kind of focusable thing on the page is ringed
+// against. The pass above reads the faces this page paints; this one reads the one shape drawn
+// outside a face. outline-offset puts the ring beyond the element's own box, so what it lands on is
+// whatever the parent paints - which for the navigation is the block the dark scheme raises to
+// #262c36, and for everything else is the canvas. That is the whole reason it is read here and not
+// against the canvas for all four: the block moved out from under the ring when it was raised, and
+// a reading taken against the canvas sees nothing of it.
+//
+// `behind` is the box whose commonest pixel is that surface. It is the parent rather than the
+// element, because the element's own shot is the face the ring is drawn outside of.
+var GALLERY_RINGS = [
+ { at: ".intro p a", behind: ".intro p", kind: "a prose link" },
+ { at: "#showToggle", behind: ".showControl", kind: "the pause control" },
+ { at: ".sideNav a[data-example]:not([aria-current])", behind: ".sideNav",
+   kind: "a navigation link" },
+ { at: ".sideNav a[aria-current='page']", behind: ".sideNav",
+   kind: "the marked navigation link" }
+];
+
+// How many Tab presses the walk is given to meet all four. The page carries thirteen stops before
+// the frame - six prose links, the disclosure's summary, the pause control and the five navigation
+// links - so this is room and not a bound; the walk stops on the frame in any case, since one press
+// past it is a press inside the example.
+var RING_TABS = 24;
+
 // The repository root, so index.html finds examples/ and the frame shares the origin of the page
 // framing it, as it does on the deployed site. A path that climbs out of the root is a 404 the page
 // sees.
@@ -1865,6 +1890,97 @@ async function readGallerySchemes() {
  return found;
 }
 
+// What the box Tab has just landed on says about its own ring, and which of the kinds asked for it
+// is. The match is made inside the page because document.activeElement is the only thing that knows
+// where the key went, and :focus-visible is a state no node attribute carries.
+function ringOfActive(wanted) {
+ var el = document.activeElement;
+ if (!el || el === document.body || el === document.documentElement) { return null; }
+ var s = getComputedStyle(el);
+ var mine = null;
+ for (var i = 0; i < wanted.length; i++) {
+  if (el.matches(wanted[i])) { mine = wanted[i]; break; }
+ }
+ return {
+  at: mine,
+  tag: el.tagName.toLowerCase(),
+  text: (el.textContent || "").trim().slice(0, 40),
+  visible: el.matches(":focus-visible"),
+  color: s.getPropertyValue("outline-color"),
+  width: s.getPropertyValue("outline-width"),
+  style: s.getPropertyValue("outline-style"),
+  offset: s.getPropertyValue("outline-offset")
+ };
+}
+
+// The ring on each kind of focusable thing index.html carries, in each of the two schemes, read on
+// the surface painted behind it.
+//
+// It is reached by pressing Tab and never by focus(), and the two do not answer the same thing:
+// :focus-visible is a heuristic about how the box was reached, so a programmatic focus leaves the
+// rule unmatched and outline-color at its initial currentColor - the box's own text colour, which
+// on every box read here clears 3:1 several times over in both schemes (16.98:1 for a navigation
+// link's white on the light block), so it says nothing about the ring a reader sees. A pass built
+// on focus() is green on a page with no ring at all.
+//
+// The surfaces are read first, with nothing focused, so no ring is in the shot being read as the
+// thing behind a ring.
+async function readGalleryRings() {
+ var browser = await playwright.chromium.launch();
+ var found = {};
+ try {
+  var decoder = await (await browser.newContext()).newPage();
+  await decoder.goto("about:blank");
+  for (var s = 0; s < SCHEMES.length; s++) {
+   var ctx = await browser.newContext({ viewport: { width: GALLERY_WIDTHS[0], height: 900 },
+    colorScheme: SCHEMES[s] });
+   var page = await ctx.newPage();
+   await serveRoot(page);
+   await page.goto(origin + "/index.html", { waitUntil: "load" });
+   await page.waitForTimeout(900);
+   var read = { at: {}, walked: [] };
+   for (var b = 0; b < GALLERY_RINGS.length; b++) {
+    var want = GALLERY_RINGS[b];
+    var behind = page.locator(want.behind).first();
+    if (!(await behind.count())) {
+     read.at[want.at] = { error: "the page carries nothing matching " + want.behind };
+     continue;
+    }
+    var mode = await decoder.evaluate(modeOfShot, (await behind.screenshot()).toString("base64"));
+    read.at[want.at] = { surface: mode.rgb, share: mode.share };
+   }
+   var wanted = GALLERY_RINGS.map(function (r) { return r.at; });
+   for (var n = 0; n < RING_TABS; n++) {
+    await page.keyboard.press("Tab");
+    var on = await page.evaluate(ringOfActive, wanted);
+    if (!on) { continue; }
+    read.walked.push(on.at || on.tag);
+    if (on.at && read.at[on.at] && !read.at[on.at].ring) { read.at[on.at].ring = on; }
+    // The walk's own first Tab is what stops the show: index.html stops it on any keydown, click
+    // or focusin that is not on the control, so the marked link is already still by the time the
+    // walk reaches the navigation below it. Pressing the control's key here therefore starts the
+    // show back up, and the next Tab of the walk stops it again - a press of the key and not a
+    // click because a click would move the sequential focus navigation starting point to the
+    // control, and a walk begun after that starts in the navigation and never meets the four stops
+    // above it. The show advances three seconds after it is started, which the next press is well
+    // inside, so no example changes while the navigation is read.
+    if (on.at === "#showToggle") {
+     await page.keyboard.press("Space");
+     await page.waitForTimeout(200);
+    }
+    // One press past the frame is a press inside the example, which is a different document and
+    // not this page's to read.
+    if (on.tag === "iframe") { break; }
+   }
+   found[SCHEMES[s]] = read;
+   await ctx.close();
+  }
+ } finally {
+  await browser.close();
+ }
+ return found;
+}
+
 var watched = null;
 var cornerSweep = null;
 var badges = null;
@@ -1877,6 +1993,7 @@ var paused = null;
 var reduced = null;
 var install = null;
 var schemes = null;
+var galleryRings = null;
 
 function eachExample(run) {
  Object.keys(examples).forEach(function (at) { run(at, examples[at]); });
@@ -1914,6 +2031,7 @@ test.before(async function () {
  cornerSweep = await readCornerSweep();
  badges = await readBadges();
  schemes = await readGallerySchemes();
+ galleryRings = await readGalleryRings();
 }, { timeout: 600000 });
 
 // ----------------------------------------------------------------------------------------------- //
@@ -2762,3 +2880,44 @@ test("every surface the gallery paints itself is read on what it is painted on, 
   });
  });
 
+
+// The ring, which is the one thing this page draws outside a face it paints. The pass above walks
+// the faces; a ring at a 2px offset is on none of them, it is on whatever the parent paints, and
+// until 12.04.2026 the dark scheme raised the navigation block to #262c36 without giving the ring a
+// colour for it. #0969da reads 3.27:1 on the #021 block a light reader sees and 2.7:1 on the raised
+// one, under the 3:1 WCAG 1.4.11 asks of a shape a reader has to make out - so the one page state
+// that tells a keyboard reader where they are was the state the scheme work moved out from under.
+//
+// Every reading is taken by pressing Tab. focus() does not match :focus-visible, so the rule never
+// applies and outline-color stays at its initial currentColor, which is the box's own text colour
+// and clears 3:1 several times over on every box read here: a pass written that way is green
+// against a page with no ring at all.
+test("the ring Tab draws is read on what it lands on, in both schemes", function () {
+ SCHEMES.forEach(function (scheme) {
+  var read = galleryRings[scheme];
+  assert.ok(read, "the gallery's rings were not read in " + scheme);
+  GALLERY_RINGS.forEach(function (want) {
+   var found = read.at[want.at];
+   var at = scheme + " " + want.kind;
+   assert.ok(found && !found.error, at + ": " + (found ? found.error : "no reading"));
+   assert.ok(found.ring, at + ": Tab never landed on " + want.at + " in " + RING_TABS
+    + " presses, it walked " + JSON.stringify(read.walked) + ". A kind of focusable thing the "
+    + "keyboard cannot reach is a defect of its own, and its ring cannot be read either way");
+   assert.ok(found.ring.visible, at + ": " + want.at + " was reached by Tab and :focus-visible "
+    + "does not match it, so the ring rule never applied. outline-color is "
+    + found.ring.color + ", which is the initial currentColor rather than a ring");
+   assert.strictEqual(found.ring.style, "solid", at + ": the ring is drawn " + found.ring.style);
+   var ringed = rgbOf(found.ring.color);
+   assert.ok(ringed, at + ": no outline colour to read, getComputedStyle answers "
+    + found.ring.color);
+   var got = contrastOf(ringed, found.surface);
+   assert.ok(got >= EDGE_CONTRAST, at + ": the ring is rgb(" + ringed + ") at an offset of "
+    + found.ring.offset + ", which puts it on the rgb(" + found.surface + ") "
+    + want.behind + " paints behind it (" + found.share + " of that box), a contrast of " + got
+    + ":1, under the " + EDGE_CONTRAST + ":1 WCAG 1.4.11 asks of a shape a reader has to make "
+    + "out. Read against the canvas instead this passes, which is why it is not read there: the "
+    + "ring is painted on the parent, and a parent this page gives a face to is a parent that "
+    + "owes the ring a colour");
+  });
+ });
+});

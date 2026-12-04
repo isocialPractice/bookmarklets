@@ -1176,6 +1176,32 @@ did not darken, the second a page that darkened and left its own surfaces behind
 `#021` words on the near-black canvas read 1.07:1, and a `#021` frame edge on it
 1.02:1, which is a frame with no edge around the example a reader came for.
 
+A third, of 12.04.2026, is of the one shape the page draws outside a face it
+paints: the ring a reader is given on Tab. `outline-offset` puts the ring beyond
+the element's own box, so what it lands on is whatever the parent paints, and the
+one parent this page gives a face to is the navigation block - raised to `#262c36`
+by the work the reading above covers, which is what moved a surface under a ring
+that had been coloured for the canvas. `#0969da` reads 3.27:1 on the `#021` block a light reader
+sees and 2.7:1 on the raised one, under the 3:1 a focus indicator owes, on both
+navigation links. So the ring is read against the parent rather than against the
+canvas, where it passes and the block is invisible to the reading.
+
+Every reading of it is taken by pressing the key. `:focus-visible` answers to how
+a box was reached, so a programmatic `focus()` leaves the rule unmatched and
+`outline-color` at its initial `currentColor` - the box's own text colour, which
+on every box read clears 3:1 several times over in both schemes, so it passes any
+threshold and says nothing about the ring a reader sees: a pass written that way
+is green against a page with no ring at all. The
+walk presses Tab to each kind of focusable thing the page carries, a prose link,
+the pause control, a navigation link and the marked navigation link, and stops at
+the frame, since one press past it is a press inside the example. The walk's own
+first Tab is what stops the slide show - the page stops it on any keydown, click
+or focusin away from its control - so the marked link is already still when the
+walk reaches the navigation. The control itself is reached with its key rather
+than by clicking it: a click moves the sequential focus navigation starting point
+to the control, and a walk begun after one starts in the navigation below it and
+never meets the stops above.
+
 The pause control and reduced motion are each read in a browser of their own,
 because both are about what the show does over time rather than what the markup
 says. The control is pressed: the frame is watched advancing, paused, watched
