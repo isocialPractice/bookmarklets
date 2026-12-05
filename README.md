@@ -90,6 +90,7 @@
   - [Video - Grab Frame](#video---grab-frame) - ready to use
   - [Video - Loop Section](#video---loop-section) - ready to use
   - [Video - Playback Speed](#video---playback-speed) - ready to use
+- [Accessibility Bookmarklets](#accessibility-bookmarklets)
 </details>
 
 <!-- Ready to Use Demo -->
@@ -285,9 +286,9 @@ Click and drag to adjust top position (*range of 40px to 150px*).<br><br>
 
 <strong>USE - ready to use</strong>
 
-Copy/paste: open [dom_search_page.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_search_page.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+Copy/paste: open [dom_Search_SearchPage.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Search_SearchPage.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-Gist page for [dom_search_page.js](https://gist.github.com/jhauga/7e3af6f91cc931f492d0615367612627)
+Gist page for [dom_Search_SearchPage.js](https://gist.github.com/jhauga/7e3af6f91cc931f492d0615367612627)
 
 <!-- PASTE VIDEO HERE -->
 
@@ -662,9 +663,9 @@ Often Move Gmail emails to nested label folders, but forget to expand label befo
 
 <strong>USE - ready to use</strong>
 
-Copy/paste: open [siteSpecific_gmail_ExpandLabelFolderMouseMoveEmail.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/siteSpecific_gmail_ExpandLabelFolderMouseMoveEmail.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+Copy/paste: open [siteSpecific_Gmail_ExpandLabelFolderMouseMoveEmail.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/siteSpecific_Gmail_ExpandLabelFolderMouseMoveEmail.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-Gist page for [siteSpecific_gmail_ExpandLabelFolderMouseMoveEmail.js](https://gist.github.com/jhauga/80970130b90bf6e32438a77aed8cc1ec)
+Gist page for [siteSpecific_Gmail_ExpandLabelFolderMouseMoveEmail.js](https://gist.github.com/jhauga/80970130b90bf6e32438a77aed8cc1ec)
 
 <!-- PASTE VIDEO HERE -->
 
@@ -788,9 +789,9 @@ Add a button to extract an answers id and add to address bar as if clicking an a
 
 <strong>USE - ready to use</strong>
 
-Copy/paste: open [siteSpecific_Stackoverflow_Add_Answer_Anchor_Links.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/siteSpecific_Stackoverflow_Add_Answer_Anchor_Links.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+Copy/paste: open [siteSpecific_Stackoverflow_AddAnswerAnchorLinks.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/siteSpecific_Stackoverflow_AddAnswerAnchorLinks.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-Gist page for [siteSpecific_Stackoverflow_Add_Answer_Anchor_Links.js](https://gist.github.com/jhauga/4cb77c8ca7966c63e23f6f13db316ea1)
+Gist page for [siteSpecific_Stackoverflow_AddAnswerAnchorLinks.js](https://gist.github.com/jhauga/4cb77c8ca7966c63e23f6f13db316ea1)
 
 <!-- PASTE VIDEO HERE -->
 
@@ -804,9 +805,9 @@ Add a button to extract an answers id, adding it to address bar as anchor link, 
 
 <strong>USE - ready to use</strong>
 
-Copy/paste: open [siteSpecific_Stackoverflow_Copy_Answer_Anchor_Links.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/siteSpecific_Stackoverflow_Copy_Answer_Anchor_Links.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+Copy/paste: open [siteSpecific_Stackoverflow_CopyAnswerAnchorLinks.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/siteSpecific_Stackoverflow_CopyAnswerAnchorLinks.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-Gist page for [siteSpecific_Stackoverflow_Copy_Answer_Anchor_Links.js](https://gist.github.com/jhauga/80fa99670b2d27c373e11e485ba451bd)
+Gist page for [siteSpecific_Stackoverflow_CopyAnswerAnchorLinks.js](https://gist.github.com/jhauga/80fa99670b2d27c373e11e485ba451bd)
 
 <!-- PASTE VIDEO HERE -->
 
@@ -820,9 +821,9 @@ Show the line numbers for code examples on w3schools.com. <br><br>
 
 <strong>USE - ready to use</strong>
 
-Copy/paste: open [siteSpecific_w3Schools_exampleLineNumbers.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/siteSpecific_w3Schools_exampleLineNumbers.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+Copy/paste: open [siteSpecific_W3Schools_ExampleLineNumbers.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/siteSpecific_W3Schools_ExampleLineNumbers.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-Gist page for [siteSpecific_w3Schools_exampleLineNumbers.js](https://gist.github.com/jhauga/65647ae028eac8156902c88e1d7db776)
+Gist page for [siteSpecific_W3Schools_ExampleLineNumbers.js](https://gist.github.com/jhauga/65647ae028eac8156902c88e1d7db776)
 
 <!-- PASTE VIDEO HERE -->
 
@@ -838,9 +839,9 @@ When reading a w3shcools.com tutorial, and sidebar is distracting. Works with:
 
 <strong>USE - ready to use</strong>
 
-Copy/paste: open [siteSpecific_w3Schools_hideSideBar.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/siteSpecific_w3Schools_hideSideBar.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+Copy/paste: open [siteSpecific_W3Schools_HideSideBar.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/siteSpecific_W3Schools_HideSideBar.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-Gist page for [siteSpecific_w3Schools_hideSideBar.js](https://gist.github.com/jhauga/2a610c4b8b6a1e5116d69b87099376f4)
+Gist page for [siteSpecific_W3Schools_HideSideBar.js](https://gist.github.com/jhauga/2a610c4b8b6a1e5116d69b87099376f4)
 
 <!-- PASTE VIDEO HERE -->
 
@@ -892,9 +893,9 @@ search YouTube video watch history dynamically <br><br>
 
 <strong>USE - ready to use</strong>
 
-Copy/paste: open [siteSpecific_YouTube_dynamicHistorySearch.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/siteSpecific_YouTube_dynamicHistorySearch.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+Copy/paste: open [siteSpecific_YouTube_DynamicHistorySearch.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/siteSpecific_YouTube_DynamicHistorySearch.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-Gist page for [siteSpecific_YouTube_dynamicHistorySearch.js](https://gist.github.com/jhauga/e88d4b75abc28d0d10dfa065e970a775)
+Gist page for [siteSpecific_YouTube_DynamicHistorySearch.js](https://gist.github.com/jhauga/e88d4b75abc28d0d10dfa065e970a775)
 
 <!-- PASTE VIDEO HERE -->
 
@@ -1052,9 +1053,9 @@ Add note box to YouTube video and take notes on it. Just start typing. Press `Ct
 
 <strong>USE - ready to use</strong>
 
-Copy/paste: open [siteSpecific_YouTube_takeNotesAndAddRemovableTimeMarks.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/siteSpecific_YouTube_takeNotesAndAddRemovableTimeMarks.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+Copy/paste: open [siteSpecific_YouTube_TakeNotesAndAddRemovableTimeMarks.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/siteSpecific_YouTube_TakeNotesAndAddRemovableTimeMarks.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-Gist page for [siteSpecific_YouTube_takeNotesAndAddRemovableTimeMarks.js](https://gist.github.com/jhauga/a2011b5dd50336546f8f91ee2d051de5)
+Gist page for [siteSpecific_YouTube_TakeNotesAndAddRemovableTimeMarks.js](https://gist.github.com/jhauga/a2011b5dd50336546f8f91ee2d051de5)
 
 <!-- PASTE VIDEO HERE -->
 
@@ -1157,9 +1158,9 @@ Run this bookmarklet when you want to bold selected text on a webpage. Press `ct
 
 <strong>USE - ready to use</strong>
 
-Copy/paste: open [window_style_boldSelectedText.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/window_style_boldSelectedText.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+Copy/paste: open [window_Style_BoldSelectedText.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/window_Style_BoldSelectedText.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-Gist page for [window_style_boldSelectedText.js](https://gist.github.com/jhauga/b8e11ddaf7f0fdf9e5c31dddc23b6794)
+Gist page for [window_Style_BoldSelectedText.js](https://gist.github.com/jhauga/b8e11ddaf7f0fdf9e5c31dddc23b6794)
 
 <!-- PASTE VIDEO HERE -->
 
@@ -1175,9 +1176,9 @@ Run this bookmarklet when you want to highlight selected text on a webpage. Pres
 
 <strong>USE - ready to use</strong>
 
-Copy/paste: open [window_style_highlightSelectedText.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/window_style_highlightSelectedText.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+Copy/paste: open [window_Style_HighlightSelectedText.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/window_Style_HighlightSelectedText.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-Gist page for [window_style_highlightSelectedText.js](https://gist.github.com/jhauga/3bd193b98a84a0ac048c607d6d2a804d)
+Gist page for [window_Style_HighlightSelectedText.js](https://gist.github.com/jhauga/3bd193b98a84a0ac048c607d6d2a804d)
 
 <!-- PASTE VIDEO HERE -->
 
@@ -1193,9 +1194,9 @@ Run this bookmarklet when you want to italicize selected text on a webpage. Pres
 
 <strong>USE - ready to use</strong>
 
-Copy/paste: open [window_style_italicSelectedText.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/window_style_italicSelectedText.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+Copy/paste: open [window_Style_ItalicSelectedText.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/window_Style_ItalicSelectedText.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-Gist page for [window_style_italicSelectedText.js](https://gist.github.com/jhauga/f5dbf303496f6db838794c4464591afb)
+Gist page for [window_Style_ItalicSelectedText.js](https://gist.github.com/jhauga/f5dbf303496f6db838794c4464591afb)
 
 <!-- PASTE VIDEO HERE -->
 
@@ -1211,9 +1212,9 @@ Run this bookmarklet when you want to underline selected text on a webpage. Pres
 
 <strong>USE - ready to use</strong>
 
-Copy/paste: open [window_style_underlineSelectedText.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/window_style_underlineSelectedText.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+Copy/paste: open [window_Style_UnderlineSelectedText.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/window_Style_UnderlineSelectedText.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-Gist page for [window_style_underlineSelectedText.js](https://gist.github.com/jhauga/645e97a7af14a14965d040d3bb2aa45f)
+Gist page for [window_Style_UnderlineSelectedText.js](https://gist.github.com/jhauga/645e97a7af14a14965d040d3bb2aa45f)
 
 <!-- PASTE VIDEO HERE -->
 
@@ -1275,7 +1276,10 @@ The built-in list is near the top of the file, one word to a line: to take a wor
 
 Two more settings sit at the top: `muteMsAudioSimpleProfanityFilter`, how long each filtered word mutes the video in milliseconds (0 holds the mute for as long as a filtered word is on screen), and `captionsAudioSimpleProfanityFilter`, `"mask"`, `"hide"` to keep the captions off the screen with `display: none` while the filter still reads them, or `"hideLine"` to hide only a caption holding a filtered word. Words close behind one another are each muted, and the mute ends early once no filtered word is left on screen.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Audio - Simple Profanity Filter](https://www.youtube.com/shorts/7n0seD5mcDE)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Audio - Simple Profanity Filter](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [media_Audio_SimpleProfanityFilter.js](https://gist.github.com/jhauga/d77aa0f5995d78f785f324c98847291f)
 
@@ -1444,6 +1448,16 @@ Copy/paste: open [media_Video_PlaybackSpeed.js](https://raw.githubusercontent.co
 Gist page for [media_Video_PlaybackSpeed.js](https://gist.github.com/jhauga/2a7961c9ba8ee4b340ce7f8ec96b8fad)
 
 </dd></dl></dd></dl>
+
+</div>
+
+<hr><br>
+
+# Accessibility Bookmarklets
+
+<div>
+The below bookmarklets check a page the way an accessibility review would (<em>headings, images, focus, colour, landmarks and motion</em>): what a reader meets, and what stands in their way.
+Copy and paste (<em>making any needed adjustments</em>) to use.
 
 </div>
 

@@ -1243,6 +1243,57 @@ test("a missing requires selector is written up with the lines using it and the 
  assert.match(section, /<thead/, "the region's markup is in the report:\n" + section);
 });
 
+test("a page the server would not serve is reported as what it answered, not as a site that changed", function () {
+ var answer = runApart({
+  fixture_Failure_NotServed: {
+   url: "https://fixtures.test/no-such-page.html",
+   requires: ["div.table_scroll table thead tr.header-row"],
+   timeout: 3000
+  }
+ }, ["--all"]);
+ var result = onlyResult(answer);
+ assert.strictEqual(result.verdict, "fail");
+ assert.match(result.reason, /^site answered 404\b/,
+  "the verdict names the status the server answered:\n" + result.reason);
+ assert.doesNotMatch(result.reason, /site changed/,
+  "a page that was never served did not change:\n" + result.reason);
+ assert.doesNotMatch(result.reason, /header-row/,
+  "no selector is named for a page nothing was read off:\n" + result.reason);
+ var section = sectionOf(failureFileOf(answer.run), "fixture_Failure_NotServed");
+ assert.match(section, /### What the server answered/);
+ assert.match(section, /404/);
+ assert.match(section, /no fixture page: no-such-page\.html/,
+  "the server's own words are in the report:\n" + section);
+ assert.doesNotMatch(section, /### The selector that is gone/,
+  "the selector section belongs to a page that was served:\n" + section);
+ assert.doesNotMatch(section, /### The region it was expected in/,
+  "no snapshot of an error page:\n" + section);
+ assert.match(section, /from fixtures\.test/,
+  "the host that answered is named:\n" + section);
+});
+
+test("a page an entry that signs in was refused is a skip naming the status, not a failure", function () {
+ var stub = makeStub();
+ try {
+  var answer = runApart({
+   fixture_Failure_NotServedSignedIn: {
+    url: "$TEST_BM_FIXTURE_ADDRESS", auth: "fixture-site", signedIn: "main",
+    requires: ["main"], timeout: 3000
+   }
+  }, ["--all"], { TEST_BM_AUTH_LAUNCHER: stub.file,
+   TEST_BM_FIXTURE_ADDRESS: "https://fixtures.test/no-such-page.html" });
+  var result = onlyResult(answer);
+  assert.strictEqual(result.verdict, "skip", result.reason);
+  assert.strictEqual(result.reason, "signed out of fixture-site: the site answered 404 Not Found",
+   "the status is the reason, where the sign-in check would have named a selector");
+  assert.strictEqual(answer.run.status, 0, "a skip never fails a run");
+  assert.doesNotMatch(JSON.stringify(answer.report), /fixtures\.test/,
+   "nothing in the report says where the variable pointed");
+ } finally {
+  removeDir(stub.dir);
+ }
+});
+
 test("a failing entry with auth gives the selector and its own lines, and nothing the page showed", function () {
  var stub = makeStub();
  try {

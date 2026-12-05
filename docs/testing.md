@@ -209,6 +209,13 @@ The run prints the folder on its last lines, as `report: <path>` and
 
 `failure.md` is written to be read as plain text:
 
+- For a page the server would not serve, it gives the status, the host that
+  answered and the server's own words, and nothing off the page: no selector is
+  looked for on a page that was not served. A rate limit or a missing page is a
+  reason to run the entry again later rather than work to do. An entry with
+  `auth` whose page was refused is a skip rather than a failure, so it has no
+  section here: the status is its reason, since a page the site would not serve
+  to the run is the sign-in refused and not the bookmarklet broken.
 - For a missing `requires` selector, it gives the selector, the lines of the
   formatted file that use it, and an ARIA snapshot and trimmed markup of the
   part of the page the selector was expected in.
@@ -284,7 +291,7 @@ page or a fixture page like it, is what turns a pass into "it still works".
 | --- | --- | --- |
 | `url` | The page to open. Defaults to `https://example.com/`. It may also be a fixture page or an environment variable (see below). | `"url": "https://www.example.org/report"` |
 | `scheduled` | Include the entry in `--scheduled`. Defaults to `false`. Only for pages that load headless with no consent wall and no bot check. | `"scheduled": true` |
-| `requires` | The CSS selectors the bookmarklet reads, taken from its source. Each is waited for, up to ten seconds, before the bookmarklet runs, and a missing one fails with `site changed: <selector> not found on <url>`. | `"requires": ["main h1", "table.totals"]` |
+| `requires` | The CSS selectors the bookmarklet reads, taken from its source. Each is waited for, up to ten seconds, before the bookmarklet runs, and a missing one fails with `site changed: <selector> not found on <url>`. The page's own status is read first, so an entry whose site answered 404 or 429 fails with `site answered <status>` and no selector is looked for. | `"requires": ["main h1", "table.totals"]` |
 | `steps` | What to do on the page, in order (see [Steps](#steps)). The bookmarklet runs once: at the step that names it, or after load when no step does. | `"steps": [{ "run": true }]` |
 | `dialogs` | Answers to `alert`, `confirm` and `prompt`, in the order they appear. Each is `accept` (default `false`) and, for a prompt, `text`. A dialog with no answer left is dismissed. | `"dialogs": [{ "accept": true, "text": "Jane Doe" }]` |
 | `permissions` | Browser permissions the context grants. An `expect` on the clipboard needs `clipboard-read`. Firefox has no clipboard permissions to grant, so a run there leaves those two out. | `"permissions": ["clipboard-read", "clipboard-write"]` |
@@ -845,7 +852,7 @@ else.
 | Code | Notify? | Why |
 | --- | --- | --- |
 | `0` | No | Nothing failed. Skips never fail a run. |
-| `1` | Yes: a bookmarklet failed | A site changed or a bookmarklet broke. `summary.txt` and `failure.md` in the newest folder under `test-results/test-bm/` say which and why. |
+| `1` | Yes: a bookmarklet failed | A site changed, a bookmarklet broke, or a site would not serve the page at all. `summary.txt` and `failure.md` in the newest folder under `test-results/test-bm/` say which and why; a verdict opening `site answered` is the third of those and is worth running again later. |
 | `2` | Yes: the run itself is broken | Playwright or Chromium is missing, `test-bm.json` was refused, or the harness itself stopped. The output says what to fix. |
 
 `node --test test/site.test.js`:

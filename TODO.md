@@ -49,120 +49,17 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] Say what the server answered when the page an entry opened is not that page
-  - `playEntry` throws away the response `page.goto` returns, so an entry whose
-    site answered with an error page still goes on to `checkRequires`, finds
-    none of its selectors there, and reports `site changed: <selector> not found
-    on <url>`. On 11.28.2026 the full run's one failure was
-    `siteSpecific_GitHub_ListOldNewestCommits` on a `Too many requests` page,
-    429 after the suite's other GitHub entries had been through the same host.
-    The bookmarklet and the selector were both fine and the verdict named a
-    redesign. `failure.md` carries the page's own words, so a reader who opens
-    it meets the rate limit in the ARIA snapshot, but the verdict line, the
-    summary and the exit code all say the site changed, and `AGENTS.md` then
-    sends the next run looking for what replaced a selector that never went
-    anywhere.
-  - Keep the response and read its status. A status outside the 2xx range fails
-    the entry with what the server answered rather than with `site changed`, and
-    `failure.md` leads with that instead of with a snapshot of an error page. A
-    rate limit and a 404 are reasons to run again later; a redesign is work, and
-    a verdict that cannot tell them apart costs a triage cycle each time.
-  - The `requires` check stays the judge for a page that was served. This is
-    about a page that was not.
-  - From: Test Harness
 - [ ] `media_Audio_SimpleProfanityFilter.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+  - 12.05.2026: the draft is filled and `check` reads `ready` with no violations -
+    its title is the entry's README heading and its gist id the entry's. The
+    publish on the everyday route failed: the compose box resolved on the page and
+    the click on it timed out after 30 seconds, waiting for the element to be
+    visible, enabled and stable, with a typeahead list open over it. The receipt
+    for x carries no link, so nothing was posted and the item is not done. X is
+    signed in and `doctor x` lists `everyday` among its drive modes, so this is
+    not the sign-in gate: the next run that reaches the item publishes the same
+    draft again with `--force`, which revisits only the site that failed.
   - From: X Posts
-- [ ] `bookmarklet-file-names`: Name every remaining bookmarklet file
-  `type_Focus_ShortDescription`, so the folder sorts and reads alike throughout
-  - **Issue**: Twelve files in `JSFormatted/` and one file in `templates/`
-    break the naming rule `AGENTS.md` and the README state as
-    `<type>_<Focus>_<WhatItDoes>`, where the type opens lower case, the focus
-    and the description each open upper case, and each part is one camelCase
-    run with no underscore inside it. `dom_search_page.js` opens both of its
-    later parts lower case. `siteSpecific_gmail_ExpandLabelFolderMouseMoveEmail.js`,
-    `siteSpecific_w3Schools_exampleLineNumbers.js` and
-    `siteSpecific_w3Schools_hideSideBar.js` open the site's part lower case,
-    the last two opening the description lower case as well.
-    `siteSpecific_YouTube_dynamicHistorySearch.js`,
-    `siteSpecific_YouTube_takeNotesAndAddRemovableTimeMarks.js` and the four
-    `window_style_*SelectedText.js` files open the description lower case, the
-    four also opening the focus lower case.
-    `siteSpecific_Stackoverflow_Add_Answer_Anchor_Links.js` and
-    `siteSpecific_Stackoverflow_Copy_Answer_Anchor_Links.js` split the
-    description across four underscored words. GitHub lists a folder by
-    character code, every upper-case letter ahead of any lower-case one, so
-    the lower-case focuses sort away from the sites they belong beside,
-    exactly as the five ChatGPT files did before `chatgpt-file-names`.
-  - **Goal**: Rename the thirteen files, with no change to any file's content:
-    `dom_search_page.js` to `dom_Search_SearchPage.js`, after the entry heading
-    `Search - Search Page`; the two Stack Overflow files to
-    `siteSpecific_Stackoverflow_AddAnswerAnchorLinks.js` and
-    `siteSpecific_Stackoverflow_CopyAnswerAnchorLinks.js`;
-    `siteSpecific_YouTube_dynamicHistorySearch.js` to
-    `siteSpecific_YouTube_DynamicHistorySearch.js`;
-    `siteSpecific_YouTube_takeNotesAndAddRemovableTimeMarks.js` to
-    `siteSpecific_YouTube_TakeNotesAndAddRemovableTimeMarks.js`;
-    `siteSpecific_gmail_ExpandLabelFolderMouseMoveEmail.js` to
-    `siteSpecific_Gmail_ExpandLabelFolderMouseMoveEmail.js`;
-    `siteSpecific_w3Schools_exampleLineNumbers.js` and
-    `siteSpecific_w3Schools_hideSideBar.js` to
-    `siteSpecific_W3Schools_ExampleLineNumbers.js` and
-    `siteSpecific_W3Schools_HideSideBar.js`; the four
-    `window_style_<x>SelectedText.js` to `window_Style_<X>SelectedText.js`; and
-    `templates/window_style_TEMPLATE.js` to `templates/window_Style_Template.js`,
-    renaming `templates/siteSpecific_GitHub_TEMPLATE.js` to
-    `templates/siteSpecific_GitHub_Template.js` with it so the two templates
-    keep one spelling. What names them follows, as it did for
-    `chatgpt-file-names`: the keys in `test-bm.json`, the raw link and the gist
-    link's text in each README entry and that entry's anchor in the contents
-    list, the raw links in `index.html`, the names `make-install-page.js`
-    writes into `install.html`, the names in `docs/` and `test/`, the planned
-    names in this roadmap, and the file name inside each posted gist.
-    `CHANGELOG.md` and the items under `## Complete` keep the names they were
-    written with, and so do the pages under `examples/`, which are not named
-    after a bookmarklet file. A case-only rename on this file system needs
-    `git mv -f` through a temporary name, and the maintainer's local gist list
-    holds the old names afterwards until the maintainer corrects it, the way
-    it did for the five ChatGPT files.
-  - **Done when**: `git ls-files JSFormatted templates` lists no name failing
-    the pattern, `npm test` passes, the README check reports no error, and
-    `node ._bookmarklet.js gists --check <name>` passes for every renamed file.
-  - From: Existing Bookmarklets
-- [ ] Add the `# Accessibility Bookmarklets` section to the README, worded like
-  the other sections' introductions, with an empty group in the navigation
-  list, and add `templates/accessibility_TEMPLATE.js`
-  - The heading must read exactly `# Accessibility Bookmarklets`.
-  - From: New Category - Accessibility
-
-### Create and Deploy GitHub Pages Override
-
-- No site
-
-## Test Harness
-
-A script that answers one question for any bookmarklet: does it still work on
-the page it was written for? Playwright drives a real Chromium, which is the
-nearest thing to a user clicking the bookmark: real layout, real content
-security policies, real dialogs and clipboard. It records video when asked, and
-it can reuse a signed-in session without the session ever entering the
-repository. Puppeteer covers Chromium only, and Selenium needs a driver per
-browser for the same result.
-
-Every item that built this section is finished and archived in `## Complete`,
-the last of them on 11.23.2026. What they built is `test-bm.js` with its
-`test-bm.json` schema, `docs/testing.md`, and the first three of the five
-`node --test` files `npm test` runs ahead of the bookmarklets:
-`test/harness.test.js` (140), `test/pages.test.js` (17),
-`test/gallery.test.js` (45), `test/install.test.js` (20) and
-`test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
-and is the unattended run's second command rather than an `npm test` stage,
-since it is the one reading here that needs a network and a build. New harness work is queued here when there is
-some; the section stays as the record of what the harness is and why it is
-Playwright. The badge label reading in the corner sweep was queued into
-`## Current` on 11.26.2026 and finished on 12.02.2026, which is the four
-readings `test/gallery.test.js` grew by. The section's other item - say what
-the server answered when the page an entry opened is not that page - was queued
-into `## Current` on 12.02.2026, which leaves it with none.
 
 - [ ] Read the two pages' own surfaces at a phone width, not at a desktop width
   alone
@@ -190,6 +87,8 @@ into `## Current` on 12.02.2026, which leaves it with none.
     884 on the install page, all of them clear at both widths and in both
     schemes - which is the net that catches a surface left painted for the
     other scheme without a selector having to be named in advance.
+  - From: Test Harness
+
 - [ ] Say what the API answered when a bookmarklet's own request was refused,
   not what its element did not become
   - A bookmarklet that calls a site's API reports a refused request as a
@@ -219,6 +118,8 @@ into `## Current` on 12.02.2026, which leaves it with none.
     is the one that pays. Spacing them, or running them against a budget the
     suite does not share, stops a healthy bookmarklet reading as broken in
     `--all` while passing alone.
+  - From: Test Harness
+
 - [ ] Assert the ring is not drawn when a box is reached by clicking it, which
   is the half of `:focus-visible` nothing reads
   - The ring reading added on 12.04.2026 presses Tab and asserts what the ring
@@ -248,6 +149,41 @@ into `## Current` on 12.02.2026, which leaves it with none.
     is that the prose link wraps into two fragments, and the ring reads the
     same on each. So the phone width the surfaces item above asks for is worth
     taking for the faces and not for the ring.
+  - From: Test Harness
+
+### Create and Deploy GitHub Pages Override
+
+- No site
+
+## Test Harness
+
+A script that answers one question for any bookmarklet: does it still work on
+the page it was written for? Playwright drives a real Chromium, which is the
+nearest thing to a user clicking the bookmark: real layout, real content
+security policies, real dialogs and clipboard. It records video when asked, and
+it can reuse a signed-in session without the session ever entering the
+repository. Puppeteer covers Chromium only, and Selenium needs a driver per
+browser for the same result.
+
+Every item that built this section is finished and archived in `## Complete`,
+the last of them on 11.23.2026. What they built is `test-bm.js` with its
+`test-bm.json` schema, `docs/testing.md`, and the first three of the five
+`node --test` files `npm test` runs ahead of the bookmarklets:
+`test/harness.test.js` (142), `test/pages.test.js` (17),
+`test/gallery.test.js` (45), `test/install.test.js` (20) and
+`test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
+and is the unattended run's second command rather than an `npm test` stage,
+since it is the one reading here that needs a network and a build. New harness work is queued here when there is
+some; the section stays as the record of what the harness is and why it is
+Playwright. The badge label reading in the corner sweep was queued into
+`## Current` on 11.26.2026 and finished on 12.02.2026, which is the four
+readings `test/gallery.test.js` grew by. The section's other item - say what
+the server answered when the page an entry opened is not that page - was queued
+into `## Current` on 12.02.2026 and finished on 12.05.2026. The three items
+this section still held were queued into `## Current` on 12.05.2026, which
+leaves it with none again: the two pages' own surfaces at a phone width, the
+status of a request a bookmarklet's own code made, and the half of
+`:focus-visible` that is a box reached by clicking rather than by the key.
 
 ## Test Configurations
 
@@ -550,10 +486,6 @@ the bookmarklet has a demo.
   - **Evidence**: `.user-feedback/img/update-short-chatgpt-paste-ready.png` (local only; the answer
     toolbar with the page's copy button struck through and the inserted
     Bookmarklet button marked as the one to use)
-- [ ] `media_Audio_SimpleProfanityFilter.js`: make and post its short, `Short - Audio - Simple Profanity Filter`, and its GIF, then put the video block in place of its README entry's comment
-  - No frame shows an unmasked word: record on the captions fixture with the
-    filter on before the first filtered line, so the captions read **** and the
-    badge counts each mute.
 - [ ] `media_Image_ImageGallery.js`: make and post its short, `Short - Image - Image Gallery`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Image_CopyImageList.js`: make and post its short, `Short - Image - Copy Image List`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_PlaybackSpeed.js`: make and post its short, `Short - Video - Playback Speed`, and its GIF, then put the video block in place of its README entry's comment
@@ -769,10 +701,10 @@ Bookmarklets for the window, the URL and the selection, filed under
   a phone
   - Encode it in the bookmarklet. Sending the URL to a QR service would hand
     every page it is used on to a third party.
-- [ ] `window_style_strikethroughSelectedText.js` - the fifth of the
-  `window_style_` family, beside bold, italic, underline and highlight
-- [ ] `window_style_clearSelectedTextStyle.js` - remove whatever the
-  `window_style_` bookmarklets added inside the selection
+- [ ] `window_Style_StrikethroughSelectedText.js` - the fifth of the
+  `window_Style_` family, beside bold, italic, underline and highlight
+- [ ] `window_Style_ClearSelectedTextStyle.js` - remove whatever the
+  `window_Style_` bookmarklets added inside the selection
 - [ ] `window_PageOffset_ScrollToPercent.js` - prompt for a percentage and jump
   there; a companion to `window_PageOffset_CustomPageDown.js`
 - [ ] `window_Timer_FocusTimer.js` - a countdown overlay for timed work
@@ -2788,5 +2720,156 @@ roadmap section each one came from.
     rule taken back off: read that way the two navigation links fail at 2.7:1
     and the rest pass. `npm test` passes.
   - From: Found Issue - the gallery stays light while the examples it frames darken
+- [x] Say what the server answered when the page an entry opened is not that page
+  - `playEntry` throws away the response `page.goto` returns, so an entry whose
+    site answered with an error page still goes on to `checkRequires`, finds
+    none of its selectors there, and reports `site changed: <selector> not found
+    on <url>`. On 11.28.2026 the full run's one failure was
+    `siteSpecific_GitHub_ListOldNewestCommits` on a `Too many requests` page,
+    429 after the suite's other GitHub entries had been through the same host.
+    The bookmarklet and the selector were both fine and the verdict named a
+    redesign. `failure.md` carries the page's own words, so a reader who opens
+    it meets the rate limit in the ARIA snapshot, but the verdict line, the
+    summary and the exit code all say the site changed, and `AGENTS.md` then
+    sends the next run looking for what replaced a selector that never went
+    anywhere.
+  - Keep the response and read its status. A status outside the 2xx range fails
+    the entry with what the server answered rather than with `site changed`, and
+    `failure.md` leads with that instead of with a snapshot of an error page. A
+    rate limit and a 404 are reasons to run again later; a redesign is work, and
+    a verdict that cannot tell them apart costs a triage cycle each time.
+  - The `requires` check stays the judge for a page that was served. This is
+    about a page that was not.
+  - Done 12.05.2026. `playEntry` keeps the response and `checkServed` reads its
+    status before the sign-in check and before `requires`. A status outside the
+    2xx range fails the entry with `site answered <status>`, and `failure.md`
+    leads with the status, the host that answered and the server's own words -
+    scrubbed, so an address held in a variable stays out of the report. One case
+    turned out to be a skip rather than a failure, and the full run found it: an
+    entry with `auth` whose page is refused is the sign-in refused, so it reports
+    `signed out of <site>: the site answered 403` and the run still exits 0. The
+    two signed-in ChatGPT runs meet the site's bot check and are that case; their
+    skip used to name the selector the sign-in check waited for. Two readings in
+    `test/harness.test.js` hold both halves, and `npm test` passes with 51 of 68
+    entries passing and none failing.
+  - From: Test Harness
+- [x] `bookmarklet-file-names`: Name every remaining bookmarklet file
+  `type_Focus_ShortDescription`, so the folder sorts and reads alike throughout
+  - **Issue**: Twelve files in `JSFormatted/` and one file in `templates/`
+    break the naming rule `AGENTS.md` and the README state as
+    `<type>_<Focus>_<WhatItDoes>`, where the type opens lower case, the focus
+    and the description each open upper case, and each part is one camelCase
+    run with no underscore inside it. `dom_search_page.js` opens both of its
+    later parts lower case. `siteSpecific_gmail_ExpandLabelFolderMouseMoveEmail.js`,
+    `siteSpecific_w3Schools_exampleLineNumbers.js` and
+    `siteSpecific_w3Schools_hideSideBar.js` open the site's part lower case,
+    the last two opening the description lower case as well.
+    `siteSpecific_YouTube_dynamicHistorySearch.js`,
+    `siteSpecific_YouTube_takeNotesAndAddRemovableTimeMarks.js` and the four
+    `window_style_*SelectedText.js` files open the description lower case, the
+    four also opening the focus lower case.
+    `siteSpecific_Stackoverflow_Add_Answer_Anchor_Links.js` and
+    `siteSpecific_Stackoverflow_Copy_Answer_Anchor_Links.js` split the
+    description across four underscored words. GitHub lists a folder by
+    character code, every upper-case letter ahead of any lower-case one, so
+    the lower-case focuses sort away from the sites they belong beside,
+    exactly as the five ChatGPT files did before `chatgpt-file-names`.
+  - **Goal**: Rename the thirteen files, with no change to any file's content:
+    `dom_search_page.js` to `dom_Search_SearchPage.js`, after the entry heading
+    `Search - Search Page`; the two Stack Overflow files to
+    `siteSpecific_Stackoverflow_AddAnswerAnchorLinks.js` and
+    `siteSpecific_Stackoverflow_CopyAnswerAnchorLinks.js`;
+    `siteSpecific_YouTube_dynamicHistorySearch.js` to
+    `siteSpecific_YouTube_DynamicHistorySearch.js`;
+    `siteSpecific_YouTube_takeNotesAndAddRemovableTimeMarks.js` to
+    `siteSpecific_YouTube_TakeNotesAndAddRemovableTimeMarks.js`;
+    `siteSpecific_gmail_ExpandLabelFolderMouseMoveEmail.js` to
+    `siteSpecific_Gmail_ExpandLabelFolderMouseMoveEmail.js`;
+    `siteSpecific_w3Schools_exampleLineNumbers.js` and
+    `siteSpecific_w3Schools_hideSideBar.js` to
+    `siteSpecific_W3Schools_ExampleLineNumbers.js` and
+    `siteSpecific_W3Schools_HideSideBar.js`; the four
+    `window_style_<x>SelectedText.js` to `window_Style_<X>SelectedText.js`; and
+    `templates/window_style_TEMPLATE.js` to `templates/window_Style_Template.js`,
+    renaming `templates/siteSpecific_GitHub_TEMPLATE.js` to
+    `templates/siteSpecific_GitHub_Template.js` with it so the two templates
+    keep one spelling. What names them follows, as it did for
+    `chatgpt-file-names`: the keys in `test-bm.json`, the raw link and the gist
+    link's text in each README entry and that entry's anchor in the contents
+    list, the raw links in `index.html`, the names `make-install-page.js`
+    writes into `install.html`, the names in `docs/` and `test/`, the planned
+    names in this roadmap, and the file name inside each posted gist.
+    `CHANGELOG.md` and the items under `## Complete` keep the names they were
+    written with, and so do the pages under `examples/`, which are not named
+    after a bookmarklet file. A case-only rename on this file system needs
+    `git mv -f` through a temporary name, and the maintainer's local gist list
+    holds the old names afterwards until the maintainer corrects it, the way
+    it did for the five ChatGPT files.
+  - **Done when**: `git ls-files JSFormatted templates` lists no name failing
+    the pattern, `npm test` passes, the README check reports no error, and
+    `node ._bookmarklet.js gists --check <name>` passes for every renamed file.
+  - Done 12.05.2026. Fourteen files moved, the thirteen named above and
+    `templates/siteSpecific_GitHub_TEMPLATE.js` with them; git records each as a
+    rename, the case-only ones through a temporary name. The twelve gists carry
+    the new file name and `gists --check` reads 12 OK, 0 DIFF, 0 MISSING, 0
+    DUPLICATE. `verify` reports 66 entries and 0 errors, and `make-install-page.js
+    --check` exits 0 against the regenerated page. The two template names left are
+    `media_TEMPLATE.js` and `newType_TheFocus_WhatItDoes-JSFormatted.js`, which
+    this item does not name and which `.claude/constants.md` and `AGENTS.md` name
+    as the files to start from; a run never edits a constants file, so renaming
+    either would leave those instructions pointing at nothing. The maintainer's
+    local gist list holds the twelve old names, as it has held the five ChatGPT
+    ones since 11.25.2026, so `verify` warns once per renamed file until it is
+    corrected and `gitHubTask /rg` passes over them.
+  - From: Existing Bookmarklets
+- [x] Add the `# Accessibility Bookmarklets` section to the README, worded like
+  the other sections' introductions, with an empty group in the navigation
+  list, and add `templates/accessibility_TEMPLATE.js`
+  - The heading must read exactly `# Accessibility Bookmarklets`.
+  - Done 12.05.2026. The section sits after `# Media Bookmarklets`, where that
+    one was added, and its group in the document navigation carries no items
+    until the first `accessibility_` bookmarklet lands. `Accessibility` is named
+    in `make-install-page.js`'s `TYPES`, which `test/install.test.js` asserts for
+    every README type section: a section the generator does not name puts its
+    rows under Other. The template follows `media_TEMPLATE.js`, down to the
+    `TheFocusWhatItDoes` suffix a reader replaces, and adds what an
+    accessibility check needs: the accessible name of an element, an outline and
+    a label in words beside it rather than colour alone, a count of what failed,
+    and a note of any frame from another site that was not read. It never
+    repairs the page.
+  - From: New Category - Accessibility
+- [x] `media_Audio_SimpleProfanityFilter.js`: make and post its short, `Short - Audio - Simple Profanity Filter`, and its GIF, then put the video block in place of its README entry's comment
+  - No frame shows an unmasked word: record on the captions fixture with the
+    filter on before the first filtered line, so the captions read **** and the
+    badge counts each mute.
+  - Posted 12.05.2026:
+    [Short - Audio - Simple Profanity Filter](https://www.youtube.com/shorts/7n0seD5mcDE),
+    public (`STATUS=uploaded PRIVACY=public`), in the `Bookmarklet Shorts`
+    playlist, and its README entry links it in place of the comment.
+    - Recorded by `test-bm.js --short` from a scratch config under `.tmp\`,
+      which is the tracked entry with the bookmarklet run before the video is
+      played rather than after it. The filter is therefore on before any caption
+      is drawn at all, so a frame holding an unmasked word cannot exist rather
+      than merely not happening to: the tracked entry clicks play first and
+      relies on the run landing inside the clean opening line. The tracked entry
+      is unchanged.
+    - It runs 4.4 seconds, 44 frames at 10 fps, and the arc is whole: the badge
+      reads `Muted 0 times` over the clean opening line, `****` with the player
+      muted over each of the two filtered lines, and `Muted 2 times` with the
+      sound back on over the closing clean line, which is the line holding a
+      filtered word's letters inside ordinary words that the filter leaves
+      alone. `check-still.mjs` reads `STILL=none longest=0.2`.
+    - Every frame of the recording and of the MP4 was read against the masking
+      table, as a strip of each frame's caption line: all 44 of each, every
+      filtered line `****`. The page is this repository's own `captions.html`
+      fixture, whose own source spells no filtered word, so there is no real
+      name, picture or data on screen and no sign-in control anywhere on it.
+    - Its GIF is posted to Giphy, 12.05.2026, with the short as its source, and
+      is newer than the MP4 it was made from.
+    - **The `Bookmarklets` collection add is owed.** The call answered
+      `GIPHY_COLLECTION FAILED: the Add to Collection picker has no Bookmarklets
+      tile`, so the add is left for the next run, which makes it before anything
+      else. The GIF is never posted again for it.
+  - From: Short Videos
 
 </details>

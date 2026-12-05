@@ -93,7 +93,7 @@
   ]
  },
 
- "dom_search_page": {
+ "dom_Search_SearchPage": {
   "url": "fixture:article.html",
   "scheduled": true,
   "requires": ["main"],
@@ -175,7 +175,7 @@
   ]
  },
 
- "window_style_boldSelectedText": {
+ "window_Style_BoldSelectedText": {
   "url": "fixture:article.html",
   "scheduled": true,
   "requires": ["body", "p.try-styling"],
@@ -189,7 +189,7 @@
   ]
  },
 
- "window_style_highlightSelectedText": {
+ "window_Style_HighlightSelectedText": {
   "url": "fixture:article.html",
   "scheduled": true,
   "requires": ["body", "p.try-styling"],
@@ -204,7 +204,7 @@
   ]
  },
 
- "window_style_italicSelectedText": {
+ "window_Style_ItalicSelectedText": {
   "url": "fixture:article.html",
   "scheduled": true,
   "requires": ["body", "p.try-styling"],
@@ -218,7 +218,7 @@
   ]
  },
 
- "window_style_underlineSelectedText": {
+ "window_Style_UnderlineSelectedText": {
   "url": "fixture:article.html",
   "scheduled": true,
   "requires": ["body", "p.try-styling"],
@@ -749,7 +749,7 @@
   ]
  },
 
- "siteSpecific_Stackoverflow_Add_Answer_Anchor_Links": {
+ "siteSpecific_Stackoverflow_AddAnswerAnchorLinks": {
   "url": "https://stackoverflow.com/questions/11227809/why-is-processing-a-sorted-array-faster-than-processing-an-unsorted-array",
   "drive": "everyday",
   "scheduled": false,
@@ -763,7 +763,7 @@
   ]
  },
 
- "siteSpecific_Stackoverflow_Copy_Answer_Anchor_Links": {
+ "siteSpecific_Stackoverflow_CopyAnswerAnchorLinks": {
   "url": "https://stackoverflow.com/questions/11227809/why-is-processing-a-sorted-array-faster-than-processing-an-unsorted-array",
   "drive": "everyday",
   "scheduled": false,
@@ -780,7 +780,7 @@
   ]
  },
 
- "siteSpecific_w3Schools_exampleLineNumbers": {
+ "siteSpecific_W3Schools_ExampleLineNumbers": {
   "url": "https://www.w3schools.com/js/tryit.asp?filename=tryjs_statements",
   "scheduled": true,
   "requires": ["#textareawrapper div.CodeMirror-code", "#textareawrapper div.CodeMirror-code pre.CodeMirror-line", ".CodeMirror"],
@@ -794,7 +794,7 @@
   ]
  },
 
- "siteSpecific_w3Schools_hideSideBar": {
+ "siteSpecific_W3Schools_HideSideBar": {
   "url": "https://www.w3schools.com/js/js_statements.asp",
   "scheduled": true,
   "requires": ["#leftmenuinnerinner", "head"],
@@ -998,7 +998,7 @@
   ]
  },
 
- "siteSpecific_YouTube_dynamicHistorySearch": {
+ "siteSpecific_YouTube_DynamicHistorySearch": {
   "url": "https://www.youtube.com/feed/history",
   "drive": "everyday",
   "personal": true,
@@ -1017,7 +1017,7 @@
   ]
  },
 
- "siteSpecific_YouTube_takeNotesAndAddRemovableTimeMarks": {
+ "siteSpecific_YouTube_TakeNotesAndAddRemovableTimeMarks": {
   "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
   "scheduled": true,
   "requires": ["#above-the-fold", "#player"],
@@ -1250,7 +1250,7 @@
   ]
  },
 
- "siteSpecific_gmail_ExpandLabelFolderMouseMoveEmail": {
+ "siteSpecific_Gmail_ExpandLabelFolderMouseMoveEmail": {
   "byHand": "it works on a signed-in mailbox, so a person tests and updates it",
   "url": "https://mail.google.com/mail/u/0/",
   "drive": "everyday",

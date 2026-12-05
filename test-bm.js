@@ -192,7 +192,13 @@
 // shows the account and what it holds.
 //
 // A run that failed also writes failure.md beside report.json: one section per failing bookmarklet,
-// holding what an agent needs to act on it without running anything again. For a missing "requires"
+// holding what an agent needs to act on it without running anything again. For a page the server
+// would not serve that is the status, the host that answered and the server's own words, and nothing
+// off the page: the status of the page an entry opened is read before anything on it, so an entry
+// whose site answered 404 or 429 fails with "site answered <status>" rather than with "site changed",
+// and is worth running again later rather than triaging. An entry with auth whose page was refused
+// is a skip naming the status instead, because a page the site would not serve to the run is the
+// sign-in refused. For a missing "requires"
 // selector that is the selector, the lines of the formatted file that use it, and an ARIA snapshot
 // and trimmed markup of the part of the page it was expected in. For a bookmarklet that threw it is
 // the message and the lines of the formatted file its stack came from. An entry with auth gives the
@@ -472,6 +478,9 @@ function gifFilter(keep) {
 var usesLimit = 6;
 var ariaLimit = 4000;
 var htmlLimit = 4000;
+// A server's own words about why it would not serve the page. A rate limit or a 404 says it in a
+// line or two, and an error page dressed as a site says it in the first screenful or not at all.
+var servedSaidLimit = 1200;
 
 // One folder per run, holding its report and whatever any entry captured. It is made the first time
 // something is written into it, so a run that captures nothing and writes no report leaves none.
@@ -2830,6 +2839,47 @@ function threwDiagnosis(ctx, message, stack) {
  };
 }
 
+// What an agent needs about a page that was not served: the status the server answered with, and
+// the first of what it said. A page that answered 429 or 404 is not a page that changed, so the
+// status is read before anything on the page is, and the body is the server's own words rather than
+// the markup a selector was looked for in. A signed-in page gives the status alone: its error page
+// can name the account as readily as its content can.
+async function servedDiagnosis(page, ctx, answer, status) {
+ var found = {
+  kind: "served",
+  status: status,
+  statusText: String(answer.statusText() || ""),
+  host: scrubbed(ctx, hostOf(ctx.url)),
+  said: ""
+ };
+ if (ctx.private) { return found; }
+ try {
+  found.said = cutText(scrubbed(ctx, String(await answer.text() || "")).trim(), servedSaidLimit);
+ } catch (err) {
+  found.said = "";
+ }
+ return found;
+}
+
+// The status the page an entry opened was served with, read before the entry reads anything on it.
+// A navigation Playwright answers with no response at all - a data: url, or a page the browser
+// served without asking a server - says nothing about a server, so only a status it gives is read.
+//
+// On an entry that signs in, a refused page is the sign-in refused and not the bookmarklet broken,
+// so it is the skip checkSignedIn would give rather than a failure - a site answering 403 to a run
+// it does not recognise is the commonest shape of that, and a missing sign-in is never a failure
+// here. The status is the reason, which says more than the selector the sign-in check would name.
+async function checkServed(page, ctx, answer) {
+ if (!answer) { return; }
+ var status = answer.status();
+ if (status >= 200 && status < 300) { return; }
+ var text = String(answer.statusText() || "").trim();
+ var said = "the site answered " + status + (text ? " " + text : "");
+ if (ctx.private) { throw signedOut(ctx, said); }
+ ctx.diagnosis = await servedDiagnosis(page, ctx, answer, status);
+ throw failure("site answered " + status + (text ? " " + text : "") + ": " + ctx.shown);
+}
+
 async function checkRequires(page, ctx) {
  for (var i = 0; i < ctx.requires.length; i++) {
   var selector = ctx.requires[i];
@@ -3280,11 +3330,13 @@ async function restoreViewport(page, ctx) {
 
 async function playEntry(page, ctx) {
  mark(ctx, "open " + ctx.shown);
+ var answer = null;
  try {
-  await page.goto(ctx.url, { waitUntil: "load" });
+  answer = await page.goto(ctx.url, { waitUntil: "load" });
  } catch (err) {
   throw failure("could not open " + ctx.shown + ": " + scrubbed(ctx, firstLine(err)));
  }
+ await checkServed(page, ctx, answer);
  if (ctx.private) { await checkSignedIn(page, ctx); }
  await checkRequires(page, ctx);
  // The bookmarklet runs after load when no step names it. A step that names it twice runs it
@@ -3841,6 +3893,20 @@ function failureSection(result, diagnosis) {
   out.push("The driver ran this entry in the everyday browser, and nothing it read off the page comes back"
    + " to the harness, so the reason above is all there is. It names the step that did not hold, or the"
    + " rule that refused the run.", "");
+ } else if (diagnosis && diagnosis.kind == "served") {
+  out.push("### What the server answered", "");
+  out = out.concat(fence("", diagnosis.status + (diagnosis.statusText ? " " + diagnosis.statusText : "")
+   + (diagnosis.host ? "   from " + diagnosis.host : "")));
+  out.push("The page the entry opened was not served, so nothing on it was read and no selector was"
+   + " looked for. This is not a site that changed: a rate limit or a missing page is a reason to run"
+   + " the entry again later, on its own or further from the run's other entries on the same host,"
+   + " and the bookmarklet and the entry's `requires` are untouched by it.", "");
+  if (diagnosis.said) {
+   out.push("What it said:", "");
+   out = out.concat(fence("", diagnosis.said));
+  } else {
+   out.push("It said nothing a reader could use, or the body had gone by the time it was read.", "");
+  }
  } else if (diagnosis && diagnosis.kind == "requires") {
   out.push("### The selector that is gone", "");
   out = out.concat(fence("", diagnosis.selector));

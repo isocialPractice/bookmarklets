@@ -228,7 +228,7 @@ function statusWords(status) {
 }
 
 // The README's own sections, in its order. A section missing here would put its rows under Other.
-var TYPES = ["DOM", "Navigation", "Style", "Site Specific", "Window", "Media", "Other"];
+var TYPES = ["DOM", "Navigation", "Style", "Site Specific", "Window", "Media", "Accessibility", "Other"];
 
 function rowOf(entry) {
  var state = statusWords(entry.status);

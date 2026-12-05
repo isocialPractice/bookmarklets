@@ -47,16 +47,25 @@ running anything again, so start there rather than opening a browser.
    file the stack came from. A section for an entry on a signed-in page gives
    the selector or the message and the bookmarklet's own lines, and nothing the
    page showed.
-2. **Open the page with whatever browser tool you have**, on a browser that is
+2. **A verdict opening `site answered` ends the triage here.** The page was
+   never served - a 404, or a 429 after the run's other entries on that host
+   used up an anonymous budget - so nothing on it was read and no selector went
+   anywhere. `failure.md` gives the status, the host and the server's own words.
+   Run the entry again on its own, later, and treat a second refusal as the
+   site's rather than the bookmarklet's. Change nothing on this verdict alone.
+   An entry that signs in reports the same refusal as a skip reading `signed out
+   of <site>: the site answered <status>`, which is a sign-in to fix and not a
+   test to triage.
+3. **Open the page with whatever browser tool you have**, on a browser that is
    signed in to nothing. The snapshot in `failure.md` says what the region held
    when the run failed; the live page says what it holds now.
-3. **Find what replaced what is missing.** A site that redesigned a listing
+4. **Find what replaced what is missing.** A site that redesigned a listing
    usually kept the thing and renamed it, so look for the element doing the same
    job before concluding it is gone.
-4. **Make the smallest edit to the bookmarklet** that reads the page as it is
+5. **Make the smallest edit to the bookmarklet** that reads the page as it is
    now. One selector, one guard, one fallback. A rewrite is almost never the
    answer to a renamed class.
-5. **Run `node test-bm.js <name>` and report its verdict**, with the reason it
+6. **Run `node test-bm.js <name>` and report its verdict**, with the reason it
    printed. A fix nobody ran is a guess.
 
 `node test-bm.js --help` prints the whole of what the harness does, including
