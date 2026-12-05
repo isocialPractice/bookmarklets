@@ -704,7 +704,7 @@ test("table.html adds and drops the table stop on resize, with no reload", funct
 // the rendered page, because nothing about it changes with a viewport.
 test("no try box names a bookmarklet written for another site", function () {
  var formatted = path.resolve(__dirname, "..", "JSFormatted");
- // siteSpecific_GitHub_ResizeRepoTableColumns.js gives "github", siteSpecific_gmail_* "gmail".
+ // siteSpecific_GitHub_ResizeRepoTableColumns.js gives "github", siteSpecific_Gmail_* "gmail".
  // Squashed to letters and digits, so neither the file's capitals nor a box's punctuation and
  // spacing decide whether the two meet: "GitHub - resize repo table columns" holds "github".
  var sites = {};

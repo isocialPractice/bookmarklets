@@ -6,6 +6,67 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.05.2026]
+
+### Changed
+
+- Fourteen bookmarklet and template files are named the way `AGENTS.md` and the
+  README state the rule, `<type>_<Focus>_<WhatItDoes>`, with no change to any
+  file's content. `dom_search_page.js` is `dom_Search_SearchPage.js`, after its
+  entry heading; the two Stack Overflow files drop the underscores inside their
+  descriptions; and nine files that opened a focus, a site or a description in
+  lower case now open it in upper case, among them the four selected-text
+  bookmarklets, which read `window_Style_` rather than `window_style_`. GitHub
+  lists a folder by character code, every upper-case letter ahead of any
+  lower-case one, so the lower-case focuses sorted away from the files they
+  belong beside. `templates/window_style_TEMPLATE.js` and
+  `templates/siteSpecific_GitHub_TEMPLATE.js` read `Template` with them, so the
+  two templates that name all three parts keep one spelling. What names the
+  files followed: the keys in `test-bm.json`, the raw link and the gist link's
+  text in each README entry, the names in `docs/extensions.md`, the planned
+  names in the roadmap, the names `make-install-page.js` writes into
+  `install.html`, and the file name inside each of the twelve posted gists. A
+  case-only rename on this file system went through a temporary name, so git
+  records each as a rename rather than as a delete and an add.
+
+### Added
+
+- The status of the page an entry opened is read before anything on it. The
+  harness threw away the response `page.goto` returns, so an entry whose site
+  answered with an error page went on to the `requires` check, found none of its
+  selectors there, and reported `site changed: <selector> not found`. On
+  11.28.2026 a full run's one failure was a GitHub entry on a `Too many
+  requests` page, 429 after the suite's other GitHub entries had been through
+  the same host; the bookmarklet and the selector were both fine and the verdict
+  named a redesign. A status outside the 2xx range now fails the entry with
+  `site answered <status>`, and `failure.md` leads with the status, the host that
+  answered and the server's own words rather than with a snapshot of an error
+  page. A rate limit and a 404 are reasons to run the entry again later; a
+  redesign is work, and a verdict that cannot tell them apart costs a triage
+  cycle each time. The `requires` check stays the judge of a page that was
+  served, and an entry opened through an address held in a variable keeps that
+  address out of the report.
+- An entry with `auth` whose page was refused reports the status as its skip
+  instead: `signed out of <site>: the site answered 403`. A page a site will not
+  serve to a run it does not recognise is the sign-in refused and not the
+  bookmarklet broken, and a missing sign-in is a skip here and never a failure.
+  The two signed-in ChatGPT runs meet the site's bot check, and their skip now
+  names the 403 where it used to name the selector the sign-in check waited for,
+  which said nothing about why the page had no such selector.
+- Two readings in `test/harness.test.js` for that verdict: a page the fixture
+  server answers 404 for reports the status, the host and the server's words and
+  names no selector, and the same page behind an entry with `auth` is a skip
+  whose reason is the status, with the run still exiting 0.
+- `# Accessibility Bookmarklets` in the README, with the group for it in the
+  document navigation, and `templates/accessibility_TEMPLATE.js` to start one
+  from. The section and the group are empty until the first `accessibility_`
+  bookmarklet lands. `Accessibility` is named in `make-install-page.js` so the
+  section has a table of its own on the install page rather than its rows
+  landing under Other. The template reads a page and says what it found, in
+  words beside the outline rather than in colour alone, and never repairs the
+  page: a reader who cannot tell a fixed page from a broken one cannot report
+  the fault.
+
 ## [12.04.2026]
 
 ### Fixed
