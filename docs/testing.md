@@ -199,7 +199,7 @@ written into it, so a quiet run of one bookmarklet leaves none.
 
 | File | Written by | Holds |
 | --- | --- | --- |
-| `report.json` | `--all` and `--scheduled` | The mode, the engine asked for and the engines used, the start and finish times, the counts, and every result: name, engine, verdict, reason, page, time, notes, dialogs, popups, downloads (name and size), console messages and errors. |
+| `report.json` | `--all` and `--scheduled` | The mode, the engine asked for and the engines used, the start and finish times, the counts, and every result: name, engine, verdict, reason, page, time, notes, dialogs, popups, downloads (name and size), console messages and errors, and what any host refused that the bookmarklet's own code asked. |
 | `summary.txt` | `--all` and `--scheduled` | One line per result, then the tally, such as `test-bm: 12 run, 10 passed, 1 failed, 1 skipped`. A run that met a deprecated or a by-hand entry adds both counts, as `, 1 deprecated, 1 by hand`. |
 | `failure.md` | any run where something failed, a run of one included | One section per failing bookmarklet, holding what is needed to act on it without running anything again. |
 | `capture/<name>/` | `--capture`, `"capture": true`, and any failure | The screenshots and the video. A failure keeps `failure.png`, the page as it stood when it failed, whether or not the entry was captured. |
@@ -209,6 +209,19 @@ The run prints the folder on its last lines, as `report: <path>` and
 
 `failure.md` is written to be read as plain text:
 
+- For a request the bookmarklet's own code made and was refused, it leads with
+  what the host answered - the status, the host and how many requests got it -
+  before anything read off the page, and the verdict opens the same way. A
+  bookmarklet whose API call is refused draws nothing, so the entry fails on an
+  element that never appeared, which reads as a redesign; the status is what
+  says it is not one. Several refusals of one host, in a run where other entries
+  reached the same host first, is that host's anonymous budget spent between
+  them, and the same entry run on its own minutes later is what says so. A run
+  of `--all` or `--scheduled` spreads the entries naming one host evenly through
+  the queue for that reason, so no one of them pays for the others. What a host
+  refused is recorded on a passing entry too, in `report.json`, since the run
+  that passed is the one holding the evidence that the bookmarklet is not what
+  changed.
 - For a page the server would not serve, it gives the status, the host that
   answered and the server's own words, and nothing off the page: no selector is
   looked for on a page that was not served. A rate limit or a missing page is a
@@ -939,7 +952,10 @@ fixture pages, signed-in entries, `--capture`, `--short` and its 15 second
 cut, `failure.md`, `matches`, `clear`, urls held in a variable, `set`,
 `answer`, `detach` and `attach`, `viewport`, both engines, the `bookmarklet`,
 `hover`, `storage` and clipboard shape steps, everyday entries, and
-`deprecated` and `byHand` entries, which no command runs.
+`deprecated` and `byHand` entries, which no command runs. It also covers what
+a host refused to one of the bookmarklet's own requests, which leads the verdict
+and `failure.md` ahead of the selector that never appeared, and the spread a
+batch gives the entries naming one host.
 
 No test here reaches a real sign-in or the everyday browser. Every run clears
 `TEST_BM_AUTH_LAUNCHER` and `_TEST_BM_EVERYDAY_DRIVER` unless the test sets
@@ -1183,6 +1199,12 @@ did not darken, the second a page that darkened and left its own surfaces behind
 `#021` words on the near-black canvas read 1.07:1, and a `#021` frame edge on it
 1.02:1, which is a frame with no edge around the example a reader came for.
 
+Both are taken at 1280 and 390 pixels wide since 12.06.2026, the two widths every
+other reading in the file already takes. The grid drops to one column under 761px,
+which moves the navigation out from beside the frame and puts it above it, so what
+each face is painted on and how wide it is are different questions at the two
+widths.
+
 A third, of 12.04.2026, is of the one shape the page draws outside a face it
 paints: the ring a reader is given on Tab. `outline-offset` puts the ring beyond
 the element's own box, so what it lands on is whatever the parent paints, and the
@@ -1208,6 +1230,21 @@ walk reaches the navigation. The control itself is reached with its key rather
 than by clicking it: a click moves the sequential focus navigation starting point
 to the control, and a walk begun after one starts in the navigation below it and
 never meets the stops above.
+
+A fourth, of 12.06.2026, is the other half of the same rule and the one the walk
+cannot see: a box reached with the pointer is given no ring. `:focus-visible` is
+the browser's own state and matches after a Tab whatever the sheet spells, so a
+rule written `:focus` instead passes every assertion the walk makes - the state
+matches, the outline is solid, the colour is the colour - and still draws a ring
+round every link a reader clicks. After the walk, a navigation link is clicked and
+held to matching `:focus` and not `:focus-visible`, with `outline-style` reading
+`none`. The element is taken hold of before the click rather than after it,
+because the click is what marks it as the open example and a locator written for a
+link without `aria-current` would resolve to a different link afterwards. It is
+read at 1280px alone, where the walk is: at 390px the four stops answer what they
+answer at 1280px to the byte, since what the ring lands on comes from the
+navigation's own side padding and from the canvas, and the grid dropping to one
+column moves neither.
 
 The pause control and reduced motion are each read in a browser of their own,
 because both are about what the show does over time rather than what the markup
@@ -1411,6 +1448,24 @@ the point of reading it: the file names are the browser's own prose in either
 scheme, so what is held is that they are legible on whatever the page is painted.
 Because the page is generated, every one of those values is written in
 `make-install-page.js` and the page regenerated, never edited in place.
+
+Both readings are taken at 1280 and 400 pixels wide since 12.06.2026. This page
+lays itself out two ways, and what is read is what is painted rather than what is
+declared: from 761px up the table is a table, and below it every row is a card
+with the column headings printed inside it. Two rules belong to that second layout
+alone - the card border on `tbody tr` and the label on `tbody td::before` - and at
+1280px both are inert, as the sheet's own comment says: a border-colour on a
+border of no width draws nothing, and a label a pseudo-element paints is not
+painted while the heading row is. Read at the one width they would have passed
+handsomely and meant nothing - `rgb(0,0,0)` on white, 255 apart and 21:1 - so each
+is read only at the width that paints it, and the label is held to being drawn at
+all before its colour is read, since `content` computing `none` is what says it is
+not. Measured at 400px on 12.06.2026 the card border is 46 per channel off the
+light canvas and 59 off the dark one, and the label reads 6.11:1 and 6.43:1, the
+same pair the by-hand pill carries because it is the same grey. The row rule goes
+the other way: `tbody th` loses its bottom border below the breakpoint, so the
+rule is read at 1280px alone while the heading's own words are read at both. The
+clipped `thead` is read at 1280px alone for the same reason.
 
 The 168 links the generated rows carry are not read over the network here. The
 raw-file links are what `node ._bookmarklet.js verify --online` checks, for every

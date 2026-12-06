@@ -6,6 +6,66 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.06.2026]
+
+### Added
+
+- A bookmarklet's own request that a host refused now leads the verdict and
+  `failure.md`, ahead of the selector that never appeared. A bookmarklet whose
+  API call is refused draws nothing, so the entry fails on a missing element,
+  which reads as a site redesign and sends the next run looking for a selector
+  that never moved. The harness watches what each request it already judges to be
+  the bookmarklet's is answered with, counts the refusals per host and status, and
+  writes them in front of the entry's own reason: `api.github.com answered 403
+  Forbidden to 3 requests the bookmarklet made, and then ...`. `failure.md` opens
+  with the same reading, and a passing entry carries it in `report.json` too,
+  since the run that passed is the one holding the evidence that the bookmarklet
+  is not what changed. Read on the full run of 12.06.2026,
+  `siteSpecific_GitHub_ShowFileSize` passed carrying three 403s from
+  `api.github.com`.
+- A batch run spreads the entries that name the same host evenly through its
+  queue, so no one of them spends the others' budget. The three entries naming
+  `api.github.com` ran one after another, and on 12.04.2026 the last of them was
+  refused three times and failed on the element it had no data to draw, while
+  passing on its own minutes later. An entry's runs stay together and in order -
+  its second engine and its signed-in run belong beside it - and the room between
+  two entries naming one host is the queue divided by how many name it. On the
+  full run of 12.06.2026 the three ran at 1, 23 and 47 of 68 rather than back to
+  back.
+- Both pages of the deployed site read their own painted surfaces at a phone
+  width as well as at a desktop one, in both colour schemes. `install.html` lays
+  itself out two ways, and two rules belong to the narrow layout alone - the card
+  border on `tbody tr` and the label on `tbody td::before` - which at 1280px are
+  inert: a border-colour on a border of no width draws nothing, and a label a
+  pseudo-element paints is not painted while the heading row is. Read at the one
+  width they would have passed meaninglessly, `rgb(0,0,0)` on white at 255 apart
+  and 21:1. Each is now read only at the width that paints it, the label through
+  `getComputedStyle`'s second argument since it carries no text node, and held to
+  being drawn at all before its colour is read. The row rule goes the other way,
+  read at 1280px alone because `tbody th` loses its bottom border below the
+  breakpoint, and the clipped heading row with it. `index.html` reads its eight
+  surfaces at 390px as well, below the 761px the grid drops to one column at.
+- The gallery asserts that a navigation link reached by clicking it is given no
+  ring, which is the half of `:focus-visible` nothing read. `:focus-visible` is
+  the browser's own state and matches after a Tab whatever the sheet spells, so a
+  rule written `:focus` passes every assertion the Tab walk makes and still draws
+  a ring round every link a reader clicks. Proved by spelling it `:focus` on
+  12.06.2026: the walk stayed green and the new reading failed, naming the solid
+  3px `rgb(9,105,218)` outline the click drew.
+- `Short - Image - Image Gallery`, 6.4 seconds, public and in the
+  `Bookmarklet Shorts` playlist, with its GIF posted to Giphy. The README entry
+  links it in place of its comment, and `install.html` was regenerated to carry
+  the link in its More column. It is recorded on this repository's own
+  `images.html` fixture with that page's own list of bookmarklets taken off
+  first, so no frame names another bookmarklet.
+
+### Changed
+
+- The gist for `media_Audio_SimpleProfanityFilter.js` is announced on X. The
+  draft that failed on 12.05.2026, when the click on the compose box timed out
+  against an open typeahead list, went out unchanged once the caret was placed by
+  focus instead.
+
 ## [12.05.2026]
 
 ### Changed

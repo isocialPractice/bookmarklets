@@ -236,6 +236,104 @@ test("a <script> loaded by its src without an integrity hash is refused", functi
  }
 });
 
+// A bookmarklet whose own request is refused draws nothing, so its entry fails on an element that
+// never appeared - and until 12.06.2026 that was the whole verdict, which reads as the page having
+// been redesigned. On 12.04.2026 siteSpecific_GitHub_ShowFileSize failed the --all run that way
+// after the five GitHub entries before it had spent the anonymous api.github.com budget, and passed
+// on its own minutes later. The fixture here is the same shape without a network: it asks the
+// fixture origin for a page that is not there, which the route answers 404, and draws its panel only
+// when the answer is good.
+test("a request of the bookmarklet's own that was refused leads the verdict, ahead of the selector",
+ function () {
+  var js = fs.mkdtempSync(path.join(os.tmpdir(), "test-bm-refused-"));
+  fs.writeFileSync(path.join(js, "fixture_Refused_DrawsWhatItWasAnswered.js"), [
+   "javascript:(function() {",
+   " /* asks the page's own origin for a file that is not there, and draws only on a good answer */",
+   " var idFixtureRefusedDrawsWhatItWasAnswered = \"panel--__-unlikely_-_name-__--fixtureRefused\";",
+   " fetch(\"/not-a-page.json\").then(function(answerFixtureRefusedDrawsWhatItWasAnswered) {",
+   "  if (!answerFixtureRefusedDrawsWhatItWasAnswered.ok) { return; }",
+   "  var panelFixtureRefusedDrawsWhatItWasAnswered = document.createElement(\"div\");",
+   "  panelFixtureRefusedDrawsWhatItWasAnswered.id = idFixtureRefusedDrawsWhatItWasAnswered;",
+   "  document.body.appendChild(panelFixtureRefusedDrawsWhatItWasAnswered);",
+   " }).catch(function() { });",
+   "})();"
+  ].join("\n"));
+  fs.writeFileSync(path.join(js, "test-bm.json"), JSON.stringify({
+   fixture_Refused_DrawsWhatItWasAnswered: {
+    url: "fixture:article.html",
+    steps: [
+     { run: true },
+     { expect: { selector: "#panel--__-unlikely_-_name-__--fixtureRefused", count: 1 } }
+    ]
+   }
+  }));
+  try {
+   var run = runHarness(["fixture_Refused_DrawsWhatItWasAnswered"],
+    { TEST_BM_JS_DIR: js, TEST_BM_CONFIG: path.join(js, "test-bm.json") });
+   assert.strictEqual(run.status, 1, run.out + run.err);
+   assert.match(run.out, /fixtures\.test answered 404[^,]*? to 1 request the bookmarklet made, and then /,
+    "the verdict should open with what the host answered, it reads:" + "\n" + run.out);
+   assert.match(run.out, /matches 0, not 1/,
+    "the step that did not hold is still named, after the refusal: " + run.out);
+   var named = /^failures: (.+)$/m.exec(run.out);
+   assert.ok(named, "a failing run names the failure report it wrote:" + "\n" + run.out);
+   var said = fs.readFileSync(path.join(rootDir, named[1].replace(/\//g, path.sep)), "utf8");
+   assert.match(said, /### What the hosts the bookmarklet asked answered/,
+    "failure.md should lead with what the hosts answered");
+   assert.ok(said.indexOf("### What the hosts the bookmarklet asked answered")
+    < said.indexOf("### What the run said"),
+    "the refusal comes before the entry's own reason, which is what names the selector");
+   assert.match(said, /404[^\n]*from fixtures\.test\s+x1/,
+    "the refusal should carry the status, the host and how many: " + said);
+  } finally {
+   removeDir(js);
+  }
+ });
+
+// The other half of the same defect, and the cheaper half: the entries sharing one host are spread
+// through a batch rather than run back to back, so no one of them pays for the others. Four of the
+// six entries below name one host, and the run spreads them a quarter of the queue apart, which is
+// the room fourteen entries have to give four.
+test("a batch spreads the entries naming one host, so none of them spends another's budget",
+ function () {
+  var sharing = "ping.collector.invalid";
+  var reason = "a fixture showing entries that share a host";
+  var queued = ["fixture_Pass_AddsAPanel", "fixture_Origin_UsesStorageAndLocation",
+   "fixture_Selection_AnchorsTheSelection", "fixture_Popup_OpensANewTab",
+   "fixture_PageNoise_PageLogsItsOwnError", "fixture_Network_SendsToAnotherHost"];
+  // The run covers every fixture on disk, configured or not, so these four are the ones naming the
+  // host among fourteen entries: the room asked for between two of them is a quarter of the queue.
+  var shares = [queued[0], queued[1], queued[2], "fixture_Network_SendsToAnotherHost"];
+  var config = {};
+  queued.forEach(function (name) {
+   config[name] = { url: "fixture:article.html" };
+   if (shares.indexOf(name) >= 0) { config[name].network = [{ host: sharing, reason: reason }]; }
+  });
+  var named = path.join(os.tmpdir(), "test-bm-spaced-" + process.pid + ".json");
+  fs.writeFileSync(named, JSON.stringify(config));
+  try {
+   var run = runHarness(["--all"], fixtureEnv(named));
+   var wrote = /^report: (.+)$/m.exec(run.out);
+   assert.ok(wrote, "the run should name the report it wrote:" + "\n" + run.out + run.err);
+   var read = JSON.parse(fs.readFileSync(path.join(rootDir, wrote[1].replace(/\//g, path.sep),
+    "report.json"), "utf8"));
+   var order = read.results.map(function (r) { return r.name; });
+   var at = shares.map(function (name) { return order.indexOf(name); }).sort(function (a, b) {
+    return a - b;
+   });
+   assert.ok(at.every(function (i) { return i >= 0; }), "every entry naming " + sharing
+    + " should have run, the run was " + order.join(", "));
+   var room = Math.floor(order.length / shares.length);
+   for (var i = 1; i < at.length; i++) {
+    assert.ok(at[i] - at[i - 1] >= room, "the entries naming " + sharing + " ran at "
+     + at.join(", ") + " of " + order.join(", ") + ", which puts two of them "
+     + (at[i] - at[i - 1]) + " apart where " + room + " is the room the queue has to give");
+   }
+  } finally {
+   fs.rmSync(named, { force: true });
+  }
+ });
+
 // ----------------------------------------------------------------------------------------------- //
 // The fixture pages
 // ----------------------------------------------------------------------------------------------- //

@@ -1347,7 +1347,10 @@ Show every image on the page in one grid, CSS backgrounds and the largest size a
 
 Copy/paste: open [media_Image_ImageGallery.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Image_ImageGallery.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Image - Image Gallery](https://www.youtube.com/shorts/s0SV8r0oxvg)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Image - Image Gallery](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [media_Image_ImageGallery.js](https://gist.github.com/jhauga/c8536341fc54ad8b4ea9b1323402b097)
 

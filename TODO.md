@@ -49,107 +49,32 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `media_Audio_SimpleProfanityFilter.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
-  - 12.05.2026: the draft is filled and `check` reads `ready` with no violations -
-    its title is the entry's README heading and its gist id the entry's. The
-    publish on the everyday route failed: the compose box resolved on the page and
-    the click on it timed out after 30 seconds, waiting for the element to be
-    visible, enabled and stable, with a typeahead list open over it. The receipt
-    for x carries no link, so nothing was posted and the item is not done. X is
-    signed in and `doctor x` lists `everyday` among its drive modes, so this is
-    not the sign-in gate: the next run that reaches the item publishes the same
-    draft again with `--force`, which revisits only the site that failed.
+- [ ] `media_Image_ImageGallery.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
   - From: X Posts
 
-- [ ] Read the two pages' own surfaces at a phone width, not at a desktop width
-  alone
-  - The surface readings added on 12.03.2026 open `index.html` at 1280px and
-    `install.html` at 1280px, one width each, and the scheme they are read in
-    is the only thing that varies. Both pages lay themselves out differently
-    below their breakpoints: the gallery's grid drops to one column under
-    761px, and the install page's table stops being a table there and becomes a
-    stack of labelled blocks, which paints two rules nothing reads - the card
-    border on `tbody tr` and the label on `tbody td::before`, both of them
-    inert while the table is a table, as the dark block's own comment says. A
-    dark value wrong in either would pass the suite.
-  - Read the surfaces each page paints itself at a phone width as well as at a
-    desktop one, in both schemes, which is the width the existing readings
-    already take for the examples. `INSTALL_SURFACES` gains the two the stack
-    paints, read where they are painted: the pseudo-element label is content on
-    `::before` and carries no text node, so `getComputedStyle(el, "::before")`
-    is what answers for it. Measured on 12.03.2026 the label reads 6.11:1 in
-    light and 6.43:1 in dark and the card border is drawn 43 per channel off
-    the canvas, so the reading passes as it stands and is a guard rather than a
-    repair.
-  - The driver that took those readings is in `.tmp/ui-ux-scheme/`. It also
-    sweeps every run of words and every border on both pages against the
-    surface each is painted on - 85 runs and 32 edges on the gallery, 730 and
-    884 on the install page, all of them clear at both widths and in both
-    schemes - which is the net that catches a surface left painted for the
-    other scheme without a selector having to be named in advance.
-  - From: Test Harness
+- [ ] `install-deprecated-link`: Point the install page's deprecated row at the tool that replaced it
+  - **Issue**: On `install.html` a deprecated bookmarklet's "Drag to install" cell reads
+    `withdrawn, nothing to install` and nothing else, so a reader who wants that job done is left
+    with no way on from the page. `rowOf` in `make-install-page.js` writes that span for every row
+    whose `statusWords` kind is `deprecated`, which today is
+    `siteSpecific_OctoPrint_ChangeGraphImage` alone. The tool that replaced it is already recorded
+    twice: the entry's deprecation line in `README.md` links it, and `test-bm.json` carries it as
+    `"deprecated": { "see": ... }`. Neither reaches the page.
+  - **Goal**: The cell names the replacement and links it, while the row stays off the install
+    path: no drag link, and the dashed grey `deprecated` pill unchanged. `make-install-page.js`
+    reads the link out of the entry's deprecation line in `README.md`, which is where everything
+    else a row says already comes from, and keeps the present wording for a deprecated entry whose
+    line names no replacement. The page is regenerated with `npm run install-page`, never edited by
+    hand.
+  - **Done when**: `node make-install-page.js --check` exits 0 against the committed page, a
+    reading in `test/install.test.js` asserts the deprecated row's cell carries a link to the
+    replacement the README names and still offers no `a.drag`, and `npm test` passes.
+  - From: Improve GitHub Pages Site
 
-- [ ] Say what the API answered when a bookmarklet's own request was refused,
-  not what its element did not become
-  - A bookmarklet that calls a site's API reports a refused request as a
-    missing element, because the element is the only thing the entry reads. On
-    12.04.2026 the `--all` run failed
-    `siteSpecific_GitHub_ShowFileSize` with
-    `step 42: #sizeCol--__-unlikely_-_name-__--sizeCol matches 0, not 1`, and
-    `failure.md` added that the entry got past what it `requires` and the
-    bookmarklet did not throw, so what failed was the entry's own step. What
-    had actually happened is in the console lines: three
-    `403 (Forbidden)` from `api.github.com`, the anonymous rate limit, reached
-    after the run's five other GitHub entries had been through the same host.
-    Run on its own minutes later the same entry passed in 41.9s, with the same
-    403s logged and enough budget left to finish.
-  - This is the companion to the item queued on 12.02.2026 about the page an
-    entry opened, one layer down: that one is the status of the navigation the
-    harness made, this one the status of a request the bookmarklet made. Both
-    end in a verdict naming a selector, which `AGENTS.md` then sends the next
-    run looking for a redesign behind.
-  - Collect the failed requests the page made while the entry ran, and where an
-    entry fails with a step or an expectation after one, lead the verdict and
-    `failure.md` with what the server answered - the host, the status and how
-    many - rather than with the selector. A rate limit is a reason to run again
-    later; a redesign is work.
-  - The ordering is the other half, and is the cheaper half: the six GitHub
-    entries run back to back against one anonymous budget, so the last of them
-    is the one that pays. Spacing them, or running them against a budget the
-    suite does not share, stops a healthy bookmarklet reading as broken in
-    `--all` while passing alone.
-  - From: Test Harness
-
-- [ ] Assert the ring is not drawn when a box is reached by clicking it, which
-  is the half of `:focus-visible` nothing reads
-  - The ring reading added on 12.04.2026 presses Tab and asserts what the ring
-    is painted on, which is the half a keyboard reader needs. The other half of
-    `:focus-visible` is that a box reached with a pointer is given no ring, and
-    nothing in the suite says so. `:focus-visible` is the browser's own state
-    and matches after a Tab whatever the sheet spells, so a rule written
-    `:focus` instead would pass every assertion the ring pass makes - the state
-    matches, the outline is solid, the colour is the colour - and still draw a
-    ring around every link a reader clicks. The pass cannot tell the two
-    spellings apart.
-  - Click a navigation link after the Tab walk, then assert `:focus-visible`
-    does not match it and `outline-style` reads `none`. Read on 12.04.2026 at
-    1280px and at 390px, in both schemes, it matches none and reads `none` in
-    all four, so the reading passes as it stands and is a guard rather than a
-    repair. It costs one click and one evaluate on a context `readGalleryRings`
-    already has open, and it belongs after the walk rather than before it: a
-    click moves the sequential focus navigation starting point, which is the
-    reason that pass stops the show with the key and not with the pointer.
-  - The second width is not worth adding to the ring pass itself. Read at 390px
-    the four stops answer what they answer at 1280px to the byte - the ring
-    `rgb(88,166,255)` on the `rgb(38,44,54)` block at 5.56:1 for both
-    navigation links, and on the `rgb(18,18,18)` canvas at 7.42:1 for the pause
-    control and the prose links. What the ring lands on comes from `.sideNav`'s
-    own 5px side padding and from the canvas, and the grid dropping to one
-    column under 761px moves neither; the only thing the narrow width changes
-    is that the prose link wraps into two fragments, and the ring reads the
-    same on each. So the phone width the surfaces item above asks for is worth
-    taking for the faces and not for the ring.
-  - From: Test Harness
+- [ ] `dom_Clipboard_CopyTableAsCsv.js` - click any table to copy it as CSV,
+  or as TSV for pasting straight into a spreadsheet; `colspan` cells repeat
+  their value
+  - From: New Bookmarklets - DOM
 
 ### Create and Deploy GitHub Pages Override
 
@@ -169,8 +94,8 @@ Every item that built this section is finished and archived in `## Complete`,
 the last of them on 11.23.2026. What they built is `test-bm.js` with its
 `test-bm.json` schema, `docs/testing.md`, and the first three of the five
 `node --test` files `npm test` runs ahead of the bookmarklets:
-`test/harness.test.js` (142), `test/pages.test.js` (17),
-`test/gallery.test.js` (45), `test/install.test.js` (20) and
+`test/harness.test.js` (144), `test/pages.test.js` (17),
+`test/gallery.test.js` (46), `test/install.test.js` (20) and
 `test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
 and is the unattended run's second command rather than an `npm test` stage,
 since it is the one reading here that needs a network and a build. New harness work is queued here when there is
@@ -180,10 +105,13 @@ Playwright. The badge label reading in the corner sweep was queued into
 readings `test/gallery.test.js` grew by. The section's other item - say what
 the server answered when the page an entry opened is not that page - was queued
 into `## Current` on 12.02.2026 and finished on 12.05.2026. The three items
-this section still held were queued into `## Current` on 12.05.2026, which
-leaves it with none again: the two pages' own surfaces at a phone width, the
-status of a request a bookmarklet's own code made, and the half of
-`:focus-visible` that is a box reached by clicking rather than by the key.
+this section still held were queued into `## Current` on 12.05.2026 and
+finished on 12.06.2026, which leaves it with none again: the two pages' own
+surfaces at a phone width, the status of a request a bookmarklet's own code
+made, and the half of `:focus-visible` that is a box reached by clicking rather
+than by the key. The first is the two readings each page takes at a second
+width, the third is the reading `test/gallery.test.js` grew by, and the second
+is two of the readings `test/harness.test.js` grew by.
 
 ## Test Configurations
 
@@ -276,7 +204,9 @@ automation's documentation-site thresholds, so `- No site` under
 the deployed site's own files; none changes the Pages source or build type or
 adds a second site. Pages publishes what is committed to `main`, so a page
 committed here is a page on the site, and `npm run test:site` is what reads the
-site as it is served.
+site as it is served. `install-deprecated-link` was queued into `## Current`
+on 12.06.2026; the two example items stay here, since each needs an answer saved
+from a signed-in site and no run signs in.
 
 - [ ] Add examples from the other two bookmarklets that save an answer as a
   bookmark: `ChatGPT - Bookmark a specific response` and
@@ -304,23 +234,6 @@ site as it is served.
     the file. The five existing pages predate that script and needed no
     escaping; a page saved from the bookmarklet as it stands does, or the
     wrapper closes early and the page writes nothing.
-- [ ] `install-deprecated-link`: Point the install page's deprecated row at the tool that replaced it
-  - **Issue**: On `install.html` a deprecated bookmarklet's "Drag to install" cell reads
-    `withdrawn, nothing to install` and nothing else, so a reader who wants that job done is left
-    with no way on from the page. `rowOf` in `make-install-page.js` writes that span for every row
-    whose `statusWords` kind is `deprecated`, which today is
-    `siteSpecific_OctoPrint_ChangeGraphImage` alone. The tool that replaced it is already recorded
-    twice: the entry's deprecation line in `README.md` links it, and `test-bm.json` carries it as
-    `"deprecated": { "see": ... }`. Neither reaches the page.
-  - **Goal**: The cell names the replacement and links it, while the row stays off the install
-    path: no drag link, and the dashed grey `deprecated` pill unchanged. `make-install-page.js`
-    reads the link out of the entry's deprecation line in `README.md`, which is where everything
-    else a row says already comes from, and keeps the present wording for a deprecated entry whose
-    line names no replacement. The page is regenerated with `npm run install-page`, never edited by
-    hand.
-  - **Done when**: `node make-install-page.js --check` exits 0 against the committed page, a
-    reading in `test/install.test.js` asserts the deprecated row's cell carries a link to the
-    replacement the README names and still offers no `a.drag`, and `npm test` passes.
 
 ## Short Videos
 
@@ -486,7 +399,6 @@ the bookmarklet has a demo.
   - **Evidence**: `.user-feedback/img/update-short-chatgpt-paste-ready.png` (local only; the answer
     toolbar with the page's copy button struck through and the inserted
     Bookmarklet button marked as the one to use)
-- [ ] `media_Image_ImageGallery.js`: make and post its short, `Short - Image - Image Gallery`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Image_CopyImageList.js`: make and post its short, `Short - Image - Copy Image List`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_PlaybackSpeed.js`: make and post its short, `Short - Video - Playback Speed`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_ForcePictureInPicture.js`: make and post its short, `Short - Video - Force Picture In Picture`, and its GIF, then put the video block in place of its README entry's comment
@@ -506,7 +418,6 @@ under `## Social Media Posting` in the repository's constants, and published
 unattended once a run reaches its item. An item is done when X returns the
 post's link; one that could not be posted stays open with the reason.
 
-- [ ] `media_Image_ImageGallery.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Image_CopyImageList.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_PlaybackSpeed.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_ForcePictureInPicture.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
@@ -553,9 +464,6 @@ a change to the server.
 Bookmarklets for working with a page's content and structure, filed under
 `# DOM Bookmarklets` in the README.
 
-- [ ] `dom_Clipboard_CopyTableAsCsv.js` - click any table to copy it as CSV,
-  or as TSV for pasting straight into a spreadsheet; `colspan` cells repeat
-  their value
 - [ ] `dom_Clipboard_CopyTableAsMarkdown.js` - the same pick, copied as a
   GitHub-flavored Markdown table; a companion to
   `dom_Clipboard_ConvertPageToMarkdown.js`
@@ -2870,6 +2778,133 @@ roadmap section each one came from.
       `GIPHY_COLLECTION FAILED: the Add to Collection picker has no Bookmarklets
       tile`, so the add is left for the next run, which makes it before anything
       else. The GIF is never posted again for it.
+  - From: Short Videos
+- [x] `media_Audio_SimpleProfanityFilter.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+  - 12.05.2026: the draft is filled and `check` reads `ready` with no violations -
+    its title is the entry's README heading and its gist id the entry's. The
+    publish on the everyday route failed: the compose box resolved on the page and
+    the click on it timed out after 30 seconds, waiting for the element to be
+    visible, enabled and stable, with a typeahead list open over it. The receipt
+    for x carries no link, so nothing was posted and the item is not done. X is
+    signed in and `doctor x` lists `everyday` among its drive modes, so this is
+    not the sign-in gate: the next run that reaches the item publishes the same
+    draft again with `--force`, which revisits only the site that failed.
+  - 12.06.2026: published. The same draft went out on the everyday route with
+    `--force`, the caret going into the compose box by focus rather than by a
+    click, which is the change `cross-os-automation-mcp` carried since the
+    failure above. The draft reads `status: published`, its receipt for x
+    carries the post's link (status 2129330170171367849), and the ledger's
+    `lastPostAt` has an `x` key. Nothing about the recipe had drifted from the
+    constants, and `doctor x` listed `everyday` among its drive modes.
+  - From: X Posts
+- [x] Read the two pages' own surfaces at a phone width, not at a desktop width
+  alone
+  - The surface readings added on 12.03.2026 open `index.html` at 1280px and
+    `install.html` at 1280px, one width each, and the scheme they are read in
+    is the only thing that varies. Both pages lay themselves out differently
+    below their breakpoints: the gallery's grid drops to one column under
+    761px, and the install page's table stops being a table there and becomes a
+    stack of labelled blocks, which paints two rules nothing reads - the card
+    border on `tbody tr` and the label on `tbody td::before`, both of them
+    inert while the table is a table, as the dark block's own comment says. A
+    dark value wrong in either would pass the suite.
+  - Read the surfaces each page paints itself at a phone width as well as at a
+    desktop one, in both schemes, which is the width the existing readings
+    already take for the examples. `INSTALL_SURFACES` gains the two the stack
+    paints, read where they are painted: the pseudo-element label is content on
+    `::before` and carries no text node, so `getComputedStyle(el, "::before")`
+    is what answers for it. Measured on 12.03.2026 the label reads 6.11:1 in
+    light and 6.43:1 in dark and the card border is drawn 43 per channel off
+    the canvas, so the reading passes as it stands and is a guard rather than a
+    repair.
+  - The driver that took those readings is in `.tmp/ui-ux-scheme/`. It also
+    sweeps every run of words and every border on both pages against the
+    surface each is painted on - 85 runs and 32 edges on the gallery, 730 and
+    884 on the install page, all of them clear at both widths and in both
+    schemes - which is the net that catches a surface left painted for the
+    other scheme without a selector having to be named in advance.
+  - From: Test Harness
+- [x] Say what the API answered when a bookmarklet's own request was refused,
+  not what its element did not become
+  - A bookmarklet that calls a site's API reports a refused request as a
+    missing element, because the element is the only thing the entry reads. On
+    12.04.2026 the `--all` run failed
+    `siteSpecific_GitHub_ShowFileSize` with
+    `step 42: #sizeCol--__-unlikely_-_name-__--sizeCol matches 0, not 1`, and
+    `failure.md` added that the entry got past what it `requires` and the
+    bookmarklet did not throw, so what failed was the entry's own step. What
+    had actually happened is in the console lines: three
+    `403 (Forbidden)` from `api.github.com`, the anonymous rate limit, reached
+    after the run's five other GitHub entries had been through the same host.
+    Run on its own minutes later the same entry passed in 41.9s, with the same
+    403s logged and enough budget left to finish.
+  - This is the companion to the item queued on 12.02.2026 about the page an
+    entry opened, one layer down: that one is the status of the navigation the
+    harness made, this one the status of a request the bookmarklet made. Both
+    end in a verdict naming a selector, which `AGENTS.md` then sends the next
+    run looking for a redesign behind.
+  - Collect the failed requests the page made while the entry ran, and where an
+    entry fails with a step or an expectation after one, lead the verdict and
+    `failure.md` with what the server answered - the host, the status and how
+    many - rather than with the selector. A rate limit is a reason to run again
+    later; a redesign is work.
+  - The ordering is the other half, and is the cheaper half: the six GitHub
+    entries run back to back against one anonymous budget, so the last of them
+    is the one that pays. Spacing them, or running them against a budget the
+    suite does not share, stops a healthy bookmarklet reading as broken in
+    `--all` while passing alone.
+  - From: Test Harness
+- [x] Assert the ring is not drawn when a box is reached by clicking it, which
+  is the half of `:focus-visible` nothing reads
+  - The ring reading added on 12.04.2026 presses Tab and asserts what the ring
+    is painted on, which is the half a keyboard reader needs. The other half of
+    `:focus-visible` is that a box reached with a pointer is given no ring, and
+    nothing in the suite says so. `:focus-visible` is the browser's own state
+    and matches after a Tab whatever the sheet spells, so a rule written
+    `:focus` instead would pass every assertion the ring pass makes - the state
+    matches, the outline is solid, the colour is the colour - and still draw a
+    ring around every link a reader clicks. The pass cannot tell the two
+    spellings apart.
+  - Click a navigation link after the Tab walk, then assert `:focus-visible`
+    does not match it and `outline-style` reads `none`. Read on 12.04.2026 at
+    1280px and at 390px, in both schemes, it matches none and reads `none` in
+    all four, so the reading passes as it stands and is a guard rather than a
+    repair. It costs one click and one evaluate on a context `readGalleryRings`
+    already has open, and it belongs after the walk rather than before it: a
+    click moves the sequential focus navigation starting point, which is the
+    reason that pass stops the show with the key and not with the pointer.
+  - The second width is not worth adding to the ring pass itself. Read at 390px
+    the four stops answer what they answer at 1280px to the byte - the ring
+    `rgb(88,166,255)` on the `rgb(38,44,54)` block at 5.56:1 for both
+    navigation links, and on the `rgb(18,18,18)` canvas at 7.42:1 for the pause
+    control and the prose links. What the ring lands on comes from `.sideNav`'s
+    own 5px side padding and from the canvas, and the grid dropping to one
+    column under 761px moves neither; the only thing the narrow width changes
+    is that the prose link wraps into two fragments, and the ring reads the
+    same on each. So the phone width the surfaces item above asks for is worth
+    taking for the faces and not for the ring.
+  - From: Test Harness
+- [x] `media_Image_ImageGallery.js`: make and post its short, `Short - Image - Image Gallery`, and its GIF, then put the video block in place of its README entry's comment
+  - Posted 12.06.2026: [Short - Image - Image Gallery](https://www.youtube.com/shorts/s0SV8r0oxvg),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in
+    place of the comment. It runs 6.4 seconds, so it is one video.
+    - Recorded by `test-bm.js --short` from a scratch config under `.tmp\`, on
+      this repository's own `images.html` fixture. The page's
+      `Try these on this page` block names two other bookmarklets, so it is
+      detached before the run and checked gone after it; the tracked entry is
+      unchanged. Timed `wait` steps hold each state on screen, because the entry
+      itself runs in under a second and the first recording of it came out at
+      0.63 seconds.
+    - The gallery is opened, closed by a second run, opened again and closed with
+      Escape, which is the use the README entry describes. `check-still.mjs`
+      reads `STILL=none` for the recording, the render and the GIF, and the
+      contact sheets of both were read frame by frame against the masking table,
+      for a login screen and for another bookmarklet's name.
+    - Its GIF is posted to Giphy, 12.06.2026, with the short as its source. The
+      add to the `Bookmarklets` collection is owed: the collector answered
+      `the Add to Collection picker has no Bookmarklets tile` for this GIF and
+      for the one before it, which is the maintainer's to look at in that
+      profile. The GIF is up and is never posted again.
   - From: Short Videos
 
 </details>

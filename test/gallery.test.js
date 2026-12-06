@@ -234,6 +234,14 @@ var MARK_PIXELS = 100;
 // GIF, so reading it as painted means fetching that twice for one 1px edge, and the reading two
 // tests below is of the page not fetching it until a reader opens it. Its dark value is in the
 // sheet with the rest.
+// The widths the surfaces are read at: the desktop width the readings were taken at, and the phone
+// width every other reading in this file already takes. The gallery's grid drops to one column
+// under 761px, which moves the navigation out from beside the frame and puts it above it, so what
+// each of these faces is painted on and how wide it is are different questions at the two widths.
+// install.test.js reads its own page at two widths for the same reason, and there the second width
+// paints two rules the first never reaches.
+var SCHEME_WIDTHS = [GALLERY_WIDTHS[0], GALLERY_WIDTHS[2]];
+
 var GALLERY_SURFACES = [
  { at: ".intro code", on: "own", wash: true },
  { at: ".intro kbd", on: "own", wash: true, edge: "border-top-color", edgeOn: "own" },
@@ -1868,21 +1876,26 @@ async function readGallerySchemes() {
  try {
   var decoder = await (await browser.newContext()).newPage();
   await decoder.goto("about:blank");
-  for (var s = 0; s < SCHEMES.length; s++) {
-   var ctx = await browser.newContext({ viewport: { width: GALLERY_WIDTHS[0], height: 900 },
-    colorScheme: SCHEMES[s] });
-   var page = await ctx.newPage();
-   await serveRoot(page);
-   await page.goto(origin + "/index.html", { waitUntil: "load" });
-   await page.waitForTimeout(900);
-   await page.locator("#showToggle").click();
-   await page.evaluate(function () {
-    if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); }
-   });
-   await page.waitForTimeout(200);
-   found[SCHEMES[s]] = await readPaintedSurfaces(page, decoder, GALLERY_SURFACES,
-    { x: GALLERY_WIDTHS[0] - 14, y: 4, width: 8, height: 8 });
-   await ctx.close();
+  for (var w = 0; w < SCHEME_WIDTHS.length; w++) {
+   var width = SCHEME_WIDTHS[w];
+   var here = {};
+   for (var s = 0; s < SCHEMES.length; s++) {
+    var ctx = await browser.newContext({ viewport: { width: width, height: 900 },
+     colorScheme: SCHEMES[s] });
+    var page = await ctx.newPage();
+    await serveRoot(page);
+    await page.goto(origin + "/index.html", { waitUntil: "load" });
+    await page.waitForTimeout(900);
+    await page.locator("#showToggle").click();
+    await page.evaluate(function () {
+     if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); }
+    });
+    await page.waitForTimeout(200);
+    here[SCHEMES[s]] = await readPaintedSurfaces(page, decoder, GALLERY_SURFACES,
+     { x: width - 14, y: 4, width: 8, height: 8 });
+    await ctx.close();
+   }
+   found[width] = here;
   }
  } finally {
   await browser.close();
@@ -1910,6 +1923,23 @@ function ringOfActive(wanted) {
   width: s.getPropertyValue("outline-width"),
   style: s.getPropertyValue("outline-style"),
   offset: s.getPropertyValue("outline-offset")
+ };
+}
+
+// What a box a reader clicked says about its own ring. It is the element's own reading rather than
+// document.activeElement's, so a click that landed somewhere else is a failure here instead of a
+// reading of whatever took the focus instead.
+function ringOfClicked(el) {
+ var s = getComputedStyle(el);
+ return {
+  active: el === document.activeElement,
+  tag: el.tagName.toLowerCase(),
+  text: (el.textContent || "").trim().slice(0, 40),
+  visible: el.matches(":focus-visible"),
+  focused: el.matches(":focus"),
+  color: s.getPropertyValue("outline-color"),
+  width: s.getPropertyValue("outline-width"),
+  style: s.getPropertyValue("outline-style")
  };
 }
 
@@ -1971,6 +2001,22 @@ async function readGalleryRings() {
     // One press past the frame is a press inside the example, which is a different document and
     // not this page's to read.
     if (on.tag === "iframe") { break; }
+   }
+   // The other half of :focus-visible, and the half no assertion above can reach: a box a reader
+   // clicks is given no ring. It is taken after the walk and never before it, because a click
+   // moves the sequential focus navigation starting point - a walk begun after one starts in the
+   // navigation and never meets the four stops above it, which is why the walk itself stops the
+   // show with the key rather than the pointer.
+   // The element is taken hold of before the click rather than after it, because the click is what
+   // marks it as the open example: a locator written for a link without aria-current resolves to a
+   // different link once this one has it, and the reading would be of a box nothing happened to.
+   var link = await page.locator(GALLERY_RINGS[2].at).first().elementHandle();
+   if (link) {
+    await link.click();
+    await page.waitForTimeout(200);
+    read.clicked = await link.evaluate(ringOfClicked);
+   } else {
+    read.clicked = { error: "the page carries nothing matching " + GALLERY_RINGS[2].at };
    }
    found[SCHEMES[s]] = read;
    await ctx.close();
@@ -2806,27 +2852,32 @@ test("the address and the keys in the Installing one paragraphs are drawn as mar
 // every reading in this file and in test/install.test.js passed on it: the canvas is not a declared
 // value, and each of the two tests here is of something no CSSOM answers.
 test("the gallery darkens with the reader's scheme, as the examples it frames do", function () {
- var light = schemes.light;
- var dark = schemes.dark;
- assert.ok(light && dark, "the gallery was not read in both schemes");
- var apart = apartOf(light.canvas, dark.canvas);
- assert.ok(apart > SCHEMES_APART, "the gallery's canvas is rgb(" + light.canvas + ") in light and "
-  + "rgb(" + dark.canvas + ") in dark, " + apart + " apart per channel, where " + SCHEMES_APART
-  + " is the least that is two surfaces rather than one read twice. The color-scheme meta in the "
-  + "head is what hands the canvas to the browser, and a page that declares none is painted light "
-  + "whatever the reader asked for - which frames five examples that darken in a page that does "
-  + "not.");
- assert.ok(lumOf(dark.canvas) < lumOf(light.canvas), "the dark scheme should paint the darker "
-  + "canvas, it painted rgb(" + dark.canvas + ") against the rgb(" + light.canvas + ") light "
-  + "paints");
- SCHEMES.forEach(function (scheme) {
-  var read = schemes[scheme];
-  var got = contrastOf(read.prose, read.canvas);
-  assert.ok(got >= TEXT_CONTRAST, scheme + ": the page's own prose is rgb(" + read.prose + ") on "
-   + "the rgb(" + read.canvas + ") it paints, a contrast of " + got + ":1, under the "
-   + TEXT_CONTRAST + ":1 WCAG 1.4.3 asks. The browser pairs the two when the meta names both "
-   + "schemes, so a page that reads badly here has pinned one of them and left the other to the "
-   + "browser.");
+ SCHEME_WIDTHS.forEach(function (width) {
+  var here = schemes[width];
+  assert.ok(here, "the gallery was not read at " + width + "px");
+  var light = here.light;
+  var dark = here.dark;
+  var at = "@" + width + "px";
+  assert.ok(light && dark, at + ": the gallery was not read in both schemes");
+  var apart = apartOf(light.canvas, dark.canvas);
+  assert.ok(apart > SCHEMES_APART, at + ": the gallery's canvas is rgb(" + light.canvas + ") in "
+   + "light and rgb(" + dark.canvas + ") in dark, " + apart + " apart per channel, where "
+   + SCHEMES_APART + " is the least that is two surfaces rather than one read twice. The "
+   + "color-scheme meta in the head is what hands the canvas to the browser, and a page that "
+   + "declares none is painted light whatever the reader asked for - which frames five examples "
+   + "that darken in a page that does not.");
+  assert.ok(lumOf(dark.canvas) < lumOf(light.canvas), at + ": the dark scheme should paint the "
+   + "darker canvas, it painted rgb(" + dark.canvas + ") against the rgb(" + light.canvas + ") "
+   + "light paints");
+  SCHEMES.forEach(function (scheme) {
+   var read = here[scheme];
+   var got = contrastOf(read.prose, read.canvas);
+   assert.ok(got >= TEXT_CONTRAST, scheme + " " + at + ": the page's own prose is rgb(" + read.prose
+    + ") on the rgb(" + read.canvas + ") it paints, a contrast of " + got + ":1, under the "
+    + TEXT_CONTRAST + ":1 WCAG 1.4.3 asks. The browser pairs the two when the meta names both "
+    + "schemes, so a page that reads badly here has pinned one of them and left the other to the "
+    + "browser.");
+  });
  });
 });
 
@@ -2838,44 +2889,49 @@ test("the gallery darkens with the reader's scheme, as the examples it frames do
 // #021 frame edge on it 1.02:1, which is a frame with no edge around the example a reader came for.
 test("every surface the gallery paints itself is read on what it is painted on, in both schemes",
  function () {
-  SCHEMES.forEach(function (scheme) {
-   var read = schemes[scheme];
-   assert.ok(read, "the gallery was not read in " + scheme);
-   GALLERY_SURFACES.forEach(function (want) {
-    var found = read.at[want.at];
-    var at = scheme + " " + want.at;
-    assert.ok(found && !found.error, at + ": " + (found ? found.error : "no surface reading"));
-    assert.ok(found.surface, at + ": nothing was read of the surface behind it");
-    if (!want.noText) {
-     assert.ok(found.color, at + ": no colour to read the words in");
-     var got = contrastOf(found.color, found.surface);
-     assert.ok(got >= TEXT_CONTRAST, at + ": the words are rgb(" + found.color + ") on the rgb("
-      + found.surface + ") painted behind them, a contrast of " + got + ":1, under the "
-      + TEXT_CONTRAST + ":1 WCAG 1.4.3 asks at this page's sizes");
-    }
-    if (want.wash) {
-     var off = apartOf(found.surface, read.canvas);
-     assert.ok(off >= DRAWN_APART, at + ": the wash composites to rgb(" + found.surface
-      + ") over the rgb(" + read.canvas + ") canvas, " + off + " apart per channel, under the "
-      + DRAWN_APART + " that is a wash drawn at all rather than the canvas read twice. The wash is "
-      + "the whole of what marks the run off from the prose around it");
-    }
-    if (want.edge) {
-     assert.ok(found.edge, at + ": no edge colour to read, and " + want.edge + " is what draws it");
-     if (want.edgeOn === "canvas") {
-      var edged = contrastOf(found.edge, found.edgeSurface);
-      assert.ok(edged >= EDGE_CONTRAST, at + ": the edge is rgb(" + found.edge + ") on the rgb("
-       + found.edgeSurface + ") painted behind it, " + edged + ":1, under the " + EDGE_CONTRAST
-       + ":1 WCAG 1.4.11 asks of a shape a reader has to make out. The edge is this control's "
-       + "whole outline, so under it there is no control there to see");
-     } else {
-      var step = apartOf(found.edge, found.edgeSurface);
-      assert.ok(step >= DRAWN_APART, at + ": the edge is rgb(" + found.edge + ") on the rgb("
-       + found.edgeSurface + ") it is drawn on, " + step + " apart per channel, under the "
-       + DRAWN_APART + " that is an edge drawn at all. A key reads as a key because it is drawn "
-       + "with one");
+  SCHEME_WIDTHS.forEach(function (width) {
+   var here = schemes[width];
+   assert.ok(here, "the gallery was not read at " + width + "px");
+   SCHEMES.forEach(function (scheme) {
+    var read = here[scheme];
+    assert.ok(read, "the gallery was not read in " + scheme + " at " + width + "px");
+    GALLERY_SURFACES.forEach(function (want) {
+     var found = read.at[want.at];
+     var at = scheme + " @" + width + "px " + want.at;
+     assert.ok(found && !found.error, at + ": " + (found ? found.error : "no surface reading"));
+     assert.ok(found.surface, at + ": nothing was read of the surface behind it");
+     if (!want.noText) {
+      assert.ok(found.color, at + ": no colour to read the words in");
+      var got = contrastOf(found.color, found.surface);
+      assert.ok(got >= TEXT_CONTRAST, at + ": the words are rgb(" + found.color + ") on the rgb("
+       + found.surface + ") painted behind them, a contrast of " + got + ":1, under the "
+       + TEXT_CONTRAST + ":1 WCAG 1.4.3 asks at this page's sizes");
      }
-    }
+     if (want.wash) {
+      var off = apartOf(found.surface, read.canvas);
+      assert.ok(off >= DRAWN_APART, at + ": the wash composites to rgb(" + found.surface
+       + ") over the rgb(" + read.canvas + ") canvas, " + off + " apart per channel, under the "
+       + DRAWN_APART + " that is a wash drawn at all rather than the canvas read twice. The wash "
+       + "is the whole of what marks the run off from the prose around it");
+     }
+     if (want.edge) {
+      assert.ok(found.edge, at + ": no edge colour to read, and " + want.edge + " is what draws "
+       + "it");
+      if (want.edgeOn === "canvas") {
+       var edged = contrastOf(found.edge, found.edgeSurface);
+       assert.ok(edged >= EDGE_CONTRAST, at + ": the edge is rgb(" + found.edge + ") on the rgb("
+        + found.edgeSurface + ") painted behind it, " + edged + ":1, under the " + EDGE_CONTRAST
+        + ":1 WCAG 1.4.11 asks of a shape a reader has to make out. The edge is this control's "
+        + "whole outline, so under it there is no control there to see");
+      } else {
+       var step = apartOf(found.edge, found.edgeSurface);
+       assert.ok(step >= DRAWN_APART, at + ": the edge is rgb(" + found.edge + ") on the rgb("
+        + found.edgeSurface + ") it is drawn on, " + step + " apart per channel, under the "
+        + DRAWN_APART + " that is an edge drawn at all. A key reads as a key because it is drawn "
+        + "with one");
+      }
+     }
+    });
    });
   });
  });
@@ -2921,3 +2977,37 @@ test("the ring Tab draws is read on what it lands on, in both schemes", function
   });
  });
 });
+
+// The other half of the same rule, and the one the pass above cannot see. :focus-visible is the
+// browser's own state and matches after a Tab whatever the sheet spells, so a rule written :focus
+// instead would pass every assertion above - the state matches, the outline is solid, the colour is
+// the colour - and still draw a ring round every link a reader clicks. Only a pointer tells the two
+// spellings apart.
+//
+// Read on 12.06.2026 in both schemes: :focus-visible matches neither, and outline-style reads none
+// in both, so this is a guard rather than a repair. It is read at 1280px alone, where the ring pass
+// is: read at 390px the four stops answer what they answer at 1280px to the byte, because what the
+// ring lands on comes from .sideNav's own 5px side padding and from the canvas, and the grid
+// dropping to one column moves neither.
+test("a navigation link reached by clicking it is given no ring, which is the other half of "
+ + ":focus-visible", function () {
+  SCHEMES.forEach(function (scheme) {
+   var read = galleryRings[scheme];
+   assert.ok(read, "the gallery's rings were not read in " + scheme);
+   var on = read.clicked;
+   assert.ok(on && !on.error, scheme + ": " + ((on && on.error) || "nothing was clicked"));
+   assert.ok(on.active, scheme + ": the click should have left the focus on the link it was aimed "
+    + "at (" + on.tag + " " + JSON.stringify(on.text) + "), and it did not - so what is read "
+    + "below is a box the pointer never reached");
+   assert.ok(on.focused, scheme + ": the clicked link does not match :focus either, so the click "
+    + "gave it nothing to be read for");
+   assert.strictEqual(on.visible, false, scheme + ": " + GALLERY_RINGS[2].kind + " was reached by "
+    + "clicking it and :focus-visible matches it, so the ring rule applies to a pointer as well as "
+    + "to the key. A sheet spelling :focus instead of :focus-visible reads exactly like this, and "
+    + "passes every assertion the walk above makes");
+   assert.strictEqual(on.style, "none", scheme + ": " + GALLERY_RINGS[2].kind + " is drawn an "
+    + "outline of " + on.style + " " + on.width + " " + on.color + " after a click. A ring is "
+    + "where the keyboard is, so one round a box a reader just clicked says the key is somewhere "
+    + "it is not");
+  });
+ });

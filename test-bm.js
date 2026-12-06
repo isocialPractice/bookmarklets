@@ -481,6 +481,13 @@ var htmlLimit = 4000;
 // A server's own words about why it would not serve the page. A rate limit or a 404 says it in a
 // line or two, and an error page dressed as a site says it in the first screenful or not at all.
 var servedSaidLimit = 1200;
+// What a host answered to a request the bookmarklet made, where the answer was a refusal. One line
+// per host and status, so three 403s from one host read as one refusal counted three times rather
+// than as three findings; the cap is on the kinds of refusal, not on how many were counted. A
+// request is watched only until it answers, so the second figure bounds how many are held at once
+// on a page that asks in a loop.
+var refusedLimit = 12;
+var refusedWatched = 400;
 
 // One folder per run, holding its report and whatever any entry captured. It is made the first time
 // something is written into it, so a run that captures nothing and writes no report leaves none.
@@ -2236,12 +2243,37 @@ async function watchRequests(page, ctx) {
  // A bookmarklet a step runs first is held to the same rule as the entry's own.
  var urls = [sourceUrl(ctx.name)].concat(ctx.firstNames.map(sourceUrl));
  function judge(address, home, initiator) {
-  if (!urls.some(function (u) { return startedBy(initiator && initiator.stack, u); })) { return; }
-  judgeRequest(ctx, address, home);
+  if (!urls.some(function (u) { return startedBy(initiator && initiator.stack, u); })) { return false; }
+  return judgeRequest(ctx, address, home);
  }
+ // The address of each request held to be the bookmarklet's, by the id its answer comes back under.
+ // A request is forgotten the moment it answers, so what is held is only what is still in flight.
+ var waiting = Object.create(null);
+ var held = 0;
  session.on("Network.requestWillBeSent", function (event) {
   if (event.type == "Document" && event.frameId == mainFrame) { return; }
-  judge(event.request.url, hostOf(event.documentURL), event.initiator);
+  if (!judge(event.request.url, hostOf(event.documentURL), event.initiator)) { return; }
+  if (held >= refusedWatched) { return; }
+  waiting[event.requestId] = event.request.url;
+  held += 1;
+ });
+ session.on("Network.responseReceived", function (event) {
+  if (!Object.prototype.hasOwnProperty.call(waiting, event.requestId)) { return; }
+  delete waiting[event.requestId];
+  held -= 1;
+  if (event.response && event.response.status >= 400) {
+   noteRefusal(ctx, event.response.url || "", event.response.status, event.response.statusText, "");
+  }
+ });
+ session.on("Network.loadingFailed", function (event) {
+  if (!Object.prototype.hasOwnProperty.call(waiting, event.requestId)) { return; }
+  var address = waiting[event.requestId];
+  delete waiting[event.requestId];
+  held -= 1;
+  // A request the browser cancelled is the page moving on rather than a host refusing, so only the
+  // ones that failed on their own way out are read as refusals.
+  if (event.canceled) { return; }
+  noteRefusal(ctx, address, 0, "", event.errorText);
  });
  session.on("Network.webSocketCreated", function (event) {
   judge(event.url, hostOf(page.url()), event.initiator);
@@ -2254,18 +2286,141 @@ function hostOf(address) {
  try { return new URL(address).host; } catch (err) { return ""; }
 }
 
+// The hosts an entry names past its own page, which are the ones a run can spend a shared budget on.
+function networkHostsOf(entry) {
+ return ((entry && entry.network) || []).map(function (n) { return String((n && n.host) || ""); })
+  .filter(function (host) { return !!host; });
+}
+
+// The queue with the entries that name the same host spread evenly through it. An entry's jobs stay
+// together and in the order they were queued - its second engine, and its signedInRun, are the same
+// entry's other runs and belong beside it - so what moves is whole entries and never a run out of
+// its pair.
+//
+// The room between two of them is the queue divided by how many name a host, which is the widest
+// gap that fits them all: three of sixty-six entries name api.github.com, so each runs twenty-two
+// entries after the last. They are laid down on that stride and the rest of the queue fills in
+// between, in its own order, which is what makes the gap the same at the end of the queue as at the
+// start. Choosing the next one by which host went longest ago is what keeps two hosts from being
+// laid on the same stride; with one shared host it is the queue order.
+//
+// Where more than half the queue names a host there is no room to give, and the stride is one: the
+// entries naming a shared host are laid down one after another and the rest follow them. Nothing is
+// spaced, because there is no room to space it in, which is the answer rather than a failure.
+function spacedJobs(jobs) {
+ var units = [];
+ var byName = Object.create(null);
+ jobs.forEach(function (job) {
+  if (!Object.prototype.hasOwnProperty.call(byName, job.name)) {
+   byName[job.name] = { hosts: [], jobs: [] };
+   units.push(byName[job.name]);
+  }
+  var unit = byName[job.name];
+  networkHostsOf(job.entry).forEach(function (host) {
+   if (unit.hosts.indexOf(host) < 0) { unit.hosts.push(host); }
+  });
+  unit.jobs.push(job);
+ });
+ var naming = Object.create(null);
+ units.forEach(function (unit) {
+  unit.hosts.forEach(function (host) { naming[host] = (naming[host] || 0) + 1; });
+ });
+ function sharedHostsOf(unit) {
+  return unit.hosts.filter(function (host) { return naming[host] > 1; });
+ }
+ var spread = units.filter(function (unit) { return sharedHostsOf(unit).length > 0; });
+ if (!spread.length) { return jobs; }
+ var rest = units.filter(function (unit) { return sharedHostsOf(unit).length === 0; });
+ var stride = Math.max(1, Math.floor(units.length / spread.length));
+ var placed = [];
+ var placedAt = Object.create(null);
+ while (spread.length || rest.length) {
+  if (!spread.length || (rest.length && placed.length % stride !== 0)) {
+   placed.push(rest.shift());
+   continue;
+  }
+  var takeAt = 0;
+  var longest = -1;
+  for (var i = 0; i < spread.length; i++) {
+   var since = Infinity;
+   sharedHostsOf(spread[i]).forEach(function (host) {
+    var ago = Object.prototype.hasOwnProperty.call(placedAt, host)
+     ? placed.length - placedAt[host]
+     : Infinity;
+    if (ago < since) { since = ago; }
+   });
+   if (since > longest) {
+    longest = since;
+    takeAt = i;
+   }
+  }
+  var next = spread.splice(takeAt, 1)[0];
+  sharedHostsOf(next).forEach(function (host) { placedAt[host] = placed.length; });
+  placed.push(next);
+ }
+ return placed.reduce(function (all, unit) { return all.concat(unit.jobs); }, []);
+}
+
 // A request held to be the bookmarklet's, counted and judged against the page's own host and the
-// hosts the entry names.
+// hosts the entry names. True once it has been counted, which is what says the answer to it is worth
+// watching for.
 function judgeRequest(ctx, address, home) {
  var target;
- try { target = new URL(address); } catch (err) { return; }
- if (!/^(https?|wss?):$/.test(target.protocol)) { return; }
+ try { target = new URL(address); } catch (err) { return false; }
+ if (!/^(https?|wss?):$/.test(target.protocol)) { return false; }
  // Counted before it is judged, and whoever answers it: an entry answering a host itself still
  // wants to know how many times the bookmarklet asked, which is the whole of what a backing-off
  // retry can be seen by.
  ctx.requestCounts[target.host] = (ctx.requestCounts[target.host] || 0) + 1;
- if (target.host === home || ctx.network.some(function (n) { return hostNamed(n.host, target.host); })) { return; }
+ if (target.host === home || ctx.network.some(function (n) { return hostNamed(n.host, target.host); })) { return true; }
  if (ctx.offHosts.indexOf(target.host) < 0) { ctx.offHosts.push(target.host); }
+ return true;
+}
+
+// What a host answered to one of those requests, where the answer was a refusal: a status of 400 and
+// up, or a request that never answered at all. It is held per host and status with the first of what
+// the host said, because the count is what tells the two shapes of refusal apart - three 403s from
+// api.github.com is one anonymous budget spent between the entries that share it, and a single 404
+// is a path that moved.
+//
+// This is the layer under the one checkServed reads. That one is the status of the page the harness
+// opened; this one is the status of a request the bookmarklet's own code made, which the page then
+// renders nothing for. Both end in an element that never appeared, and only this says why.
+function noteRefusal(ctx, address, status, statusText, errorText) {
+ var host = scrubbed(ctx, hostOf(address));
+ if (!host) { return; }
+ var said = cut(scrubbed(ctx, String(statusText || errorText || "")));
+ for (var i = 0; i < ctx.refused.length; i++) {
+  if (ctx.refused[i].host === host && ctx.refused[i].status === status) {
+   ctx.refused[i].count += 1;
+   return;
+  }
+ }
+ if (ctx.refused.length >= refusedLimit) { return; }
+ ctx.refused.push({ host: host, status: status, said: said, count: 1 });
+}
+
+// The refusals as one line, led by the host and the status. It goes in front of the verdict an entry
+// failed with, because the selector that never appeared is the second half of the answer once the
+// first half is that the data it was waiting for never came back.
+function refusedReason(ctx) {
+ if (!ctx || !ctx.refused || !ctx.refused.length) { return ""; }
+ return ctx.refused.map(function (r) {
+  var answered = r.status
+   ? r.status + (r.said ? " " + r.said : "")
+   : (r.said || "nothing at all");
+  return r.host + " answered " + answered + " to " + r.count + " "
+   + (r.count == 1 ? "request" : "requests") + " the bookmarklet made";
+ }).join("; ");
+}
+
+// A verdict with the refusals in front of it, where there were any. The entry's own message is kept
+// whole after them: what the page showed is still what says whether the host's refusal is the whole
+// story.
+function refusedLed(ctx, message) {
+ if (ctx && ctx.diagnosis && ctx.diagnosis.kind == "served") { return message; }
+ var said = refusedReason(ctx);
+ return said ? said + ", and then " + message : message;
 }
 
 // Firefox says nothing about which code started a request, so nothing here can tell the
@@ -2275,12 +2430,33 @@ function judgeRequest(ctx, address, home) {
 // The page's own load, before the bookmarklet ran, is left alone, and moving the page is the reader
 // going somewhere, as it is in Chromium.
 function watchRequestEvents(page, ctx) {
+ // Each request held to be the bookmarklet's, until it answers. Playwright hands the same request
+ // object to every event it raises about it, so the request itself is the key.
+ var waiting = new Map();
  page.on("request", function (request) {
   if (!ctx.ran && !ctx.firstRan) { return; }
   var frame = null;
   try { frame = request.frame(); } catch (err) { frame = null; }
   if (request.isNavigationRequest() && frame === page.mainFrame()) { return; }
-  judgeRequest(ctx, request.url(), hostOf(frame ? frame.url() : page.url()));
+  if (!judgeRequest(ctx, request.url(), hostOf(frame ? frame.url() : page.url()))) { return; }
+  if (waiting.size < refusedWatched) { waiting.set(request, request.url()); }
+ });
+ page.on("response", function (response) {
+  var request = response.request();
+  if (!waiting.has(request)) { return; }
+  waiting.delete(request);
+  if (response.status() >= 400) {
+   noteRefusal(ctx, response.url(), response.status(), response.statusText(), "");
+  }
+ });
+ page.on("requestfailed", function (request) {
+  if (!waiting.has(request)) { return; }
+  var address = waiting.get(request);
+  waiting.delete(request);
+  var why = "";
+  try { why = (request.failure() && request.failure().errorText) || ""; } catch (err) { why = ""; }
+  if (/aborted|canceled|cancelled/i.test(why)) { return; }
+  noteRefusal(ctx, address, 0, "", why);
  });
  page.on("websocket", function (socket) {
   if (ctx.ran || ctx.firstRan) { judgeRequest(ctx, socket.url(), hostOf(page.url())); }
@@ -3441,6 +3617,10 @@ async function runOne(browser, name, entry, session, options, engine, signedInRu
   // What was read off the page while it was still open goes to failure.md rather than into the
   // report, so it is held by name until the run writes that file.
   if (ctx && ctx.diagnosis && verdict == "fail") { diagnoses[labelOf(result)] = ctx.diagnosis; }
+  // What a host refused rides with the result whichever way the entry went. A pass that collected
+  // refusals is the same entry the next run may fail on, and the run that passed is the one holding
+  // the evidence that the bookmarklet is not what changed.
+  if (ctx && ctx.refused && ctx.refused.length) { result.refused = ctx.refused.slice(); }
   return result;
  }
 
@@ -3541,6 +3721,7 @@ async function runOne(browser, name, entry, session, options, engine, signedInRu
   network: (entry && entry.network) || [],
   offHosts: [],
   requestCounts: {},
+  refused: [],
   requestMarks: {},
   answers: {},
   detached: {},
@@ -3670,7 +3851,11 @@ async function runOne(browser, name, entry, session, options, engine, signedInRu
   if (typeof ctx.signedInFound == "boolean") { result.signedIn = ctx.signedInFound; }
   if (err && err.skip) { return close("skip", err.message); }
   if (offHostReason(ctx)) { return close("fail", offHostReason(ctx)); }
-  return close("fail", err && err.expected ? err.message : "the run stopped: " + scrubbed(ctx, firstLine(err)));
+  // A step or an expectation that did not hold is named after what the hosts answered, not instead
+  // of it. An element that never appeared because the data behind it was refused reads as a redesign
+  // otherwise, and the next run goes looking for a selector that never moved.
+  return close("fail", err && err.expected ? refusedLed(ctx, err.message)
+   : "the run stopped: " + scrubbed(ctx, firstLine(err)));
  }
  await context.close().catch(function () { });
  var unsaved = await saveVideo(page, ctx);
@@ -3886,6 +4071,24 @@ function failureSection(result, diagnosis) {
   out.push("- **Everyday browser**: run by the everyday driver - nothing the page showed is in this report");
  }
  out.push("");
+
+ // What the hosts the bookmarklet asked answered, ahead of everything the page was read for. It
+ // leads because it is the half of the answer that decides what to do with the other half: a status
+ // a rate limit answers with is a reason to run this entry on its own later, and a status that is
+ // the host's own refusal of the path is work. Without it the sections below name a selector, and
+ // AGENTS.md sends the next run looking for a redesign behind a selector that never moved.
+ if (result.refused && result.refused.length) {
+  out.push("### What the hosts the bookmarklet asked answered", "");
+  out = out.concat(fence("", result.refused.map(function (r) {
+   return (r.status || "no answer") + (r.said ? " " + r.said : "") + "   from " + r.host
+    + "   x" + r.count;
+  }).join("\n")));
+  out.push("A request this bookmarklet's own code made was refused, so what the entry read next is the"
+   + " page without the data it asked for. Count the requests before reading the selector below:"
+   + " several refusals of one host, in a run where other entries reached the same host first, is"
+   + " that host's anonymous budget spent between them, and the same entry run on its own minutes"
+   + " later is what says so. One refusal, or a run of one entry, is the host refusing the path.", "");
+ }
 
  if (result.drive) {
   out.push("### What the everyday driver said", "");
@@ -4225,6 +4428,13 @@ async function main() {
    add(entry.signedInRun, true);
   }
  });
+
+ // In a batch, the entries that reach the same host are spread through the queue instead of running
+ // back to back. The three entries naming api.github.com ran one after another until 12.06.2026 and
+ // spent one anonymous budget between them, so the last of them was answered 403 three times and
+ // failed on the element it had no data to draw - while passing on its own minutes later. Spacing
+ // them is the cheaper half of that fix; the refusal the verdict now leads with is the other.
+ if (batch) { jobs = spacedJobs(jobs); }
 
  if (jobs.length) {
   // An everyday entry runs in the maintainer's own browser, and an entry kept out of every run in

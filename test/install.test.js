@@ -139,6 +139,15 @@ var TEXT_CONTRAST = 4.5;
 var EDGE_CONTRAST = 3;
 var DRAWN_APART = 8;
 
+// The widths the surfaces are read at. Two, because this page lays itself out two ways and the
+// readings are of what is painted rather than of what is declared: from 761px up the table is a
+// table, and below it every row is a card with the column headings printed inside it. Two rules
+// exist only for that second layout - the card border on tbody tr and the label on
+// tbody td::before - and at 1280px both are inert, as the dark block's own comment says: a
+// border-color on a border of no width draws nothing, and a label a pseudo-element paints is not
+// painted while the heading row is. Read at one width, a dark value wrong in either would pass.
+var SCHEME_WIDTHS = [WIDE, NARROW];
+
 // The surfaces this page paints itself, read as painted. `on` says where the words on it are read -
 // `own` for an element that paints its own face, `canvas` for one whose words sit on the page - and
 // `edge` names a border to read against what is behind it. The pills carry no face of their own, so
@@ -146,21 +155,60 @@ var DRAWN_APART = 8;
 // 12.03.2026 they read 5.08:1, 4.87:1 and 6.11:1 on the light row and 7.37:1, 7.42:1 and 6.43:1 on
 // the dark one, the three-way reading the light values were chosen for kept in both schemes.
 //
+// `table` and `stack` name the layout a surface is painted in, and a surface named for neither is
+// read at both widths. `pseudo` reads a pseudo-element instead of the element: a label drawn by
+// content on ::before carries no text node of its own, so it is getComputedStyle's second argument
+// that answers for it and nothing in the element's own styles says anything about it. `key` is what
+// the reading is held under, for the one selector that is read twice - once for its words at both
+// widths, once for the row rule the table layout alone draws.
+//
 // code.file is here with no wash of its own to read, which is the point: the file names are the
 // browser's own prose in either scheme, so what is read of them is that they are legible on
 // whatever the page is painted.
 var INSTALL_SURFACES = [
  { at: "caption", on: "canvas" },
- { at: "thead th", on: "own" },
- { at: "tbody th", on: "canvas", edge: "border-bottom-color", edgeOn: "canvas", rule: true },
+ { at: "thead th", on: "own", table: true },
+ { at: "tbody th", on: "canvas" },
+ { key: "tbody th rule", at: "tbody th", on: "canvas", noText: true,
+   edge: "border-bottom-color", edgeOn: "canvas", rule: true, table: true,
+   means: "It is what separates one row from the next, and a near-black rule on a near-black"
+    + " canvas separates nothing" },
  { at: ".state.ready", on: "canvas", edge: "border-top-color", edgeOn: "canvas" },
  { at: ".state.changes", on: "canvas", edge: "border-top-color", edgeOn: "canvas" },
  { at: ".state.deprecated", on: "canvas", edge: "border-top-color", edgeOn: "canvas" },
  { at: ".state.byHand", on: "canvas", edge: "border-top-color", edgeOn: "canvas" },
  { at: ".drag", on: "own", edge: "border-top-color", edgeOn: "canvas" },
  { at: ".noDrag", on: "canvas" },
- { at: "code.file", on: "canvas" }
+ { at: "code.file", on: "canvas" },
+ // The card the narrow layout draws round each row, and the label it prints inside it. Measured
+ // on 12.06.2026 at 400px the card border is drawn 46 per channel off the light canvas and 59 off
+ // the dark one, and the label reads 6.11:1 in light and 6.43:1 in dark - the same pair of values
+ // the .state.byHand pill carries, because it is the same grey. Both pass as they stand, so this
+ // is a guard rather than a repair. At 1280px the border is 0px wide and the label computes
+ // content: none, so the same pair read there would have been rgb(0,0,0) on white at 255 apart and
+ // 21:1, which is two values nothing paints passing handsomely.
+ { at: "tbody tr", on: "canvas", noText: true, edge: "border-top-color", edgeOn: "canvas",
+   rule: true, stack: true,
+   means: "It is the card drawn round one bookmarklet's row at this width, and a card a reader"
+    + " cannot make out leaves the four lines of one row running into the next" },
+ { key: "tbody td::before", at: "tbody td", pseudo: "::before", on: "canvas", stack: true }
 ];
+
+// What a surface reading is held under. Every selector but one answers for itself; the one read
+// twice names itself.
+function keyOf(want) {
+ return want.key || want.at;
+}
+
+// Whether a surface is painted at a width, which is the only thing that decides whether it is read
+// there. A rule the other layout owns is a declaration nothing draws, and reading one is reading a
+// value the reader never meets.
+function paintedAt(want, width) {
+ var stacked = width < SWEEP_FROM;
+ if (want.stack) { return stacked; }
+ if (want.table) { return !stacked; }
+ return true;
+}
 
 function lumOf(c) {
  var f = [c[0], c[1], c[2]].map(function (v) {
@@ -469,43 +517,57 @@ async function readPaintedSurfaces(page, decoder, spec, clip) {
   var want = spec[i];
   var el = page.locator(want.at).first();
   if (!(await el.count())) {
-   found.at[want.at] = { error: "the page carries nothing matching " + want.at };
+   found.at[keyOf(want)] = { error: "the page carries nothing matching " + want.at };
    continue;
   }
+  // A pseudo-element is read through getComputedStyle's second argument. It has no node, so there
+  // is nothing to shoot either, which is why every pseudo surface here is read on the canvas.
   var styles = await el.evaluate(function (node, which) {
-   var s = getComputedStyle(node);
+   var s = getComputedStyle(node, which.pseudo || null);
    return { color: s.getPropertyValue("color"),
-    edge: which ? s.getPropertyValue(which) : null };
-  }, want.edge || null);
-  var read = { color: rgbOf(styles.color), edge: rgbOf(styles.edge) };
-  if (want.on === "own" || want.edgeOn === "own") {
+    content: which.pseudo ? s.getPropertyValue("content") : "",
+    edge: which.edge ? s.getPropertyValue(which.edge) : null };
+  }, { pseudo: want.pseudo || "", edge: want.edge || null });
+  var read = { color: rgbOf(styles.color), edge: rgbOf(styles.edge), content: styles.content };
+  if (!want.pseudo && (want.on === "own" || want.edgeOn === "own")) {
    var mode = await decoder.evaluate(modeOfShot, (await el.screenshot()).toString("base64"));
    read.face = mode.rgb;
    read.share = mode.share;
   }
   read.surface = want.on === "own" ? read.face : canvas;
   read.edgeSurface = want.edgeOn === "own" ? read.face : canvas;
-  found.at[want.at] = read;
+  found.at[keyOf(want)] = read;
  }
  return found;
 }
 
-// install.html in each of the two schemes, one context each. The canvas is clipped from the top
-// right corner, where the body's own 20px padding is the one place on this page nothing is painted
-// over it.
+// install.html in each of the two schemes at each of the two widths, one context each. The canvas
+// is clipped from the top right corner, where the body's own 20px padding is the one place on this
+// page nothing is painted over it.
+//
+// The readings are held by width and then by scheme, because what is painted is a property of the
+// width: the pair the stack draws has nothing to read at 1280px and the row rule has nothing to
+// read at 400px, so a flat map of ten readings per scheme would hold four entries whose absence
+// means two different things.
 async function readSchemes(browser) {
  var decoder = await (await browser.newContext()).newPage();
  await decoder.goto("about:blank");
  var found = {};
- for (var s = 0; s < SCHEMES.length; s++) {
-  var ctx = await browser.newContext({ viewport: WIDE, colorScheme: SCHEMES[s] });
-  var page = await ctx.newPage();
-  await serveRoot(page);
-  await page.goto(origin + "/install.html", { waitUntil: "load" });
-  await page.waitForTimeout(300);
-  found[SCHEMES[s]] = await readPaintedSurfaces(page, decoder, INSTALL_SURFACES,
-   { x: WIDE.width - 14, y: 4, width: 8, height: 8 });
-  await ctx.close();
+ for (var w = 0; w < SCHEME_WIDTHS.length; w++) {
+  var size = SCHEME_WIDTHS[w];
+  var here = {};
+  var wanted = INSTALL_SURFACES.filter(function (want) { return paintedAt(want, size.width); });
+  for (var s = 0; s < SCHEMES.length; s++) {
+   var ctx = await browser.newContext({ viewport: size, colorScheme: SCHEMES[s] });
+   var page = await ctx.newPage();
+   await serveRoot(page);
+   await page.goto(origin + "/install.html", { waitUntil: "load" });
+   await page.waitForTimeout(300);
+   here[SCHEMES[s]] = await readPaintedSurfaces(page, decoder, wanted,
+    { x: size.width - 14, y: 4, width: 8, height: 8 });
+   await ctx.close();
+  }
+  found[size.width] = here;
  }
  return found;
 }
@@ -1062,61 +1124,84 @@ test("a link clicked on the page runs the bookmarklet it names", function () {
 // the other, and no declared value answers either: this page's background computes rgba(0, 0, 0, 0)
 // in both schemes.
 test("the install page darkens with the reader's scheme, as the gallery beside it does", function () {
- var light = schemes.light;
- var dark = schemes.dark;
- assert.ok(light && dark, "the page was not read in both schemes");
- var apart = apartOf(light.canvas, dark.canvas);
- assert.ok(apart > SCHEMES_APART, "the page's canvas is rgb(" + light.canvas + ") in light and rgb("
-  + dark.canvas + ") in dark, " + apart + " apart per channel, where " + SCHEMES_APART + " is the "
-  + "least that is two surfaces rather than one read twice. The color-scheme meta in the head is "
-  + "what hands the canvas to the browser, and make-install-page.js is where it is written: this "
-  + "page is generated, so a dark reader meeting a white one is a change to the generator rather "
-  + "than to the page");
- assert.ok(lumOf(dark.canvas) < lumOf(light.canvas), "the dark scheme should paint the darker "
-  + "canvas, it painted rgb(" + dark.canvas + ") against the rgb(" + light.canvas + ") light "
-  + "paints");
- SCHEMES.forEach(function (scheme) {
-  var read = schemes[scheme];
-  var got = contrastOf(read.prose, read.canvas);
-  assert.ok(got >= TEXT_CONTRAST, scheme + ": the page's own prose is rgb(" + read.prose + ") on "
-   + "the rgb(" + read.canvas + ") it paints, a contrast of " + got + ":1, under the "
-   + TEXT_CONTRAST + ":1 WCAG 1.4.3 asks");
+ SCHEME_WIDTHS.forEach(function (size) {
+  var here = schemes[size.width];
+  assert.ok(here, "the page was not read at " + size.width + "px");
+  var light = here.light;
+  var dark = here.dark;
+  var at = "@" + size.width + "px";
+  assert.ok(light && dark, at + ": the page was not read in both schemes");
+  var apart = apartOf(light.canvas, dark.canvas);
+  assert.ok(apart > SCHEMES_APART, at + ": the page's canvas is rgb(" + light.canvas + ") in light "
+   + "and rgb(" + dark.canvas + ") in dark, " + apart + " apart per channel, where " + SCHEMES_APART
+   + " is the least that is two surfaces rather than one read twice. The color-scheme meta in the "
+   + "head is what hands the canvas to the browser, and make-install-page.js is where it is "
+   + "written: this page is generated, so a dark reader meeting a white one is a change to the "
+   + "generator rather than to the page");
+  assert.ok(lumOf(dark.canvas) < lumOf(light.canvas), at + ": the dark scheme should paint the "
+   + "darker canvas, it painted rgb(" + dark.canvas + ") against the rgb(" + light.canvas + ") "
+   + "light paints");
+  SCHEMES.forEach(function (scheme) {
+   var read = here[scheme];
+   var got = contrastOf(read.prose, read.canvas);
+   assert.ok(got >= TEXT_CONTRAST, scheme + " " + at + ": the page's own prose is rgb(" + read.prose
+    + ") on the rgb(" + read.canvas + ") it paints, a contrast of " + got + ":1, under the "
+    + TEXT_CONTRAST + ":1 WCAG 1.4.3 asks");
+  });
  });
 });
 
 test("every surface the install page paints itself is read on what it is painted on, in both schemes",
  function () {
-  SCHEMES.forEach(function (scheme) {
-   var read = schemes[scheme];
-   assert.ok(read, "the page was not read in " + scheme);
-   INSTALL_SURFACES.forEach(function (want) {
-    var found = read.at[want.at];
-    var at = scheme + " " + want.at;
-    assert.ok(found && !found.error, at + ": " + (found ? found.error : "no surface reading"));
-    assert.ok(found.surface, at + ": nothing was read of the surface behind it");
-    assert.ok(found.color, at + ": no colour to read the words in");
-    var got = contrastOf(found.color, found.surface);
-    assert.ok(got >= TEXT_CONTRAST, at + ": the words are rgb(" + found.color + ") on the rgb("
-     + found.surface + ") painted behind them, a contrast of " + got + ":1, under the "
-     + TEXT_CONTRAST + ":1 WCAG 1.4.3 asks at this page's sizes. Every pill colour on this page "
-     + "was chosen against the white row, so each needs a value read against the row the reader's "
-     + "scheme actually paints");
-    if (want.edge) {
-     assert.ok(found.edge, at + ": no edge colour to read, and " + want.edge + " is what draws it");
-     if (want.rule) {
-      var step = apartOf(found.edge, found.edgeSurface);
-      assert.ok(step >= DRAWN_APART, at + ": the rule between the rows is rgb(" + found.edge
-       + ") on the rgb(" + found.edgeSurface + ") behind it, " + step + " apart per channel, under "
-       + "the " + DRAWN_APART + " that is a rule drawn at all. It is what separates one row from "
-       + "the next, and a near-black rule on a near-black canvas separates nothing");
-     } else {
-      var edged = contrastOf(found.edge, found.edgeSurface);
-      assert.ok(edged >= EDGE_CONTRAST, at + ": the edge is rgb(" + found.edge + ") on the rgb("
-       + found.edgeSurface + ") painted behind it, " + edged + ":1, under the " + EDGE_CONTRAST
-       + ":1 WCAG 1.4.11 asks of a shape a reader has to make out. The edge is this pill's or this "
-       + "link's whole outline, so under it the shape is gone and only the words are left");
+  SCHEME_WIDTHS.forEach(function (size) {
+   var here = schemes[size.width];
+   assert.ok(here, "the page was not read at " + size.width + "px");
+   var wanted = INSTALL_SURFACES.filter(function (want) { return paintedAt(want, size.width); });
+   assert.ok(wanted.length, size.width + "px: no surface is read at this width");
+   SCHEMES.forEach(function (scheme) {
+    var read = here[scheme];
+    assert.ok(read, "the page was not read in " + scheme + " at " + size.width + "px");
+    wanted.forEach(function (want) {
+     var found = read.at[keyOf(want)];
+     var at = scheme + " @" + size.width + "px " + keyOf(want);
+     assert.ok(found && !found.error, at + ": " + (found ? found.error : "no surface reading"));
+     assert.ok(found.surface, at + ": nothing was read of the surface behind it");
+     // A label the stack prints is content on a pseudo-element, so the reading only means
+     // something while the browser is still drawing one.
+     if (want.pseudo) {
+      assert.ok(found.content && found.content !== "none", at + ": the label is drawn by content "
+       + "on " + want.pseudo + ", and at this width content computes " + found.content + ". With "
+       + "nothing drawn there the colour below says nothing, and the column heading it stands in "
+       + "for is the clipped thead");
      }
-    }
+     if (!want.noText) {
+      assert.ok(found.color, at + ": no colour to read the words in");
+      var got = contrastOf(found.color, found.surface);
+      assert.ok(got >= TEXT_CONTRAST, at + ": the words are rgb(" + found.color + ") on the rgb("
+       + found.surface + ") painted behind them, a contrast of " + got + ":1, under the "
+       + TEXT_CONTRAST + ":1 WCAG 1.4.3 asks at this page's sizes. Every pill colour on this page "
+       + "was chosen against the white row, so each needs a value read against the row the "
+       + "reader's scheme actually paints");
+     }
+     if (want.edge) {
+      assert.ok(found.edge, at + ": no edge colour to read, and " + want.edge + " is what draws "
+       + "it");
+      if (want.rule) {
+       var step = apartOf(found.edge, found.edgeSurface);
+       assert.ok(step >= DRAWN_APART, at + ": the edge is rgb(" + found.edge + ") on the rgb("
+        + found.edgeSurface + ") behind it, " + step + " apart per channel, under the "
+        + DRAWN_APART + " that is an edge drawn at all. "
+        + (want.means || "It is a separator rather than a shape, and one a reader cannot see "
+         + "separates nothing"));
+      } else {
+       var edged = contrastOf(found.edge, found.edgeSurface);
+       assert.ok(edged >= EDGE_CONTRAST, at + ": the edge is rgb(" + found.edge + ") on the rgb("
+        + found.edgeSurface + ") painted behind it, " + edged + ":1, under the " + EDGE_CONTRAST
+        + ":1 WCAG 1.4.11 asks of a shape a reader has to make out. The edge is this pill's or "
+        + "this link's whole outline, so under it the shape is gone and only the words are left");
+      }
+     }
+    });
    });
   });
  });
