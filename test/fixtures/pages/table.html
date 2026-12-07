@@ -19,6 +19,7 @@
    <ul>
     <li><strong>Clipboard - convert page to markdown</strong>: the tables below come back as pipe tables.</li>
     <li><strong>Clipboard - make a markdown link list</strong>: collects the links in the last column.</li>
+    <li><strong>Clipboard - copy table as CSV</strong>: click a table to copy it, commas or tabs.</li>
    </ul>
   </div>
 
@@ -51,6 +52,24 @@
      <tr><td>139</td><td>Northwind Yard</td><td>27</td><td>Yes</td></tr>
      <tr><td>138</td><td>Public Library</td><td>211</td><td>Yes</td></tr>
     </tbody>
+   </table>
+  </div>
+
+  <h2>Weekday service</h2>
+  <div class="table_scroll" aria-labelledby="service_caption">
+   <table>
+    <caption id="service_caption"><span>Trips by loop, morning and afternoon</span></caption>
+    <thead>
+     <tr><th scope="col" rowspan="2">Loop</th><th scope="col" colspan="2">Morning</th><th scope="col" colspan="2">Afternoon</th></tr>
+     <tr><th scope="col">Trips</th><th scope="col">Buses</th><th scope="col">Trips</th><th scope="col">Buses</th></tr>
+    </thead>
+    <tbody>
+     <tr><td>Eastern</td><td>18</td><td>3</td><td>16</td><td>3</td></tr>
+     <tr><td>Western</td><td>9</td><td>2</td><td>9</td><td>2</td></tr>
+    </tbody>
+    <tfoot>
+     <tr><th scope="row" colspan="3">Weekday trips, both loops</th><td colspan="2">52</td></tr>
+    </tfoot>
    </table>
   </div>
 

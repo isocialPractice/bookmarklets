@@ -59,7 +59,11 @@ var VIEWPORTS = [{ width: 1280, height: 720 }, { width: 880, height: 720 }, { wi
 // snippet.html's table carries no caption, and is the one table here that should not. That page is a
 // converter fixture holding one of each construct, and dom_Clipboard_ConvertPageToMarkdown pins its
 // whole markdown output in test-bm.json, which a caption would change. Every table a reader reads as
-// content is on table.html, and both of those are captioned.
+// content is on table.html, and all three of those are captioned. The third, added on 12.07.2026
+// for dom_Clipboard_CopyTableAsCsv, is the one carrying spanned cells: a two-row header whose Loop
+// column spans both rows, two headings spanning a pair of columns each, and a footer row spanning
+// three and then two. Nothing else here holds a colspan or a rowspan, so it is the only page that
+// says what a bookmarklet reading a table does with one.
 var UNCAPTIONED = ["snippet.html"];
 
 // ----------------------------------------------------------------------------------------------- //
@@ -558,7 +562,7 @@ test("table.html keeps its wide table inside its own scrolling box", function ()
  onlyPage("table.html", function (at, found) {
   assert.ok(found.overflow.scrollWidth <= found.overflow.clientWidth + 1,
    at + ": the table should scroll in its box rather than widen the document");
-  assert.strictEqual(found.tables.length, 2, at + ": should still hold two real tables");
+  assert.strictEqual(found.tables.length, 3, at + ": should still hold three real tables");
  });
 });
 
@@ -578,7 +582,8 @@ test("scroll.html keeps its readout clear of the log at every offset", function 
 test("table.html holds each table's caption still while the table scrolls under it", function () {
  var seen = 0;
  onlyPage("table.html", function (at, found) {
-  assert.strictEqual(found.tableScroll.length, 2, at + ": should hold two scrolling table boxes");
+  assert.strictEqual(found.tableScroll.length, 3, at
+   + ": should hold three scrolling table boxes");
   found.tableScroll.forEach(function (box, n) {
    var which = at + ": table box " + (n + 1);
    seen++;

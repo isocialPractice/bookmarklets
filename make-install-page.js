@@ -162,6 +162,26 @@ function firstMatch(body, pattern) {
  return m ? m[1] : null;
 }
 
+// The tool that replaced a withdrawn bookmarklet, read off the entry's own deprecation line:
+// "<strong>DEPRECATED</strong> - use the <a href="...">name</a> plugin instead". That line is where
+// the replacement is already written for a reader of the README, and reading it here is what keeps
+// the two from being written twice: test-bm.json carries the same address under
+// "deprecated": { "see": ... }, and the page is built from the README, as everything else a row
+// says is. A deprecation line naming no link has no replacement to offer, and the row keeps the
+// wording it had.
+function replacementOf(body) {
+ var line = null;
+ body.split(/\r?\n/).forEach(function (text) {
+  if (line === null && /<strong>\s*DEPRECATED\s*<\/strong>/i.test(text)) { line = text; }
+ });
+ if (!line) { return null; }
+ var html = /<a\s[^>]*href\s*=\s*"(https?:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/i.exec(line);
+ if (html) { return { href: html[1], name: textOf(html[2]) }; }
+ var md = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/.exec(line);
+ if (md) { return { href: md[2], name: textOf(md[1]) }; }
+ return null;
+}
+
 function readReadme() {
  var lines = fs.readFileSync(readmeFile, "utf8").split(/\r?\n/);
  var status = statusByAnchor(lines);
@@ -179,7 +199,8 @@ function readReadme() {
    status: status[anchor] || "",
    description: describe(entry.body),
    gist: firstMatch(entry.body, /\((https:\/\/gist\.github\.com\/[^)\s]+)\)/),
-   short: firstMatch(entry.body, /\((https:\/\/www\.youtube\.com\/shorts\/[^)\s]+)\)/)
+   short: firstMatch(entry.body, /\((https:\/\/www\.youtube\.com\/shorts\/[^)\s]+)\)/),
+   replacement: replacementOf(entry.body)
   };
  });
  return byName;
@@ -242,10 +263,19 @@ function rowOf(entry) {
 
  // A deprecated bookmarklet is kept in the repository as it is, because its site now does the job
  // itself or a better tool does. Handing a reader a link to install one would be offering a tool
- // that has been withdrawn, so the row says so in the link's place.
+ // that has been withdrawn, so the row says so in the link's place - and names the tool that took
+ // the job over, where the entry's deprecation line links one. A reader who came to the page
+ // wanting that job done was left at a dead end until 12.07.2026: the cell said the bookmarklet
+ // was gone and nothing about what to use instead, while the README entry and test-bm.json both
+ // held the address. The row stays off the install path either way: no drag link, and the pill
+ // keeps its dashed grey.
  if (state.kind === "deprecated") {
-  cells.push('<td data-label="Drag to install"><span class="noDrag">withdrawn, nothing to '
-   + 'install</span></td>');
+  cells.push('<td data-label="Drag to install"><span class="noDrag">withdrawn'
+   + (entry.replacement
+    ? ' - use <a href="' + escapeHtml(entry.replacement.href) + '">'
+      + escapeHtml(entry.replacement.name) + '</a> instead'
+    : ', nothing to install')
+   + '</span></td>');
  } else if (entry.address.error) {
   cells.push('<td data-label="Drag to install"><span class="noDrag">no link: '
    + escapeHtml(entry.address.error) + '</span></td>');

@@ -6,6 +6,53 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.07.2026]
+
+### Added
+
+- `dom_Clipboard_CopyTableAsCsv.js`: click any table on the page to copy it to
+  the clipboard as CSV, ready to save as a `.csv` file, or press `T` for tabs so
+  the table pastes straight into a spreadsheet. The table under the pointer is
+  outlined, so a reader sees which one a click would take, and a panel names the
+  format and says how many rows and columns were copied. One rule covers cells
+  that cover more than one place: the value is repeated in each of them, across
+  the row for `colspan` and down the rows for `rowspan`. A spreadsheet has no
+  spanned cells, so the choice is the value in every place or a run of blanks,
+  and a column of blanks cannot be sorted, filtered or summed. Every row comes
+  out as wide as the widest, so a value sits under the column a reader reads it
+  under. CSV quotes a field holding a comma, a quote or a line break and doubles
+  its own quotes; TSV has no quoting at all, so a tab or a break inside a value
+  becomes a space rather than ending the field or the row. A second run turns it
+  off and the page keeps nothing but the clipboard.
+- A third table on the `table.html` practice page, the only one in the fixtures
+  carrying spanned cells: a two-row header whose `Loop` column spans both rows,
+  two headings spanning a pair of columns each, and a footer row spanning three
+  columns and then two, whose text holds a comma, which is the value a CSV read
+  would have to quote. It is what says in a test what a bookmarklet reading a
+  table does with a span. `test/pages.test.js` reads three tables and three
+  scrolling boxes on that page where it read two.
+- A short for `media_Image_CopyImageList.js`, posted to the `Bookmarklet Shorts`
+  playlist and linked from its README entry in place of the entry's placeholder
+  comment, with its GIF posted to Giphy and added to the `Bookmarklets`
+  collection. The same collection call cleared the two adds owed from the two
+  runs before it.
+
+### Changed
+
+- The install page's row for a withdrawn bookmarklet now names the tool that
+  replaced it and links it, where the entry's deprecation line in `README.md`
+  names one. A reader who came to the page for the job that bookmarklet used to
+  do was left at a dead end: the cell said there was nothing to install and
+  nothing about what to use instead, while the README entry and `test-bm.json`
+  both held the address. The generator reads the link out of the README, which
+  is where everything else a row says already comes from, so the two cannot
+  drift apart. A deprecation line naming no replacement - the site itself having
+  taken the job over - keeps the wording it had. The row stays off the install
+  path either way: no drag link, and the dashed grey `deprecated` pill
+  unchanged.
+- `media_Image_ImageGallery.js`'s gist was announced on X, which is the whole of
+  that item.
+
 ## [12.06.2026]
 
 ### Added

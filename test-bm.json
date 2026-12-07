@@ -17,6 +17,26 @@
   ]
  },
 
+ "dom_Clipboard_CopyTableAsCsv": {
+  "url": "fixture:table.html",
+  "scheduled": true,
+  "requires": ["table tbody td", "div[aria-labelledby=\"service_caption\"] tfoot th[colspan]"],
+  "permissions": ["clipboard-read", "clipboard-write"],
+  "steps": [
+   { "run": true },
+   { "expect": { "selector": "#clipboardCopyTableAsCsv--__-unlikely_-_name-__--clipboardCopyTableAsCsv", "count": 1 } },
+   { "click": "div[aria-labelledby=\"eastern_caption\"] tbody tr:first-child td:first-child" },
+   { "wait": 800 },
+   { "expect": { "clipboard": "Stop,Name,Boardings,Shelter,Notes\r\n1,Depot,12,Yes,Routes\r\n2,Main Street,104,Yes,Stops\r\n3,Public Library,268,Yes,Fares\r\n4,Acme Works,91,No,Shift change at 14:00\r\n5,Springfield Market,143,Yes,Saturdays double this" } },
+   { "press": "t" },
+   { "click": "div[aria-labelledby=\"service_caption\"] tfoot th[colspan]" },
+   { "wait": 800 },
+   { "expect": { "clipboard": "Loop\tMorning\tMorning\tAfternoon\tAfternoon\r\nLoop\tTrips\tBuses\tTrips\tBuses\r\nEastern\t18\t3\t16\t3\r\nWestern\t9\t2\t9\t2\r\nWeekday trips, both loops\tWeekday trips, both loops\tWeekday trips, both loops\t52\t52" } },
+   { "press": "Escape" },
+   { "expect": { "selector": "#clipboardCopyTableAsCsv--__-unlikely_-_name-__--clipboardCopyTableAsCsv", "count": 0 } }
+  ]
+ },
+
  "dom_Clipboard_MakeMdLinkList": {
   "url": "fixture:table.html",
   "scheduled": true,

@@ -20,6 +20,7 @@
 
 - [DOM Bookmarklets](#dom-bookmarklets)
   - [Clipboard - Convert Page To Markdown](#clipboard-convert-page-to-markdown) - ready to use
+  - [Clipboard - Copy Table As CSV](#clipboard---copy-table-as-csv) - ready to use
   - [Clipboard - Log Make Md Link List](#clipboard-make-md-link-list) - ready to use
   - [Clutter - Click To Hide](#clutter---click-to-hide) - ready to use
   - [Note - Take Page Notes](#note-take-page-notes) - ready to use
@@ -169,6 +170,22 @@ and whether a userscript is the lighter route.
 <div>
 The below bookmarklets are for pages with parsed DOM content,
 or when editing the structure and/or adjusting HTML DOM.
+
+Clipboard - Copy Table As CSV:
+----
+<dl><dd><dl><dd>
+
+Click any table on the page to copy it to the clipboard as CSV, ready to save as a .csv file. Press T for tabs instead, so the table pastes straight into a spreadsheet. A cell that spans columns or rows repeats its value in every place it covers, so no column comes out blank. Run it again or press Escape to stop <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Clipboard_CopyTableAsCsv.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Clipboard_CopyTableAsCsv.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [dom_Clipboard_CopyTableAsCsv.js](https://gist.github.com/jhauga/f94fc611821a3450d5da46bbf40e3f08)
+
+</dd></dl></dd></dl>
 
 Clipboard Convert Page To Markdown:
 ----
@@ -1331,7 +1348,10 @@ Copy/paste: open [media_Image_CopyImageList.js](https://raw.githubusercontent.co
 
 It asks which of the two to copy each time. To skip the question, set `formatImageCopyImageList` at the top of the file to `"list"` or `"markdown"`.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Image - Copy Image List](https://www.youtube.com/shorts/GihIRCLb3HI)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Image - Copy Image List](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [media_Image_CopyImageList.js](https://gist.github.com/jhauga/dc144a70018577ec7f39091a24f9b679)
 

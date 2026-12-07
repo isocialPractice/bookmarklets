@@ -49,31 +49,17 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `media_Image_ImageGallery.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+- [ ] `media_Image_CopyImageList.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
   - From: X Posts
 
-- [ ] `install-deprecated-link`: Point the install page's deprecated row at the tool that replaced it
-  - **Issue**: On `install.html` a deprecated bookmarklet's "Drag to install" cell reads
-    `withdrawn, nothing to install` and nothing else, so a reader who wants that job done is left
-    with no way on from the page. `rowOf` in `make-install-page.js` writes that span for every row
-    whose `statusWords` kind is `deprecated`, which today is
-    `siteSpecific_OctoPrint_ChangeGraphImage` alone. The tool that replaced it is already recorded
-    twice: the entry's deprecation line in `README.md` links it, and `test-bm.json` carries it as
-    `"deprecated": { "see": ... }`. Neither reaches the page.
-  - **Goal**: The cell names the replacement and links it, while the row stays off the install
-    path: no drag link, and the dashed grey `deprecated` pill unchanged. `make-install-page.js`
-    reads the link out of the entry's deprecation line in `README.md`, which is where everything
-    else a row says already comes from, and keeps the present wording for a deprecated entry whose
-    line names no replacement. The page is regenerated with `npm run install-page`, never edited by
-    hand.
-  - **Done when**: `node make-install-page.js --check` exits 0 against the committed page, a
-    reading in `test/install.test.js` asserts the deprecated row's cell carries a link to the
-    replacement the README names and still offers no `a.drag`, and `npm test` passes.
-  - From: Improve GitHub Pages Site
+- [ ] `dom_Clipboard_CopyTableAsMarkdown.js` - the same pick, copied as a
+  GitHub-flavored Markdown table; a companion to
+  `dom_Clipboard_ConvertPageToMarkdown.js`
+  - From: New Bookmarklets - DOM
 
-- [ ] `dom_Clipboard_CopyTableAsCsv.js` - click any table to copy it as CSV,
-  or as TSV for pasting straight into a spreadsheet; `colspan` cells repeat
-  their value
+- [ ] `dom_Inspect_CopyElementSelector.js` - click an element to copy the
+  shortest CSS selector that matches only it; this is how `requires` entries in
+  `test-bm.json` get written
   - From: New Bookmarklets - DOM
 
 ### Create and Deploy GitHub Pages Override
@@ -95,7 +81,7 @@ the last of them on 11.23.2026. What they built is `test-bm.js` with its
 `test-bm.json` schema, `docs/testing.md`, and the first three of the five
 `node --test` files `npm test` runs ahead of the bookmarklets:
 `test/harness.test.js` (144), `test/pages.test.js` (17),
-`test/gallery.test.js` (46), `test/install.test.js` (20) and
+`test/gallery.test.js` (46), `test/install.test.js` (22) and
 `test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
 and is the unattended run's second command rather than an `npm test` stage,
 since it is the one reading here that needs a network and a build. New harness work is queued here when there is
@@ -162,6 +148,12 @@ resolve; a run never works one.
 
 Fixes and changes to bookmarklets already published. The first full test run
 files its failures here. A fix is finished when its posted gist carries it too.
+The one item here is not queued into `## Current`, and will not be until
+something changes: `siteSpecific_ChatGPT_NavigateAnswers`'s entry carries
+`"drive": "everyday"`, so an unattended run skips it rather than judging it,
+and a fix written here could be neither proved nor disproved by the run that
+wrote it. It is the maintainer's to take, or it waits for a fixture the
+bookmarklet can be driven on signed out.
 
 - [ ] Add an `s, s` key sequence to `siteSpecific_ChatGPT_NavigateAnswers.js`
   that returns the page to normal
@@ -399,7 +391,6 @@ the bookmarklet has a demo.
   - **Evidence**: `.user-feedback/img/update-short-chatgpt-paste-ready.png` (local only; the answer
     toolbar with the page's copy button struck through and the inserted
     Bookmarklet button marked as the one to use)
-- [ ] `media_Image_CopyImageList.js`: make and post its short, `Short - Image - Copy Image List`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_PlaybackSpeed.js`: make and post its short, `Short - Video - Playback Speed`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_ForcePictureInPicture.js`: make and post its short, `Short - Video - Force Picture In Picture`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_LoopSection.js`: make and post its short, `Short - Video - Loop Section`, and its GIF, then put the video block in place of its README entry's comment
@@ -409,6 +400,15 @@ the bookmarklet has a demo.
 - [ ] `media_Capture_RecordingFrame.js`: make and post its short, `Short - Capture - Recording Frame`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Audio_ListMediaSources.js`: make and post its short, `Short - Audio - List Media Sources`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Svg_ExportSvgs.js`: make and post its short, `Short - Svg - Export Svgs`, and its GIF, then put the video block in place of its README entry's comment
+- [ ] `dom_Clipboard_CopyTableAsCsv.js`: make and post its short, `Short - Clipboard - Copy Table As CSV`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.07.2026: the bookmarklet was built, gisted and documented in its own
+    item this run, and its short could not be made in the same run because
+    `## Create and Post Short` in the constants allows one short a run and this
+    run's was the first open Media item above. It is the one way a bookmarklet
+    added now reaches this section, which the opening paragraph of this file
+    covers. Its page is `test/fixtures/pages/table.html`, this repository's
+    own, so nothing real is on screen and the recording needs no mask beyond
+    the `Try these on this page` block, which names two other bookmarklets.
 
 ## X Posts
 
@@ -417,8 +417,12 @@ the `cross-os-social` tool, with the recipe and the rules for posting kept
 under `## Social Media Posting` in the repository's constants, and published
 unattended once a run reaches its item. An item is done when X returns the
 post's link; one that could not be posted stays open with the reason.
+`.social/config.json` caps publishing at one post a run, so one item at a time
+is queued into `## Current` and the rest wait their turn here. The
+`media_Image_ImageGallery.js` item was queued on 12.06.2026 and posted on
+12.07.2026, and the `media_Image_CopyImageList.js` item was queued on
+12.07.2026.
 
-- [ ] `media_Image_CopyImageList.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_PlaybackSpeed.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_ForcePictureInPicture.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_LoopSection.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
@@ -462,11 +466,14 @@ a change to the server.
 ## New Bookmarklets - DOM
 
 Bookmarklets for working with a page's content and structure, filed under
-`# DOM Bookmarklets` in the README.
+`# DOM Bookmarklets` in the README. `dom_Clipboard_CopyTableAsCsv.js` was
+queued into `## Current` on 12.06.2026 and finished on 12.07.2026; its
+companion `dom_Clipboard_CopyTableAsMarkdown.js` and
+`dom_Inspect_CopyElementSelector.js` were queued on 12.07.2026. The Markdown
+one goes next to the CSV one because it reads a table into the same grid of
+rows and columns, and the fixture table carrying spanned cells was added for
+that reading.
 
-- [ ] `dom_Clipboard_CopyTableAsMarkdown.js` - the same pick, copied as a
-  GitHub-flavored Markdown table; a companion to
-  `dom_Clipboard_ConvertPageToMarkdown.js`
 - [ ] `dom_Clipboard_CopyCodeBlocks.js` - add a copy button to every `<pre>`
   block that lacks one
 - [ ] `dom_Clipboard_QuoteSelectionWithSource.js` - copy the selection as a
@@ -481,9 +488,6 @@ Bookmarklets for working with a page's content and structure, filed under
 - [ ] `dom_Form_AllowPaste.js` - restore paste, copy and the context menu on
   pages that block them, using capture-phase listeners that stop the page's
   handlers
-- [ ] `dom_Inspect_CopyElementSelector.js` - click an element to copy the
-  shortest CSS selector that matches only it; this is how `requires` entries in
-  `test-bm.json` get written
 - [ ] `dom_Edit_ToggleDesignMode.js` - toggle `document.designMode` so any text
   on the page can be edited in place, with a corner badge while it is on
 - [ ] `dom_Clutter_RemoveStickyElements.js` - un-fix every fixed and sticky
@@ -2905,6 +2909,100 @@ roadmap section each one came from.
       `the Add to Collection picker has no Bookmarklets tile` for this GIF and
       for the one before it, which is the maintainer's to look at in that
       profile. The GIF is up and is never posted again.
+  - From: Short Videos
+- [x] `media_Image_ImageGallery.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+  - 12.07.2026: published. Nothing about the recipe had drifted from the
+    constants, `run` drafted nothing new because this draft was already made,
+    and the two open slots were filled from the entry itself - its README
+    heading as the title and its gist id from `.gists/gistList.json`. `check`
+    read `ready` with no violations, and the publish went out on the everyday
+    route at the first attempt, with no `--force` needed. The draft reads
+    `status: published`, its receipt for x carries the post's link (status
+    2129948508715356230), and the ledger's `lastPostAt` has an `x` key.
+  - From: X Posts
+- [x] `install-deprecated-link`: Point the install page's deprecated row at the tool that replaced it
+  - **Issue**: On `install.html` a deprecated bookmarklet's "Drag to install" cell reads
+    `withdrawn, nothing to install` and nothing else, so a reader who wants that job done is left
+    with no way on from the page. `rowOf` in `make-install-page.js` writes that span for every row
+    whose `statusWords` kind is `deprecated`, which today is
+    `siteSpecific_OctoPrint_ChangeGraphImage` alone. The tool that replaced it is already recorded
+    twice: the entry's deprecation line in `README.md` links it, and `test-bm.json` carries it as
+    `"deprecated": { "see": ... }`. Neither reaches the page.
+  - **Goal**: The cell names the replacement and links it, while the row stays off the install
+    path: no drag link, and the dashed grey `deprecated` pill unchanged. `make-install-page.js`
+    reads the link out of the entry's deprecation line in `README.md`, which is where everything
+    else a row says already comes from, and keeps the present wording for a deprecated entry whose
+    line names no replacement. The page is regenerated with `npm run install-page`, never edited by
+    hand.
+  - **Done when**: `node make-install-page.js --check` exits 0 against the committed page, a
+    reading in `test/install.test.js` asserts the deprecated row's cell carries a link to the
+    replacement the README names and still offers no `a.drag`, and `npm test` passes.
+  - 12.07.2026: `rowOf` reads the replacement out of the entry's own deprecation
+    line in `README.md`, through a new `replacementOf`, and the cell reads
+    `withdrawn - use <the tool> instead` with the tool's own name as the link's
+    text. Two entries are deprecated rather than the one the issue names:
+    `siteSpecific_OctoPrint_ChangeGraphImage`, whose line links the plugin that
+    replaced it, and `siteSpecific_ChatGPT_ResizePrompt`, whose line names no
+    replacement because the site itself took the job over. The second keeps
+    `withdrawn, nothing to install`, which is the branch for a line naming no
+    link, so both paths are read. The row stays off the install path either
+    way: no `a.drag`, and the dashed grey pill untouched. `install.html` was
+    regenerated with `npm run install-page`, `--check` exits 0, and
+    `test/install.test.js` gained one reading, which takes the link out of the
+    README itself rather than out of the generator, so what is asserted is that
+    the page says what the README says. Proved by taking the replacement branch
+    back out of the generator: the reading failed, then both were restored.
+  - From: Improve GitHub Pages Site
+- [x] `dom_Clipboard_CopyTableAsCsv.js` - click any table to copy it as CSV,
+  or as TSV for pasting straight into a spreadsheet; `colspan` cells repeat
+  their value
+  - Built 12.07.2026. One rule covers both axes: a cell repeats its value in
+    every place it covers, across the row for `colspan` and down the rows for
+    `rowspan`. A spreadsheet has no spanned cells, so the choice is the value in
+    each place or a run of blanks, and a column of blanks cannot be sorted,
+    filtered or summed. Every row comes out as wide as the widest, so a value
+    sits under the column a reader reads it under. CSV quotes a field holding a
+    comma, a quote or a break and doubles its own quotes; TSV has no quoting, so
+    a tab or a break inside a value becomes a space.
+  - Its gist is posted and `gists --check` reads `1 OK, 0 DIFF, 0 MISSING,
+    0 DUPLICATE`, its README entry links it, `node test-bm.js
+    dom_Clipboard_CopyTableAsCsv` passes, and `install.html` was regenerated for
+    the new entry's row.
+  - `test/fixtures/pages/table.html` gained a third table for it, the only one
+    in the fixtures carrying spanned cells: a two-row header whose `Loop` column
+    spans both rows, two headings spanning a pair of columns each, and a footer
+    row spanning three columns and then two, whose text holds a comma, the value
+    a CSV read would have to quote. The entry reads that table as TSV, where no
+    field is quoted, so the quoting rule itself still has no reading of its own.
+    `test/pages.test.js` reads three tables and three scrolling boxes on that
+    page where it read two.
+  - Its short is owed and is carried as its own item under `## Short Videos`:
+    `## Create and Post Short` in the constants allows one short a run, and this
+    run's was the first open Media item, so nothing half-made was posted here.
+  - From: New Bookmarklets - DOM
+- [x] `media_Image_CopyImageList.js`: make and post its short, `Short - Image - Copy Image List`, and its GIF, then put the video block in place of its README entry's comment
+  - Posted 12.07.2026: [Short - Image - Copy Image List](https://www.youtube.com/shorts/GihIRCLb3HI),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it
+    in place of the comment. It runs 6.3 seconds, so it is one video.
+    - Recorded by `test-bm.js --short` from a scratch config under `.tmp\`, on
+      this repository's own `images.html` fixture, as the Image Gallery short
+      before it was. The page's `Try these on this page` block names two other
+      bookmarklets, so it is detached before the run and checked gone after it;
+      the tracked entry is unchanged. Timed `wait` steps hold each state on
+      screen, because the entry itself runs in under a second and the first
+      recording of it came out at 0.63 seconds.
+    - The addresses are copied as a plain list, the panel is closed by a second
+      run, they are copied again as Markdown, and that panel is closed with
+      Escape, which is the use the README entry describes. `check-still.mjs`
+      reads `STILL=none` for the recording, the render and the GIF, and the
+      contact sheets of the recording and the render were read frame by frame
+      against the masking table, for a login screen and for another
+      bookmarklet's name.
+    - Its GIF is posted to Giphy, 12.07.2026, with the short as its source, and
+      is in the `Bookmarklets` collection, 12.07.2026. The same call added the
+      two adds that were owed from 12.05.2026 and 12.06.2026: the collector
+      answered `added` for all three, so the picker the earlier runs could not
+      find is reachable again and no `Waiting on the maintainer:` line is owed.
   - From: Short Videos
 
 </details>

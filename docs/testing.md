@@ -511,6 +511,15 @@ test the track alone, and the page writes the line on show (`data-line` on
 `#captionLine`), the sound (`data-sound` on `#sound`) and the track's mode
 (`data-mode` on `#trackMode`) as attributes an entry can wait for.
 
+`table.html` holds three tables. Two are plain grids of figures, one wide
+enough to scroll in its own box; the third, added on 12.07.2026, is the only
+page here carrying spanned cells, which is what a bookmarklet reading a table
+into rows and columns has to decide about. Its header is two rows, with a
+`Loop` column spanning both and two headings spanning a pair of columns each,
+and its footer row spans three columns and then two. Every table on the page
+carries a caption, and no cell in the third holds a link, so the entries that
+collect links from this page read what they always read.
+
 `scroll.html`'s own script sets `scrollbar-width: thin` on the page, as some
 sites set theirs inline, so a bookmarklet that hides the scrollbars has a
 setting of the page's to put back, and an entry can read it back.
