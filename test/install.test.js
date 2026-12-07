@@ -293,6 +293,9 @@ function readPage() {
    href: drag ? drag.getAttribute("href") : null,
    dragText: drag ? words(drag) : null,
    noDrag: words(tr.querySelector(".noDrag") || document.createElement("i")),
+   noDragLinks: Array.prototype.slice.call(tr.querySelectorAll(
+    "td[data-label='Drag to install'] a"
+   )).map(function (a) { return { text: words(a), href: a.getAttribute("href") }; }),
    links: Array.prototype.slice.call(tr.querySelectorAll("td[data-label='More'] a"))
     .map(function (a) { return { text: words(a), href: a.getAttribute("href") }; })
   };
@@ -572,6 +575,128 @@ async function readSchemes(browser) {
  return found;
 }
 
+// The link a withdrawn row offers where its README entry names the tool that took the job over,
+// read as painted rather than as written. It is the only link on this page that sits inside an
+// element with a colour of its own: .noDrag sets #59636e light and #9198a1 dark, and colour is
+// inherited, so what decides whether a reader sees a link there at all is that the browser's own
+// a:link rule applies to the link directly and beats a colour it only inherits. Nothing else in
+// this file reads a link's colour, so an author rule that ever reached it - a .noDrag a, or the
+// grey moved onto the cell - would paint the one way out of a withdrawn row the same grey as the
+// words around it, and every other reading here would still pass.
+//
+// The More cell beside it answers for what a link on this page looks like, so the reading is a
+// comparison rather than a pair of named values: the link is painted what the links beside it are,
+// and a step away from the words it sits among.
+function readWithdrawnLink(file) {
+ var row = null;
+ document.querySelectorAll("tbody tr").forEach(function (tr) {
+  var code = tr.querySelector("code.file");
+  if (code && code.textContent.trim() === file) { row = tr; }
+ });
+ if (!row) { return { error: file + " has no row on the page" }; }
+ var cell = row.querySelector("td[data-label='Drag to install']");
+ var span = cell && cell.querySelector(".noDrag");
+ var link = span && span.querySelector("a");
+ var more = row.querySelector("td[data-label='More'] a");
+ if (!link) { return { error: file + ": its cell offers no link to read" }; }
+ // What the words are painted on. The rows carry no face of their own, so this walks out to the
+ // canvas, which the Canvas system colour answers for in whichever scheme the reader asked for.
+ var at = link.parentElement, behind = null;
+ while (at && at !== document.documentElement && !behind) {
+  var face = getComputedStyle(at).backgroundColor;
+  if (!/rgba\([^)]*,\s*0\s*\)\s*$/.test(face)) { behind = face; }
+  at = at.parentElement;
+ }
+ if (!behind) {
+  var probe = document.createElement("span");
+  probe.style.backgroundColor = "Canvas";
+  document.body.appendChild(probe);
+  behind = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+ }
+ return {
+  text: link.textContent.trim(),
+  link: getComputedStyle(link).color,
+  around: getComputedStyle(span).color,
+  beside: more ? getComputedStyle(more).color : null,
+  on: behind
+ };
+}
+
+// One Tab from the link before it in document order, which is the last link in the row above. A
+// ring read after a real keypress is the ring a reader meets; focus moved any other way can match
+// :focus-visible differently, and it is :focus-visible the page's own rule is written against.
+function focusBeforeWithdrawnLink(file) {
+ var rows = Array.prototype.slice.call(document.querySelectorAll("tbody tr"));
+ var found = -1;
+ rows.forEach(function (tr, i) {
+  var code = tr.querySelector("code.file");
+  if (code && code.textContent.trim() === file) { found = i; }
+ });
+ if (found <= 0) { return false; }
+ var before = rows[found - 1].querySelectorAll("td[data-label='More'] a");
+ if (!before.length) { return false; }
+ before[before.length - 1].focus();
+ return true;
+}
+
+// The ring on whatever holds focus now, and what it is drawn on. outline-offset puts it outside the
+// link's own box, so it is read against what is behind the link rather than against the link.
+function readFocusRing() {
+ var el = document.activeElement;
+ if (!el || el.tagName !== "A") {
+  return { error: "focus is on " + (el ? el.tagName.toLowerCase() : "nothing") };
+ }
+ var style = getComputedStyle(el);
+ var at = el.parentElement, behind = null;
+ while (at && at !== document.documentElement && !behind) {
+  var face = getComputedStyle(at).backgroundColor;
+  if (!/rgba\([^)]*,\s*0\s*\)\s*$/.test(face)) { behind = face; }
+  at = at.parentElement;
+ }
+ if (!behind) {
+  var probe = document.createElement("span");
+  probe.style.backgroundColor = "Canvas";
+  document.body.appendChild(probe);
+  behind = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+ }
+ return {
+  text: el.textContent.trim(),
+  inNoDrag: !!el.closest(".noDrag"),
+  focusVisible: el.matches(":focus-visible"),
+  style: style.outlineStyle,
+  width: parseFloat(style.outlineWidth),
+  colour: style.outlineColor,
+  on: behind
+ };
+}
+
+// Both schemes, at both of the layouts the page has, with the ring read after a Tab in each.
+async function readWithdrawnLinks(browser, file) {
+ var found = {};
+ for (var w = 0; w < SCHEME_WIDTHS.length; w++) {
+  var size = SCHEME_WIDTHS[w];
+  found[size.width] = {};
+  for (var s = 0; s < SCHEMES.length; s++) {
+   var ctx = await browser.newContext({ viewport: size, colorScheme: SCHEMES[s] });
+   var page = await ctx.newPage();
+   await serveRoot(page);
+   await page.goto(origin + "/install.html", { waitUntil: "load" });
+   var read = await page.evaluate(readWithdrawnLink, file);
+   if (await page.evaluate(focusBeforeWithdrawnLink, file)) {
+    await page.keyboard.press("Tab");
+    read.ring = await page.evaluate(readFocusRing);
+   } else {
+    read.ring = { error: "nothing to Tab from: the row above it carries no link" };
+   }
+   found[size.width][SCHEMES[s]] = read;
+   await ctx.close();
+  }
+ }
+ return found;
+}
+
 // Percent escapes decoded the way a browser decodes a javascript: URL, as test-bm.js and
 // paste-ready.test.js do it.
 function percentDecode(text) {
@@ -592,7 +717,7 @@ function percentDecode(text) {
 // Tests
 // ----------------------------------------------------------------------------------------------- //
 
-var wide, tight, narrow, noise, clicked, sweep, fit, control, schemes;
+var wide, tight, narrow, noise, clicked, sweep, fit, control, schemes, withdrawn;
 
 test.before(async function () {
  var browser = await playwright.chromium.launch();
@@ -677,6 +802,13 @@ test.before(async function () {
    await context.close();
   }
   schemes = await readSchemes(browser);
+  // The withdrawn row that names a replacement, taken off the page rather than named here, so that
+  // the reading follows the deprecation line wherever the maintainer moves it. A page with no such
+  // row leaves this null, and the test below says so rather than passing on nothing.
+  var offers = wide.rows.filter(function (row) {
+   return row.statusKind === "deprecated" && row.noDragLinks.length > 0;
+  })[0];
+  withdrawn = offers ? await readWithdrawnLinks(browser, offers.file) : null;
  } finally {
   await browser.close();
  }
@@ -785,6 +917,147 @@ test("a bookmarklet kept as a record is not offered to install, and every other 
    + JSON.stringify(row.dragText));
  });
 });
+
+// The entry a README block is for, and the block's own body: the first raw link in a block names
+// its file, which is how make-install-page.js decides the same thing. Read here so the reading
+// below asks whether the page says what the README says, rather than asking the generator to agree
+// with itself.
+function readmeBodyOf(file) {
+ var lines = fs.readFileSync(path.join(root, "README.md"), "utf8").split(/\r?\n/);
+ var rule = /^-{3,}\s*$/;
+ var raw = /\/main\/JSFormatted\/([A-Za-z0-9_]+)\.js/;
+ var starts = [];
+ lines.forEach(function (line, i) { if (i > 0 && rule.test(line)) { starts.push(i); } });
+ for (var n = 0; n < starts.length; n++) {
+  var to = n + 1 < starts.length ? starts[n + 1] - 1 : lines.length;
+  var body = lines.slice(starts[n] + 1, to).join("\n");
+  var named = raw.exec(body);
+  if (named && named[1] === file) { return body; }
+ }
+ return null;
+}
+
+// The tool a withdrawn bookmarklet's deprecation line links, or null where the line names none -
+// the site itself having taken the job over, which is the other reason a bookmarklet is withdrawn.
+function replacementInReadme(file) {
+ var body = readmeBodyOf(file);
+ assert.ok(body, file + ": no README block names it, so the page has nothing to have been built "
+  + "from");
+ var said = body.split("\n").filter(function (line) {
+  return /<strong>\s*DEPRECATED\s*<\/strong>/i.test(line);
+ })[0];
+ assert.ok(said, file + ": the page says it is deprecated and its README entry carries no "
+  + "DEPRECATED line, so the two disagree about what it is");
+ var link = /<a\s[^>]*href\s*=\s*"(https?:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/i.exec(said);
+ return link ? { href: link[1], name: link[2].replace(/<[^>]+>/g, "").trim() } : null;
+}
+
+// A reader who came to the page for the job a withdrawn bookmarklet used to do was left at a dead
+// end until 12.07.2026: its cell said there was nothing to install and nothing about what to use
+// instead, while the entry's deprecation line in the README linked the tool that took the job over
+// and test-bm.json held the same address under "deprecated": { "see": ... }. Neither reached the
+// page. What the cell must not become is a way back onto the install path, so the drag link is
+// read for as well: a withdrawn bookmarklet is still withdrawn.
+test("a withdrawn bookmarklet's row names the tool that replaced it, where the README names one",
+ function () {
+  var withdrawn = wide.rows.filter(function (row) { return row.statusKind === "deprecated"; });
+  assert.ok(withdrawn.length > 0, "no row on the page is deprecated, so this reading has nothing "
+   + "to read. One of the two greys is withdrawn and the other is maintained, and only the first "
+   + "is read here.");
+  var linked = 0;
+  withdrawn.forEach(function (row) {
+   var file = row.file.replace(/\.js$/, "");
+   var replacement = replacementInReadme(file);
+   assert.strictEqual(row.href, null, file + ": it is withdrawn, so naming its replacement must "
+    + "not put it back on the install path - the row still carries no link to drag");
+   if (!replacement) {
+    assert.deepStrictEqual(row.noDragLinks, [], file + ": its deprecation line names no "
+     + "replacement, so the cell has nothing to link, it carries "
+     + JSON.stringify(row.noDragLinks));
+    assert.ok(/nothing to install/.test(row.noDrag), file + ": with no replacement to name the "
+     + "cell keeps the wording it had, it reads " + JSON.stringify(row.noDrag));
+    return;
+   }
+   linked += 1;
+   assert.deepStrictEqual(row.noDragLinks.map(function (a) { return a.href; }), [replacement.href],
+    file + ": its deprecation line links " + replacement.href + ", and the cell links "
+    + JSON.stringify(row.noDragLinks.map(function (a) { return a.href; })));
+   assert.strictEqual(row.noDragLinks[0].text, replacement.name, file + ": the link should be "
+    + "named for the tool as the README names it, " + JSON.stringify(replacement.name)
+    + ", it reads " + JSON.stringify(row.noDragLinks[0].text));
+   assert.ok(/withdrawn/.test(row.noDrag), file + ": the cell should still say it is withdrawn, "
+    + "it reads " + JSON.stringify(row.noDrag));
+  });
+  assert.ok(linked > 0, "no withdrawn row named a replacement, so the reading passed without "
+   + "reading the case it is for. One of the deprecated entries in the README links the tool that "
+   + "took its job over.");
+ });
+
+// The reading above asks what the cell says; this one asks whether a reader can tell it is a link
+// and reach it. They are two different failures: the markup can be exactly right while the link is
+// painted the grey of the words around it, which is the one thing that would leave a reader looking
+// at the replacement's name and no way of knowing it is the way out of the row.
+//
+// Read in both schemes, because the two colours that could swallow it are the two .noDrag sets, and
+// in both layouts, because the stack at 400px draws the cell as a labelled block inside a card and
+// the ring has a card edge near it there that it does not have in the table.
+test("the link a withdrawn row offers is painted as a link, and the keyboard can reach it",
+ function () {
+  assert.ok(withdrawn, "no row on the page is withdrawn with a replacement named, so this reading "
+   + "has nothing to read. It is the row the reading above finds; both go quiet together.");
+  Object.keys(withdrawn).forEach(function (width) {
+   SCHEMES.forEach(function (scheme) {
+    var read = withdrawn[width][scheme];
+    var where = read.text + " at " + width + "px in " + scheme + ": ";
+    assert.ok(!read.error, where + read.error);
+
+    var link = rgbOf(read.link);
+    var around = rgbOf(read.around);
+    var beside = rgbOf(read.beside);
+    var on = rgbOf(read.on);
+    assert.ok(link && around && on, where + "a colour did not read: "
+     + JSON.stringify({ link: read.link, around: read.around, on: read.on }));
+    assert.ok(beside, where + "the More cell beside it carries no link to be painted like");
+
+    // Painted what the links beside it are. The browser paints both, so the two agree exactly
+    // while nothing of the page's own reaches either, and the day one of them is given a colour
+    // is the day they stop agreeing.
+    assert.strictEqual(apartOf(link, beside), 0, where + "it is painted " + read.link
+     + " and the links in the More cell beside it are painted " + read.beside
+     + ". It is the only link on the page inside an element with a colour of its own, so a rule "
+     + "that reaches it paints it the grey around it instead of leaving it a link.");
+
+    // And a step away from the words it sits among, which is the reading that fails if both are
+    // ever given the same colour.
+    assert.ok(apartOf(link, around) >= SCHEMES_APART, where + "it is painted " + read.link
+     + " and the words either side of it inside the same span are painted " + read.around
+     + ", " + apartOf(link, around) + " per channel apart against the " + SCHEMES_APART
+     + " that is two colours rather than one. A link the colour of the sentence it is in is a "
+     + "link nobody sees.");
+
+    assert.ok(contrastOf(link, on) >= TEXT_CONTRAST, where + "it reads " + contrastOf(link, on)
+     + ":1 on " + read.on + ", under the " + TEXT_CONTRAST + ":1 asked of words this size.");
+
+    // The keyboard. Every link on this page is given outline: 3px solid #0969da by a:focus-visible,
+    // and this one is inside a span the page colours, so what is read is that the rule still
+    // reaches it and that the ring is drawn on something it can be made out against.
+    var ring = read.ring;
+    assert.ok(!ring.error, where + "Tab did not land on it: " + ring.error);
+    assert.strictEqual(ring.text, read.text, where + "one Tab from the row above landed on "
+     + JSON.stringify(ring.text) + " instead of on it");
+    assert.ok(ring.inNoDrag, where + "the link Tab reached is not the one inside the cell");
+    assert.ok(ring.focusVisible, where + "it does not match :focus-visible after a Tab, so the "
+     + "page's own a:focus-visible rule never applies and the keyboard draws whatever the browser "
+     + "draws");
+    assert.ok(ring.width > 0 && ring.style !== "none", where + "its focus ring is "
+     + ring.width + "px " + ring.style + ", which draws nothing");
+    assert.ok(contrastOf(rgbOf(ring.colour), rgbOf(ring.on)) >= EDGE_CONTRAST, where
+     + "its focus ring is " + ring.colour + " on " + ring.on + " at "
+     + contrastOf(rgbOf(ring.colour), rgbOf(ring.on)) + ":1, under the " + EDGE_CONTRAST
+     + ":1 asked of a shape a reader has to make out.");
+   });
+  });
+ });
 
 test("each row links the bookmarklet's entry, its gist and its raw file", function () {
  wide.rows.forEach(function (row) {
