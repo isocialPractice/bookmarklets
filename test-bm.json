@@ -37,6 +37,26 @@
   ]
  },
 
+ "dom_Clipboard_CopyTableAsMarkdown": {
+  "url": "fixture:table.html",
+  "scheduled": true,
+  "requires": ["div[aria-labelledby=\"eastern_caption\"] tbody td a[href]", "div[aria-labelledby=\"service_caption\"] thead th[rowspan]"],
+  "permissions": ["clipboard-read", "clipboard-write"],
+  "steps": [
+   { "run": true },
+   { "expect": { "selector": "#clipboardCopyTableAsMarkdown--__-unlikely_-_name-__--clipboardCopyTableAsMarkdown", "count": 1 } },
+   { "click": "div[aria-labelledby=\"eastern_caption\"] tbody tr:first-child td:first-child" },
+   { "wait": 800 },
+   { "expect": { "clipboard": "**Boardings by stop, an ordinary Tuesday**\r\n\r\n| Stop | Name | Boardings | Shelter | Notes |\r\n| --- | --- | --- | --- | --- |\r\n| 1 | Depot | 12 | Yes | [Routes](https://fixtures.test/article.html#routes) |\r\n| 2 | Main Street | 104 | Yes | [Stops](https://fixtures.test/article.html#stops) |\r\n| 3 | Public Library | 268 | Yes | [Fares](https://fixtures.test/article.html#fares) |\r\n| 4 | Acme Works | 91 | No | Shift change at 14:00 |\r\n| 5 | Springfield Market | 143 | Yes | Saturdays double this |" } },
+   { "press": "c" },
+   { "click": "div[aria-labelledby=\"service_caption\"] tfoot th[colspan]" },
+   { "wait": 800 },
+   { "expect": { "clipboard": "| Loop | Morning Trips | Morning Buses | Afternoon Trips | Afternoon Buses |\r\n| --- | --- | --- | --- | --- |\r\n| Eastern | 18 | 3 | 16 | 3 |\r\n| Western | 9 | 2 | 9 | 2 |\r\n| Weekday trips, both loops | Weekday trips, both loops | Weekday trips, both loops | 52 | 52 |" } },
+   { "press": "Escape" },
+   { "expect": { "selector": "#clipboardCopyTableAsMarkdown--__-unlikely_-_name-__--clipboardCopyTableAsMarkdown", "count": 0 } }
+  ]
+ },
+
  "dom_Clipboard_MakeMdLinkList": {
   "url": "fixture:table.html",
   "scheduled": true,
@@ -58,6 +78,30 @@
    { "expect": { "selector": "#clutterClickToHide--__-unlikely_-_name-__--clutterClickToHide", "count": 1 } },
    { "run": true },
    { "expect": { "selector": "#clutterClickToHide--__-unlikely_-_name-__--clutterClickToHide", "count": 0 } }
+  ]
+ },
+
+ "dom_Inspect_CopyElementSelector": {
+  "url": "fixture:table.html",
+  "scheduled": true,
+  "requires": ["div[aria-labelledby=\"eastern_caption\"] tbody tr:first-child td:first-child", "div[aria-labelledby=\"service_caption\"] tfoot th[scope=\"row\"]"],
+  "permissions": ["clipboard-read", "clipboard-write"],
+  "steps": [
+   { "run": true },
+   { "expect": { "selector": "#inspectCopyElementSelector--__-unlikely_-_name-__--inspectCopyElementSelector", "count": 1 } },
+   { "click": "div[aria-labelledby=\"eastern_caption\"] tbody tr:first-child td:first-child" },
+   { "wait": 800 },
+   { "expect": { "clipboard": "div[aria-labelledby=\"eastern_caption\"] tr:nth-child(1) > td:nth-child(1)" } },
+   { "press": "p" },
+   { "click": "div[aria-labelledby=\"eastern_caption\"] tbody tr:first-child td:first-child" },
+   { "wait": 800 },
+   { "expect": { "clipboard": "body > main:nth-child(2) > div:nth-child(3) > table:nth-child(1) > tbody:nth-child(3) > tr:nth-child(1) > td:nth-child(1)" } },
+   { "press": "p" },
+   { "click": "div[aria-labelledby=\"service_caption\"] tfoot th[colspan]" },
+   { "wait": 800 },
+   { "expect": { "clipboard": "th[scope=\"row\"]" } },
+   { "press": "Escape" },
+   { "expect": { "selector": "#inspectCopyElementSelector--__-unlikely_-_name-__--inspectCopyElementSelector", "count": 0 } }
   ]
  },
 

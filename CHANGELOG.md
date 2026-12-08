@@ -6,6 +6,66 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.08.2026]
+
+### Added
+
+- `dom_Clipboard_CopyTableAsMarkdown.js`: click any table on the page to copy
+  it as a GitHub-flavored Markdown pipe table, with the table's caption above it
+  as a bold line, and press `C` to leave the caption out. It is the companion to
+  the CSV one of the day before and reads a table through the same grid, so a
+  cell that covers more than one place repeats its value in each of them: a pipe
+  table has no spanned cells either, and a column of blanks is no more use in a
+  document than in a spreadsheet. Two readings are the Markdown one's own. A
+  header of more than one row comes back as the single heading row the format
+  allows, each column taking the words above it once, so a heading spanning two
+  columns above a pair of its own reads as `Morning Trips` and `Morning Buses`
+  rather than twice as `Morning`. And a cell whose whole content is one link
+  keeps the link, with the address resolved, which is the thing a pipe table can
+  carry and a spreadsheet cannot; a link to code rather than a page is written as
+  text instead. A pipe inside a value is escaped, and the per cent signs the link
+  encoder needs are built at run time rather than written out, because a
+  `javascript:` URL is unescaped on its way into a bookmark and an escape written
+  in the file would arrive decoded and encode nothing.
+- `dom_Inspect_CopyElementSelector.js`: click any element on the page to copy a
+  CSS selector that matches only it, which is how the `requires` selectors in
+  `test-bm.json` get written without reading the markup by hand. The chain grows
+  upward from the element, trying every way of naming each step against the chain
+  below it, and stops at the first ancestor that names only itself; where the
+  markup alone cannot tell the element from its neighbours it says where each
+  step sits, deepest first, because a row's number tells two cells apart sooner
+  than the section's does; and a trimming pass then drops every step the selector
+  turns out not to need. The body names only itself on every page, so the walk
+  always ends somewhere. A class holding a run of three digits, or longer than
+  twenty-four characters, is passed over as a build step's rather than the
+  markup's, since a selector leaning on a generated name stops matching the next
+  time the site is built. `P` copies the whole way down from the body instead,
+  which is longer and leans on nothing a site can rename. Counts are read with
+  the bookmarklet's own panel left out, so the selector copied is the one a test
+  or a console will see rather than one narrowed by the panel being there, and
+  the panel says what a click would copy and how many elements it matches.
+- A short for `media_Video_PlaybackSpeed.js`, posted to the `Bookmarklet Shorts`
+  playlist and linked from its README entry in place of the entry's placeholder
+  comment, with its GIF posted to Giphy and added to the `Bookmarklets`
+  collection. It was recorded on this repository's own footage fixture with that
+  page's try box and figure captions taken off, since between them they name
+  six of the other bookmarklets, and with the reel playing so no frame is held.
+
+### Changed
+
+- `docs/testing.md` now says how to get a `requires` selector written by clicking
+  the element, naming the new selector bookmarklet where it first explains the
+  field, with the warning that a selector matching one element is narrower than
+  `requires` usually wants and should be widened to the thing the bookmarklet
+  actually reads. Its note on the `table.html` fixture also records that the
+  captions and the first table's links are read by an entry now, not only
+  present.
+- The `table.html` practice page's try box names the Markdown table bookmarklet
+  beside the two it already named, so a reader on that page is told about every
+  bookmarklet it is there to exercise.
+- `media_Image_CopyImageList.js`'s gist was announced on X, which is the whole of
+  that item.
+
 ## [12.07.2026]
 
 ### Added

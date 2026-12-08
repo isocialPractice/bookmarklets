@@ -21,8 +21,10 @@
 - [DOM Bookmarklets](#dom-bookmarklets)
   - [Clipboard - Convert Page To Markdown](#clipboard-convert-page-to-markdown) - ready to use
   - [Clipboard - Copy Table As CSV](#clipboard---copy-table-as-csv) - ready to use
+  - [Clipboard - Copy Table As Markdown](#clipboard---copy-table-as-markdown) - ready to use
   - [Clipboard - Log Make Md Link List](#clipboard-make-md-link-list) - ready to use
   - [Clutter - Click To Hide](#clutter---click-to-hide) - ready to use
+  - [Inspect - Copy Element Selector](#inspect---copy-element-selector) - ready to use
   - [Note - Take Page Notes](#note-take-page-notes) - ready to use
   - [Parse - Dom Stop Page Parsing](#parse---dom-stop-page-parsing) - ready to use
   - [Parse - Dom Stop Page Parsed Height](#parse---dom-stop-page-parsed-height) - ready to use
@@ -187,6 +189,22 @@ Gist page for [dom_Clipboard_CopyTableAsCsv.js](https://gist.github.com/jhauga/f
 
 </dd></dl></dd></dl>
 
+Clipboard - Copy Table As Markdown:
+----
+<dl><dd><dl><dd>
+
+Click any table on the page to copy it to the clipboard as a GitHub-flavored Markdown pipe table, with the table's caption above it as a bold line. Press C to leave the caption out. A two-row heading reads as one, so a column heading keeps the words above it; a cell that spans columns or rows repeats its value in every place it covers, because a pipe table has no spanned cells either; and a cell whose whole content is one link keeps the link. Run it again or press Escape to stop <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Clipboard_CopyTableAsMarkdown.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Clipboard_CopyTableAsMarkdown.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [dom_Clipboard_CopyTableAsMarkdown.js](https://gist.github.com/jhauga/6ce79db094618fad03b0e37e9476d9c7)
+
+</dd></dl></dd></dl>
+
 Clipboard Convert Page To Markdown:
 ----
 <dl><dd><dl><dd>
@@ -233,6 +251,22 @@ Copy/paste: open [dom_Clutter_ClickToHide.js](https://raw.githubusercontent.com/
 Gist page for [dom_Clutter_ClickToHide.js](https://gist.github.com/jhauga/95d74982e82a5a825bc3ccd65542a835)
 
 <!-- PASTE VIDEO HERE -->
+
+</dd></dl></dd></dl>
+
+Inspect - Copy Element Selector:
+----
+<dl><dd><dl><dd>
+
+Click any element on the page to copy a CSS selector that matches only it, which is how a test's selectors get written without reading the markup by hand. The shortest one leans on the ids, classes and attributes the markup means, passes over a class a build step generated, and says where a step sits only where nothing else tells the element from its neighbours. Press P for the whole way down from the body instead, which is longer and leans on nothing a site can rename. The panel says what a click would copy and how many elements it matches. Run it again or press Escape to stop <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Inspect_CopyElementSelector.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Inspect_CopyElementSelector.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [dom_Inspect_CopyElementSelector.js](https://gist.github.com/jhauga/15984b51bdd74a699611f7c52d8e3277)
 
 </dd></dl></dd></dl>
 
@@ -1466,7 +1500,10 @@ Set any HTML5 video from 0.25x to 4x with keys, beyond what a site's own speed m
 
 Copy/paste: open [media_Video_PlaybackSpeed.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Video_PlaybackSpeed.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Video - Playback Speed](https://www.youtube.com/shorts/BaavtDAx9Go)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Video - Playback Speed](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [media_Video_PlaybackSpeed.js](https://gist.github.com/jhauga/2a7961c9ba8ee4b340ce7f8ec96b8fad)
 

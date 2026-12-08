@@ -298,6 +298,18 @@ none on `example.com`, does nothing, and passes. A dialog it opens is
 dismissed. An entry with `requires` and `expect` steps, on the bookmarklet's own
 page or a fixture page like it, is what turns a pass into "it still works".
 
+**Writing the selectors by clicking them.** A `requires` selector is read off
+the bookmarklet's own source, and the page is where it has to match.
+`JSFormatted/dom_Inspect_CopyElementSelector.js`, added on 12.08.2026, is the
+shortest way to get one written without reading the markup by hand: run it on
+the page, click the element, and the clipboard holds a selector that matches
+only it, with the panel saying how many elements it matched before the click.
+The selectors in the entries here read the way it writes them, as
+`div[aria-labelledby="eastern_caption"] tr:nth-child(1) > td:nth-child(1)`
+does. One element is narrower than `requires` usually wants, though: widen what
+it gives to the thing the bookmarklet actually reads, so the entry fails when
+the site drops that thing rather than when it adds a row above it.
+
 ### Entry properties
 
 | Property | What it does | Example |
@@ -518,7 +530,10 @@ into rows and columns has to decide about. Its header is two rows, with a
 `Loop` column spanning both and two headings spanning a pair of columns each,
 and its footer row spans three columns and then two. Every table on the page
 carries a caption, and no cell in the third holds a link, so the entries that
-collect links from this page read what they always read.
+collect links from this page read what they always read. Since 12.08.2026 the
+captions and those links are read as well: the Markdown entry carries the
+caption as a bold line above the pipe table it copies, and brings back a cell
+whose whole content is one link as a Markdown link.
 
 `scroll.html`'s own script sets `scrollbar-width: thin` on the page, as some
 sites set theirs inline, so a bookmarklet that hides the scrollbars has a

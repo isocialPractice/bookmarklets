@@ -49,17 +49,16 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `media_Image_CopyImageList.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+- [ ] `media_Video_PlaybackSpeed.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
   - From: X Posts
 
-- [ ] `dom_Clipboard_CopyTableAsMarkdown.js` - the same pick, copied as a
-  GitHub-flavored Markdown table; a companion to
-  `dom_Clipboard_ConvertPageToMarkdown.js`
+- [ ] `dom_Clipboard_CopyCodeBlocks.js` - add a copy button to every `<pre>`
+  block that lacks one
   - From: New Bookmarklets - DOM
 
-- [ ] `dom_Inspect_CopyElementSelector.js` - click an element to copy the
-  shortest CSS selector that matches only it; this is how `requires` entries in
-  `test-bm.json` get written
+- [ ] `dom_Clipboard_QuoteSelectionWithSource.js` - copy the selection as a
+  Markdown blockquote followed by `[Page title](url)`, linked with the same
+  `#:~:text=` fragment `window_URI_AnchorHighlightedText.js` builds
   - From: New Bookmarklets - DOM
 
 ### Create and Deploy GitHub Pages Override
@@ -391,7 +390,6 @@ the bookmarklet has a demo.
   - **Evidence**: `.user-feedback/img/update-short-chatgpt-paste-ready.png` (local only; the answer
     toolbar with the page's copy button struck through and the inserted
     Bookmarklet button marked as the one to use)
-- [ ] `media_Video_PlaybackSpeed.js`: make and post its short, `Short - Video - Playback Speed`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_ForcePictureInPicture.js`: make and post its short, `Short - Video - Force Picture In Picture`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_LoopSection.js`: make and post its short, `Short - Video - Loop Section`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_FrameStep.js`: make and post its short, `Short - Video - Frame Step`, and its GIF, then put the video block in place of its README entry's comment
@@ -421,9 +419,10 @@ post's link; one that could not be posted stays open with the reason.
 is queued into `## Current` and the rest wait their turn here. The
 `media_Image_ImageGallery.js` item was queued on 12.06.2026 and posted on
 12.07.2026, and the `media_Image_CopyImageList.js` item was queued on
-12.07.2026.
+12.07.2026 and posted on 12.08.2026. The `media_Video_PlaybackSpeed.js` item
+was queued into `## Current` on 12.08.2026, the same run its short went up, so
+the pair for that bookmarklet closes together.
 
-- [ ] `media_Video_PlaybackSpeed.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_ForcePictureInPicture.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_LoopSection.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_FrameStep.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
@@ -469,16 +468,17 @@ Bookmarklets for working with a page's content and structure, filed under
 `# DOM Bookmarklets` in the README. `dom_Clipboard_CopyTableAsCsv.js` was
 queued into `## Current` on 12.06.2026 and finished on 12.07.2026; its
 companion `dom_Clipboard_CopyTableAsMarkdown.js` and
-`dom_Inspect_CopyElementSelector.js` were queued on 12.07.2026. The Markdown
-one goes next to the CSV one because it reads a table into the same grid of
-rows and columns, and the fixture table carrying spanned cells was added for
-that reading.
+`dom_Inspect_CopyElementSelector.js` were queued on 12.07.2026 and finished on
+12.08.2026. The Markdown one went next to the CSV one because it reads a table
+into the same grid of rows and columns, and the fixture table carrying spanned
+cells was added for that reading; the selector one is now what writes the
+`requires` selectors the entries here need, and `docs/testing.md` says so where
+it explains them. The section's last two `Clipboard` items,
+`dom_Clipboard_CopyCodeBlocks.js` and
+`dom_Clipboard_QuoteSelectionWithSource.js`, were queued into `## Current` on
+12.08.2026, both at once so that focus closes in one run rather than leaving
+one item of it for a later batch to pick up out of order.
 
-- [ ] `dom_Clipboard_CopyCodeBlocks.js` - add a copy button to every `<pre>`
-  block that lacks one
-- [ ] `dom_Clipboard_QuoteSelectionWithSource.js` - copy the selection as a
-  Markdown blockquote followed by `[Page title](url)`, linked with the same
-  `#:~:text=` fragment `window_URI_AnchorHighlightedText.js` builds
 - [ ] `dom_Form_SaveFormDraft.js` - save every field on the page to
   `localStorage` for this URL and restore it on the next click, so a long form
   survives a crash or an expired session
@@ -3003,6 +3003,97 @@ roadmap section each one came from.
       two adds that were owed from 12.05.2026 and 12.06.2026: the collector
       answered `added` for all three, so the picker the earlier runs could not
       find is reachable again and no `Waiting on the maintainer:` line is owed.
+  - From: Short Videos
+- [x] `media_Image_CopyImageList.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+  - Posted 12.08.2026 through the everyday route, from the draft
+    `cross-os-social` had already made for `JSFormatted/media_Image_CopyImageList.js`:
+    its two slots were filled with the entry's README heading and its gist id,
+    `check` read `ready`, and the receipt for x carries the post's link. The
+    recipe's own check reported `drift.differs: false` before the draft was
+    touched, so the copy in `.social/` still says what the constants say.
+  - From: X Posts
+- [x] `dom_Clipboard_CopyTableAsMarkdown.js` - the same pick, copied as a
+  GitHub-flavored Markdown table; a companion to
+  `dom_Clipboard_ConvertPageToMarkdown.js`
+  - Built 12.08.2026 beside the CSV one, reading the table through the same
+    grid: a cell that spans columns or rows repeats its value in every place it
+    covers, because a pipe table has no spanned cells either. Two readings are
+    its own. A thead of more than one row reads as the one heading row GFM
+    allows, each column taking the words above it once, so the fixture's
+    `Morning` and `Trips` come back as `Morning Trips`. A cell whose whole
+    content is one link keeps the link, resolved, which is what a pipe table can
+    carry and a spreadsheet cannot. `C` leaves the caption out.
+  - Its entry runs on `test/fixtures/pages/table.html`, clicking the first body
+    cell with the caption on and the spanned-cell table's footer with it off, and
+    `node test-bm.js dom_Clipboard_CopyTableAsMarkdown` passes. The clipboard's
+    own line endings are what the entry records: the bookmarklet joins its rows
+    with a line feed, as Markdown has it, and Chromium's clipboard hands them
+    back on Windows as CRLF, which is why `dom_Clipboard_ConvertPageToMarkdown`'s
+    entry reads the same way.
+  - Gist posted 12.08.2026 and `gists --check` passes; the README entry links it,
+    and the try box on the fixture page names it beside the other two.
+  - No per cent escape is written out in the file. A `javascript:` URL is
+    unescaped on its way into the bookmark, so `%28` in the source would have
+    reached the bookmark as `(` and the link encoder would have encoded nothing;
+    the sign is built with `String.fromCharCode(37)` and joined to its digits.
+    `test-bm.js` said so in its note before the entry passed.
+  - From: New Bookmarklets - DOM
+- [x] `dom_Inspect_CopyElementSelector.js` - click an element to copy the
+  shortest CSS selector that matches only it; this is how `requires` entries in
+  `test-bm.json` get written
+  - Built 12.08.2026. The chain grows upward from the element, trying every way
+    of naming each step against the chain below it, and stops at the first
+    ancestor that names only itself. Where the markup alone cannot tell the
+    element from its neighbours the chain says where each step sits, deepest
+    first, and a trimming pass then drops every step the selector does not need.
+    The body names only itself on every page, so the walk always ends somewhere.
+    A class holding a run of three digits, or longer than 24 characters, is
+    passed over as a build step's rather than the markup's.
+  - It reads the page as it stands without the bookmarklet on it: the panel's own
+    host is left out of every count, so the selector copied is the one a test or a
+    console will see.
+  - `P` copies the whole way down from the body instead, which is longer and leans
+    on nothing a site can rename.
+  - Its entry runs on `test/fixtures/pages/table.html` and
+    `node test-bm.js dom_Inspect_CopyElementSelector` passes. The first body cell
+    of the first table comes back as
+    `div[aria-labelledby="eastern_caption"] tr:nth-child(1) > td:nth-child(1)`,
+    which is how the selectors already in `test-bm.json` read, and the spanned
+    table's footer heading as `th[scope="row"]`.
+  - Gist posted 12.08.2026 and `gists --check` passes; the README entry links it,
+    and `docs/testing.md` names it where it explains `requires`, with the warning
+    that one element is narrower than a `requires` selector usually wants.
+  - From: New Bookmarklets - DOM
+- [x] `media_Video_PlaybackSpeed.js`: make and post its short, `Short - Video - Playback Speed`, and its GIF, then put the video block in place of its README entry's comment
+  - Posted 12.08.2026: [Short - Video - Playback Speed](https://www.youtube.com/shorts/BaavtDAx9Go),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in
+    place of the comment. It runs 8.8 seconds, so it is one video.
+    - Recorded by `test-bm.js --short` from a scratch config under `.tmp\`, on
+      this repository's own `footage.html` fixture, so nothing real is on screen.
+      Two things on that page are detached before the run and checked gone after
+      it: the `Try these on this page` block, which names six other bookmarklets by
+      their README headings, and the figures' captions, whose sentence about
+      picture-in-picture reads as another bookmarklet's subject. The tracked entry
+      is unchanged.
+    - The status line's own `#pip` span stays, reading `not in picture-in-picture`:
+      the page's script writes to it on every player event, so taking it off made
+      the page throw on each one and the first attempt was abandoned. What is left
+      is the HTML feature's ordinary name in a state the player reports, not a
+      bookmarklet's heading, and every frame's own subject is the speed badge.
+    - The reel is played before the run and again before the slow half, so the
+      pattern is moving throughout rather than held on its last frame. Timed `wait`
+      steps hold each speed on screen, and `expect` steps on the badge at 1x, 4x
+      and 0.25x mean a recording where the keys did nothing would fail rather than
+      be filmed.
+    - `check-still.mjs` reads `STILL=none` for the recording, the render and the
+      GIF, and the contact sheets of the recording and the render were read frame
+      by frame against the masking table, for a login screen and for another
+      bookmarklet's name. The render's only added text is the repository's own
+      stamp border.
+    - Its GIF is posted to Giphy, 12.08.2026, with the short as its source, and is
+      in the `Bookmarklets` collection, 12.08.2026: the collector answered
+      `GIPHY_COLLECTION=added`, with nothing else owed, so no
+      `Waiting on the maintainer:` line is owed either.
   - From: Short Videos
 
 </details>
