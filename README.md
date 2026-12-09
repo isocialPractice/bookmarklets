@@ -20,9 +20,11 @@
 
 - [DOM Bookmarklets](#dom-bookmarklets)
   - [Clipboard - Convert Page To Markdown](#clipboard-convert-page-to-markdown) - ready to use
+  - [Clipboard - Copy Code Blocks](#clipboard---copy-code-blocks) - ready to use
   - [Clipboard - Copy Table As CSV](#clipboard---copy-table-as-csv) - ready to use
   - [Clipboard - Copy Table As Markdown](#clipboard---copy-table-as-markdown) - ready to use
   - [Clipboard - Log Make Md Link List](#clipboard-make-md-link-list) - ready to use
+  - [Clipboard - Quote Selection With Source](#clipboard---quote-selection-with-source) - ready to use
   - [Clutter - Click To Hide](#clutter---click-to-hide) - ready to use
   - [Inspect - Copy Element Selector](#inspect---copy-element-selector) - ready to use
   - [Note - Take Page Notes](#note-take-page-notes) - ready to use
@@ -173,6 +175,22 @@ and whether a userscript is the lighter route.
 The below bookmarklets are for pages with parsed DOM content,
 or when editing the structure and/or adjusting HTML DOM.
 
+Clipboard - Copy Code Blocks:
+----
+<dl><dd><dl><dd>
+
+Add a copy button to every code block on the page that lacks one, and copy a block with one click. T leaves the blank lines a page puts at a block's edges in, and a block the page already gave a copy button is left alone <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Clipboard_CopyCodeBlocks.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Clipboard_CopyCodeBlocks.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [dom_Clipboard_CopyCodeBlocks.js](https://gist.github.com/jhauga/5e72a9a3814748c3d206f483a163f0d9)
+
+</dd></dl></dd></dl>
+
 Clipboard - Copy Table As CSV:
 ----
 <dl><dd><dl><dd>
@@ -202,6 +220,22 @@ Copy/paste: open [dom_Clipboard_CopyTableAsMarkdown.js](https://raw.githubuserco
 <!-- PASTE VIDEO HERE -->
 
 Gist page for [dom_Clipboard_CopyTableAsMarkdown.js](https://gist.github.com/jhauga/6ce79db094618fad03b0e37e9476d9c7)
+
+</dd></dl></dd></dl>
+
+Clipboard - Quote Selection With Source:
+----
+<dl><dd><dl><dd>
+
+Copy the selection as a Markdown blockquote with a link back to the exact words on the page. The link carries a text fragment, so it opens the page scrolled to the quote and highlights it; F makes it the page's plain address instead <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Clipboard_QuoteSelectionWithSource.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Clipboard_QuoteSelectionWithSource.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [dom_Clipboard_QuoteSelectionWithSource.js](https://gist.github.com/jhauga/cef78a0c475f9b6aa3c761e892089a9a)
 
 </dd></dl></dd></dl>
 

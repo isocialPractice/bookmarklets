@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Practice page: code blocks</title>
+ <meta name="description" content="A practice page of code blocks: a plain one, one in a figure, one with long lines, and one the page already gave a copy button of its own.">
+ <link rel="stylesheet" href="fixture.css">
+</head>
+<body>
+ <header class="page">
+  <h1>Code blocks</h1>
+  <p>A practice page. Nothing here is real, and nothing leaves your browser.</p>
+ </header>
+
+ <main>
+  <div class="try">
+   <h2>Try these on this page</h2>
+   <ul>
+    <li><strong>Clipboard - copy code blocks</strong>: five blocks, one of which already has a
+     copy button of its own, so four get one.</li>
+    <li><strong>Clipboard - quote selection with source</strong>: select a line of a block first.</li>
+    <li><strong>Clutter - click to hide</strong>: click a block you would rather not read.</li>
+   </ul>
+  </div>
+
+  <h2 id="plain">A plain block</h2>
+  <p>A block the page gave no button of its own, written as a bare <code>pre</code>.</p>
+  <pre id="plain_block">npm install
+npm test
+node test-bm.js --list</pre>
+
+  <h2 id="marked">A block in a code element</h2>
+  <p>The same thing written as a <code>pre</code> holding a <code>code</code>, which is how a
+   Markdown renderer writes a fenced block.</p>
+  <pre id="code_block"><code>function boardings(stop) {
+  return stop.riders.filter(function (rider) {
+    return rider.boarded;
+  }).length;
+}</code></pre>
+
+  <h2 id="figure">A block in a figure</h2>
+  <p>A block with a caption under it, wrapped in a <code>figure</code> as a page wraps an
+   illustration. Its markup leaves a blank line either side of the code, the way a Markdown
+   renderer does, so a bookmarklet that copies the block has an edge to trim.</p>
+  <figure>
+   <pre id="figure_block"><code>
+[eastern]
+headway = 20
+first = 06:00
+last = 23:30
+</code></pre>
+   <figcaption>The eastern loop, as the timetable generator reads it.</figcaption>
+  </figure>
+
+  <h2 id="own-button">A block that already has a copy button</h2>
+  <p>This one the page copies for you, from a button in its own toolbar row. A bookmarklet that
+   adds a copy button to the blocks that lack one leaves this block alone.</p>
+  <div class="code_box">
+   <div class="code_bar">
+    <span>fares.json</span>
+    <button type="button" class="code_copy" aria-label="Copy this block">Copy</button>
+   </div>
+   <pre id="own_block"><code>{
+  "single": 2.4,
+  "day": 7.2,
+  "transferMinutes": 90
+}</code></pre>
+  </div>
+
+  <h2 id="wide">A block with long lines</h2>
+  <p>Longer than the column, so the block scrolls inside its own box rather than taking the page
+   sideways with it.</p>
+  <pre id="wide_block"><code>node test-bm.js dom_Clipboard_CopyCodeBlocks --headed --slow-mo 250 --capture --browser chromium</code></pre>
+ </main>
+
+ <footer class="page">
+  <a href="index.html">All practice pages</a>
+ </footer>
+</body>
+</html>

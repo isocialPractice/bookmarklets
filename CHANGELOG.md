@@ -6,6 +6,56 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.09.2026]
+
+### Added
+
+- `dom_Clipboard_CopyCodeBlocks.js`: puts a copy button on every code block the
+  page did not already give one, and copies the block with one click. Each
+  button lives in a shadow root inside its own `pre`, so the page's rules never
+  reach it and the block's own text is still the code and nothing else; the
+  block is read through a copy of itself with the bookmarklet's elements taken
+  out. A block written as a `pre` holding one `code` is read from that element,
+  and one written as a span a line, the way a highlighter writes it, is read
+  whole. Whether a block already has a button is answered from the block itself
+  and up to two wrappers above it, stopping at a wrapper that holds a second
+  block, so a copy button somewhere else on the page is never mistaken for this
+  block's; only a control counts, and it is read by its own words, its label,
+  its tooltip and the names a stylesheet uses, so a site that draws its button
+  as an icon is found and the word "copy" inside the code is not. `T` leaves in
+  the blank lines a renderer puts at a block's edges.
+- `dom_Clipboard_QuoteSelectionWithSource.js`: copies the selection as a
+  Markdown blockquote with a link back to the exact words on the page. Every
+  line of the quote is marked, the blank ones between paragraphs included, so
+  two paragraphs come back as one quote rather than a quote and a stray
+  paragraph; under it sits `[Page title](url)` with a `#:~:text=` directive on
+  the end, so the link opens the page scrolled to the quote and highlights it.
+  A selection over three hundred characters gives the directive its first and
+  last words rather than the whole passage, each cut back to a space so it
+  never names half a word, and `F` makes the link the page's plain address
+  instead. The directive is encoded with `encodeURIComponent`, which escapes
+  the comma that separates a directive's parts and the ampersand that ends it,
+  and the hyphen that marks a part as a prefix or a suffix is escaped on top of
+  that: a quote holding a comma would otherwise be read by the browser as a
+  start and an end. The last selection is kept as it is made, because clicking
+  the panel's own button collapses the page's selection before the click is
+  heard.
+- A practice page of code blocks, `test/fixtures/pages/code.html`, which the
+  deployed site links beside the others: a bare `pre`, a `pre` holding a
+  `code`, one in a figure with a blank line either side of the code, one with
+  lines longer than the column, and one the page already gave a copy button in
+  a toolbar row of its own. It is the first fixture here holding a `pre` at
+  all, and the stylesheet gained the rule that keeps a long line inside the
+  block's own scrolling box rather than taking the whole document sideways.
+
+### Changed
+
+- The X post announcing `media_Video_PlaybackSpeed.js` went out, which closes
+  the pair for that bookmarklet: its short went up the day before and its post
+  the day after.
+- `docs/testing.md` counts the practice pages as thirteen rather than twelve,
+  and names the new one among them.
+
 ## [12.08.2026]
 
 ### Added

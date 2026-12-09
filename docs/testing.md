@@ -487,9 +487,10 @@ opaque origin and refuses all three. Its files answer byte ranges as a web
 server's do (`206` for a range, `416` for one past the end), which is what lets
 a page's video seek: answered whole every time, a video is seekable only at 0.
 
-The folder holds twelve practice pages (`index.html`, `article.html`,
+The folder holds thirteen practice pages (`index.html`, `article.html`,
 `table.html`, `form.html`, `sidebar.html`, `video.html`, `footage.html`,
-`captions.html`, `images.html`, `lazy.html`, `scroll.html` and `snippet.html`), which the deployed site also
+`captions.html`, `images.html`, `lazy.html`, `scroll.html`, `snippet.html` and
+`code.html`), which the deployed site also
 links to, and three self-test pages: two that `test/harness.test.js` reads, and one that holds an
 answer for `siteSpecific_ChatGPT_PasteReadyBookmarkResponse`. A fixture that names a
 page that is not there, or reaches outside the folder, is a configuration
@@ -1004,7 +1005,7 @@ prove the harness reads them correctly. Neither says the pages are fit to show
 anyone, and **`test/pages.test.js` is what keeps the practice pages fit to show
 a reader.**
 
-It renders the twelve practice pages at 1280, 880 and 400 pixels wide and checks
+It renders the thirteen practice pages at 1280, 880 and 400 pixels wide and checks
 that:
 
 - every page is served, titled, and has exactly one `h1`, and no page skips a
@@ -1186,7 +1187,7 @@ because every reading is of the same unchanged page:
   the saved pages paint inline code with, and the `<kbd>` carries a border the
   `<code>` does not: a key is drawn as a key, and a box around an address reads
   as a box;
-- that it lists the eleven practice pages with what to try on each;
+- that it lists the twelve practice pages with what to try on each;
 - that the open example is marked with `aria-current`, and that nothing on the
   page still carries the `data-active` the style sheet alone used to read;
 - that the address bar names the example a reader is looking at, that two

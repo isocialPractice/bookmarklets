@@ -151,3 +151,35 @@ footer.page { padding: 16px 32px; border-top: 1px solid var(--rule); color: var(
  .readout_page main,
  .readout_page footer.page { padding-right: 140px; }
 }
+
+/* Code blocks, on code.html. A block keeps its long lines inside its own scrolling box, the way
+   .table_scroll holds a wide table: without it the longest line takes the whole document sideways
+   at every width, which is the defect test/pages.test.js reads as a page scrolling sideways. */
+pre {
+ overflow-x: auto;
+ margin: 16px 0;
+ padding: 12px 14px;
+ border: 1px solid var(--rule);
+ border-radius: 6px;
+ background: var(--tint);
+}
+pre, code { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 14px; }
+pre code { font-size: inherit; }
+p code { padding: 1px 4px; border-radius: 4px; background: var(--tint); }
+
+/* The one block the page copies for you: a toolbar row above the block, as a documentation site
+   draws one, so a bookmarklet that adds a button has a block to leave alone. */
+.code_box { margin: 16px 0; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.code_box pre { margin: 0; border: 0; border-radius: 0; }
+.code_bar {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ padding: 4px 8px 4px 14px;
+ border-bottom: 1px solid var(--rule);
+ background: #fff;
+ color: var(--quiet);
+ font-size: 13px;
+}
+.code_bar button.code_copy { margin: 0; padding: 2px 10px; font-size: 13px; }

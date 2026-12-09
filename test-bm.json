@@ -17,6 +17,34 @@
   ]
  },
 
+ "dom_Clipboard_CopyCodeBlocks": {
+  "url": "fixture:code.html",
+  "scheduled": true,
+  "requires": ["pre#plain_block", "pre#figure_block code", "div.code_box button.code_copy"],
+  "permissions": ["clipboard-read", "clipboard-write"],
+  "steps": [
+   { "run": true },
+   { "expect": { "selector": "#clipboardCopyCodeBlocks--__-unlikely_-_name-__--clipboardCopyCodeBlocks", "count": 1 } },
+   { "expect": { "selector": "pre > span.clipboardCopyCodeBlocksButton--__-unlikely_-_name-__--clipboardCopyCodeBlocksButton", "count": 4 } },
+   { "expect": { "selector": "pre#own_block > span.clipboardCopyCodeBlocksButton--__-unlikely_-_name-__--clipboardCopyCodeBlocksButton", "count": 0 } },
+   { "expect": { "selector": "#clipboardCopyCodeBlocks--__-unlikely_-_name-__--clipboardCopyCodeBlocks div", "text": "4 block(s) got a button, 1 already had one" } },
+   { "click": "pre#plain_block span.clipboardCopyCodeBlocksButton--__-unlikely_-_name-__--clipboardCopyCodeBlocksButton button" },
+   { "wait": 800 },
+   { "expect": { "clipboard": "npm install\r\nnpm test\r\nnode test-bm.js --list" } },
+   { "click": "pre#figure_block span.clipboardCopyCodeBlocksButton--__-unlikely_-_name-__--clipboardCopyCodeBlocksButton button" },
+   { "wait": 800 },
+   { "expect": { "selector": "#clipboardCopyCodeBlocks--__-unlikely_-_name-__--clipboardCopyCodeBlocks div", "text": "Copied 4 line(s), 49 character(s)" } },
+   { "press": "t" },
+   { "expect": { "selector": "#clipboardCopyCodeBlocks--__-unlikely_-_name-__--clipboardCopyCodeBlocks div", "text": "The block exactly as the page holds it" } },
+   { "click": "pre#figure_block span.clipboardCopyCodeBlocksButton--__-unlikely_-_name-__--clipboardCopyCodeBlocksButton button" },
+   { "wait": 800 },
+   { "expect": { "selector": "#clipboardCopyCodeBlocks--__-unlikely_-_name-__--clipboardCopyCodeBlocks div", "text": "Copied 6 line(s), 51 character(s)" } },
+   { "press": "Escape" },
+   { "expect": { "selector": "#clipboardCopyCodeBlocks--__-unlikely_-_name-__--clipboardCopyCodeBlocks", "count": 0 } },
+   { "expect": { "selector": "pre > span.clipboardCopyCodeBlocksButton--__-unlikely_-_name-__--clipboardCopyCodeBlocksButton", "count": 0 } }
+  ]
+ },
+
  "dom_Clipboard_CopyTableAsCsv": {
   "url": "fixture:table.html",
   "scheduled": true,
@@ -67,6 +95,27 @@
    { "run": true },
    { "wait": 800 },
    { "expect": { "clipboard": "### Section 1\r\n\r\n- [Routes](https://fixtures.test/article.html#routes)\r\n\r\n### Section 2\r\n\r\n- [Stops](https://fixtures.test/article.html#stops)\r\n\r\n### Section 3\r\n\r\n- [Fares](https://fixtures.test/article.html#fares)" } }
+  ]
+ },
+
+ "dom_Clipboard_QuoteSelectionWithSource": {
+  "url": "fixture:article.html",
+  "scheduled": true,
+  "requires": ["p.try-styling", "h2#routes"],
+  "permissions": ["clipboard-read", "clipboard-write"],
+  "steps": [
+   { "select": "p.try-styling" },
+   { "run": true },
+   { "wait": 800 },
+   { "expect": { "clipboard": "> Six routes cross the town centre, and four of them share the same stop outside the public library.\r\n\r\n[Practice page: an article](https://fixtures.test/article.html#:~:text=Six%20routes%20cross%20the%20town%20centre%2C%20and%20four%20of%20them%20share%20the%20same%20stop%20outside%20the%20public%20library.)" } },
+   { "press": "f" },
+   { "expect": { "selector": "#clipboardQuoteSelectionWithSource--__-unlikely_-_name-__--clipboardQuoteSelectionWithSource div", "text": "The link is the page's own address" } },
+   { "select": "h2#routes" },
+   { "press": "c" },
+   { "wait": 800 },
+   { "expect": { "clipboard": "> Routes\r\n\r\n[Practice page: an article](https://fixtures.test/article.html)" } },
+   { "press": "Escape" },
+   { "expect": { "selector": "#clipboardQuoteSelectionWithSource--__-unlikely_-_name-__--clipboardQuoteSelectionWithSource", "count": 0 } }
   ]
  },
 
