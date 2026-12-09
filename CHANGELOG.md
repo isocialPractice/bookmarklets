@@ -47,6 +47,21 @@ this file.
   a toolbar row of its own. It is the first fixture here holding a `pre` at
   all, and the stylesheet gained the rule that keeps a long line inside the
   block's own scrolling box rather than taking the whole document sideways.
+- A `drag` step for `test-bm.js`:
+  `{ "drag": "<selector>", "by": { "dx": n, "dy": n } }` presses the left
+  button on the first match, moves the pointer by `by` in ten even steps, and
+  lets go, which is what a test of something a reader drags needs and no click
+  or hover could give. `by` is whole CSS pixels from -4000 to 4000, and the end
+  is held inside the viewport, so a drag far past the window stops at its edge
+  as a reader's pointer does. It takes `withText` and `at` as a click does, and
+  `via` in an everyday entry; on a signed-in page a drag aimed at a form or a
+  submit control is refused before it presses, as a click is. A drag with no
+  `by`, a `by` that is not whole pixels, or a `by` beside any other step is a
+  configuration error before any browser starts. `test/harness.test.js` proves
+  it on a new self-test page, `test/fixtures/pages/self-test-drag.html`, whose
+  own script moves a box by pointer events: a drag by a known amount, a drag
+  past each edge, a drag in a window a `viewport` step narrowed, the signed-in
+  refusal and the configuration errors.
 
 ### Changed
 

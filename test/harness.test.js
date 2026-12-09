@@ -507,7 +507,7 @@ function removeDir(dir) {
 var markSelector = "#mark--__-unlikely_-_name-__--fixtureAuthMarksTheSignedInPage";
 
 // One entry per thing a signed-in run must do, each a copy of the same fixture bookmarklet, run
-// together through the stub so the suite pays for one harness run rather than five.
+// together through the stub so the suite pays for one harness run rather than six.
 var authScenarios = {
  fixture_Auth_Passes: {
   url: "fixture:article.html", auth: "fixture-site", signedIn: "main",
@@ -520,6 +520,10 @@ var authScenarios = {
  fixture_Auth_Refused: {
   url: "fixture:form.html", auth: "fixture-site", signedIn: "form",
   steps: [{ fill: "#name", value: "Bob" }]
+ },
+ fixture_Auth_DragRefused: {
+  url: "fixture:form.html", auth: "fixture-site", signedIn: "form",
+  steps: [{ drag: "#name", by: { dx: 40, dy: 0 } }]
  },
  fixture_Auth_NoSignIn: {
   url: "fixture:article.html", auth: "fixture-unknown", signedIn: "main"
@@ -588,6 +592,12 @@ test("a fill aimed at a form on a signed-in page is refused before it types", fu
  var result = authResult("fixture_Auth_Refused");
  assert.strictEqual(result.verdict, "fail");
  assert.strictEqual(result.reason, "refused: step 1 would type into a form on a signed-in page");
+});
+
+test("a drag aimed at a form on a signed-in page is refused before it presses, as a click is", function () {
+ var result = authResult("fixture_Auth_DragRefused");
+ assert.strictEqual(result.verdict, "fail");
+ assert.strictEqual(result.reason, "refused: step 1 would drag a form on a signed-in page");
 });
 
 test("a launcher with no sign-in for the site makes the entry a skip", function () {
@@ -1964,6 +1974,121 @@ test("a viewport that is not a width and a height of whole pixels a window could
   "step 3: viewport takes a width of whole pixels from 100 to 4000",
   "step 4: viewport takes a height of whole pixels from 100 to 4000",
   "step 5: viewport has no scale - it takes width and height"
+ ].join("[\\s\\S]*")));
+});
+
+// ----------------------------------------------------------------------------------------------- //
+// A drag
+// ----------------------------------------------------------------------------------------------- //
+
+// The box on test/fixtures/pages/self-test-drag.html starts at 400, 300 and is 100 by 60, so its
+// centre is at 450, 330 in a 1280x720 viewport. Its own script moves it by pointer events, with the
+// pointer captured, the way a dialog dragged by its title moves, and the readout under it says where
+// the box landed, where the pointer was last seen and how many moves the drag sent. Each entry opens
+// the page afresh, so every drag below starts from the same place.
+var dragLanded = "#landed";
+
+function dragReport() {
+ return runApart({
+  fixture_Drag_ByAmount: {
+   url: "fixture:self-test-drag.html",
+   steps: [
+    { drag: "#box", by: { dx: 120, dy: 80 } },
+    { expect: { selector: dragLanded + "[data-left='520'][data-top='380'][data-moves='10']", count: 1 } },
+    { expect: { selector: dragLanded + "[data-x='570'][data-y='410']", count: 1 } }
+   ]
+  },
+  fixture_Drag_PastTheEdge: {
+   url: "fixture:self-test-drag.html",
+   steps: [
+    { drag: "#box", withText: "Drag me", at: { dx: -40, dy: -20 }, by: { dx: -4000, dy: -4000 } },
+    { expect: { selector: dragLanded + "[data-x='0'][data-y='0']", count: 1 } },
+    { expect: { selector: dragLanded + "[data-left='-10'][data-top='-10']", count: 1 } }
+   ]
+  },
+  fixture_Drag_PastTheFarEdge: {
+   url: "fixture:self-test-drag.html",
+   steps: [
+    { drag: "#box", by: { dx: 4000, dy: 4000 } },
+    { expect: { selector: dragLanded + "[data-x='1279'][data-y='719']", count: 1 } },
+    { expect: { selector: dragLanded + "[data-left='1229'][data-top='689']", count: 1 } }
+   ]
+  },
+  fixture_Drag_NarrowWindow: {
+   url: "fixture:self-test-drag.html",
+   steps: [
+    { viewport: { width: 800, height: 600 } },
+    { drag: "#box", by: { dx: 4000, dy: 4000 } },
+    { expect: { selector: dragLanded + "[data-x='799'][data-y='599']", count: 1 } }
+   ]
+  },
+  fixture_Drag_WrongAmount: {
+   url: "fixture:self-test-drag.html",
+   steps: [
+    { drag: "#box", by: { dx: 120, dy: 80 } },
+    { expect: { selector: dragLanded + "[data-left='400'][data-top='300']", count: 1 } }
+   ]
+  }
+ }, ["--all"]);
+}
+
+var dragRun = null;
+
+function dragResult(name) {
+ if (!dragRun) { dragRun = dragReport(); }
+ assert.ok(dragRun.report, "the drag run should have written a report:\n" + dragRun.run.out + dragRun.run.err);
+ var found = dragRun.report.results.filter(function (r) { return r.name === name; });
+ assert.strictEqual(found.length, 1, name + " should appear once in the drag report");
+ return found[0];
+}
+
+test("a drag presses the box, moves it by the amount asked in ten moves, and lets go where it lands", function () {
+ var result = dragResult("fixture_Drag_ByAmount");
+ assert.strictEqual(result.verdict, "pass", result.reason);
+});
+
+test("a drag past the window's edge stops at the edge, aimed where at and withText say", function () {
+ var result = dragResult("fixture_Drag_PastTheEdge");
+ assert.strictEqual(result.verdict, "pass", result.reason);
+});
+
+test("a drag past the far edge stops on the last pixel inside it", function () {
+ var result = dragResult("fixture_Drag_PastTheFarEdge");
+ assert.strictEqual(result.verdict, "pass", result.reason);
+});
+
+test("a drag in a window a viewport step narrowed stops at that window's edge, not the default's", function () {
+ var result = dragResult("fixture_Drag_NarrowWindow");
+ assert.strictEqual(result.verdict, "pass", result.reason);
+});
+
+test("a drag that moved the box fails an expect that it stayed put, so the drag is what moved it", function () {
+ var result = dragResult("fixture_Drag_WrongAmount");
+ assert.strictEqual(result.verdict, "fail");
+ assert.match(result.reason, /^step 2: /);
+});
+
+test("a drag without a by of whole pixels, or a by without a drag, is refused", function () {
+ refuses({
+  fixture_Pass_AddsAPanel: {
+   steps: [
+    { drag: "#box" },
+    { drag: "#box", by: { dx: 10.5, dy: 0 } },
+    { drag: "#box", by: { dx: 0, dy: 5000 } },
+    { drag: "#box", by: { dx: 0, dy: 0, dz: 1 } },
+    { click: "#box", by: { dx: 1, dy: 1 } },
+    { drag: "", by: { dx: 1, dy: 1 } },
+    { drag: "#box", by: { dx: 1, dy: 1 }, button: "right" }
+   ]
+  }
+ }, new RegExp([
+  "step 1: drag takes by: \\{ \"dx\": <pixels>, \"dy\": <pixels> \\}, how far to move the pointer",
+  "step 2: by takes a dx of whole CSS pixels from -4000 to 4000",
+  "step 3: by takes a dy of whole CSS pixels from -4000 to 4000",
+  "step 4: by has no dz - it takes dx and dy",
+  "step 5: by goes with a drag",
+  "step 6: drag takes a selector",
+  "step 7: button goes with a click"
  ].join("[\\s\\S]*")));
 });
 

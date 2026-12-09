@@ -173,8 +173,9 @@
   },
   "step": {
    "type": "object",
-   "description": "One thing to do. Exactly one of run, bookmarklet, click, hover, fill, press, select, wait, answer, detach, attach, viewport or expect.",
+   "description": "One thing to do. Exactly one of run, bookmarklet, click, hover, drag, fill, press, select, wait, answer, detach, attach, viewport or expect.",
    "additionalProperties": false,
+   "dependencies": { "drag": ["by"], "by": ["drag"] },
    "properties": {
     "bookmarklet": {
      "type": "string",
@@ -187,6 +188,22 @@
      "minLength": 1,
      "description": "A selector to move the pointer over."
     },
+    "drag": {
+     "type": "string",
+     "minLength": 1,
+     "description": "A selector to drag: the left button is pressed on the first match, the pointer moves by by in ten even steps, and the button is let go. The end is held inside the viewport, so a drag far past the window stops at its edge. Takes by, and withText and at as a click does."
+    },
+    "by": {
+     "type": "object",
+     "description": "With a drag, how far the pointer moves before it lets go, in whole CSS pixels.",
+     "additionalProperties": false,
+     "required": ["dx", "dy"],
+     "properties": {
+      "dx": { "type": "integer", "minimum": -4000, "maximum": 4000 },
+      "dy": { "type": "integer", "minimum": -4000, "maximum": 4000 }
+     },
+     "examples": [{ "dx": -200, "dy": -150 }]
+    },
     "button": {
      "enum": ["left", "right", "middle"],
      "description": "The mouse button a click presses. Defaults to left."
@@ -194,12 +211,12 @@
     "withText": {
      "type": "string",
      "minLength": 1,
-     "description": "With a click or a hover, the first match whose own text is this, matched whole, with runs of white space read as one.",
+     "description": "With a click, a hover or a drag, the first match whose own text is this, matched whole, with runs of white space read as one.",
      "examples": ["Measure distance"]
     },
     "at": {
      "type": "object",
-     "description": "With a click or a hover, the point to aim at as an offset from the element's centre, in CSS pixels, rather than the centre itself.",
+     "description": "With a click, a hover or a drag, the point to aim at as an offset from the element's centre, in CSS pixels, rather than the centre itself.",
      "additionalProperties": false,
      "required": ["dx", "dy"],
      "properties": {
@@ -210,7 +227,7 @@
     },
     "via": {
      "enum": ["cdp", "desktop"],
-     "description": "In an entry with drive everyday, how the driver sends a click, hover, fill or press: cdp, events inside the tab, which cannot reach another window, or desktop, the computer's own mouse and keyboard aimed at the one window the page is in. Defaults to cdp. A personal page takes cdp only."
+     "description": "In an entry with drive everyday, how the driver sends a click, hover, drag, fill or press: cdp, events inside the tab, which cannot reach another window, or desktop, the computer's own mouse and keyboard aimed at the one window the page is in. Defaults to cdp. A personal page takes cdp only."
     },
     "run": {
      "description": "Run the bookmarklet here, rather than after load. A second run step runs it again, which is how a bookmarklet that turns itself off on the second run is checked. An object with set runs it with variables set first.",

@@ -103,10 +103,13 @@
 // the same page, the way a reader runs one bookmarklet to set up what the next one reads. Its file is
 // checked as the entry's own is before anything opens, its errors fail the entry as the entry's own
 // do, and the requests its code sends are judged the same way. An entry with one names its own run
-// with a run step. A hover step moves the pointer over the first match. A click or a hover may take
-// "withText", the element's own text matched whole, to pick one match of several; "at", { "dx": n,
-// "dy": n } in CSS pixels from the element's centre, to aim somewhere other than its middle, as a map
-// is clicked; and a click "button", left, right or middle.
+// with a run step. A hover step moves the pointer over the first match. A drag step,
+// { "drag": "<selector>", "by": { "dx": n, "dy": n } }, presses the left button on the first match,
+// moves the pointer by "by" in ten even steps, and lets go; "by" is whole CSS pixels from -4000 to
+// 4000, and the end is held inside the viewport, so a drag far past the window stops at its edge. A
+// click, a hover or a drag may take "withText", the element's own text matched whole, to pick one
+// match of several; "at", { "dx": n, "dy": n } in CSS pixels from the element's centre, to aim
+// somewhere other than its middle, as a map is clicked; and a click "button", left, right or middle.
 //
 // expect { "storage": "local", "newKeys": n, "valueIncludes": "<text>" } compares the page's storage,
 // local or session, with the keys it held before the first bookmarklet ran: how many keys are new,
@@ -214,7 +217,7 @@
 // - recordVideo being set only for a short, and a launcher free to ignore it. Without a
 // launcher, or with one that has no sign-in for the site, the entry is a skip. The entry also names
 // "signedIn", a selector only a signed-in page has, and a page without it, or one that lands on
-// another origin, is a skip reading "signed out of <site>". It runs read-only: a click, fill or
+// another origin, is a skip reading "signed out of <site>". It runs read-only: a click, drag, fill or
 // press aimed at a form, a text area, an editable region or a submit control is refused before it
 // acts. Nothing the page shows is written down. When the run ends, the launcher's
 // signInState(states) hears which sites were found signed in. An entry with auth is never scheduled.
@@ -241,8 +244,8 @@
 // looks for first: a page without it is a skip reading "sign-in wall", since nothing here signs in.
 // "personal": true marks a page that shows what the account holds, and keeps the entry
 // to selectors, counts and states: no withText, no desktop input, and no expect on text, the
-// clipboard, a stored value, matches or a check. "via" on a click, hover, fill or press says how the
-// driver sends it, and expect { "check": "<name>" } names a check the driver holds, for what no
+// clipboard, a stored value, matches or a check. "via" on a click, hover, drag, fill or press says
+// how the driver sends it, and expect { "check": "<name>" } names a check the driver holds, for what no
 // selector can say, such as a distance read within a tolerance. Both go only in an everyday entry.
 //
 // An entry may hold one "signedInRun": a second run of the same bookmarklet, on a signed-in page, for a
@@ -343,19 +346,20 @@ var signedInSuffix = " (signed in)";
 // A host a network entry names: an exact host, or "*." and a domain for any of its subdomains, as
 // a media server picked per request is.
 var hostPattern = /^(\*\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:\d+)?$/;
-var stepActions = ["run", "bookmarklet", "click", "hover", "fill", "press", "select", "wait", "answer",
+var stepActions = ["run", "bookmarklet", "click", "hover", "drag", "fill", "press", "select", "wait", "answer",
  "detach", "attach", "viewport", "expect"];
 // The sizes a viewport step may ask for, in whole pixels. Narrower than a phone or wider than a 4K
 // screen is a typing slip rather than a reader's window.
 var viewportLimits = { least: 100, most: 4000 };
-var stepExtras = ["value", "text", "selector", "as", "button", "withText", "at", "via"];
+var stepExtras = ["value", "text", "selector", "as", "button", "withText", "at", "by", "via"];
 var expectKeys = ["selector", "visible", "hidden", "clear", "count", "matches", "text", "clipboard",
  "location", "popup", "download", "png", "requests", "atMost", "storage", "newKeys", "valueIncludes", "remove",
  "check"];
 var answerKeys = ["host", "status", "contentType", "body", "pass"];
-// What a click or a hover may say about where it lands, and the mouse buttons a click may press. An
-// offset further than this from an element's centre is a typing slip rather than a point on a page.
-var pointerSteps = ["click", "hover"];
+// What a click, a hover or a drag may say about where it lands, and the mouse buttons a click may
+// press. An offset further than this from an element's centre, or a drag further than this, is a
+// typing slip rather than a point on a page.
+var pointerSteps = ["click", "hover", "drag"];
 var buttons = ["left", "right", "middle"];
 var offsetLimit = 4000;
 // The shapes a clipboard expect takes when it is not the whole value: the value of an element, or how
@@ -382,9 +386,9 @@ var withheldText = "(not recorded on a signed-in page)";
 var driverVariable = "_TEST_BM_EVERYDAY_DRIVER";
 var drives = ["everyday"];
 // The inputs a driver can send a step with: events inside the tab, or the computer's own mouse and
-// keyboard. Only these four steps send input.
+// keyboard. Only these five steps send input.
 var inputs = ["cdp", "desktop"];
-var inputSteps = ["click", "hover", "fill", "press"];
+var inputSteps = ["click", "hover", "drag", "fill", "press"];
 // The keys an everyday entry may press: none of them submits, sends or ticks anything, which Enter
 // and Space each do somewhere.
 var everydayKeys = ["Tab", "Escape", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End",
@@ -453,7 +457,7 @@ var shortHold = 2000;
 var shortStillKeep = 1500;
 // The steps a reader makes by hand. With each run of the bookmarklet they are the moments the cut
 // keeps; a wait, a check or a step that sets the page up is the harness's, and the cut drops it.
-var shortUseActions = ["click", "hover", "fill", "press", "select"];
+var shortUseActions = ["click", "hover", "drag", "fill", "press", "select"];
 // The mark the clip runs to: the entry's steps done and the page settled, which is the moment the
 // bookmarklet's result is on screen.
 var shortEndMark = "the result is on screen";
@@ -1039,8 +1043,8 @@ function validateBrowsers(entry, name, problems) {
  }
 }
 
-// Where a click or a hover lands when it is not the element's centre: an offset from that centre, in
-// CSS pixels, each way.
+// Where a click, a hover or a drag lands when it is not the element's centre: an offset from that
+// centre, in CSS pixels, each way.
 function validateAt(at, where, problems) {
  var shape = "at takes { \"dx\": <pixels>, \"dy\": <pixels> }, an offset from the element's centre";
  if (!at || typeof at != "object" || Array.isArray(at)) {
@@ -1054,6 +1058,25 @@ function validateAt(at, where, problems) {
   var n = at[k];
   if (typeof n != "number" || !isFinite(n) || Math.abs(n) > offsetLimit) {
    problems.push(where + ": at takes a " + k + " of CSS pixels, at most " + offsetLimit + " either way");
+  }
+ });
+}
+
+// How far a drag moves the pointer from where it pressed: whole CSS pixels either way, as a reader's
+// pointer moves, and no further than an offset may reach.
+function validateBy(by, where, problems) {
+ var shape = "drag takes by: { \"dx\": <pixels>, \"dy\": <pixels> }, how far to move the pointer before it lets go";
+ if (!by || typeof by != "object" || Array.isArray(by)) {
+  problems.push(where + ": " + shape);
+  return;
+ }
+ Object.keys(by).forEach(function (k) {
+  if (k != "dx" && k != "dy") { problems.push(where + ": by has no " + k + " - it takes dx and dy"); }
+ });
+ ["dx", "dy"].forEach(function (k) {
+  var n = by[k];
+  if (typeof n != "number" || !Number.isInteger(n) || Math.abs(n) > offsetLimit) {
+   problems.push(where + ": by takes a " + k + " of whole CSS pixels from -" + offsetLimit + " to " + offsetLimit);
   }
  });
 }
@@ -1111,6 +1134,12 @@ function validateStep(step, where, problems) {
  if (action == "hover" && (typeof step.hover != "string" || !step.hover.length)) {
   problems.push(where + ": hover takes a selector");
  }
+ if (action == "drag") {
+  if (typeof step.drag != "string" || !step.drag.length) { problems.push(where + ": drag takes a selector"); }
+  validateBy(step.by, where, problems);
+ } else if (step.by !== undefined) {
+  problems.push(where + ": by goes with a drag");
+ }
  if (step.button !== undefined) {
   if (action != "click") {
    problems.push(where + ": button goes with a click");
@@ -1120,21 +1149,21 @@ function validateStep(step, where, problems) {
  }
  if (step.withText !== undefined) {
   if (pointerSteps.indexOf(action) < 0) {
-   problems.push(where + ": withText goes with a click or a hover");
+   problems.push(where + ": withText goes with a click, a hover or a drag");
   } else if (typeof step.withText != "string" || !step.withText.trim()) {
    problems.push(where + ": withText takes the element's own text");
   }
  }
  if (step.at !== undefined) {
   if (pointerSteps.indexOf(action) < 0) {
-   problems.push(where + ": at goes with a click or a hover");
+   problems.push(where + ": at goes with a click, a hover or a drag");
   } else {
    validateAt(step.at, where, problems);
   }
  }
  if (step.via !== undefined) {
   if (inputSteps.indexOf(action) < 0) {
-   problems.push(where + ": via goes with a click, a hover, a fill or a press, the steps that send input");
+   problems.push(where + ": via goes with a click, a hover, a drag, a fill or a press, the steps that send input");
   } else if (inputs.indexOf(step.via) < 0) {
    problems.push(where + ": via takes cdp, input inside the tab, or desktop, the computer's own mouse and keyboard");
   }
@@ -3391,29 +3420,61 @@ async function expectClipboardShape(page, held, said, where) {
  if (said.nonEmpty === true && !text.length) { throw failure(where + ": the clipboard is empty"); }
 }
 
-// A click or a hover: on the first match, or on the first whose own text is withText, and at its
-// centre or at an offset from it. An offset is a point on the page rather than on the element, which
-// is how a map is clicked somewhere other than its middle.
-async function pointAt(page, step) {
- var hovering = step.hover !== undefined;
- var target = page.locator(hovering ? step.hover : step.click);
+// What a click, a hover or a drag aims at: the first match, or the first whose own text is withText.
+function aimedAt(page, selector, step) {
+ var target = page.locator(selector);
  if (typeof step.withText == "string") {
   var words = step.withText.replace(/\s+/g, " ").trim().split(" ").map(escapeRegExp).join("\\s+");
   target = target.filter({ hasText: new RegExp("^\\s*" + words + "\\s*$") });
  }
- target = target.first();
+ return target.first();
+}
+
+// The point a step aims at on its target: the centre, or an offset from it. An offset is a point on
+// the page rather than on the element, which is how a map is clicked somewhere other than its middle.
+async function pointOn(target, selector, step) {
+ await target.scrollIntoViewIfNeeded();
+ var box = await target.boundingBox();
+ if (!box) { throw new Error(selector + " is not on the page to aim at"); }
+ var at = step.at || { dx: 0, dy: 0 };
+ return { x: box.x + box.width / 2 + at.dx, y: box.y + box.height / 2 + at.dy };
+}
+
+// A click or a hover: on the first match, or on the first whose own text is withText, and at its
+// centre or at an offset from it.
+async function pointAt(page, step) {
+ var hovering = step.hover !== undefined;
+ var selector = hovering ? step.hover : step.click;
+ var target = aimedAt(page, selector, step);
  var button = step.button || "left";
  if (!step.at) {
   if (hovering) { return target.hover(); }
   return target.click({ button: button });
  }
- await target.scrollIntoViewIfNeeded();
- var box = await target.boundingBox();
- if (!box) { throw new Error((hovering ? step.hover : step.click) + " is not on the page to aim at"); }
- var x = box.x + box.width / 2 + step.at.dx;
- var y = box.y + box.height / 2 + step.at.dy;
- await page.mouse.move(x, y);
- if (!hovering) { await page.mouse.click(x, y, { button: button }); }
+ var point = await pointOn(target, selector, step);
+ await page.mouse.move(point.x, point.y);
+ if (!hovering) { await page.mouse.click(point.x, point.y, { button: button }); }
+}
+
+// How many moves a drag makes between the press and the release. One jump from the press to the
+// release is not how a hand moves, and a page that follows the pointer only while it moves, as a
+// dialog dragged by its title does, would see the drag start and end with nothing between.
+var dragMoves = 10;
+
+// A drag: the left button pressed where a click would land, the pointer moved by "by" in even steps,
+// and the button let go. The end is held inside the viewport, so a drag far past the window stops at
+// its edge, as a reader's pointer does at the edge of the screen.
+async function dragBy(page, ctx, step) {
+ var point = await pointOn(aimedAt(page, step.drag, step), step.drag, step);
+ var size = page.viewportSize() || ctx.viewportNow || ctx.viewport || viewport;
+ var end = {
+  x: Math.min(Math.max(point.x + step.by.dx, 0), size.width - 1),
+  y: Math.min(Math.max(point.y + step.by.dy, 0), size.height - 1)
+ };
+ await page.mouse.move(point.x, point.y);
+ await page.mouse.down({ button: "left" });
+ await page.mouse.move(end.x, end.y, { steps: dragMoves });
+ await page.mouse.up({ button: "left" });
 }
 
 // A selection, which is what the bookmarklets that style selected text read. Dragging the mouse
@@ -3445,17 +3506,21 @@ async function selectText(page, selector) {
 
 async function doStep(page, ctx, step, index) {
  var where = "step " + index;
- if (ctx.private && (step.click !== undefined || step.fill !== undefined || step.press !== undefined)) {
+ if (ctx.private && (step.click !== undefined || step.drag !== undefined || step.fill !== undefined
+  || step.press !== undefined)) {
   var aimed = step.click !== undefined ? step.click
+   : step.drag !== undefined ? step.drag
    : step.fill !== undefined ? (typeof step.fill == "string" ? step.fill : step.fill.selector)
    : (typeof step.selector == "string" ? step.selector : "");
-  var verb = step.click !== undefined ? "click" : step.fill !== undefined ? "type into" : "press a key in";
+  var verb = step.click !== undefined ? "click" : step.drag !== undefined ? "drag"
+   : step.fill !== undefined ? "type into" : "press a key in";
   var hit = await writesTo(page, aimed);
   if (hit) { throw failure("refused: " + where + " would " + verb + " " + hit + " on a signed-in page"); }
  }
  if (step.run) { return runBookmarklet(page, ctx, index); }
  if (step.bookmarklet !== undefined) { return runFirst(page, ctx, index); }
  if (step.click !== undefined || step.hover !== undefined) { return pointAt(page, step); }
+ if (step.drag !== undefined) { return dragBy(page, ctx, step); }
  if (step.fill !== undefined) {
   var selector = typeof step.fill == "string" ? step.fill : step.fill.selector;
   var value = typeof step.fill == "string"

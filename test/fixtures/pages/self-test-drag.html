@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Self-test page: a box the page moves by pointer events</title>
+ <meta name="description" content="A self-test page holding one box that its own script moves by pointer events, and a readout of where the box landed, where the pointer was last seen and how many moves the drag sent.">
+ <style>
+  /* No fixture.css here. Where the box starts is the whole of what a drag test reads, so its
+     lengths are fixed in this page and nothing shared can move them. */
+  body { margin: 0; font-family: -apple-system, "Segoe UI", sans-serif; }
+  /* The fixture bookmarklet the harness runs on this page puts a fixed panel in the top left
+     corner. The text starts below it, and the box well clear of it. */
+  main { padding: 120px 40px 60px; max-width: 900px; }
+  h1 { font-size: 20px; }
+  p { font-size: 13px; line-height: 18px; max-width: 60ch; }
+  #box { position: fixed; left: 400px; top: 300px; width: 100px; height: 60px; margin: 0;
+   background: #0969da; color: #fff; font-size: 13px; line-height: 60px; text-align: center;
+   touch-action: none; user-select: none; cursor: grab; }
+ </style>
+</head>
+<body>
+ <main>
+  <h1>A box the page moves</h1>
+  <p>This one is for the harness, not for practice. The box below follows a press and a move of
+   the pointer, the way a dialog that can be dragged by its title does, and the readout says where
+   it landed, where the pointer was last seen, and how many moves the last drag sent.</p>
+  <p id="landed" data-left="400" data-top="300" data-x="none" data-y="none" data-moves="0">The box has not moved.</p>
+ </main>
+ <div id="box">Drag me</div>
+ <script>
+  (function () {
+   var box = document.getElementById("box");
+   var landed = document.getElementById("landed");
+   var held = null;
+   var at = { left: 400, top: 300 };
+   function show(ev) {
+    landed.setAttribute("data-x", String(Math.round(ev.clientX)));
+    landed.setAttribute("data-y", String(Math.round(ev.clientY)));
+   }
+   box.addEventListener("pointerdown", function (ev) {
+    held = { x: ev.clientX, y: ev.clientY, left: at.left, top: at.top, moves: 0 };
+    box.setPointerCapture(ev.pointerId);
+    show(ev);
+   });
+   box.addEventListener("pointermove", function (ev) {
+    if (!held) { return; }
+    held.moves += 1;
+    at.left = held.left + ev.clientX - held.x;
+    at.top = held.top + ev.clientY - held.y;
+    box.style.left = at.left + "px";
+    box.style.top = at.top + "px";
+    show(ev);
+   });
+   box.addEventListener("pointerup", function (ev) {
+    if (!held) { return; }
+    show(ev);
+    landed.setAttribute("data-left", String(Math.round(at.left)));
+    landed.setAttribute("data-top", String(Math.round(at.top)));
+    landed.setAttribute("data-moves", String(held.moves));
+    landed.textContent = "The box landed at " + Math.round(at.left) + ", " + Math.round(at.top) + ".";
+    held = null;
+   });
+  })();
+ </script>
+</body>
+</html>

@@ -391,6 +391,7 @@ Each step does exactly one thing.
 | `bookmarklet` | Run another bookmarklet from `JSFormatted/` first, in the same page, the way a reader runs one bookmarklet to set up what the next one reads. Its file is checked as the entry's own is, and its errors and requests are judged the same way. An entry with one names its own run with a `run` step. | `{ "bookmarklet": "dom_Example_AddNoteBox" }` |
 | `click` | Click a selector. See below for `button`, `withText`, `at` and `via`. | `{ "click": "button.toggle" }` |
 | `hover` | Move the pointer over the first match. | `{ "hover": "#panel-handle" }` |
+| `drag` | Press the left button on the first match, move the pointer by `by` in ten even steps, and let go. `by` is whole CSS pixels from -4000 to 4000 each way, and the end is held inside the viewport, so a drag far past the window stops at its edge, as a reader's pointer does. | `{ "drag": "#panel-title", "by": { "dx": -200, "dy": -150 } }` |
 | `fill` | Type a value into a selector. The value can sit beside it as `value` or `text`, or both can be nested. | `{ "fill": "#search", "value": "Springfield" }` or `{ "fill": { "selector": "#search", "value": "Springfield" } }` |
 | `press` | Press a key. With `selector` beside it, the key goes to that element. | `{ "press": "Enter", "selector": "#search" }` |
 | `select` | Select a selector's text, the way a reader drags across it. | `{ "select": "p.intro" }` |
@@ -401,13 +402,14 @@ Each step does exactly one thing.
 | `viewport` | Size the page for every step after this one (see below). | `{ "viewport": { "width": 1024, "height": 720 } }` |
 | `expect` | Say what should be true (see [Expectations](#expectations)). | `{ "expect": { "selector": "#panel", "visible": true } }` |
 
-**Aiming a click or a hover.** Three optional properties sit beside the
-selector:
+**Aiming a click, a hover or a drag.** Three optional properties sit beside
+the selector:
 
 - `withText`: the element's own text, matched whole, to pick one match of
   several, such as one item of a menu;
 - `at`: `{ "dx": n, "dy": n }` in CSS pixels from the element's centre, to aim
-  somewhere other than its middle, as a map is clicked;
+  somewhere other than its middle, as a map is clicked, or where a drag
+  presses;
 - `button` (a click only): `left`, `right` or `middle`.
 
 ```json
@@ -491,7 +493,7 @@ The folder holds thirteen practice pages (`index.html`, `article.html`,
 `table.html`, `form.html`, `sidebar.html`, `video.html`, `footage.html`,
 `captions.html`, `images.html`, `lazy.html`, `scroll.html`, `snippet.html` and
 `code.html`), which the deployed site also
-links to, and three self-test pages: two that `test/harness.test.js` reads, and one that holds an
+links to, and four self-test pages: three that `test/harness.test.js` reads, and one that holds an
 answer for `siteSpecific_ChatGPT_PasteReadyBookmarkResponse`. A fixture that names a
 page that is not there, or reaches outside the folder, is a configuration
 error.
@@ -599,8 +601,8 @@ module outside the repository, the sign-in launcher, provides it:
 - An entry with `auth` is never scheduled, captures nothing, and runs in
   Chromium only. Each of those is a configuration error if the entry asks for
   it.
-- It runs read-only. A `click`, `fill` or `press` aimed at a form, a text area,
-  an editable region or a submit control is refused before it acts.
+- It runs read-only. A `click`, `drag`, `fill` or `press` aimed at a form, a
+  text area, an editable region or a submit control is refused before it acts.
 - Nothing the page shows is written down. Its console messages and page errors
   are counted and not recorded, and `failure.md` gets only the selector or the
   message and the bookmarklet's own lines.
@@ -774,8 +776,8 @@ its sign-in from the launcher:
   selectors, counts and states: no `withText`, no desktop input, and no
   expectation on `text`, the clipboard, `valueIncludes`, `matches` or a
   `check`.
-- `via` on a `click`, `hover`, `fill` or `press` says how the driver sends it:
-  `"cdp"`, an event inside the tab, which reaches no other window, or
+- `via` on a `click`, `hover`, `drag`, `fill` or `press` says how the driver
+  sends it: `"cdp"`, an event inside the tab, which reaches no other window, or
   `"desktop"`, the computer's own mouse and keyboard, for a page that answers
   only real input.
 - `{ "check": "<name>" }` names a check the driver holds, in lower-case letters,
@@ -976,7 +978,7 @@ the refusals of anything that could pass for malicious, the `network` rule,
 fixture pages, signed-in entries, `--capture`, `--short` and its 15 second
 cut, `failure.md`, `matches`, `clear`, urls held in a variable, `set`,
 `answer`, `detach` and `attach`, `viewport`, both engines, the `bookmarklet`,
-`hover`, `storage` and clipboard shape steps, everyday entries, and
+`hover`, `drag`, `storage` and clipboard shape steps, everyday entries, and
 `deprecated` and `byHand` entries, which no command runs. It also covers what
 a host refused to one of the bookmarklet's own requests, which leads the verdict
 and `failure.md` ahead of the selector that never appeared, and the spread a

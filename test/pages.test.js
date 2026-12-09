@@ -38,12 +38,13 @@ var types = {
  ".webm": "video/webm"
 };
 
-// The thirteen pages a reader is shown. Three more sit in the same folder and are not among them, for a
+// The thirteen pages a reader is shown. Four more sit in the same folder and are not among them, for a
 // test to read rather than for anyone to practise on: self-test-noisy.html logs a console error and
 // throws on purpose, self-test-overflow.html paints a heading out of its own cell on purpose, over a
-// heading that paints its words in one table and over one served at font-size 0 in the next, and
-// self-test-answer.html holds an answer with backslash sequences in it, for the entry of the
-// bookmarklet that copies one.
+// heading that paints its words in one table and over one served at font-size 0 in the next,
+// self-test-drag.html moves a box by pointer events and says where it landed, for the harness's drag
+// step, and self-test-answer.html holds an answer with backslash sequences in it, for the entry of
+// the bookmarklet that copies one.
 var PAGES = ["index.html", "article.html", "table.html", "form.html", "sidebar.html",
  "video.html", "footage.html", "captions.html", "images.html", "lazy.html", "scroll.html",
  "snippet.html", "code.html"];
