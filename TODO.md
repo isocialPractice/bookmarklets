@@ -495,6 +495,14 @@ the bookmarklet has a demo.
 - [ ] `media_Audio_ListMediaSources.js`: make and post its short, `Short - Audio - List Media Sources`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Svg_ExportSvgs.js`: make and post its short, `Short - Svg - Export Svgs`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `dom_Clipboard_CopyTableAsCsv.js`: make and post its short, `Short - Clipboard - Copy Table As CSV`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.07.2026: the bookmarklet was built, gisted and documented in its own
+    item this run, and its short could not be made in the same run because
+    `## Create and Post Short` in the constants allows one short a run and this
+    run's was the first open Media item above. It is the one way a bookmarklet
+    added now reaches this section, which the opening paragraph of this file
+    covers. Its page is `test/fixtures/pages/table.html`, this repository's
+    own, so nothing real is on screen and the recording needs no mask beyond
+    the `Try these on this page` block, which names two other bookmarklets.
 - [ ] `dom_Clipboard_CopyCodeBlocks.js`: make and post its short, `Short - Clipboard - Copy Code Blocks`, and its GIF, then put the video block in place of its README entry's comment
   - 12.09.2026: the bookmarklet was built, gisted and documented in its own item
     this run, and its short could not be made in the same run because
@@ -508,14 +516,6 @@ the bookmarklet has a demo.
     `test/fixtures/pages/article.html`, this repository's own, and the
     recording needs no mask beyond that page's `Try these on this page` block,
     which names six other bookmarklets.
-  - 12.07.2026: the bookmarklet was built, gisted and documented in its own
-    item this run, and its short could not be made in the same run because
-    `## Create and Post Short` in the constants allows one short a run and this
-    run's was the first open Media item above. It is the one way a bookmarklet
-    added now reaches this section, which the opening paragraph of this file
-    covers. Its page is `test/fixtures/pages/table.html`, this repository's
-    own, so nothing real is on screen and the recording needs no mask beyond
-    the `Try these on this page` block, which names two other bookmarklets.
 
 ## X Posts
 
