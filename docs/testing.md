@@ -529,6 +529,14 @@ test the track alone, and the page writes the line on show (`data-line` on
 last press on the page reached, from listeners on the document the way a player
 listens for a press on its video, so an entry can see that a press on
 something a bookmarklet drew stopped there.
+`#restyle` makes the page write its caption layer's style afresh on every line,
+through `style.cssText` with `display: block`, as some players do, and
+`#plainNames` draws the lines in a layer over the top of the video whose id and
+class say nothing, `#k7q2`, while `#captionLine` keeps its `data-line` and
+holds no text. `#shown` says four times a second, in `data-shown`, whether the
+element holding the drawn line has a box on screen, `yes` or `no`, so an entry
+can see captions hidden by any means, a stylesheet's included. Each starts
+unticked or `yes`, and an entry that ticks a box unticks it again.
 
 `table.html` holds three tables. Two are plain grids of figures, one wide
 enough to scroll in its own box; the third, added on 12.07.2026, is the only

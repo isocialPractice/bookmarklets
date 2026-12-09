@@ -81,7 +81,12 @@ video { width: 100%; max-width: 560px; background: #000; border-radius: 6px; }
 video.small_clip { max-width: 160px; }
 audio { display: block; max-width: 100%; }
 iframe { width: 100%; height: 320px; border: 1px solid var(--rule); border-radius: 6px; }
-.player { max-width: 560px; }
+.player { max-width: 560px; position: relative; }
+/* captions.html draws its lines here, over the top of the video, when the layer's names are to say
+   nothing; it is the player's one div, so no name of its own is needed to place it */
+.player > div { position: absolute; top: 8px; left: 8px; right: 8px; text-align: center; pointer-events: none; }
+.player > div > span { background: rgba(0, 0, 0, .75); color: #fff; font-size: 17px; line-height: 1.4; padding: 2px 6px; border-radius: 3px; }
+.player > div > span:empty { padding: 0; }
 .caption_line {
  min-height: 2.6em;
  margin: 8px 0 0;

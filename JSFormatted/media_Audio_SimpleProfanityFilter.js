@@ -4,7 +4,7 @@ javascript:(function(){
  var useBothListsAudioSimpleProfanityFilter = false; /* true: filter the words typed below and the built-in list together */
  var customWordListAudioSimpleProfanityFilter = []; /* for example ["heck", "darn"], read when either line above is true */
  var muteMsAudioSimpleProfanityFilter = 3000; /* how long each filtered word mutes the video, in milliseconds; 0 holds the mute for as long as a filtered word is on screen */
- var captionsAudioSimpleProfanityFilter = "mask"; /* the captions on screen: "mask", "hide" or "hideLine" */
+ var captionsAudioSimpleProfanityFilter = "mask"; /* the captions on screen: "mask", "hide" or "hideLine"; "hide" holds even on a player that redraws them */
 
 /*
  AUDIO - SIMPLE PROFANITY FILTER:
@@ -17,8 +17,13 @@ javascript:(function(){
   The settings at the top choose the words (the built-in list, your own, or
   both), how long a mute lasts (0: as long as a filtered word is on screen),
   and what the captions on screen do: "mask" masks the word, "hide" keeps the
-  captions off the screen with display: none while the filter still reads
-  them, and "hideLine" hides a caption only while it holds a filtered word.
+  captions off the screen while the filter still reads them, and "hideLine"
+  hides a caption only while it holds a filtered word. Both hide through a
+  stylesheet of the filter's own, so they hold even on a player that writes
+  its captions' style afresh with every line. A player whose caption layer has
+  no telling name has it found by what captions do: the part of the player
+  beside the video whose text turns over to a new line three times while it
+  plays.
   YouTube's own censored captions, written [ __ ], are filtered too. Drag the
   badge anywhere on the page, off the player's own controls, and it stays
   where it was put on that site the next time it runs. The round button on
@@ -56,6 +61,8 @@ javascript:(function(){
  var badgeIdAudioSimpleProfanityFilter = "badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter";
  var placeKeyAudioSimpleProfanityFilter = "--__-unlikely_-_name-__--AudioSimpleProfanityFilter-badge"; /* localStorage: where the badge was dropped */
  var dragSlopAudioSimpleProfanityFilter = 4; /* how far a press on the badge moves, in pixels, before it is a drag and not a click */
+ var markAttrAudioSimpleProfanityFilter = "data-hidden--__-unlikely_-_name-__--audiosimpleprofanityfilter"; /* on a caption the filter hides */
+ var learnAfterAudioSimpleProfanityFilter = 3; /* how many new lines a nameless caption layer shows before it is taken for one */
  var maskAudioSimpleProfanityFilter = "****";
  var hintDelayAudioSimpleProfanityFilter = 4000; /* how long to wait for a caption before asking for one */
  var charsPerSecondAudioSimpleProfanityFilter = 12; /* a little under the pace of speech, so a guess at when a word is said runs late, not early */
@@ -272,12 +279,14 @@ javascript:(function(){
     draws as captions, rather than a tooltip, a title or a menu, sits in a layer the player names as
     caption, subtitle, timedtext, text-track or cue. The climb stops at an element that holds the
     video, since a caption layer never does, while a player's own element can carry such a name
-    (YouTube's carries ytp-modern-caption), and hiding it would hide the video. Every text the
-    player adds is still filtered; this says whether the captions are on, and what to hide. */
+    (YouTube's carries ytp-modern-caption), and hiding it would hide the video. A layer learned by
+    its changes counts as well. Every text the player adds is still filtered; this says whether the
+    captions are on, and what to hide. */
  const captionLayersAudioSimpleProfanityFilter = (node, watch) => {
-  let out = [];
+  let out = [], learned = watch.learned;
   for (let el = node.parentElement; el && el !== watch.player && !holdsVideoAudioSimpleProfanityFilter(el, watch.video); el = el.parentElement) {
-   if (/caption|subtitle|timedtext|text-?track|cue/i.test(String(el.className) + " " + el.id)) { out.push(el); }
+   if (/caption|subtitle|timedtext|text-?track|cue/i.test(String(el.className) + " " + el.id)
+    || (learned && (el === learned.el || (learned.selector && el.matches(learned.selector))))) { out.push(el); }
   }
   return out;
  };
@@ -288,17 +297,162 @@ javascript:(function(){
   return m === "hide" ? "hide" : m === "hideline" ? "hideLine" : "mask";
  };
 
- /* Take a caption element off the screen through the CSSOM, keeping the display it had. */
- const hideAudioSimpleProfanityFilter = (state, el) => {
-  if (state.hidden.has(el)) { return; }
-  state.hidden.set(el, { value: el.style.getPropertyValue("display"), priority: el.style.getPropertyPriority("display") });
-  el.style.setProperty("display", "none", "important");
+ /* Hiding the page cannot undo: one stylesheet for each document, built through the CSSOM and
+    adopted by each root that holds a caption layer, so a player that writes its layer's own style
+    afresh, display and all, still loses to its rule. An adopted sheet is not an injected <style>,
+    so a strict content security policy allows it. Its first rule hides whatever carries the
+    filter's mark; in "hide", a layer learned by its changes adds its own. */
+ const sheetForAudioSimpleProfanityFilter = (state, doc) => {
+  if (state.sheets.has(doc)) { return state.sheets.get(doc); }
+  let sheet = null;
+  try {
+   sheet = new doc.defaultView.CSSStyleSheet();
+   state.rules.forEach(function(rule) { sheet.insertRule(rule, sheet.cssRules.length); });
+  } catch (err) { sheet = null; }
+  state.sheets.set(doc, sheet);
+  return sheet;
  };
- const showAgainAudioSimpleProfanityFilter = (state, el) => {
-  let was = state.hidden.get(el);
-  if (!was) { return; }
-  state.hidden.delete(el);
-  if (was.value) { el.style.setProperty("display", was.value, was.priority); } else { el.style.removeProperty("display"); }
+ const adoptSheetAudioSimpleProfanityFilter = (state, root) => {
+  if (!root || state.adopted.has(root) || !("adoptedStyleSheets" in root)) { return; }
+  let sheet = sheetForAudioSimpleProfanityFilter(state, root.nodeType === 9 ? root : root.ownerDocument);
+  if (!sheet) { return; }
+  try {
+   root.adoptedStyleSheets = root.adoptedStyleSheets.concat([sheet]);
+   state.adopted.set(root, sheet);
+  } catch (err) { return; }
+ };
+ const addRuleAudioSimpleProfanityFilter = (state, rule) => {
+  if (state.rules.indexOf(rule) >= 0) { return; }
+  state.rules.push(rule);
+  state.sheets.forEach(function(sheet) {
+   if (!sheet) { return; }
+   try { sheet.insertRule(rule, sheet.cssRules.length); } catch (err) { return; }
+  });
+ };
+
+ /* Take a caption element off the screen by marking it for the sheet's rule, and put it back by
+    taking the mark off. Marking again what the page redrew is how the mark holds. */
+ const markAudioSimpleProfanityFilter = (state, el) => {
+  if (!el.hasAttribute(markAttrAudioSimpleProfanityFilter)) { el.setAttribute(markAttrAudioSimpleProfanityFilter, ""); }
+  state.marked.add(el);
+  adoptSheetAudioSimpleProfanityFilter(state, el.getRootNode());
+ };
+ const unmarkAudioSimpleProfanityFilter = (state, el) => {
+  el.removeAttribute(markAttrAudioSimpleProfanityFilter);
+  state.marked.delete(el);
+ };
+
+ /* Whether an element sits inside another, stepping out of shadow roots on the way up. */
+ const insideAudioSimpleProfanityFilter = (el, box) => {
+  for (let up = el; up; up = parentOfAudioSimpleProfanityFilter(up)) {
+   if (up === box) { return true; }
+  }
+  return false;
+ };
+
+ /* A control, a menu or a tooltip is never a caption, whatever its text does. */
+ const isControlAudioSimpleProfanityFilter = (el) => /^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)
+  || /^(button|slider|menu|menuitem|tooltip|progressbar)$/.test(String(el.getAttribute("role") || "").toLowerCase());
+
+ /* The branch beside the video a text sits in: the outermost element between the text and the
+    element that holds the video. A text under a control on the way up has none. */
+ const candidateOfAudioSimpleProfanityFilter = (node, watch) => {
+  let el = node.parentElement, last = null;
+  while (el && !holdsVideoAudioSimpleProfanityFilter(el, watch.video)) {
+   if (isControlAudioSimpleProfanityFilter(el)) { return null; }
+   last = el;
+   el = parentOfAudioSimpleProfanityFilter(el);
+  }
+  return el ? last : null;
+ };
+
+ /* What an element is called, as one change of its text found it: its id, its class tokens, its
+    title, and its aria and data attributes, the filter's own mark left out. */
+ const namesOfAudioSimpleProfanityFilter = (el) => {
+  let names = { id: el.id || "", classes: Array.from(el.classList), title: el.getAttribute("title") || "", aria: {}, data: {} };
+  Array.from(el.attributes).forEach(function(a) {
+   if (a.name === markAttrAudioSimpleProfanityFilter) { return; }
+   if (a.name.indexOf("aria-") === 0) { names.aria[a.name] = a.value; }
+   if (a.name.indexOf("data-") === 0) { names.data[a.name] = a.value; }
+  });
+  return names;
+ };
+
+ /* The first selector that held the same at every change, in this order: an id that is not digits
+    alone, the class tokens common to all, the title, an aria attribute, a data attribute. One that
+    matches an element holding the video, or anything outside the player, is passed over, and so is
+    one that misses the layer. The empty string when none held. */
+ const selectorForAudioSimpleProfanityFilter = (watch, el, seen) => {
+  let first = seen[0], tries = [];
+  const same = (pick) => seen.every((n) => pick(n) === pick(first));
+  if (first.id && !/^\d+$/.test(first.id) && same((n) => n.id)) { tries.push("#" + CSS.escape(first.id)); }
+  let common = first.classes.filter((c) => seen.every((n) => n.classes.indexOf(c) >= 0));
+  if (common.length > 0) { tries.push(common.map((c) => "." + CSS.escape(c)).join("")); }
+  if (first.title && same((n) => n.title)) { tries.push("[title=\"" + CSS.escape(first.title) + "\"]"); }
+  ["aria", "data"].forEach(function(kind) {
+   Object.keys(first[kind]).forEach(function(name) {
+    if (same((n) => n[kind][name])) { tries.push("[" + CSS.escape(name) + "=\"" + CSS.escape(first[kind][name]) + "\"]"); }
+   });
+  });
+  let root = el.getRootNode();
+  for (let i = 0; i < tries.length; i++) {
+   let found = [];
+   try { found = Array.from(root.querySelectorAll(tries[i])); } catch (err) { continue; }
+   if (found.indexOf(el) >= 0 && found.every((f) => !holdsVideoAudioSimpleProfanityFilter(f, watch.video) && insideAudioSimpleProfanityFilter(f, watch.player))) {
+    return tries[i];
+   }
+  }
+  return "";
+ };
+
+ const overlapsAudioSimpleProfanityFilter = (a, b) => a.width > 0 && a.height > 0
+  && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+ /* A caption layer no name gives away, found by what captions do. While the video plays, each text
+    the player changes counts for the branch beside the video it sits in, when it holds a letter,
+    reads differently from that branch's last text once its digits are taken out (so a clock never
+    counts), sits under no control, and the branch's box overlaps the video's. The first branch to
+    show three such texts is the layer, the one with more changes when two get there at once. It
+    is learned for this run only. A named layer needs none of this, and one that leaves the page is
+    learned again. */
+ const learnAudioSimpleProfanityFilter = (state, watch, nodes) => {
+  if (watch.learned && !watch.learned.el.isConnected) {
+   watch.learned = null;
+   watch.candidates = new Map();
+  }
+  let v = watch.video;
+  if (watch.learned || watch.named || v.paused || v.ended) { return; }
+  let batch = new Set();
+  nodes.forEach(function(node) {
+   let mine = state.masked.get(node);
+   if (!node.isConnected || !node.parentElement || (mine && node.nodeValue === mine.masked)) { return; }
+   if (captionLayersAudioSimpleProfanityFilter(node, watch).length > 0) { watch.named = true; return; }
+   let el = candidateOfAudioSimpleProfanityFilter(node, watch);
+   if (el) { batch.add(el); }
+  });
+  if (watch.named) { return; }
+  let box = v.getBoundingClientRect(), ready = [];
+  batch.forEach(function(el) {
+   let c = watch.candidates.get(el) || { last: "", texts: 0, changes: 0, seen: [] };
+   watch.candidates.set(el, c);
+   c.changes++;
+   let text = String(el.textContent || "").replace(/\d+/g, "").replace(/\s+/g, " ").trim();
+   if (!/\p{L}/u.test(text) || text === c.last || !overlapsAudioSimpleProfanityFilter(el.getBoundingClientRect(), box)) { return; }
+   c.last = text;
+   c.texts++;
+   c.seen.push(namesOfAudioSimpleProfanityFilter(el));
+   if (c.seen.length > learnAfterAudioSimpleProfanityFilter) { c.seen.shift(); }
+   if (c.texts >= learnAfterAudioSimpleProfanityFilter) { ready.push({ el: el, c: c }); }
+  });
+  if (ready.length === 0) { return; }
+  ready.sort((a, b) => b.c.changes - a.c.changes);
+  let won = ready[0];
+  watch.learned = { el: won.el, selector: selectorForAudioSimpleProfanityFilter(watch, won.el, won.c.seen) };
+  watch.candidates = new Map();
+  if (watch.learned.selector && captionsModeAudioSimpleProfanityFilter() === "hide") {
+   addRuleAudioSimpleProfanityFilter(state, watch.learned.selector + " { display: none !important; }");
+   adoptSheetAudioSimpleProfanityFilter(state, won.el.getRootNode());
+  }
  };
 
  /* A track the browser draws is not something css can reach, so it is hidden by its mode, and the
@@ -368,7 +522,7 @@ javascript:(function(){
   let layers = captionLayersAudioSimpleProfanityFilter(node, watch), mode = captionsModeAudioSimpleProfanityFilter();
   if (layers.length) { heardAudioSimpleProfanityFilter(state, text); }
   /* hide: the whole caption layer off the screen, while the filter goes on reading it */
-  if (mode === "hide" && layers.length) { hideAudioSimpleProfanityFilter(state, layers[layers.length - 1]); }
+  if (mode === "hide" && layers.length) { markAudioSimpleProfanityFilter(state, layers[layers.length - 1]); }
   let words = wordsInAudioSimpleProfanityFilter(state, text, layers.length > 0);
   if (words.length > 0) {
    let masked = text.replace(state.mask, maskAudioSimpleProfanityFilter);
@@ -378,7 +532,7 @@ javascript:(function(){
    /* hideLine: the caption holding the word, until the word has gone */
    if (mode === "hideLine") {
     let line = layers[0] || node.parentElement;
-    hideAudioSimpleProfanityFilter(state, line);
+    markAudioSimpleProfanityFilter(state, line);
     watch.lineEls.add(line);
    }
   } else {
@@ -393,6 +547,7 @@ javascript:(function(){
    if (rec.type === "characterData") { seen.push(rec.target); return; }
    rec.addedNodes.forEach(function(n) { textNodesInAudioSimpleProfanityFilter(n, seen); });
   });
+  learnAudioSimpleProfanityFilter(state, watch, seen);
   seen.forEach(function(node) { checkTextAudioSimpleProfanityFilter(state, watch, node); });
   /* a line taken off the player no longer holds the mute */
   watch.domHits.forEach(function(words, node) {
@@ -406,7 +561,7 @@ javascript:(function(){
    watch.domHits.forEach(function(words, node) { if (el.contains(node)) { holds = true; } });
    if (!holds) {
     watch.lineEls.delete(el);
-    showAgainAudioSimpleProfanityFilter(state, el);
+    unmarkAudioSimpleProfanityFilter(state, el);
    }
   });
   decideAudioSimpleProfanityFilter(state, watch);
@@ -418,7 +573,8 @@ javascript:(function(){
   let watch = {
    video: video, player: playerOfAudioSimpleProfanityFilter(video), tracks: [],
    domHits: new Map(), cueHits: new Map(), onScreen: new Map(), mutedByUs: false, until: 0,
-   observer: null, onVolume: null, onAddTrack: null, capTimer: 0, lineEls: new Set(), lineTracks: new Set()
+   observer: null, onVolume: null, onAddTrack: null, capTimer: 0, lineEls: new Set(), lineTracks: new Set(),
+   candidates: new Map(), learned: null, named: false
   };
   state.watches.push(watch);
 
@@ -663,7 +819,12 @@ javascript:(function(){
    clearTimeout(watch.capTimer);
    if (watch.mutedByUs && watch.video.muted) { watch.video.muted = false; }
   });
-  state.hidden.forEach(function(was, el) { showAgainAudioSimpleProfanityFilter(state, el); });
+  state.marked.forEach(function(el) { el.removeAttribute(markAttrAudioSimpleProfanityFilter); });
+  state.marked.clear();
+  state.adopted.forEach(function(sheet, root) {
+   try { root.adoptedStyleSheets = root.adoptedStyleSheets.filter((s) => s !== sheet); } catch (err) { return; }
+  });
+  state.adopted.clear();
   state.modes.forEach(function(was, track) { if (track.mode === "hidden") { track.mode = was; } });
   state.cueText.forEach(function(original, cue) { cue.text = original; });
   state.masked.forEach(function(m, node) {
@@ -683,7 +844,8 @@ javascript:(function(){
    stop: stopAudioSimpleProfanityFilter,
    mask: makePatternAudioSimpleProfanityFilter(bad, "gi"),
    watches: [], farFrames: 0, count: 0, heard: false, hintDue: false, hintTimer: 0, recent: [],
-   modes: new Map(), cueText: new Map(), masked: new Map(), hidden: new Map(), pageObserver: null,
+   modes: new Map(), cueText: new Map(), masked: new Map(), pageObserver: null,
+   marked: new Set(), sheets: new Map(), adopted: new Map(), rules: ["[" + markAttrAudioSimpleProfanityFilter + "] { display: none !important; }"],
    badge: null, countLine: null, noteLine: null, hintLine: null, listeners: [], placed: null,
    title: null, offButton: null, foldButton: null, collapsed: false, pressFolded: false
   };

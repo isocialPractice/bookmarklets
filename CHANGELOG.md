@@ -107,6 +107,28 @@ this file.
   for that reason rather than `top: 0px`. The entry gained the steps that fold
   and open it, count two mutes while it is folded, drag it folded and find it
   still folded, and find it folded on the next run.
+- `media_Audio_SimpleProfanityFilter.js`: `"hide"` keeps the captions hidden on
+  a player that redraws them. It used to write `display: none` into the caption
+  layer's own style and count it as done, so a player that writes that style
+  afresh with every line put the captions back, and the filter never hid them
+  again. Hiding is now a mark on the element and a rule in a stylesheet the
+  filter builds through the CSSOM and adopts into each root holding a caption
+  layer, the document or a shadow root, and takes back out on Off; an adopted
+  sheet is not an injected `<style>`, so a strict content security policy
+  allows it, and its rule beats the page's own inline `display`. `"hideLine"`
+  uses the same mark. A caption layer whose names give nothing away is now
+  found by what captions do: while the video plays, the part of the player
+  beside it whose text turns over to a new line three times, counting only text
+  that holds a letter, reads differently once its digits are taken out, sits
+  under no control and overlaps the video, so a clock or a menu never counts.
+  The first selector that held at all three changes (an id, then the class
+  tokens, the title, an aria and a data attribute) is what `"hide"` hides, and
+  one that would match the video or anything outside the player is passed
+  over. `captions.html` gained `#restyle`, `#plainNames` and `#shown` for it,
+  and the entry the steps that hide the captions while the page rewrites their
+  style and while their layer's names say nothing, with `"hide"` and
+  `"hideLine"`. The entry's `timeout` went from 45 to 60 seconds for the
+  playback those steps add.
 
 ## [12.08.2026]
 

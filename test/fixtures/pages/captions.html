@@ -21,6 +21,13 @@
    <ul>
     <li><strong>Audio - simple profanity filter</strong>: press Play from the start, then run it.
      The video is muted while a line with a filtered word shows, and the word reads ****.</li>
+    <li>Tick <strong>Redraw the caption layer's style on every line</strong>, set its captions
+     setting to "hide", run it and press Play: the page writes its caption layer's style afresh on
+     every line, as some players do, and the captions still stay off the screen while the filter
+     reads them.</li>
+    <li>Tick <strong>Draw the lines in a layer whose names say nothing</strong>, set "hide", run it
+     and press Play: the filter finds the layer by its changing lines, and hides it from the third
+     line on. The line that reports whether the drawn line is on screen says when it went.</li>
     <li>Drag its badge somewhere else on the page. The line that reports the last press says which
      element the last press on the page reached, and a press on the badge never reaches the page,
      so it still names the last thing pressed before it.</li>
@@ -33,6 +40,7 @@
     <video id="reel" controls preload="auto" playsinline width="320" height="180"
      src="test-pattern.webm" title="Depot announcements"></video>
     <p class="caption_line" id="captionLine" data-line="-1"></p>
+    <div id="k7q2" class="q3 m8"><span></span></div>
    </div>
    <figcaption>Captions reach a page two ways, and this page has both: drawn as text under the
     player, the way most streaming players draw them, and carried as cues on a caption track of the
@@ -43,9 +51,14 @@
    <button type="button" id="addTrack">Give the video its caption track</button></p>
   <label class="check" for="drawCaptions"><input type="checkbox" id="drawCaptions" checked>
    Draw the captions under the player</label>
+  <label class="check" for="restyle"><input type="checkbox" id="restyle">
+   Redraw the caption layer's style on every line</label>
+  <label class="check" for="plainNames"><input type="checkbox" id="plainNames">
+   Draw the lines in a layer whose names say nothing</label>
   <p>The player reports: <output id="playerState" aria-live="off"><span id="sound"
    data-sound="on">sound on</span>, <span id="trackMode" data-mode="none">no caption
    track</span></output>.</p>
+  <p>The drawn line is on screen: <output id="shown" data-shown="yes" aria-live="off">yes</output>.</p>
   <p>The last press on the page reached: <output id="lastPress" data-target="none"
    aria-live="off">nothing yet</output>.</p>
 
@@ -70,6 +83,11 @@
    var draw = document.getElementById("drawCaptions");
    var sound = document.getElementById("sound");
    var mode = document.getElementById("trackMode");
+   var restyle = document.getElementById("restyle");
+   var plainNames = document.getElementById("plainNames");
+   var plainLayer = document.getElementById("k7q2");
+   var plainLine = plainLayer.querySelector("span");
+   var shownOut = document.getElementById("shown");
 
    /* The words a profanity filter is for, made from harmless ones so this file holds none. */
    var first = "duck".replace("d", "f");
@@ -99,13 +117,30 @@
     }
     return lines.length - 1;
    }
+   /* The line on show, drawn under the player, or in the layer whose names say nothing. Some
+      players write their caption layer's style afresh with every line, display and all, which is
+      what the restyle box does. */
+   function paintLine() {
+    var text = shown >= 0 && draw.checked ? lines[shown].text : "";
+    region.textContent = plainNames.checked ? "" : text;
+    plainLine.textContent = plainNames.checked ? text : "";
+    if (restyle.checked) { (plainNames.checked ? plainLayer : region).style.cssText = "display: block"; }
+   }
    function drawLine() {
     var at = video.paused && video.currentTime === 0 ? -1 : lineAt(video.currentTime);
     if (at === shown) { return; }
     shown = at;
     region.setAttribute("data-line", String(at));
-    region.textContent = at >= 0 && draw.checked ? lines[at].text : "";
+    paintLine();
    }
+   /* Whether the element holding the drawn line has a box on screen, four times a second. */
+   setInterval(function () {
+    var on = (plainNames.checked ? plainLine : region).getClientRects().length > 0 ? "yes" : "no";
+    if (shownOut.getAttribute("data-shown") !== on) {
+     shownOut.setAttribute("data-shown", on);
+     shownOut.textContent = on;
+    }
+   }, 250);
    function showSound() {
     var off = video.muted || video.volume === 0;
     sound.setAttribute("data-sound", off ? "muted" : "on");
@@ -121,9 +156,8 @@
    ["timeupdate", "seeked", "play"].forEach(function (type) { video.addEventListener(type, drawLine); });
    video.addEventListener("volumechange", showSound);
    video.textTracks.addEventListener("change", showMode);
-   draw.addEventListener("change", function () {
-    region.textContent = shown >= 0 && draw.checked ? lines[shown].text : "";
-   });
+   draw.addEventListener("change", paintLine);
+   plainNames.addEventListener("change", paintLine);
    document.getElementById("addTrack").addEventListener("click", addTrack);
    document.getElementById("play").addEventListener("click", function () {
     video.currentTime = 0;

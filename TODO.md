@@ -808,7 +808,7 @@ maintainer's feedback.
   - **Evidence**: `.user-feedback/gif/media_Audio_SimpleProfanityFilter-expand-collapse.gif` (local only;
     the minus button at the badge's corner folding it to a plus, and back)
   - Built 12.09.2026
-- [ ] `media_Audio_SimpleProfanityFilter-hide-caption`: Keep the captions hidden on a player that redraws them, and find caption layers no name gives away
+- [x] `media_Audio_SimpleProfanityFilter-hide-caption`: Keep the captions hidden on a player that redraws them, and find caption layers no name gives away
   - **Issue**: With `captionsAudioSimpleProfanityFilter` set to "hide", a streaming player's captions
     still show. `hideAudioSimpleProfanityFilter` writes `display: none` into the caption layer's own
     style and records it as done, so a player that rewrites that style on every line undoes it, and the
@@ -827,6 +827,7 @@ maintainer's feedback.
     streaming player's captions on screen beside the badge saying they are hidden) and
     `.user-feedback/html/media_Audio_SimpleProfanityFilter-hide-caption.htm` (local only; that player's
     markup, its caption layer beside the video)
+  - Built 12.09.2026
 - [ ] `media_Audio_SimpleProfanityFilter-start-fresh-on-new-video`: Keep muting after a streaming site moves on to the next episode
   - **Issue**: After the next episode starts, its captions are still masked but the sound is never muted,
     until the filter is run off and on. The site puts a new video in the same player. The old video's
