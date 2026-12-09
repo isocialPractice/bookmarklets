@@ -153,6 +153,11 @@ this file.
   without an address change, find the new video muted at each filtered line,
   the count started again only when the address changed, one badge, and no
   badge once it is off. The entry's `timeout` went from 60 to 90 seconds.
+- The README entry for `media_Audio_SimpleProfanityFilter.js` gained a line
+  under its settings: the badge can be dragged and folded, and stays as it was
+  left on that site, and the filter starts again when the page moves on to
+  another video. Its four fixes moved to `## Complete` in `TODO.md`, and
+  `test-bm.schema.json` words the `drag` step's description more plainly.
 
 ## [12.08.2026]
 

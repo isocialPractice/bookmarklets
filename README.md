@@ -1361,6 +1361,8 @@ The built-in list is near the top of the file, one word to a line: to take a wor
 
 Two more settings sit at the top: `muteMsAudioSimpleProfanityFilter`, how long each filtered word mutes the video in milliseconds (0 holds the mute for as long as a filtered word is on screen), and `captionsAudioSimpleProfanityFilter`, `"mask"`, `"hide"` to keep the captions off the screen with `display: none` while the filter still reads them, or `"hideLine"` to hide only a caption holding a filtered word. Words close behind one another are each muted, and the mute ends early once no filtered word is left on screen.
 
+The badge can be dragged anywhere on the page, and the round button on its corner folds it down to that button alone and opens it again; it stays as it was left on that site the next time it runs. When the page moves on to another video, as a streaming site does between episodes, the filter starts again by itself.
+
 <b>Video Demonstration for Use:</b>
 
 - `Ctrl + click` link to view short on YouTube [Short - Audio - Simple Profanity Filter](https://www.youtube.com/shorts/7n0seD5mcDE)

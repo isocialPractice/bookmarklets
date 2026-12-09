@@ -191,7 +191,7 @@
     "drag": {
      "type": "string",
      "minLength": 1,
-     "description": "A selector to drag: the left button is pressed on the first match, the pointer moves by by in ten even steps, and the button is let go. The end is held inside the viewport, so a drag far past the window stops at its edge. Takes by, and withText and at as a click does."
+     "description": "A selector to drag: the left button is pressed on the first match, the pointer moves the distance by gives in ten even steps, and the button is let go. The end is held inside the viewport, so a drag far past the window stops at its edge. Takes by, and withText and at as a click does."
     },
     "by": {
      "type": "object",
