@@ -778,7 +778,70 @@ reuse or record, which makes them a category of their own.
 Every item here was done on 11.30.2026 and moved to `## Complete`: the type,
 with its README section and template, and its twelve bookmarklets, each built
 with a scheduled test and posted as a gist. Their shorts wait in
-`## Short Videos` and their posts to X in `## X Posts`.
+`## Short Videos` and their posts to X in `## X Posts`. The items below are
+later fixes to `media_Audio_SimpleProfanityFilter.js`, taken in from the
+maintainer's feedback.
+
+- [ ] `media_Audio_SimpleProfanityFilter-drag-n-drop`: Let the profanity filter's badge be dragged anywhere on the page
+  - **Issue**: The badge `makeBadgeAudioSimpleProfanityFilter` draws in `JSFormatted/media_Audio_SimpleProfanityFilter.js`
+    is fixed 12px from the bottom right corner, where a streaming player keeps its own controls, so it
+    covers them and cannot be moved.
+  - **Goal**: A press and drag anywhere on the badge but its buttons moves it, held inside the window, and
+    it stays where it was dropped on that site for later runs, under a `localStorage` key named for the
+    bookmarklet. A press that does not move is still a click, and no press on the badge reaches the page.
+    `test-bm.js` gains a `drag` step for the test.
+  - **Done when**: `node test-bm.js media_Audio_SimpleProfanityFilter` passes with steps that drag the
+    badge, drag it past the corner and find it held at the edge, and find it in the same place on the
+    next run.
+  - **Evidence**: `.user-feedback/gif/media_Audio_SimpleProfanityFilter-drag-n-drop.gif` (local only; the
+    badge grabbed off a streaming player's control bar and dropped mid-screen, then low on the left)
+- [ ] `media_Audio_SimpleProfanityFilter-expand-collapse`: Let the profanity filter's badge fold down to a small round button
+  - **Issue**: The badge shows its whole box for as long as the filter is on, with no way to make it
+    smaller over a video.
+  - **Goal**: A round button on the badge's top right corner, a minus while open and a plus while
+    folded, folds the badge to that button alone, in the same place on screen, and opens it again.
+    Folded, it still counts, and the button's label says how many times it has muted. The folded state
+    is kept with the badge's position, and the folded button can be dragged too.
+  - **Done when**: `node test-bm.js media_Audio_SimpleProfanityFilter` passes with steps that fold and
+    open the badge, count a mute while it is folded, and find it folded on the next run.
+  - **Evidence**: `.user-feedback/gif/media_Audio_SimpleProfanityFilter-expand-collapse.gif` (local only;
+    the minus button at the badge's corner folding it to a plus, and back)
+- [ ] `media_Audio_SimpleProfanityFilter-hide-caption`: Keep the captions hidden on a player that redraws them, and find caption layers no name gives away
+  - **Issue**: With `captionsAudioSimpleProfanityFilter` set to "hide", a streaming player's captions
+    still show. `hideAudioSimpleProfanityFilter` writes `display: none` into the caption layer's own
+    style and records it as done, so a player that rewrites that style on every line undoes it, and the
+    filter never writes it again. A caption layer whose names hold none of caption, subtitle, timedtext,
+    text-track or cue is never found by `captionLayersAudioSimpleProfanityFilter` at all.
+  - **Goal**: Hiding is a rule in a stylesheet the bookmarklet builds through the CSSOM and the page
+    adopts, so the page's own writes to the element's style cannot undo it. A caption layer with no
+    telling name is found by what captions do: the branch beside the video whose text changes three
+    times while it plays, and a selector that held across all three changes (id, then class, title, aria
+    and data attributes) is what the rule hides.
+  - **Repro**: On `captions.html` with the page rewriting its caption layer's style on every line, set
+    "hide", run it and press Play: the captions show.
+  - **Done when**: `node test-bm.js media_Audio_SimpleProfanityFilter` passes with steps that hide the
+    captions while the page rewrites their style, and while their layer's names say nothing.
+  - **Evidence**: `.user-feedback/img/media_Audio_SimpleProfanityFilter-hide-caption.png` (local only; a
+    streaming player's captions on screen beside the badge saying they are hidden) and
+    `.user-feedback/html/media_Audio_SimpleProfanityFilter-hide-caption.htm` (local only; that player's
+    markup, its caption layer beside the video)
+- [ ] `media_Audio_SimpleProfanityFilter-start-fresh-on-new-video`: Keep muting after a streaming site moves on to the next episode
+  - **Issue**: After the next episode starts, its captions are still masked but the sound is never muted,
+    until the filter is run off and on. The site puts a new video in the same player. The old video's
+    watch, set up by `watchVideoAudioSimpleProfanityFilter`, still sees the player's captions, masks
+    them and mutes the old video, which has left the page; the new video's watch meets text already
+    masked, which `checkTextAudioSimpleProfanityFilter` skips as its own edit, and never mutes.
+  - **Goal**: A watch whose video left the page is dropped, and a masked line still counts for every
+    watch whose player holds it. When the address changes to another video (its path, a query value of
+    digits such as an episode number, or a video id), the filter starts again fresh, as a second and a
+    third run would, with the badge where it was. The address is read on the page, through the
+    Navigation API where the browser has it, else once a second; a Web Worker cannot see the page's
+    address, and one built from the bookmarklet's code is code loaded at run time.
+  - **Repro**: On `captions.html`, run it, play the next episode the page offers and press Play: the
+    filtered lines read **** and the sound stays on.
+  - **Done when**: `node test-bm.js media_Audio_SimpleProfanityFilter` passes with steps that play a next
+    episode, with and without an address change, and find the new video muted at each filtered line,
+    the count started again only when the address changed, and one badge.
 
 ## Browser Extensions
 
