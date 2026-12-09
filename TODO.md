@@ -828,7 +828,7 @@ maintainer's feedback.
     `.user-feedback/html/media_Audio_SimpleProfanityFilter-hide-caption.htm` (local only; that player's
     markup, its caption layer beside the video)
   - Built 12.09.2026
-- [ ] `media_Audio_SimpleProfanityFilter-start-fresh-on-new-video`: Keep muting after a streaming site moves on to the next episode
+- [x] `media_Audio_SimpleProfanityFilter-start-fresh-on-new-video`: Keep muting after a streaming site moves on to the next episode
   - **Issue**: After the next episode starts, its captions are still masked but the sound is never muted,
     until the filter is run off and on. The site puts a new video in the same player. The old video's
     watch, set up by `watchVideoAudioSimpleProfanityFilter`, still sees the player's captions, masks
@@ -845,6 +845,7 @@ maintainer's feedback.
   - **Done when**: `node test-bm.js media_Audio_SimpleProfanityFilter` passes with steps that play a next
     episode, with and without an address change, and find the new video muted at each filtered line,
     the count started again only when the address changed, and one badge.
+  - Built 12.09.2026
 
 ## Browser Extensions
 

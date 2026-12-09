@@ -30,7 +30,10 @@ javascript:(function(){
   its corner folds it down to that button alone, which still counts, says
   the count in its label, and opens it again; the next run starts it folded
   or open, the way it was left. Run it again, or press Off, and it puts back
-  everything it changed.
+  everything it changed. When the page moves on to another video, as a
+  streaming site does between episodes, it starts again by itself, its count
+  back at 0 and its badge where it was left. It reads the page's own address
+  for that, on the page, since nothing outside the page can see it.
   It hears the words through the captions, the way the Advanced Profanity
   Filter browser extension (github.com/FrostCo/AdvancedProfanityFilter) does
   its audio muting: the video's own caption track, and the captions a player
@@ -233,6 +236,7 @@ javascript:(function(){
     whichever is first. A word both ways in show, as a player that draws the video's own track
     does, is counted once: the larger of the two counts for each key is what is on screen. */
  const decideAudioSimpleProfanityFilter = (state, watch) => {
+  if (!watch.video.isConnected) { forgetWatchAudioSimpleProfanityFilter(state, watch); return; } /* never mute a video that left the page */
   let now = new Map(), fresh = [], v = watch.video;
   [watch.domHits, watch.cueHits].forEach(function(hits) {
    let counts = new Map();
@@ -518,7 +522,12 @@ javascript:(function(){
   if (!node.isConnected || !parent || (state.badge && state.badge.contains(node))) { return; }
   if (/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/.test(parent.tagName)) { return; }
   let text = node.nodeValue || "", mine = state.masked.get(node);
-  if (mine && text === mine.masked) { return; } /* its own edit, which it does not read again */
+  /* a line already masked, by this watch or by another whose player holds it too: not read again,
+     and the words it held still count here */
+  if (mine && text === mine.masked) {
+   if (mine.words) { watch.domHits.set(node, mine.words); }
+   return;
+  }
   let layers = captionLayersAudioSimpleProfanityFilter(node, watch), mode = captionsModeAudioSimpleProfanityFilter();
   if (layers.length) { heardAudioSimpleProfanityFilter(state, text); }
   /* hide: the whole caption layer off the screen, while the filter goes on reading it */
@@ -526,7 +535,7 @@ javascript:(function(){
   let words = wordsInAudioSimpleProfanityFilter(state, text, layers.length > 0);
   if (words.length > 0) {
    let masked = text.replace(state.mask, maskAudioSimpleProfanityFilter);
-   state.masked.set(node, { original: text, masked: masked });
+   state.masked.set(node, { original: text, masked: masked, words: words });
    node.nodeValue = masked;
    watch.domHits.set(node, words);
    /* hideLine: the caption holding the word, until the word has gone */
@@ -602,6 +611,33 @@ javascript:(function(){
 
   watch.observer = new MutationObserver(function(records) { onMutationsAudioSimpleProfanityFilter(state, watch, records); });
   watch.observer.observe(watch.player, { childList: true, subtree: true, characterData: true });
+ };
+
+ /* Let a watch go, as Off does for every watch: its observer and its listeners, its mute, and the
+    modes of its video's tracks. */
+ const dropWatchAudioSimpleProfanityFilter = (state, watch) => {
+  if (watch.observer) { watch.observer.disconnect(); }
+  watch.tracks.forEach(function(entry) {
+   entry.track.removeEventListener("cuechange", entry.listener);
+   if (state.modes.has(entry.track)) {
+    if (entry.track.mode === "hidden") { entry.track.mode = state.modes.get(entry.track); }
+    state.modes.delete(entry.track);
+   }
+  });
+  if (watch.onAddTrack && watch.video.textTracks) { watch.video.textTracks.removeEventListener("addtrack", watch.onAddTrack); }
+  watch.video.removeEventListener("volumechange", watch.onVolume);
+  releaseAudioSimpleProfanityFilter(watch);
+ };
+
+ /* A video that left the page takes its watch with it. A site that moves on to the next episode
+    puts a new video in the same player, and the old watch, still seeing that player's captions,
+    would mask them and mute a video nobody hears, while the new one played on. */
+ const forgetWatchAudioSimpleProfanityFilter = (state, watch) => {
+  let at = state.watches.indexOf(watch);
+  if (at < 0) { return; }
+  state.watches.splice(at, 1);
+  dropWatchAudioSimpleProfanityFilter(state, watch);
+  showBadgeAudioSimpleProfanityFilter(state);
  };
 
  /*************************************** THE BADGE ***************************************/
@@ -810,15 +846,11 @@ javascript:(function(){
   clearTimeout(state.hintTimer);
   state.listeners.forEach(function(l) { l.target.removeEventListener(l.type, l.fn); });
   state.listeners = [];
+  clearInterval(state.addressTimer);
+  clearTimeout(state.addressHold);
   if (state.pageObserver) { state.pageObserver.disconnect(); }
-  state.watches.forEach(function(watch) {
-   if (watch.observer) { watch.observer.disconnect(); }
-   watch.tracks.forEach(function(entry) { entry.track.removeEventListener("cuechange", entry.listener); });
-   if (watch.onAddTrack) { watch.video.textTracks.removeEventListener("addtrack", watch.onAddTrack); }
-   watch.video.removeEventListener("volumechange", watch.onVolume);
-   clearTimeout(watch.capTimer);
-   if (watch.mutedByUs && watch.video.muted) { watch.video.muted = false; }
-  });
+  state.watches.forEach(function(watch) { dropWatchAudioSimpleProfanityFilter(state, watch); });
+  state.watches = [];
   state.marked.forEach(function(el) { el.removeAttribute(markAttrAudioSimpleProfanityFilter); });
   state.marked.clear();
   state.adopted.forEach(function(sheet, root) {
@@ -831,6 +863,61 @@ javascript:(function(){
    if (node.isConnected && node.nodeValue === m.masked) { node.nodeValue = m.original; }
   });
   if (state.badge && state.badge.parentNode) { state.badge.parentNode.removeChild(state.badge); }
+ };
+
+ /************************************** ANOTHER VIDEO **************************************/
+
+ /* Whether a new address names another video than the old one: the path changed, or a query value
+    that names a video changed, came or went. Such a value is digits alone, as an episode or a track
+    number is, or one under v, id, video, episode or ep. The hash, a time (t, time, start) and any
+    other value are the same video. */
+ const anotherVideoAudioSimpleProfanityFilter = (from, to) => {
+  let a = null, b = null;
+  try { a = new URL(from); b = new URL(to); } catch (err) { return false; }
+  if (a.origin !== b.origin || a.pathname !== b.pathname) { return true; }
+  const named = (u) => {
+   let out = {};
+   u.searchParams.forEach(function(value, key) {
+    if (/^(t|time|start)$/i.test(key)) { return; }
+    if (/^(v|id|video|episode|ep)$/i.test(key) || /^\d+$/.test(value)) { out[key] = value; }
+   });
+   return out;
+  };
+  let na = named(a), nb = named(b);
+  return Object.keys(na).concat(Object.keys(nb)).some((k) => na[k] !== nb[k]);
+ };
+
+ /* The address moved. Once it has held still for a second, an address that names another video
+    starts the filter again, as a second and a third run would: Off, then on, the count from 0, the
+    videos and their players found afresh, and the badge back where it was left. Any other change
+    is the same video, and the new address is what the next one is compared with. */
+ const addressMovedAudioSimpleProfanityFilter = (state) => {
+  if (location.href === state.addressSeen) { return; }
+  state.addressSeen = location.href;
+  clearTimeout(state.addressHold);
+  state.addressHold = setTimeout(function() {
+   if (window[stateKeyAudioSimpleProfanityFilter] !== state) { return; }
+   let from = state.address;
+   state.address = location.href;
+   if (!anotherVideoAudioSimpleProfanityFilter(from, state.address)) { return; }
+   stopAudioSimpleProfanityFilter();
+   mainAudioSimpleProfanityFilter();
+  }, 1000);
+ };
+
+ /* Read on the page, where the address is: the Navigation API's own event where the browser has it,
+    and popstate, else a look once a second. A Web Worker could not see the page's address, and one
+    made from this code would be code loaded at run time; history.pushState is the page's own, so it
+    is never wrapped. Off takes all of it away, so nothing starts again after it. */
+ const watchAddressAudioSimpleProfanityFilter = (state) => {
+  state.address = state.addressSeen = location.href;
+  const moved = function() { addressMovedAudioSimpleProfanityFilter(state); };
+  if (window.navigation && typeof window.navigation.addEventListener === "function") {
+   listenAudioSimpleProfanityFilter(state, window.navigation, "currententrychange", moved);
+  } else {
+   state.addressTimer = setInterval(moved, 1000);
+  }
+  listenAudioSimpleProfanityFilter(state, window, "popstate", moved);
  };
 
  /*************************************** MAIN FUNCTION ***************************************/
@@ -847,7 +934,8 @@ javascript:(function(){
    modes: new Map(), cueText: new Map(), masked: new Map(), pageObserver: null,
    marked: new Set(), sheets: new Map(), adopted: new Map(), rules: ["[" + markAttrAudioSimpleProfanityFilter + "] { display: none !important; }"],
    badge: null, countLine: null, noteLine: null, hintLine: null, listeners: [], placed: null,
-   title: null, offButton: null, foldButton: null, collapsed: false, pressFolded: false
+   title: null, offButton: null, foldButton: null, collapsed: false, pressFolded: false,
+   address: "", addressSeen: "", addressTimer: 0, addressHold: 0
   };
   makeBadgeAudioSimpleProfanityFilter(state);
 
@@ -855,10 +943,17 @@ javascript:(function(){
   state.farFrames = found.farFrames;
   found.videos.forEach(function(video) { watchVideoAudioSimpleProfanityFilter(state, video); });
 
-  /* A video the page adds later, as a page that loads its player on a click does. */
+  /* A video the page adds later, as a page that loads its player on a click does, and one the page
+     takes away, whose watch goes with it. */
   state.pageObserver = new MutationObserver(function(records) {
    let before = state.watches.length;
    records.forEach(function(rec) {
+    rec.removedNodes.forEach(function(n) {
+     if (n.nodeType !== 1) { return; }
+     state.watches.slice().forEach(function(w) {
+      if (!w.video.isConnected && (n === w.video || n.contains(w.video))) { forgetWatchAudioSimpleProfanityFilter(state, w); }
+     });
+    });
     rec.addedNodes.forEach(function(n) {
      if (n.nodeType !== 1) { return; }
      if (n.tagName === "VIDEO") { watchVideoAudioSimpleProfanityFilter(state, n); }
@@ -868,6 +963,7 @@ javascript:(function(){
    if (state.watches.length !== before) { showBadgeAudioSimpleProfanityFilter(state); }
   });
   state.pageObserver.observe(document.documentElement, { childList: true, subtree: true });
+  watchAddressAudioSimpleProfanityFilter(state);
 
   state.hintTimer = setTimeout(function() {
    state.hintDue = true;

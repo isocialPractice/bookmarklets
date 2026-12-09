@@ -28,6 +28,12 @@
     <li>Tick <strong>Draw the lines in a layer whose names say nothing</strong>, set "hide", run it
      and press Play: the filter finds the layer by its changing lines, and hides it from the third
      line on. The line that reports whether the drawn line is on screen says when it went.</li>
+    <li>Run it, press Play, then press <strong>Next episode</strong>: the page puts a new video
+     in the same player and moves its address on to the next track number, as a streaming site
+     does between episodes. The filter starts again by itself a second later, its count back at
+     0, and mutes the new video. Tick <strong>Keep the address on the next episode</strong> for a
+     site whose autoplay never changes the address: the filter goes on with the new video, and its
+     count goes on too.</li>
     <li>Drag its badge somewhere else on the page. The line that reports the last press says which
      element the last press on the page reached, and a press on the badge never reaches the page,
      so it still names the last thing pressed before it.</li>
@@ -48,13 +54,16 @@
     turns them on.</figcaption>
   </figure>
   <p><button type="button" id="play">Play from the start</button>
-   <button type="button" id="addTrack">Give the video its caption track</button></p>
+   <button type="button" id="addTrack">Give the video its caption track</button>
+   <button type="button" id="nextEpisode">Next episode</button></p>
   <label class="check" for="drawCaptions"><input type="checkbox" id="drawCaptions" checked>
    Draw the captions under the player</label>
   <label class="check" for="restyle"><input type="checkbox" id="restyle">
    Redraw the caption layer's style on every line</label>
   <label class="check" for="plainNames"><input type="checkbox" id="plainNames">
    Draw the lines in a layer whose names say nothing</label>
+  <label class="check" for="keepAddress"><input type="checkbox" id="keepAddress">
+   Keep the address on the next episode</label>
   <p>The player reports: <output id="playerState" aria-live="off"><span id="sound"
    data-sound="on">sound on</span>, <span id="trackMode" data-mode="none">no caption
    track</span></output>.</p>
@@ -78,7 +87,8 @@
      and the sound and track state written on the page, so a bookmarklet that reads captions can
      be seen to have done it. */
   (function () {
-   var video = document.getElementById("reel");
+   var video = null;
+   var player = document.getElementById("player");
    var region = document.getElementById("captionLine");
    var draw = document.getElementById("drawCaptions");
    var sound = document.getElementById("sound");
@@ -153,9 +163,43 @@
      : now === "disabled" ? "caption track off" : "caption track " + now;
    }
 
-   ["timeupdate", "seeked", "play"].forEach(function (type) { video.addEventListener(type, drawLine); });
-   video.addEventListener("volumechange", showSound);
-   video.textTracks.addEventListener("change", showMode);
+   /* The page's own listeners, bound to whichever video the player holds now. */
+   function bindVideo(el) {
+    video = el;
+    ["timeupdate", "seeked", "play"].forEach(function (type) { video.addEventListener(type, drawLine); });
+    video.addEventListener("volumechange", showSound);
+    video.textTracks.addEventListener("change", showMode);
+   }
+   bindVideo(document.getElementById("reel"));
+
+   /* The next episode, as a streaming site moves on to it: a new video of the same footage in the
+      same player, the lines from the start, and the address moved on to the next track number
+      unless the box says to keep it. It does not play until Play is pressed. */
+   var keepAddress = document.getElementById("keepAddress");
+   var nextTrack = 1001;
+   document.getElementById("nextEpisode").addEventListener("click", function () {
+    var old = video, fresh = document.createElement("video");
+    fresh.id = "reel";
+    fresh.setAttribute("controls", "");
+    fresh.setAttribute("playsinline", "");
+    fresh.setAttribute("preload", "auto");
+    fresh.setAttribute("width", "320");
+    fresh.setAttribute("height", "180");
+    fresh.setAttribute("title", old.getAttribute("title"));
+    fresh.setAttribute("src", old.getAttribute("src"));
+    old.pause();
+    player.replaceChild(fresh, old);
+    track = null;
+    bindVideo(fresh);
+    shown = null;
+    drawLine();
+    showSound();
+    showMode();
+    if (!keepAddress.checked) {
+     history.pushState(null, "", "?trackId=" + nextTrack);
+     nextTrack += 1;
+    }
+   });
    draw.addEventListener("change", paintLine);
    plainNames.addEventListener("change", paintLine);
    document.getElementById("addTrack").addEventListener("click", addTrack);

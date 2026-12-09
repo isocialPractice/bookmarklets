@@ -129,6 +129,30 @@ this file.
   style and while their layer's names say nothing, with `"hide"` and
   `"hideLine"`. The entry's `timeout` went from 45 to 60 seconds for the
   playback those steps add.
+- `media_Audio_SimpleProfanityFilter.js`: the filter goes on muting after a
+  streaming site moves on to the next episode. Such a site puts a new video in
+  the same player, and the old video's watch, still seeing that player's
+  captions, masked them and muted the old video, off the page by then, while
+  the new video's watch met text already masked and skipped it as the filter's
+  own edit, so the captions read **** and the sound stayed on. A video that
+  leaves the page now takes its watch with it, its observer, listeners, mute
+  and track modes let go as Off lets them go, and no watch mutes a video that
+  is no longer on the page; a line one watch masked still counts for every
+  watch whose player holds it. When the address moves on to another video, the
+  filter also starts again by itself once the address has held still for a
+  second, as a second and a third run would, with its count back at 0 and the
+  badge where it was left. Another video is a changed path, or a query value of
+  digits alone, such as an episode or track number, or one under `v`, `id`,
+  `video`, `episode` or `ep`, that changed, came or went; the hash and a time
+  (`t`, `time`, `start`) are the same video. The address is read on the page,
+  through the Navigation API's `currententrychange` and `popstate`, or once a
+  second where a browser has no Navigation API: a Web Worker cannot see the
+  page's address, and one made from the bookmarklet's code would be code loaded
+  at run time. Off takes it all away. `captions.html` gained `#nextEpisode` and
+  `#keepAddress`, and the entry the steps that play a next episode with and
+  without an address change, find the new video muted at each filtered line,
+  the count started again only when the address changed, one badge, and no
+  badge once it is off. The entry's `timeout` went from 60 to 90 seconds.
 
 ## [12.08.2026]
 

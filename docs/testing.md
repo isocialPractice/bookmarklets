@@ -537,6 +537,12 @@ holds no text. `#shown` says four times a second, in `data-shown`, whether the
 element holding the drawn line has a box on screen, `yes` or `no`, so an entry
 can see captions hidden by any means, a stylesheet's included. Each starts
 unticked or `yes`, and an entry that ticks a box unticks it again.
+`#nextEpisode` moves on as a streaming site does between episodes: it takes
+`#reel` off, puts a new `<video id="reel">` of the same footage in `#player`,
+binds the page's own listeners to it, starts the lines again, and, unless
+`#keepAddress` is ticked, moves the address on with `history.pushState` to
+`?trackId=` the next number, from 1001. It does not play; an entry presses
+`#play`. `#keepAddress` stands for an autoplay that never changes the address.
 
 `table.html` holds three tables. Two are plain grids of figures, one wide
 enough to scroll in its own box; the third, added on 12.07.2026, is the only
