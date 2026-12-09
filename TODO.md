@@ -49,17 +49,92 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `media_Video_PlaybackSpeed.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+- [ ] `media_Video_ForcePictureInPicture.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
   - From: X Posts
 
-- [ ] `dom_Clipboard_CopyCodeBlocks.js` - add a copy button to every `<pre>`
-  block that lacks one
+- [ ] `dom_Form_SaveFormDraft.js` - save every field on the page to
+  `localStorage` for this URL and restore it on the next click, so a long form
+  survives a crash or an expired session
+  - Never stores password, hidden, payment (`autocomplete="cc-*"`) or
+    one-time-code fields, and says on first use that the site's own scripts
+    can read what it saves.
   - From: New Bookmarklets - DOM
 
-- [ ] `dom_Clipboard_QuoteSelectionWithSource.js` - copy the selection as a
-  Markdown blockquote followed by `[Page title](url)`, linked with the same
-  `#:~:text=` fragment `window_URI_AnchorHighlightedText.js` builds
+- [ ] `dom_Form_AllowPaste.js` - restore paste, copy and the context menu on
+  pages that block them, using capture-phase listeners that stop the page's
+  handlers
   - From: New Bookmarklets - DOM
+
+### UI/UX Override - what the two clipboard panels paint over
+
+#### Resolve Issues
+
+- [ ] Code Block Copy Button 1 - the button it adds paints over the code on a
+  block whose lines are longer than the column
+  - **Issue**: On `test/fixtures/pages/code.html`, `#wide_block` is a single
+    line longer than its column. The added button is seated inside the block at
+    `top: 6px; right: 6px`, so it lands on that line rather than beside it: at
+    1280px it hides `rowser ` and the line reads `... --capture --b` and then
+    the button; at 400px it hides `CodeBlo` and the line reads `node test-bm.js
+    dom_Clipboard_Copy` and then the button. The seat is in the block's own
+    scrolling overflow, so it travels with the content - dragging the block to
+    its end moves the button from x676-721 to x603-648 and it is still over the
+    line - and no scroll position shows a reader the characters it covers. The
+    other three blocks that get a button are clear at both widths, and Escape
+    still takes all four away and leaves every block laid out as it was.
+  - **Goal**: Resolve to [code-block-copy-button-placement.prompt.md](.claude/prompts/code-block-copy-button-placement.prompt.md)
+  - From: New Bookmarklets - DOM
+
+- [ ] Quote Selection Panel 1 - at a phone width the panel sits on the line it
+  has just quoted, with no scroll position that separates them
+  - **Issue**: The panel is fixed at `right: 12px; bottom: 12px` with a
+    `max-width` of 330px, which at 400px is 352px of the width and 142px tall.
+    On `test/fixtures/pages/code.html` at 400px by 800px, scrolled to the end of
+    the page at `scrollY` 1424, the last block paints y616-665 and the panel
+    paints x36-388 y646-788, covering 19 of the block's 48 painted pixels.
+    Selecting a line there and pressing `C` leaves the panel reading `Copied`
+    while sitting on the line it quoted, and the page scrolls no further. The
+    same happens on the figure block the moment it is scrolled just into view.
+    Everything else reads correctly at both widths on all five blocks: the panel
+    names itself, reports `N character(s) selected, ready to quote`, and turns
+    that into `Copied` on `C`.
+  - **Goal**: Resolve to [quote-selection-panel-placement.prompt.md](.claude/prompts/quote-selection-panel-placement.prompt.md)
+  - From: New Bookmarklets - DOM
+
+#### Found Issues
+
+- [ ] The practice index miscounts the code blocks page
+  - **Issue**: `test/fixtures/pages/index.html` lists the new page as `Code
+    blocks - four blocks, one of them with a copy button the page gave it`. The
+    page holds five blocks, and the one with the page's own copy button is the
+    fifth rather than one of four. The page's own `Try these on this page` box
+    reads `five blocks, one of which already has a copy button of its own, so
+    four get one`, and the archived item calls it `a new practice page of five
+    blocks`, so the index line is the only place that says four. A reader who
+    follows the gallery's link to the index and then opens the page counts a
+    different number than the line promised.
+  - **Goal**: Make the index line say five, keeping the shape of the eleven
+    entries beside it - one clause naming what the page holds. The counts in
+    `docs/testing.md` and the gallery's `all twelve` were both checked this run
+    and are right, so nothing else moves with it.
+  - From: UI/UX Override - what the two clipboard panels paint over
+
+- [ ] Nothing asserts where a bookmarklet's own overlay paints
+  - **Issue**: Both defects above are the same shape, an added overlay over the
+    content it acts on, and both passed every check the repository runs.
+    `test-bm.json` counts what a bookmarklet added and reads the clipboard it
+    wrote; `test/pages.test.js` measures glyph runs against overlays but only
+    against the pages' own furniture, never against anything a bookmarklet adds.
+    So a panel or a button may land anywhere and the suite stays green.
+  - **Goal**: Give the suite one reading that a bookmarklet's added overlay does
+    not intersect the text it is working on, at the three viewports
+    `test/pages.test.js` already uses. The temporary file
+    `.tmp/ui-ux/reader-surfaces.test.js` holds a working version of both
+    readings: the button geometry is read from inside the seat's shadow root,
+    and the panel's is read against `Range.getClientRects` of the live
+    selection. Promote it with whichever fix lands first rather than writing it
+    twice.
+  - From: UI/UX Override - what the two clipboard panels paint over
 
 ### Create and Deploy GitHub Pages Override
 
@@ -391,6 +466,27 @@ the bookmarklet has a demo.
     toolbar with the page's copy button struck through and the inserted
     Bookmarklet button marked as the one to use)
 - [ ] `media_Video_ForcePictureInPicture.js`: make and post its short, `Short - Video - Force Picture In Picture`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.09.2026: not made. The recording was taken and is kept at
+    `.videos/support/source-gifs/media_Video_ForcePictureInPicture.gif`, 4.16
+    seconds, `check-still.mjs` reading `STILL=none longest=0.3`, and its contact
+    sheet shows the reel playing, the note reading `Picture-in-picture opened,
+    although the site refuses it`, the player's own line turning to
+    `in picture-in-picture` and back, and no other bookmarklet's name: the
+    `Try these on this page` block and the three figure captions were detached
+    before the run from a scratch config under `.tmp\`, and checked gone after
+    it, so the tracked entry is unchanged.
+  - The render is what stopped. After Effects started and kept running, and
+    answered no `-s` probe at all: four probes over nine minutes, the last two
+    with the project open for six and eight minutes, each left
+    `.tmp\shorte-probe.json` unwritten. A sign-in or licence prompt on a
+    session with no desktop is the usual cause. Nothing half-made was posted,
+    the README entry keeps its `<!-- PASTE VIDEO HERE -->` comment, and the
+    project file's hash is the same before and after. The instance this run
+    opened would not take the quit script either and is still running, for the
+    maintainer to close; it was never killed.
+  - The next run renders the recording already in `source-gifs` rather than
+    shooting it again. This is the first run this step has failed; a second in
+    a row adds the `Waiting on the maintainer:` line.
 - [ ] `media_Video_LoopSection.js`: make and post its short, `Short - Video - Loop Section`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_FrameStep.js`: make and post its short, `Short - Video - Frame Step`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_GrabFrame.js`: make and post its short, `Short - Video - Grab Frame`, and its GIF, then put the video block in place of its README entry's comment
@@ -399,6 +495,19 @@ the bookmarklet has a demo.
 - [ ] `media_Audio_ListMediaSources.js`: make and post its short, `Short - Audio - List Media Sources`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Svg_ExportSvgs.js`: make and post its short, `Short - Svg - Export Svgs`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `dom_Clipboard_CopyTableAsCsv.js`: make and post its short, `Short - Clipboard - Copy Table As CSV`, and its GIF, then put the video block in place of its README entry's comment
+- [ ] `dom_Clipboard_CopyCodeBlocks.js`: make and post its short, `Short - Clipboard - Copy Code Blocks`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.09.2026: the bookmarklet was built, gisted and documented in its own item
+    this run, and its short could not be made in the same run because
+    `## Create and Post Short` in the constants allows one short a run and this
+    run's was the first open Media item above. Its page is
+    `test/fixtures/pages/code.html`, this repository's own, so nothing real is
+    on screen and the recording needs no mask beyond the `Try these on this
+    page` block, which names two other bookmarklets.
+- [ ] `dom_Clipboard_QuoteSelectionWithSource.js`: make and post its short, `Short - Clipboard - Quote Selection With Source`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.09.2026: queued for the same reason as the item above it. Its page is
+    `test/fixtures/pages/article.html`, this repository's own, and the
+    recording needs no mask beyond that page's `Try these on this page` block,
+    which names six other bookmarklets.
   - 12.07.2026: the bookmarklet was built, gisted and documented in its own
     item this run, and its short could not be made in the same run because
     `## Create and Post Short` in the constants allows one short a run and this
@@ -421,9 +530,10 @@ is queued into `## Current` and the rest wait their turn here. The
 12.07.2026, and the `media_Image_CopyImageList.js` item was queued on
 12.07.2026 and posted on 12.08.2026. The `media_Video_PlaybackSpeed.js` item
 was queued into `## Current` on 12.08.2026, the same run its short went up, so
-the pair for that bookmarklet closes together.
+the pair for that bookmarklet closed together, and it was posted on 12.09.2026.
+The `media_Video_ForcePictureInPicture.js` item was queued into `## Current` on
+12.09.2026, which is the one this section can give at a time.
 
-- [ ] `media_Video_ForcePictureInPicture.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_LoopSection.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_FrameStep.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_GrabFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
@@ -477,17 +587,15 @@ it explains them. The section's last two `Clipboard` items,
 `dom_Clipboard_CopyCodeBlocks.js` and
 `dom_Clipboard_QuoteSelectionWithSource.js`, were queued into `## Current` on
 12.08.2026, both at once so that focus closes in one run rather than leaving
-one item of it for a later batch to pick up out of order.
+one item of it for a later batch to pick up out of order, and both were
+finished on 12.09.2026. The first of them brought the practice pages a page of
+code blocks, `test/fixtures/pages/code.html`, which is the first fixture here
+holding a `pre` at all; the second reads a selection, so it runs on
+`article.html` beside the bookmarklets that style one. The two `Form` items,
+`dom_Form_SaveFormDraft.js` and `dom_Form_AllowPaste.js`, were queued into
+`## Current` on 12.09.2026, both at once because both are read on a form and
+`form.html` is the fixture either would be tried on.
 
-- [ ] `dom_Form_SaveFormDraft.js` - save every field on the page to
-  `localStorage` for this URL and restore it on the next click, so a long form
-  survives a crash or an expired session
-  - Never stores password, hidden, payment (`autocomplete="cc-*"`) or
-    one-time-code fields, and says on first use that the site's own scripts
-    can read what it saves.
-- [ ] `dom_Form_AllowPaste.js` - restore paste, copy and the context menu on
-  pages that block them, using capture-phase listeners that stop the page's
-  handlers
 - [ ] `dom_Edit_ToggleDesignMode.js` - toggle `document.designMode` so any text
   on the page can be edited in place, with a corner badge while it is on
 - [ ] `dom_Clutter_RemoveStickyElements.js` - un-fix every fixed and sticky
@@ -3095,5 +3203,76 @@ roadmap section each one came from.
       `GIPHY_COLLECTION=added`, with nothing else owed, so no
       `Waiting on the maintainer:` line is owed either.
   - From: Short Videos
+- [x] `media_Video_PlaybackSpeed.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+  - Posted 12.09.2026 through the everyday route, from the draft
+    `cross-os-social` had already made for `JSFormatted/media_Video_PlaybackSpeed.js`:
+    its two slots were filled with the entry's README heading and its gist id,
+    `check` read `ready` with no violations, and the receipt for x carries the
+    post's link. The recipe's own check reported `drift.differs: false` before
+    the draft was touched, so the copy in `.social/` still says what the
+    constants say, and `doctor x` listed `everyday` among its drive modes.
+  - From: X Posts
+- [x] **Code Block Copy Button**: `dom_Clipboard_CopyCodeBlocks.js` - add a copy button to every `<pre>`
+  block that lacks one
+  - Built 12.09.2026. Every `pre` holding text gets a button of its own, in a
+    shadow root inside the block, so the page's rules never reach it and the
+    block's own `textContent` is still the code and nothing else. The block is
+    read through a copy of itself with the bookmarklet's elements taken out, and
+    a `pre` whose whole content is one `code` element is read from that element,
+    while one written as a span a line is read whole.
+  - A block that already has a copy button is left alone. The reading is the
+    block itself and up to two wrappers above it, and it stops at a wrapper
+    holding a second block, so a copy button elsewhere on the page is never read
+    as this block's. Only a control counts - a button, a link, or anything the
+    page marked as one - and it is read by its own words, its `aria-label`, its
+    tooltip and the names a stylesheet uses, so a site drawing its button as an
+    icon is still found and the word "copy" inside the code is not.
+  - `T` leaves the blank lines a page puts at a block's edges in, which is what
+    the fixture's figure block has.
+  - Its entry runs on `test/fixtures/pages/code.html`, a new practice page of
+    five blocks: a bare `pre`, a `pre` holding a `code`, one in a figure with a
+    blank line either side of the code, one with long lines, and one the page
+    already gave a copy button in a toolbar row. Four get a button and the
+    fifth does not, which the entry counts; the trim is read off the panel's
+    own character count, 49 with it on and 51 with it off, because the harness
+    compares a clipboard trimmed at both ends and the two would otherwise read
+    alike. `node test-bm.js dom_Clipboard_CopyCodeBlocks` passes.
+  - The page is registered where every practice page is: the fixtures' own
+    index, the deployed site's practice list, `test/pages.test.js`,
+    `test/gallery.test.js` and the counts in `docs/testing.md`. Its long-line
+    block scrolls inside its own box, the way `.table_scroll` holds a wide
+    table, so the page does not take the document sideways at 400px.
+  - Gist posted 12.09.2026 and `gists --check` passes; the README entry links
+    it, and `install.html` was regenerated with `npm run install-page`.
+  - From: New Bookmarklets - DOM
+- [x] **Quote Selection Panel**: `dom_Clipboard_QuoteSelectionWithSource.js` - copy the selection as a
+  Markdown blockquote followed by `[Page title](url)`, linked with the same
+  `#:~:text=` fragment `window_URI_AnchorHighlightedText.js` builds
+  - Built 12.09.2026. The selection comes back as a blockquote, every line
+    marked including the blank ones between paragraphs, then a blank line, then
+    `[Page title](url)` with the text directive on the end. A selection longer
+    than 300 characters gives the directive its first and last words as
+    `textStart,textEnd` rather than the whole passage, each cut back to a space
+    so it never names half a word. `F` makes the link the page's plain address.
+  - It builds the same `#:~:text=` directive `window_URI_AnchorHighlightedText`
+    builds, and encodes it with `encodeURIComponent` rather than `encodeURI`,
+    which is the one place the two part. The comma that separates a directive's
+    parts and the ampersand that ends it are escaped by the first and not by the
+    second, so a selection holding a comma is read there as a start and an end;
+    the hyphen that marks a part as a prefix or a suffix neither escapes, so
+    this file escapes it itself.
+  - The last selection is held as it is made, because clicking the panel's own
+    button collapses the page's selection before the click is heard, so the
+    button copies what was selected rather than nothing.
+  - No per cent escape is written out in the file, for the reason
+    `dom_Clipboard_CopyTableAsMarkdown` records: a `javascript:` URL is
+    unescaped on its way into the bookmark, so the sign is built with
+    `String.fromCharCode(37)` and joined to its digits.
+  - Its entry runs on `test/fixtures/pages/article.html`, copying a sentence
+    with the directive on and a heading with it off, and
+    `node test-bm.js dom_Clipboard_QuoteSelectionWithSource` passes.
+  - Gist posted 12.09.2026 and `gists --check` passes; the README entry links
+    it, and `install.html` was regenerated with `npm run install-page`.
+  - From: New Bookmarklets - DOM
 
 </details>
