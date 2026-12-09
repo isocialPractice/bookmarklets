@@ -88,6 +88,25 @@ this file.
   the last press on the page reached, and the entry gained the steps that drag
   the badge, drag it past the corner, find no press reached the page, and find
   it in the same place on the next run.
+- `media_Audio_SimpleProfanityFilter.js`: the badge folds down to a small round
+  button and opens again. The button sits half outside the badge's top right
+  corner, a minus in a 2px white ring on the badge's own dark fill; folded, the
+  badge is that button alone, a plus, and the button's top right corner stays
+  on the same pixel. It carries `aria-expanded`, and its label says what it does
+  and the count, as "Open the profanity filter, muted 2 times", so folded the
+  filter goes on counting and the label follows. The folded state is kept with
+  the badge's place, as `{ "left": n, "top": n, "collapsed": true }` under the
+  same key, so the next run starts it folded or open the way it was left. The
+  folded button can be dragged like the rest of the badge: a press on it that
+  moves is a drag, and one that does not is its click, read when the press ends
+  because the pointer the badge captured sends the browser's click to the badge
+  rather than the button; Enter and Space still work through the button's own
+  click. The badge is now held inside the window with its fold button, so at
+  the top of the window its own top is 10px down and the button above it stays
+  whole, and the entry's two steps that find it at the corner read `top: 10px`
+  for that reason rather than `top: 0px`. The entry gained the steps that fold
+  and open it, count two mutes while it is folded, drag it folded and find it
+  still folded, and find it folded on the next run.
 
 ## [12.08.2026]
 

@@ -21,8 +21,11 @@ javascript:(function(){
   them, and "hideLine" hides a caption only while it holds a filtered word.
   YouTube's own censored captions, written [ __ ], are filtered too. Drag the
   badge anywhere on the page, off the player's own controls, and it stays
-  where it was put on that site the next time it runs. Run it again, or press
-  Off, and it puts back everything it changed.
+  where it was put on that site the next time it runs. The round button on
+  its corner folds it down to that button alone, which still counts, says
+  the count in its label, and opens it again; the next run starts it folded
+  or open, the way it was left. Run it again, or press Off, and it puts back
+  everything it changed.
   It hears the words through the captions, the way the Advanced Profanity
   Filter browser extension (github.com/FrostCo/AdvancedProfanityFilter) does
   its audio muting: the video's own caption track, and the captions a player
@@ -463,10 +466,42 @@ javascript:(function(){
   let notes = [noteAudioSimpleProfanityFilter, mode === "hide" ? "Captions are hidden while the filter reads them."
    : mode === "hideLine" ? "A caption with a filtered word is hidden while it shows." : ""].filter(Boolean).join(" ");
   state.noteLine.textContent = notes;
-  styleAudioSimpleProfanityFilter(state.noteLine, { display: notes ? "block" : "none" });
+  styleAudioSimpleProfanityFilter(state.noteLine, { display: notes && !state.collapsed ? "block" : "none" });
   state.hintLine.textContent = hint;
-  styleAudioSimpleProfanityFilter(state.hintLine, { display: hint ? "block" : "none" });
+  styleAudioSimpleProfanityFilter(state.hintLine, { display: hint && !state.collapsed ? "block" : "none" });
+  /* folded, the button's label is what says the count */
+  let label = (state.collapsed ? "Open" : "Fold") + " the profanity filter, muted " + n + (n === 1 ? " time" : " times");
+  state.foldButton.setAttribute("aria-label", label);
+  state.foldButton.setAttribute("title", label);
   holdBadgeAudioSimpleProfanityFilter(state); /* a line more or less can carry it past the edge */
+ };
+
+ /* Open, the badge shows everything and its fold button sits half outside its top right corner, a
+    minus in a white ring; folded, the badge is that button alone, a plus. */
+ const paintFoldAudioSimpleProfanityFilter = (state) => {
+  let folded = state.collapsed === true, fold = state.foldButton;
+  [state.title, state.countLine, state.offButton].forEach(function(el) {
+   styleAudioSimpleProfanityFilter(el, { display: folded ? "none" : "block" });
+  });
+  styleAudioSimpleProfanityFilter(state.badge, folded
+   ? { padding: "0", background: "transparent", "box-shadow": "none", "border-radius": "10px" }
+   : { padding: "8px 16px 8px 10px", background: "#1f2328", "box-shadow": "0 2px 8px rgba(0,0,0,.35)", "border-radius": "6px" });
+  styleAudioSimpleProfanityFilter(fold, { position: folded ? "static" : "absolute" });
+  fold.textContent = folded ? "+" : "-";
+  fold.setAttribute("aria-expanded", folded ? "false" : "true");
+  showBadgeAudioSimpleProfanityFilter(state);
+ };
+
+ /* Fold or open, keeping the fold button's top right corner where it is on screen, then hold the
+    badge inside the window and keep the state with its place. */
+ const setFoldAudioSimpleProfanityFilter = (state, folded) => {
+  let fold = state.foldButton, before = fold.getBoundingClientRect();
+  state.collapsed = folded;
+  paintFoldAudioSimpleProfanityFilter(state);
+  let r = state.badge.getBoundingClientRect(), after = fold.getBoundingClientRect();
+  state.placed = { left: r.left + before.right - after.right, top: r.top + before.top - after.top };
+  state.placed = holdBadgeAudioSimpleProfanityFilter(state);
+  writePlaceAudioSimpleProfanityFilter(state);
  };
 
  /* Every listener the filter adds outside a watch, kept so Off and a second run take each away. */
@@ -481,25 +516,36 @@ javascript:(function(){
   let saved = null;
   try { saved = JSON.parse(window.localStorage.getItem(placeKeyAudioSimpleProfanityFilter) || "null"); } catch (err) { return null; }
   if (!saved || typeof saved.left !== "number" || typeof saved.top !== "number" || !isFinite(saved.left) || !isFinite(saved.top)) { return null; }
-  return { left: saved.left, top: saved.top };
+  return { left: saved.left, top: saved.top, collapsed: saved.collapsed === true };
  };
  const writePlaceAudioSimpleProfanityFilter = (state) => {
   if (!state.placed) { return; }
   try {
-   window.localStorage.setItem(placeKeyAudioSimpleProfanityFilter, JSON.stringify({ left: state.placed.left, top: state.placed.top }));
+   window.localStorage.setItem(placeKeyAudioSimpleProfanityFilter, JSON.stringify({
+    left: state.placed.left, top: state.placed.top, collapsed: state.collapsed === true
+   }));
   } catch (err) { return; }
  };
 
- /* Put the badge where it was dropped, in whole pixels, held inside the window. The first time it
-    leaves its corner: right and bottom go, and left and top, read from its box, take their place. */
+ /* A whole pixel from least to most, which is least where the window is too small for both. */
+ const clampAudioSimpleProfanityFilter = (n, least, most) => {
+  least = Math.ceil(least);
+  most = Math.max(least, Math.floor(most));
+  return Math.round(Math.min(Math.max(n, least), most));
+ };
+
+ /* Put the badge where it was dropped, in whole pixels, held inside the window with its fold button,
+    which sits half outside its corner while it is open. The first time it leaves its corner: right
+    and bottom go, and left and top, read from its box, take their place. */
  const holdBadgeAudioSimpleProfanityFilter = (state) => {
   let badge = state.badge, at = state.placed;
   if (!badge || !at) { return at; }
-  let r = badge.getBoundingClientRect(), root = document.documentElement;
+  let r = badge.getBoundingClientRect(), f = state.foldButton ? state.foldButton.getBoundingClientRect() : r;
+  let root = document.documentElement;
   let wide = Math.min(window.innerWidth, root.clientWidth || window.innerWidth);
   let high = Math.min(window.innerHeight, root.clientHeight || window.innerHeight);
-  let left = Math.round(Math.min(Math.max(at.left, 0), Math.max(0, Math.floor(wide - r.width))));
-  let top = Math.round(Math.min(Math.max(at.top, 0), Math.max(0, Math.floor(high - r.height))));
+  let left = clampAudioSimpleProfanityFilter(at.left, r.left - Math.min(r.left, f.left), wide - (Math.max(r.right, f.right) - r.left));
+  let top = clampAudioSimpleProfanityFilter(at.top, r.top - Math.min(r.top, f.top), high - (Math.max(r.bottom, f.bottom) - r.top));
   badge.style.removeProperty("right");
   badge.style.removeProperty("bottom");
   styleAudioSimpleProfanityFilter(badge, { left: left + "px", top: top + "px" });
@@ -513,18 +559,28 @@ javascript:(function(){
     the badge for a press on the video. */
  const dragBadgeAudioSimpleProfanityFilter = (state) => {
   let badge = state.badge, press = null;
+  /* The fold button can be dragged too. The capture sends the click that follows a press on it to
+     the badge rather than the button, so a press on it that never moved is its click, read here. */
   const letGo = function(ev) {
    if (!press || ev.pointerId !== press.id) { return; }
-   let moved = press.moving;
+   let moved = press.moving, onFold = press.onFold;
    press = null;
    styleAudioSimpleProfanityFilter(badge, { cursor: "grab" });
    if (badge.hasPointerCapture && badge.hasPointerCapture(ev.pointerId)) { badge.releasePointerCapture(ev.pointerId); }
    if (moved) { writePlaceAudioSimpleProfanityFilter(state); }
+   if (!moved && onFold && ev.type === "pointerup") {
+    /* a click that does reach the button, straight after, is this same press */
+    state.pressFolded = true;
+    setTimeout(function() { state.pressFolded = false; }, 0);
+    setFoldAudioSimpleProfanityFilter(state, !state.collapsed);
+   }
   };
   listenAudioSimpleProfanityFilter(state, badge, "pointerdown", function(ev) {
-   if (ev.button !== 0 || (ev.target.closest && ev.target.closest("button"))) { return; }
+   let onButton = ev.target.closest ? ev.target.closest("button") : null;
+   state.pressFolded = false;
+   if (ev.button !== 0 || (onButton && onButton !== state.foldButton)) { return; }
    let r = badge.getBoundingClientRect();
-   press = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, left: r.left, top: r.top, moving: false };
+   press = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, left: r.left, top: r.top, moving: false, onFold: onButton === state.foldButton };
    try { badge.setPointerCapture(ev.pointerId); } catch (err) { press.loose = true; }
   });
   listenAudioSimpleProfanityFilter(state, badge, "pointermove", function(ev) {
@@ -547,13 +603,28 @@ javascript:(function(){
  const makeBadgeAudioSimpleProfanityFilter = (state) => {
   let badge = makeAudioSimpleProfanityFilter("div", {
    position: "fixed", right: "12px", bottom: "12px", "z-index": "2147483647", width: "max-content", "max-width": "300px",
-   padding: "8px 10px", background: "#1f2328", color: "#ffffff", font: fontAudioSimpleProfanityFilter,
+   padding: "8px 16px 8px 10px", background: "#1f2328", color: "#ffffff", font: fontAudioSimpleProfanityFilter,
    "border-radius": "6px", "box-shadow": "0 2px 8px rgba(0,0,0,.35)", "text-align": "left",
    "touch-action": "none", cursor: "grab", "user-select": "none", "-webkit-user-select": "none"
   });
   badge.id = badgeIdAudioSimpleProfanityFilter;
   badge.setAttribute("role", "status");
-  badge.appendChild(makeAudioSimpleProfanityFilter("strong", { display: "block", "font-weight": "600" }, "Profanity filter on"));
+  /* the fold button: round, a 2px white ring on the badge's own dark fill, half outside its corner */
+  let fold = makeAudioSimpleProfanityFilter("button", {
+   display: "block", position: "absolute", top: "-10px", right: "-10px", width: "20px", height: "20px",
+   margin: "0", padding: "0", "box-sizing": "border-box", border: "2px solid #ffffff", "border-radius": "10px",
+   background: "#1f2328", color: "#ffffff", font: "700 14px/16px Arial,Helvetica,sans-serif", "text-align": "center",
+   "box-shadow": "0 1px 4px rgba(0,0,0,.45)", cursor: "pointer"
+  }, "-");
+  fold.type = "button";
+  fold.setAttribute("aria-expanded", "true");
+  /* a click that comes with no press, as Enter or Space gives, folds it here */
+  listenAudioSimpleProfanityFilter(state, fold, "click", function() {
+   if (state.pressFolded) { state.pressFolded = false; return; }
+   setFoldAudioSimpleProfanityFilter(state, !state.collapsed);
+  });
+  state.foldButton = badge.appendChild(fold);
+  state.title = badge.appendChild(makeAudioSimpleProfanityFilter("strong", { display: "block", "font-weight": "600" }, "Profanity filter on"));
   state.countLine = badge.appendChild(makeAudioSimpleProfanityFilter("span", { display: "block" }));
   state.noteLine = badge.appendChild(makeAudioSimpleProfanityFilter("span", { display: "none", "margin-top": "4px" }));
   state.hintLine = badge.appendChild(makeAudioSimpleProfanityFilter("span", { display: "none", "margin-top": "4px" }));
@@ -563,11 +634,15 @@ javascript:(function(){
   }, "Off");
   off.type = "button";
   listenAudioSimpleProfanityFilter(state, off, "click", function() { state.stop(); });
-  badge.appendChild(off);
+  state.offButton = badge.appendChild(off);
   (document.body || document.documentElement).appendChild(badge);
   state.badge = badge;
   dragBadgeAudioSimpleProfanityFilter(state);
-  state.placed = readPlaceAudioSimpleProfanityFilter();
+  /* where it was left, open or folded */
+  let saved = readPlaceAudioSimpleProfanityFilter();
+  state.collapsed = !!(saved && saved.collapsed);
+  paintFoldAudioSimpleProfanityFilter(state);
+  state.placed = saved ? { left: saved.left, top: saved.top } : null;
   holdBadgeAudioSimpleProfanityFilter(state);
  };
 
@@ -609,7 +684,8 @@ javascript:(function(){
    mask: makePatternAudioSimpleProfanityFilter(bad, "gi"),
    watches: [], farFrames: 0, count: 0, heard: false, hintDue: false, hintTimer: 0, recent: [],
    modes: new Map(), cueText: new Map(), masked: new Map(), hidden: new Map(), pageObserver: null,
-   badge: null, countLine: null, noteLine: null, hintLine: null, listeners: [], placed: null
+   badge: null, countLine: null, noteLine: null, hintLine: null, listeners: [], placed: null,
+   title: null, offButton: null, foldButton: null, collapsed: false, pressFolded: false
   };
   makeBadgeAudioSimpleProfanityFilter(state);
 

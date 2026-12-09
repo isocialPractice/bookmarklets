@@ -796,7 +796,7 @@ maintainer's feedback.
   - **Evidence**: `.user-feedback/gif/media_Audio_SimpleProfanityFilter-drag-n-drop.gif` (local only; the
     badge grabbed off a streaming player's control bar and dropped mid-screen, then low on the left)
   - Built 12.09.2026
-- [ ] `media_Audio_SimpleProfanityFilter-expand-collapse`: Let the profanity filter's badge fold down to a small round button
+- [x] `media_Audio_SimpleProfanityFilter-expand-collapse`: Let the profanity filter's badge fold down to a small round button
   - **Issue**: The badge shows its whole box for as long as the filter is on, with no way to make it
     smaller over a video.
   - **Goal**: A round button on the badge's top right corner, a minus while open and a plus while
@@ -807,6 +807,7 @@ maintainer's feedback.
     open the badge, count a mute while it is folded, and find it folded on the next run.
   - **Evidence**: `.user-feedback/gif/media_Audio_SimpleProfanityFilter-expand-collapse.gif` (local only;
     the minus button at the badge's corner folding it to a plus, and back)
+  - Built 12.09.2026
 - [ ] `media_Audio_SimpleProfanityFilter-hide-caption`: Keep the captions hidden on a player that redraws them, and find caption layers no name gives away
   - **Issue**: With `captionsAudioSimpleProfanityFilter` set to "hide", a streaming player's captions
     still show. `hideAudioSimpleProfanityFilter` writes `display: none` into the caption layer's own
