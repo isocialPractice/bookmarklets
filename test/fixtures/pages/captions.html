@@ -21,6 +21,9 @@
    <ul>
     <li><strong>Audio - simple profanity filter</strong>: press Play from the start, then run it.
      The video is muted while a line with a filtered word shows, and the word reads ****.</li>
+    <li>Drag its badge somewhere else on the page. The line that reports the last press says which
+     element the last press on the page reached, and a press on the badge never reaches the page,
+     so it still names the last thing pressed before it.</li>
    </ul>
   </div>
 
@@ -43,6 +46,8 @@
   <p>The player reports: <output id="playerState" aria-live="off"><span id="sound"
    data-sound="on">sound on</span>, <span id="trackMode" data-mode="none">no caption
    track</span></output>.</p>
+  <p>The last press on the page reached: <output id="lastPress" data-target="none"
+   aria-live="off">nothing yet</output>.</p>
 
   <h2>The lines</h2>
   <p>Four lines in five seconds: one clean, two with a filtered word, and one clean that holds
@@ -123,6 +128,18 @@
    document.getElementById("play").addEventListener("click", function () {
     video.currentTime = 0;
     video.play();
+   });
+   /* The last press on the page, from a listener on the document, the way a player listens for a
+      press on the video: the id of the nearest element with one, or none. */
+   var lastPress = document.getElementById("lastPress");
+   ["pointerdown", "mousedown", "pointerup", "mouseup", "click"].forEach(function (type) {
+    document.addEventListener(type, function (ev) {
+     var el = ev.target && ev.target.nodeType === 1 ? ev.target : ev.target && ev.target.parentElement;
+     while (el && !el.id) { el = el.parentElement; }
+     var id = el ? el.id : "none";
+     lastPress.setAttribute("data-target", id);
+     lastPress.textContent = id === "none" ? "nothing with a name" : id;
+    });
    });
    showSound();
    showMode();

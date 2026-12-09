@@ -349,7 +349,7 @@
   "url": "fixture:captions.html",
   "scheduled": true,
   "timeout": 45000,
-  "requires": ["video#reel", "#captionLine", "#play", "#drawCaptions"],
+  "requires": ["video#reel", "#captionLine", "#play", "#drawCaptions", "#lastPress"],
   "steps": [
    { "click": "#play" },
    { "run": true },
@@ -376,7 +376,20 @@
    { "run": true },
    { "expect": { "selector": "#badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter", "count": 0 } },
    { "wait": "#trackMode[data-mode='disabled']" },
-   { "expect": { "selector": "#sound[data-sound='on']", "count": 1 } }
+   { "expect": { "selector": "#sound[data-sound='on']", "count": 1 } },
+   { "run": true },
+   { "drag": "#badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter strong", "by": { "dx": -200, "dy": -150 } },
+   { "expect": { "selector": "#badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter[style*='left: '][style*='top: ']:not([style*='right: ']):not([style*='bottom: '])", "count": 1 } },
+   { "drag": "#badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter strong", "by": { "dx": -4000, "dy": -4000 } },
+   { "expect": { "selector": "#badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter[style*='left: 0px'][style*='top: 0px']", "count": 1 } },
+   { "expect": { "selector": "#lastPress[data-target='play']", "count": 1 } },
+   { "click": "#badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter button", "withText": "Off" },
+   { "expect": { "selector": "#badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter", "count": 0 } },
+   { "run": true },
+   { "expect": { "selector": "#badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter[style*='left: 0px'][style*='top: 0px']", "count": 1 } },
+   { "expect": { "storage": "local", "newKeys": 1, "valueIncludes": "\"left\":0" } },
+   { "run": true },
+   { "expect": { "selector": "#badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter", "count": 0 } }
   ]
  },
 

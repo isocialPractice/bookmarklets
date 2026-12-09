@@ -70,6 +70,24 @@ this file.
   the day after.
 - `docs/testing.md` counts the practice pages as thirteen rather than twelve,
   and names the new one among them.
+- `media_Audio_SimpleProfanityFilter.js`: the badge can be dragged anywhere on
+  the page, so it no longer has to sit over a player's own controls in the
+  bottom right corner. A press anywhere on it but its buttons that moves more
+  than four pixels drags it, with the pointer captured so the badge follows it
+  off the badge and over the page; a press that moves less is still a click.
+  Where it is dropped is held inside the window in whole pixels, again on every
+  resize, and kept for that site in `localStorage` under a key named for the
+  filter, so the next run starts it there; storage that throws leaves it in its
+  corner. No press on the badge reaches the page, so a player listening on the
+  document never takes one for a press on the video. The badge keeps its own
+  width wherever it sits, rather than narrowing against the window's right
+  edge, and every listener it adds is taken away by Off and by a second run.
+  Each filtered word now mutes for three seconds rather than a second and a
+  half, the maintainer's own change to the setting at the top, and the file's
+  opening comment says so. `captions.html` gained `#lastPress`, which says what
+  the last press on the page reached, and the entry gained the steps that drag
+  the badge, drag it past the corner, find no press reached the page, and find
+  it in the same place on the next run.
 
 ## [12.08.2026]
 

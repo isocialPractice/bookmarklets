@@ -3,14 +3,14 @@ javascript:(function(){
  var useRawArrayAudioSimpleProfanityFilter = false; /* true: filter the words typed below, not the built-in list */
  var useBothListsAudioSimpleProfanityFilter = false; /* true: filter the words typed below and the built-in list together */
  var customWordListAudioSimpleProfanityFilter = []; /* for example ["heck", "darn"], read when either line above is true */
- var muteMsAudioSimpleProfanityFilter = 1500; /* how long each filtered word mutes the video, in milliseconds; 0 holds the mute for as long as a filtered word is on screen */
+ var muteMsAudioSimpleProfanityFilter = 3000; /* how long each filtered word mutes the video, in milliseconds; 0 holds the mute for as long as a filtered word is on screen */
  var captionsAudioSimpleProfanityFilter = "mask"; /* the captions on screen: "mask", "hide" or "hideLine" */
 
 /*
  AUDIO - SIMPLE PROFANITY FILTER:
   One click and it is on. While a video plays, it mutes the video when the
-  captions show a filtered word, for a second and a half, and masks the word
-  in the captions as ****. Every filtered word new on screen mutes again, so
+  captions show a filtered word, for three seconds, and masks the word in the
+  captions as ****. Every filtered word new on screen mutes again, so
   words close behind one another are each muted, and the mute ends early once
   no filtered word is left on screen. A word further along a caption that
   shows its whole line at once keeps the mute on until about when it is said.
@@ -19,8 +19,10 @@ javascript:(function(){
   and what the captions on screen do: "mask" masks the word, "hide" keeps the
   captions off the screen with display: none while the filter still reads
   them, and "hideLine" hides a caption only while it holds a filtered word.
-  YouTube's own censored captions, written [ __ ], are filtered too. Run it
-  again, or press Off, and it puts back everything it changed.
+  YouTube's own censored captions, written [ __ ], are filtered too. Drag the
+  badge anywhere on the page, off the player's own controls, and it stays
+  where it was put on that site the next time it runs. Run it again, or press
+  Off, and it puts back everything it changed.
   It hears the words through the captions, the way the Advanced Profanity
   Filter browser extension (github.com/FrostCo/AdvancedProfanityFilter) does
   its audio muting: the video's own caption track, and the captions a player
@@ -49,6 +51,8 @@ javascript:(function(){
  /* ---- names this bookmarklet adds to the page ---- */
  var stateKeyAudioSimpleProfanityFilter = "--__-unlikely_-_name-__--AudioSimpleProfanityFilter";
  var badgeIdAudioSimpleProfanityFilter = "badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter";
+ var placeKeyAudioSimpleProfanityFilter = "--__-unlikely_-_name-__--AudioSimpleProfanityFilter-badge"; /* localStorage: where the badge was dropped */
+ var dragSlopAudioSimpleProfanityFilter = 4; /* how far a press on the badge moves, in pixels, before it is a drag and not a click */
  var maskAudioSimpleProfanityFilter = "****";
  var hintDelayAudioSimpleProfanityFilter = 4000; /* how long to wait for a caption before asking for one */
  var charsPerSecondAudioSimpleProfanityFilter = 12; /* a little under the pace of speech, so a guess at when a word is said runs late, not early */
@@ -462,13 +466,90 @@ javascript:(function(){
   styleAudioSimpleProfanityFilter(state.noteLine, { display: notes ? "block" : "none" });
   state.hintLine.textContent = hint;
   styleAudioSimpleProfanityFilter(state.hintLine, { display: hint ? "block" : "none" });
+  holdBadgeAudioSimpleProfanityFilter(state); /* a line more or less can carry it past the edge */
+ };
+
+ /* Every listener the filter adds outside a watch, kept so Off and a second run take each away. */
+ const listenAudioSimpleProfanityFilter = (state, target, type, fn) => {
+  target.addEventListener(type, fn);
+  state.listeners.push({ target: target, type: type, fn: fn });
+ };
+
+ /* Where the badge was dropped on this site, under a key named for the filter. Storage that throws,
+    as it does in a sandboxed frame or with storage turned off, leaves the badge in its corner. */
+ const readPlaceAudioSimpleProfanityFilter = () => {
+  let saved = null;
+  try { saved = JSON.parse(window.localStorage.getItem(placeKeyAudioSimpleProfanityFilter) || "null"); } catch (err) { return null; }
+  if (!saved || typeof saved.left !== "number" || typeof saved.top !== "number" || !isFinite(saved.left) || !isFinite(saved.top)) { return null; }
+  return { left: saved.left, top: saved.top };
+ };
+ const writePlaceAudioSimpleProfanityFilter = (state) => {
+  if (!state.placed) { return; }
+  try {
+   window.localStorage.setItem(placeKeyAudioSimpleProfanityFilter, JSON.stringify({ left: state.placed.left, top: state.placed.top }));
+  } catch (err) { return; }
+ };
+
+ /* Put the badge where it was dropped, in whole pixels, held inside the window. The first time it
+    leaves its corner: right and bottom go, and left and top, read from its box, take their place. */
+ const holdBadgeAudioSimpleProfanityFilter = (state) => {
+  let badge = state.badge, at = state.placed;
+  if (!badge || !at) { return at; }
+  let r = badge.getBoundingClientRect(), root = document.documentElement;
+  let wide = Math.min(window.innerWidth, root.clientWidth || window.innerWidth);
+  let high = Math.min(window.innerHeight, root.clientHeight || window.innerHeight);
+  let left = Math.round(Math.min(Math.max(at.left, 0), Math.max(0, Math.floor(wide - r.width))));
+  let top = Math.round(Math.min(Math.max(at.top, 0), Math.max(0, Math.floor(high - r.height))));
+  badge.style.removeProperty("right");
+  badge.style.removeProperty("bottom");
+  styleAudioSimpleProfanityFilter(badge, { left: left + "px", top: top + "px" });
+  return { left: left, top: top };
+ };
+
+ /* A press on the badge, away from its buttons, that moves past dragSlop is a drag: the badge
+    follows the pointer, captured so it follows it off the badge and over the page, and stays where
+    it is let go. A press that never moves that far is a click, so the buttons still work. No press
+    on the badge reaches the page, so a player listening on the document does not take a press on
+    the badge for a press on the video. */
+ const dragBadgeAudioSimpleProfanityFilter = (state) => {
+  let badge = state.badge, press = null;
+  const letGo = function(ev) {
+   if (!press || ev.pointerId !== press.id) { return; }
+   let moved = press.moving;
+   press = null;
+   styleAudioSimpleProfanityFilter(badge, { cursor: "grab" });
+   if (badge.hasPointerCapture && badge.hasPointerCapture(ev.pointerId)) { badge.releasePointerCapture(ev.pointerId); }
+   if (moved) { writePlaceAudioSimpleProfanityFilter(state); }
+  };
+  listenAudioSimpleProfanityFilter(state, badge, "pointerdown", function(ev) {
+   if (ev.button !== 0 || (ev.target.closest && ev.target.closest("button"))) { return; }
+   let r = badge.getBoundingClientRect();
+   press = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, left: r.left, top: r.top, moving: false };
+   try { badge.setPointerCapture(ev.pointerId); } catch (err) { press.loose = true; }
+  });
+  listenAudioSimpleProfanityFilter(state, badge, "pointermove", function(ev) {
+   if (!press || ev.pointerId !== press.id) { return; }
+   let dx = ev.clientX - press.x, dy = ev.clientY - press.y;
+   if (!press.moving && Math.abs(dx) <= dragSlopAudioSimpleProfanityFilter && Math.abs(dy) <= dragSlopAudioSimpleProfanityFilter) { return; }
+   press.moving = true;
+   styleAudioSimpleProfanityFilter(badge, { cursor: "grabbing" });
+   state.placed = { left: press.left + dx, top: press.top + dy };
+   state.placed = holdBadgeAudioSimpleProfanityFilter(state);
+  });
+  listenAudioSimpleProfanityFilter(state, badge, "pointerup", letGo);
+  listenAudioSimpleProfanityFilter(state, badge, "pointercancel", letGo);
+  ["pointerdown", "mousedown", "pointerup", "mouseup", "click"].forEach(function(type) {
+   listenAudioSimpleProfanityFilter(state, badge, type, function(ev) { ev.stopPropagation(); });
+  });
+  listenAudioSimpleProfanityFilter(state, window, "resize", function() { holdBadgeAudioSimpleProfanityFilter(state); });
  };
 
  const makeBadgeAudioSimpleProfanityFilter = (state) => {
   let badge = makeAudioSimpleProfanityFilter("div", {
-   position: "fixed", right: "12px", bottom: "12px", "z-index": "2147483647", "max-width": "300px",
+   position: "fixed", right: "12px", bottom: "12px", "z-index": "2147483647", width: "max-content", "max-width": "300px",
    padding: "8px 10px", background: "#1f2328", color: "#ffffff", font: fontAudioSimpleProfanityFilter,
-   "border-radius": "6px", "box-shadow": "0 2px 8px rgba(0,0,0,.35)", "text-align": "left"
+   "border-radius": "6px", "box-shadow": "0 2px 8px rgba(0,0,0,.35)", "text-align": "left",
+   "touch-action": "none", cursor: "grab", "user-select": "none", "-webkit-user-select": "none"
   });
   badge.id = badgeIdAudioSimpleProfanityFilter;
   badge.setAttribute("role", "status");
@@ -481,10 +562,13 @@ javascript:(function(){
    color: "#1f2328", background: "#ffffff", border: "0", "border-radius": "4px", cursor: "pointer"
   }, "Off");
   off.type = "button";
-  off.addEventListener("click", function() { state.stop(); });
+  listenAudioSimpleProfanityFilter(state, off, "click", function() { state.stop(); });
   badge.appendChild(off);
   (document.body || document.documentElement).appendChild(badge);
   state.badge = badge;
+  dragBadgeAudioSimpleProfanityFilter(state);
+  state.placed = readPlaceAudioSimpleProfanityFilter();
+  holdBadgeAudioSimpleProfanityFilter(state);
  };
 
  /* Off, and a second run: put back every change, then take the badge away. */
@@ -493,6 +577,8 @@ javascript:(function(){
   if (!state) { return; }
   delete window[stateKeyAudioSimpleProfanityFilter];
   clearTimeout(state.hintTimer);
+  state.listeners.forEach(function(l) { l.target.removeEventListener(l.type, l.fn); });
+  state.listeners = [];
   if (state.pageObserver) { state.pageObserver.disconnect(); }
   state.watches.forEach(function(watch) {
    if (watch.observer) { watch.observer.disconnect(); }
@@ -523,7 +609,7 @@ javascript:(function(){
    mask: makePatternAudioSimpleProfanityFilter(bad, "gi"),
    watches: [], farFrames: 0, count: 0, heard: false, hintDue: false, hintTimer: 0, recent: [],
    modes: new Map(), cueText: new Map(), masked: new Map(), hidden: new Map(), pageObserver: null,
-   badge: null, countLine: null, noteLine: null, hintLine: null
+   badge: null, countLine: null, noteLine: null, hintLine: null, listeners: [], placed: null
   };
   makeBadgeAudioSimpleProfanityFilter(state);
 

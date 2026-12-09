@@ -525,6 +525,10 @@ source holds none. `#drawCaptions` turns the drawn captions off, so an entry can
 test the track alone, and the page writes the line on show (`data-line` on
 `#captionLine`), the sound (`data-sound` on `#sound`) and the track's mode
 (`data-mode` on `#trackMode`) as attributes an entry can wait for.
+`#lastPress` holds, in `data-target`, the id of the nearest named element the
+last press on the page reached, from listeners on the document the way a player
+listens for a press on its video, so an entry can see that a press on
+something a bookmarklet drew stopped there.
 
 `table.html` holds three tables. Two are plain grids of figures, one wide
 enough to scroll in its own box; the third, added on 12.07.2026, is the only

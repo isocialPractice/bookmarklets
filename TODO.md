@@ -782,7 +782,7 @@ with a scheduled test and posted as a gist. Their shorts wait in
 later fixes to `media_Audio_SimpleProfanityFilter.js`, taken in from the
 maintainer's feedback.
 
-- [ ] `media_Audio_SimpleProfanityFilter-drag-n-drop`: Let the profanity filter's badge be dragged anywhere on the page
+- [x] `media_Audio_SimpleProfanityFilter-drag-n-drop`: Let the profanity filter's badge be dragged anywhere on the page
   - **Issue**: The badge `makeBadgeAudioSimpleProfanityFilter` draws in `JSFormatted/media_Audio_SimpleProfanityFilter.js`
     is fixed 12px from the bottom right corner, where a streaming player keeps its own controls, so it
     covers them and cannot be moved.
@@ -795,6 +795,7 @@ maintainer's feedback.
     next run.
   - **Evidence**: `.user-feedback/gif/media_Audio_SimpleProfanityFilter-drag-n-drop.gif` (local only; the
     badge grabbed off a streaming player's control bar and dropped mid-screen, then low on the left)
+  - Built 12.09.2026
 - [ ] `media_Audio_SimpleProfanityFilter-expand-collapse`: Let the profanity filter's badge fold down to a small round button
   - **Issue**: The badge shows its whole box for as long as the filter is on, with no way to make it
     smaller over a video.
