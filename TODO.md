@@ -65,77 +65,6 @@ from an item nobody got to.
   handlers
   - From: New Bookmarklets - DOM
 
-### UI/UX Override - what the two clipboard panels paint over
-
-#### Resolve Issues
-
-- [ ] Code Block Copy Button 1 - the button it adds paints over the code on a
-  block whose lines are longer than the column
-  - **Issue**: On `test/fixtures/pages/code.html`, `#wide_block` is a single
-    line longer than its column. The added button is seated inside the block at
-    `top: 6px; right: 6px`, so it lands on that line rather than beside it: at
-    1280px it hides `rowser ` and the line reads `... --capture --b` and then
-    the button; at 400px it hides `CodeBlo` and the line reads `node test-bm.js
-    dom_Clipboard_Copy` and then the button. The seat is in the block's own
-    scrolling overflow, so it travels with the content - dragging the block to
-    its end moves the button from x676-721 to x603-648 and it is still over the
-    line - and no scroll position shows a reader the characters it covers. The
-    other three blocks that get a button are clear at both widths, and Escape
-    still takes all four away and leaves every block laid out as it was.
-  - **Goal**: Resolve to [code-block-copy-button-placement.prompt.md](.claude/prompts/code-block-copy-button-placement.prompt.md)
-  - From: New Bookmarklets - DOM
-
-- [ ] Quote Selection Panel 1 - at a phone width the panel sits on the line it
-  has just quoted, with no scroll position that separates them
-  - **Issue**: The panel is fixed at `right: 12px; bottom: 12px` with a
-    `max-width` of 330px, which at 400px is 352px of the width and 142px tall.
-    On `test/fixtures/pages/code.html` at 400px by 800px, scrolled to the end of
-    the page at `scrollY` 1424, the last block paints y616-665 and the panel
-    paints x36-388 y646-788, covering 19 of the block's 48 painted pixels.
-    Selecting a line there and pressing `C` leaves the panel reading `Copied`
-    while sitting on the line it quoted, and the page scrolls no further. The
-    same happens on the figure block the moment it is scrolled just into view.
-    Everything else reads correctly at both widths on all five blocks: the panel
-    names itself, reports `N character(s) selected, ready to quote`, and turns
-    that into `Copied` on `C`.
-  - **Goal**: Resolve to [quote-selection-panel-placement.prompt.md](.claude/prompts/quote-selection-panel-placement.prompt.md)
-  - From: New Bookmarklets - DOM
-
-#### Found Issues
-
-- [ ] The practice index miscounts the code blocks page
-  - **Issue**: `test/fixtures/pages/index.html` lists the new page as `Code
-    blocks - four blocks, one of them with a copy button the page gave it`. The
-    page holds five blocks, and the one with the page's own copy button is the
-    fifth rather than one of four. The page's own `Try these on this page` box
-    reads `five blocks, one of which already has a copy button of its own, so
-    four get one`, and the archived item calls it `a new practice page of five
-    blocks`, so the index line is the only place that says four. A reader who
-    follows the gallery's link to the index and then opens the page counts a
-    different number than the line promised.
-  - **Goal**: Make the index line say five, keeping the shape of the eleven
-    entries beside it - one clause naming what the page holds. The counts in
-    `docs/testing.md` and the gallery's `all twelve` were both checked this run
-    and are right, so nothing else moves with it.
-  - From: UI/UX Override - what the two clipboard panels paint over
-
-- [ ] Nothing asserts where a bookmarklet's own overlay paints
-  - **Issue**: Both defects above are the same shape, an added overlay over the
-    content it acts on, and both passed every check the repository runs.
-    `test-bm.json` counts what a bookmarklet added and reads the clipboard it
-    wrote; `test/pages.test.js` measures glyph runs against overlays but only
-    against the pages' own furniture, never against anything a bookmarklet adds.
-    So a panel or a button may land anywhere and the suite stays green.
-  - **Goal**: Give the suite one reading that a bookmarklet's added overlay does
-    not intersect the text it is working on, at the three viewports
-    `test/pages.test.js` already uses. The temporary file
-    `.tmp/ui-ux/reader-surfaces.test.js` holds a working version of both
-    readings: the button geometry is read from inside the seat's shadow root,
-    and the panel's is read against `Range.getClientRects` of the live
-    selection. Promote it with whichever fix lands first rather than writing it
-    twice.
-  - From: UI/UX Override - what the two clipboard panels paint over
-
 ### Create and Deploy GitHub Pages Override
 
 - No site
@@ -154,7 +83,7 @@ Every item that built this section is finished and archived in `## Complete`,
 the last of them on 11.23.2026. What they built is `test-bm.js` with its
 `test-bm.json` schema, `docs/testing.md`, and the first three of the five
 `node --test` files `npm test` runs ahead of the bookmarklets:
-`test/harness.test.js` (144), `test/pages.test.js` (17),
+`test/harness.test.js` (151), `test/pages.test.js` (21),
 `test/gallery.test.js` (46), `test/install.test.js` (22) and
 `test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
 and is the unattended run's second command rather than an `npm test` stage,
@@ -171,7 +100,13 @@ surfaces at a phone width, the status of a request a bookmarklet's own code
 made, and the half of `:focus-visible` that is a box reached by clicking rather
 than by the key. The first is the two readings each page takes at a second
 width, the third is the reading `test/gallery.test.js` grew by, and the second
-is two of the readings `test/harness.test.js` grew by.
+is two of the readings `test/harness.test.js` grew by. The counts above were
+read from `npm test` on 12.10.2026, which also moved `test/harness.test.js`
+from the 144 recorded here to the 151 later runs had grown it to.
+`test/pages.test.js` is at 21 because the UI/UX override of 12.10.2026 gave it
+the four readings of where a bookmarklet's own overlay paints, which are the
+first thing here to measure a bookmarklet's added elements against the text
+they sit on.
 
 ## Test Configurations
 
@@ -300,6 +235,31 @@ from a signed-in site and no run signs in.
     the file. The five existing pages predate that script and needed no
     escaping; a page saved from the bookmarklet as it stands does, or the
     wrapper closes early and the page writes nothing.
+- [ ] `wrap-install-table`: Let the first table sit beside the install page's opening paragraphs, and leave both at full width once the reader has scrolled past them
+  - **Issue**: On `install.html` the `.intro` section is capped at `max-width: 70ch` and the first `.rows` box that follows it is a full width block, so above roughly 1000px the band to the right of the opening paragraphs, the status list and the gallery link is empty for the whole height of the intro while the DOM bookmarklets table waits below it. Both rules are written by `make-install-page.js`, `.intro` at its line 334 and `.rows` at its line 350, and the page is generated, so the committed `install.html` and the generator have to say the same thing: `test/install.test.js` reads that the committed page is what the generator writes now.
+  - **Goal**: At a width wide enough to hold both, the first `.rows` box wraps up beside the intro and fills that band, and the two sit side by side only while the reader is at the top of the page. Once the intro has been scrolled out of the viewport the intro and that table each go to the page's full width, and they stay at full width for the rest of the visit: returning to the top does not put them back side by side. Every other `.rows` box on the page is unchanged, the under 760px block layout is unchanged, and the side by side state is never entered below the width at which both the intro's measure and the table's five columns still read. The generator is what changes; `install.html` is regenerated from it in the same run.
+  - **Repro**: Open `install.html` at 1280px and look at the band to the right of the opening paragraphs, then scroll past the DOM bookmarklets heading and back to the top.
+  - **Done when**: `test/install.test.js` reads the intro's box and the first table's box at a wide viewport in three states, at the top of the page, scrolled past the intro, and scrolled back to the top, and `npm test` passes with the committed page matching what `make-install-page.js` writes.
+  - **Evidence**: `.user-feedback/img/wrap-install-table.png` (local only; the install page at a wide width, the opening paragraphs and status list in the left measure with the band beside them empty down to the DOM bookmarklets heading), and `.user-feedback/gif/wrap-install-table.gif` (local only; 180 frames headed GOAL, showing the wanted layout rather than the one there now: the DOM bookmarklets table narrowed into the band beside the opening paragraphs, with every later section full width, and then the same page after the intro has been scrolled past, both of them full width)
+- [ ] Keep `install.html` in step with the bookmarklet files it offers, so a
+  stale drag link cannot reach the site
+  - **Issue**: The page is generated, and nothing regenerates it when a file
+    under `JSFormatted/` changes. On 12.09.2026 the last commit of the run,
+    `ac984ee`, changed `media_Audio_SimpleProfanityFilter.js` by a line and the
+    page was not written again, so its drag link offered the older file until
+    12.10.2026 and anyone who dragged it in between installed code the repository
+    had already replaced. `test:install` says so, and it did: it is the stage
+    that failed on 12.10.2026 and the reason the page was rewritten. But it
+    only says so on the next full suite run, which is after the commit and
+    after the push, and the commit a review agent makes at the end of a turn is
+    exactly where this falls through.
+  - **Goal**: Make it impossible to commit a bookmarklet without the page that
+    offers it. The cheapest shape is a check the commit itself runs - the page
+    rewritten and compared, failing when it differs - rather than a step a
+    person or an agent has to remember; the gist carries the same exposure and
+    `._bookmarklet.js gists --check` already answers for it, so whatever is
+    written should answer for both in one call. Nothing about
+    `make-install-page.js` or the page's own layout changes.
 
 ## Short Videos
 
@@ -487,6 +447,25 @@ the bookmarklet has a demo.
   - The next run renders the recording already in `source-gifs` rather than
     shooting it again. This is the first run this step has failed; a second in
     a row adds the `Waiting on the maintainer:` line.
+  - 12.10.2026: not made, the same step and the second run in a row. The render
+    was tried from the recording already in `support/source-gifs`, which is
+    unchanged, so nothing was shot again. After Effects 2026 is no longer on
+    this machine: 2027 was installed on 12.09.2026 after that run, and the
+    `Support Files` path the skill named is now 2027's. The project opened
+    under it and the instance ran and kept responding, with no window title and
+    no answer to either `-s` probe, one sent each way the skill gives, bounded
+    at three and at two and a half minutes. A project last saved by an older
+    version is asked about in a modal, and a session with no desktop has
+    nothing that can answer one, which is the likeliest cause and is the line
+    the skill gained today. Nothing half-made was posted, the README entry
+    keeps its `<!-- PASTE VIDEO HERE -->` comment, and the project file's hash
+    is the same before and after. The instance would not take the quit script
+    either and is still running, for the maintainer to close; it was never
+    killed.
+  - Waiting on the maintainer: After Effects answers no `-s` probe, so nothing
+    can be rendered. The project was last saved by 2026 and 2027 is what opens
+    it now, so opening it once at a desktop and saving it under 2027 is what a
+    headless run needs before it can script the application again.
 - [ ] `media_Video_LoopSection.js`: make and post its short, `Short - Video - Loop Section`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_FrameStep.js`: make and post its short, `Short - Video - Frame Step`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_GrabFrame.js`: make and post its short, `Short - Video - Grab Frame`, and its GIF, then put the video block in place of its README entry's comment
@@ -3344,5 +3323,111 @@ roadmap section each one came from.
     the count started again only when the address changed, and one badge.
   - Built 12.09.2026
   - From: New Category - Media
+- [x] Code Block Copy Button 1 - the button it adds paints over the code on a
+  block whose lines are longer than the column
+  - **Issue**: On `test/fixtures/pages/code.html`, `#wide_block` is a single
+    line longer than its column. The added button is seated inside the block at
+    `top: 6px; right: 6px`, so it lands on that line rather than beside it: at
+    1280px it hides `rowser ` and the line reads `... --capture --b` and then
+    the button; at 400px it hides `CodeBlo` and the line reads `node test-bm.js
+    dom_Clipboard_Copy` and then the button. The seat is in the block's own
+    scrolling overflow, so it travels with the content - dragging the block to
+    its end moves the button from x676-721 to x603-648 and it is still over the
+    line - and no scroll position shows a reader the characters it covers. The
+    other three blocks that get a button are clear at both widths, and Escape
+    still takes all four away and leaves every block laid out as it was.
+  - **Goal**: Resolve to [code-block-copy-button-placement.prompt.md](.claude/prompts/code-block-copy-button-placement.prompt.md)
+  - 12.10.2026: the block is inset for the button, which is the prompt's first
+    option, on the vertical axis rather than the horizontal one it names. The
+    right padding that option asks for does not answer this: a line longer than
+    its column overflows the content box and paints straight across the padding,
+    so the first line still runs under a button seated at `right: 6px`. A top
+    padding does answer it at every scroll position, because the first line then
+    begins below the button and the two scroll together, which is the guarantee
+    the other two options buy with a wrapper. `addButtonClipboardCopyCodeBlocks`
+    measures the button once it is seated and sets `padding-top` to its height
+    plus the inset either side, through the CSSOM as before, only where the
+    block is not already padded that far; `padding-top` is recorded and restored
+    beside `position`, and a shared `restoreClipboardCopyCodeBlocks` puts each
+    back, so Escape still leaves every block laid out exactly as it was. The
+    panel's `4 block(s) got a button, 1 already had one` is untouched.
+  - From: New Bookmarklets - DOM
+- [x] Quote Selection Panel 1 - at a phone width the panel sits on the line it
+  has just quoted, with no scroll position that separates them
+  - **Issue**: The panel is fixed at `right: 12px; bottom: 12px` with a
+    `max-width` of 330px, which at 400px is 352px of the width and 142px tall.
+    On `test/fixtures/pages/code.html` at 400px by 800px, scrolled to the end of
+    the page at `scrollY` 1424, the last block paints y616-665 and the panel
+    paints x36-388 y646-788, covering 19 of the block's 48 painted pixels.
+    Selecting a line there and pressing `C` leaves the panel reading `Copied`
+    while sitting on the line it quoted, and the page scrolls no further. The
+    same happens on the figure block the moment it is scrolled just into view.
+    Everything else reads correctly at both widths on all five blocks: the panel
+    names itself, reports `N character(s) selected, ready to quote`, and turns
+    that into `Copied` on `C`.
+  - **Goal**: Resolve to [quote-selection-panel-placement.prompt.md](.claude/prompts/quote-selection-panel-placement.prompt.md)
+  - 12.10.2026: the prompt's second option, the four corners rather than the
+    flip to the top alone, because a selection near the top of the window is
+    the case the flip cannot answer and it costs one list to read instead of
+    one. `placeClipboardQuoteSelectionWithSource` reads every on-screen
+    rectangle of the selection through `getClientRects`, offers the panel the
+    corners in turn from the bottom right it starts in, and takes the first
+    clear of all of them; with none clear it leaves the panel where it is,
+    since moving it would only put it on something else. It runs where the
+    status line is written, again once the copy has rewritten that line and
+    changed the panel's height, and on a scroll or a resize, which is the other
+    way a selection ends up behind it; the scroll listener captures, so a block
+    of code scrolling in its own box is read too. Both listeners come off in
+    `exitClipboardQuoteSelectionWithSource` with the two already there. The
+    panel's corner is no longer written into its own declaration, so nothing in
+    the sibling `dom_Clipboard_CopyCodeBlocks.js` changed: it has no selection
+    to cover, and the placement is not written as something shared.
+  - From: New Bookmarklets - DOM
+- [x] The practice index miscounts the code blocks page
+  - **Issue**: `test/fixtures/pages/index.html` lists the new page as `Code
+    blocks - four blocks, one of them with a copy button the page gave it`. The
+    page holds five blocks, and the one with the page's own copy button is the
+    fifth rather than one of four. The page's own `Try these on this page` box
+    reads `five blocks, one of which already has a copy button of its own, so
+    four get one`, and the archived item calls it `a new practice page of five
+    blocks`, so the index line is the only place that says four. A reader who
+    follows the gallery's link to the index and then opens the page counts a
+    different number than the line promised.
+  - **Goal**: Make the index line say five, keeping the shape of the eleven
+    entries beside it - one clause naming what the page holds. The counts in
+    `docs/testing.md` and the gallery's `all twelve` were both checked this run
+    and are right, so nothing else moves with it.
+  - 12.10.2026: the one word, `four` to `five`, and nothing else on the line.
+  - From: UI/UX Override - what the two clipboard panels paint over
+- [x] Nothing asserts where a bookmarklet's own overlay paints
+  - **Issue**: Both defects above are the same shape, an added overlay over the
+    content it acts on, and both passed every check the repository runs.
+    `test-bm.json` counts what a bookmarklet added and reads the clipboard it
+    wrote; `test/pages.test.js` measures glyph runs against overlays but only
+    against the pages' own furniture, never against anything a bookmarklet adds.
+    So a panel or a button may land anywhere and the suite stays green.
+  - **Goal**: Give the suite one reading that a bookmarklet's added overlay does
+    not intersect the text it is working on, at the three viewports
+    `test/pages.test.js` already uses. The temporary file
+    `.tmp/ui-ux/reader-surfaces.test.js` holds a working version of both
+    readings: the button geometry is read from inside the seat's shadow root,
+    and the panel's is read against `Range.getClientRects` of the live
+    selection. Promote it with whichever fix lands first rather than writing it
+    twice.
+  - 12.10.2026: both readings are in `test/pages.test.js`, as a third pass
+    beside `measure` and `exercise` and kept to one browser launch the way they
+    are. It runs each bookmarklet from the code a bookmark would run, built the
+    way `test/paste-ready.test.js` builds one, on `code.html` at the three
+    viewports that file already uses. The button reading compares the button's
+    box, read from inside the seat's shadow root, with every glyph run of the
+    block it was added to rather than the first line alone; the panel reading
+    selects each block's first line in turn and compares the panel's box with
+    every on-screen rectangle of the selection, once with the line selected and
+    again after the key the panel's own words name. Each asserts it measured
+    something, so neither can pass by finding nothing. Held against the two
+    files as they stood before this run, the first reads the defect at all
+    three viewports and the second at 880px as well as 400px, which is a width
+    the review never reported.
+  - From: UI/UX Override - what the two clipboard panels paint over
 
 </details>
