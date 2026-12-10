@@ -4,7 +4,7 @@ javascript:(function(){
  var useBothListsAudioSimpleProfanityFilter = false; /* true: filter the words typed below and the built-in list together */
  var customWordListAudioSimpleProfanityFilter = []; /* for example ["heck", "darn"], read when either line above is true */
  var muteMsAudioSimpleProfanityFilter = 3000; /* how long each filtered word mutes the video, in milliseconds; 0 holds the mute for as long as a filtered word is on screen */
- var captionsAudioSimpleProfanityFilter = "mask"; /* the captions on screen: "mask", "hide" or "hideLine"; "hide" holds even on a player that redraws them */
+ var captionsAudioSimpleProfanityFilter = "hide"; /* the captions on screen: "mask", "hide" or "hideLine"; "hide" holds even on a player that redraws them */
 
 /*
  AUDIO - SIMPLE PROFANITY FILTER:
