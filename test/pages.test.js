@@ -67,6 +67,59 @@ var VIEWPORTS = [{ width: 1280, height: 720 }, { width: 880, height: 720 }, { wi
 // says what a bookmarklet reading a table does with one.
 var UNCAPTIONED = ["snippet.html"];
 
+// The one page a bookmarklet is run on here, and the two bookmarklets run on it. Everything above
+// reads the pages as they are served; these two appear only once a reader has run something, and
+// nothing in this repository asserted where they paint. test-bm.json counts what a bookmarklet
+// added and reads the clipboard it wrote, and readCoveredText below measures the pages' own
+// furniture alone, so the two defects the 12.09.2026 review found - a copy button seated on the
+// one line of code it belonged to, and a panel reporting a quote while sitting on the line it had
+// just quoted - both passed every check the suite ran. These read the geometry instead, at the
+// same three viewports.
+var OVERLAY_PAGE = "code.html";
+var OVERLAYS = [
+ { file: "dom_Clipboard_CopyCodeBlocks.js",
+   mark: "clipboardCopyCodeBlocksButton--__-unlikely_-_name-__--clipboardCopyCodeBlocksButton" },
+ { file: "dom_Clipboard_QuoteSelectionWithSource.js",
+   host: "clipboardQuoteSelectionWithSource--__-unlikely_-_name-__--clipboardQuoteSelectionWithSource" }
+];
+var jsDir = path.resolve(__dirname, "..", "JSFormatted");
+
+// A pixel of overlap is a rounding edge rather than a character a reader cannot read, which is the
+// tolerance readCoveredText already uses.
+var TOUCH = 1;
+
+function overlap(a, b) {
+ var w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+ var h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+ return (w > TOUCH && h > TOUCH) ? { w: Math.round(w), h: Math.round(h) } : null;
+}
+
+function box(r) {
+ return Math.round(r.left) + "," + Math.round(r.top) + " to "
+  + Math.round(r.right) + "," + Math.round(r.bottom);
+}
+
+// What a URL field leaves of a pasted bookmarklet, and the percent escapes decoded the way a
+// browser decodes a javascript: URL, as test-bm.js and paste-ready.test.js both do it. The point
+// is that what is run here is what a reader's bookmark runs, line breaks taken out and all.
+function percentDecode(text) {
+ return String(text).replace(/(?:%[0-9A-Fa-f]{2})+/g, function (run) {
+  try {
+   return decodeURIComponent(run);
+  } catch (err) {
+   return run.replace(/%([0-9A-Fa-f]{2})/g, function (all, hex) {
+    return String.fromCharCode(parseInt(hex, 16));
+   });
+  }
+ });
+}
+
+function pasteable(file) {
+ var text = fs.readFileSync(path.join(jsDir, file), "utf8").replace(/^\uFEFF/, "");
+ var joined = text.replace(/[\r\n\t]/g, "");
+ return percentDecode(joined.replace(/^\s*javascript:/i, ""));
+}
+
 // ----------------------------------------------------------------------------------------------- //
 // Measuring
 // ----------------------------------------------------------------------------------------------- //
@@ -280,6 +333,110 @@ function readScrollRange() {
  return d.scrollHeight - d.clientHeight;
 }
 
+// ---- collectors for the overlays a bookmarklet adds ----
+
+// Where each added copy button paints, and where every glyph run of the block it was added to
+// paints. The button's own box is read from inside the seat's shadow root: the seat is a span with
+// a line-height of 0 and no size of its own, so its box is not the button's.
+function readAddedButtons(mark) {
+ return Array.prototype.map.call(document.querySelectorAll("." + mark), function (seat) {
+  var pre = seat.closest("pre");
+  var btn = seat.shadowRoot ? seat.shadowRoot.querySelector("button") : null;
+  var r = (btn || seat).getBoundingClientRect();
+  var target = pre && pre.children.length === 1 && pre.firstElementChild.tagName === "CODE"
+   ? pre.firstElementChild : pre;
+  var runs = [];
+  if (target) {
+   var walk = document.createTreeWalker(target, NodeFilter.SHOW_TEXT, null);
+   var node = null;
+   while ((node = walk.nextNode())) {
+    if (!node.nodeValue || !node.nodeValue.trim()) { continue; }
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    var rects = range.getClientRects();
+    for (var i = 0; i < rects.length; i++) {
+     if (!(rects[i].width > 1 && rects[i].height > 1)) { continue; }
+     runs.push({ left: rects[i].left, right: rects[i].right,
+      top: rects[i].top, bottom: rects[i].bottom });
+    }
+   }
+  }
+  return { block: pre ? pre.id : "(not in a block)", label: btn ? btn.textContent.trim() : null,
+   button: { left: r.left, right: r.right, top: r.top, bottom: r.bottom }, runs: runs };
+ });
+}
+
+// Select the first line of one block, the way a reader drags across it.
+function selectFirstLine(blockId) {
+ var pre = document.getElementById(blockId);
+ var walk = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT, null);
+ var node = walk.nextNode();
+ while (node && !node.nodeValue.trim()) { node = walk.nextNode(); }
+ if (!node) { return false; }
+ var text = node.nodeValue;
+ var from = 0;
+ while (from < text.length && /\s/.test(text[from])) { from++; }
+ var to = text.indexOf(String.fromCharCode(10), from);
+ if (to < 0) { to = text.length; }
+ var range = document.createRange();
+ range.setStart(node, from);
+ range.setEnd(node, to);
+ var picked = window.getSelection();
+ picked.removeAllRanges();
+ picked.addRange(range);
+ return true;
+}
+
+// Where the panel paints, what it says, and every on-screen rectangle of what is selected. A
+// selection scrolled out of the window is none of them: what is off the screen is not something
+// the panel can be sitting on.
+function readPanelOverSelection(hostId) {
+ var host = document.getElementById(hostId);
+ var panel = host && host.shadowRoot ? host.shadowRoot.firstElementChild : null;
+ var picked = window.getSelection();
+ var runs = [];
+ if (picked && picked.rangeCount && !picked.isCollapsed) {
+  var rects = picked.getRangeAt(0).getClientRects();
+  for (var i = 0; i < rects.length; i++) {
+   if (!(rects[i].width > 1 && rects[i].height > 1)) { continue; }
+   if (rects[i].bottom <= 0 || rects[i].top >= window.innerHeight) { continue; }
+   if (rects[i].right <= 0 || rects[i].left >= window.innerWidth) { continue; }
+   runs.push({ left: rects[i].left, right: rects[i].right,
+    top: rects[i].top, bottom: rects[i].bottom });
+  }
+ }
+ if (!panel) { return { panel: null, says: null, runs: runs }; }
+ var r = panel.getBoundingClientRect();
+ return { panel: { left: r.left, right: r.right, top: r.top, bottom: r.bottom },
+  says: panel.textContent.replace(/\s+/g, " ").trim(), runs: runs };
+}
+
+// Every block scrolled to the end of its own sideways overflow. A block whose lines are longer
+// than its column is the one the button can hide code on, and the reading above is taken with
+// every block at rest, which is the one scroll position the defect of 12.09.2026 did not show at
+// its worst. How far each block went is returned so the reading can say it measured a block that
+// scrolls rather than four that do not.
+function scrollBlocksToEnd() {
+ return Array.prototype.map.call(document.querySelectorAll("main pre"), function (pre) {
+  pre.scrollLeft = pre.scrollWidth;
+  return { id: pre.id, scrollLeft: Math.round(pre.scrollLeft),
+   max: Math.round(pre.scrollWidth - pre.clientWidth) };
+ });
+}
+
+// Each block as it is laid out and padded. The button is seated inside the block and the block is
+// inset at the top to make room for it, so turning the bookmarklet off has a padding to put back
+// as well as a button to take away, and nothing read that the block came back the size it was.
+function readBlockBoxes() {
+ return Array.prototype.map.call(document.querySelectorAll("main pre"), function (pre) {
+  var r = pre.getBoundingClientRect();
+  return { id: pre.id, width: Math.round(r.width), height: Math.round(r.height),
+   padTop: window.getComputedStyle(pre).paddingTop,
+   inlinePad: pre.style.getPropertyValue("padding-top"),
+   inlinePosition: pre.style.getPropertyValue("position") };
+ });
+}
+
 // ---- the pass that fills the report ----
 
 // One browser, one pass, every page at every viewport. The launch is the slow part, so the
@@ -410,8 +567,78 @@ async function exercise() {
  return out;
 }
 
+// ---- the pass that runs the two clipboard bookmarklets ----
+
+// The third and last pass, kept to one launch of its own for the reason the other two are. Each
+// bookmarklet is run from the code a bookmark would run, on the page its own README entry points a
+// reader at, at the same three viewports.
+async function overlaid() {
+ var browser = await playwright.chromium.launch();
+ var out = { buttons: [], scrolled: [], undone: [], panels: [] };
+ try {
+  for (var v = 0; v < VIEWPORTS.length; v++) {
+   var viewport = VIEWPORTS[v];
+   var at = OVERLAY_PAGE + " @" + viewport.width + "px";
+
+   var ctx = await browser.newContext({ viewport: viewport });
+   var page = await ctx.newPage();
+   await serveFixtures(page);
+   await page.goto(origin + "/" + OVERLAY_PAGE, { waitUntil: "load" });
+   var before = await page.evaluate(readBlockBoxes);
+   await page.evaluate(pasteable(OVERLAYS[0].file));
+   out.buttons.push({ at: at, seen: await page.evaluate(readAddedButtons, OVERLAYS[0].mark) });
+   // The same reading again with every block run to the end of its own sideways scroll, and then
+   // the page as the bookmarklet leaves it once it is turned off.
+   var ran = await page.evaluate(scrollBlocksToEnd);
+   out.scrolled.push({ at: at, ran: ran,
+    seen: await page.evaluate(readAddedButtons, OVERLAYS[0].mark) });
+   var inset = await page.evaluate(readBlockBoxes);
+   await page.keyboard.press("Escape");
+   await page.waitForTimeout(150);
+   out.undone.push({ at: at, before: before, inset: inset,
+    after: await page.evaluate(readBlockBoxes),
+    seats: await page.evaluate(function (mark) {
+     return document.querySelectorAll("." + mark).length;
+    }, OVERLAYS[0].mark) });
+   await ctx.close();
+
+   // A context of its own, so the clipboard permission the quote bookmarklet asks for is granted
+   // on the origin the fixtures are served from and nowhere else.
+   var quoteCtx = await browser.newContext({ viewport: viewport });
+   await quoteCtx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: origin });
+   var quotePage = await quoteCtx.newPage();
+   await serveFixtures(quotePage);
+   await quotePage.goto(origin + "/" + OVERLAY_PAGE, { waitUntil: "load" });
+   await quotePage.evaluate(pasteable(OVERLAYS[1].file));
+
+   var ids = await quotePage.evaluate(function () {
+    return Array.prototype.map.call(document.querySelectorAll("main pre"), function (pre) {
+     return pre.id;
+    });
+   });
+   for (var b = 0; b < ids.length; b++) {
+    await quotePage.locator("#" + ids[b]).scrollIntoViewIfNeeded();
+    await quotePage.evaluate(selectFirstLine, ids[b]);
+    await quotePage.waitForTimeout(150);
+    var picked = await quotePage.evaluate(readPanelOverSelection, OVERLAYS[1].host);
+    // The key the panel's own words name, then the panel as it stands once it has reported: the
+    // status line is a different length afterwards, so the panel is a different height.
+    await quotePage.keyboard.press("c");
+    await quotePage.waitForTimeout(250);
+    var copied = await quotePage.evaluate(readPanelOverSelection, OVERLAYS[1].host);
+    out.panels.push({ at: at, block: ids[b], picked: picked, copied: copied });
+   }
+   await quoteCtx.close();
+  }
+ } finally {
+  await browser.close();
+ }
+ return out;
+}
+
 var report = null;
 var exercised = null;
+var overlays = null;
 
 function eachPage(run) {
  Object.keys(report.pages).forEach(function (at) { run(at, report.pages[at]); });
@@ -426,7 +653,8 @@ function onlyPage(name, run) {
 test.before(async function () {
  report = await measure();
  exercised = await exercise();
-}, { timeout: 300000 });
+ overlays = await overlaid();
+}, { timeout: 420000 });
 
 // ----------------------------------------------------------------------------------------------- //
 // Every page, at both viewports
@@ -741,4 +969,138 @@ test("no try box names a bookmarklet written for another site", function () {
  assert.deepStrictEqual(found, [], "a practice page cannot exercise a bookmarklet written for "
   + "another site, which reads location.host and returns before doing anything here, so the reader "
   + "follows the line and nothing happens: " + JSON.stringify(found, null, 1));
+});
+
+// ----------------------------------------------------------------------------------------------- //
+// What a bookmarklet of this repository's own paints over
+// ----------------------------------------------------------------------------------------------- //
+
+// A bookmarklet's panel and buttons are the only overlay on these pages that nothing had read. The
+// pages are measured above as they are served, and a bookmarklet's elements exist only once one has
+// been run, so an added button or panel could land anywhere and the suite stayed green. Both of the
+// defects of 12.09.2026 were that shape, and neither was a bookmarklet that failed to do its job:
+// each did exactly what its entry in test-bm.json says, on top of the code it had just acted on.
+test("the copy button a code block is given never paints over that block's code", function () {
+ assert.strictEqual(overlays.buttons.length, VIEWPORTS.length,
+  "the copy button reading should cover every viewport, it covered " + overlays.buttons.length);
+ var measured = 0;
+ var found = [];
+ overlays.buttons.forEach(function (round) {
+  assert.ok(round.seen.length > 0, round.at + ": the bookmarklet added no button at all, so this "
+   + "reading says nothing about where one paints");
+  round.seen.forEach(function (added) {
+   assert.strictEqual(added.label, "Copy",
+    round.at + ": the button added to " + added.block + " reads " + JSON.stringify(added.label));
+   assert.ok(added.runs.length > 0, round.at + ": no glyph run was read in " + added.block
+    + ", so nothing was compared against the button added to it");
+   added.runs.forEach(function (run) {
+    measured++;
+    var hit = overlap(added.button, run);
+    if (hit) {
+     found.push(round.at + ": the button on " + added.block + " paints over its code, "
+      + hit.w + "x" + hit.h + " of it; button " + box(added.button) + ", the code " + box(run));
+    }
+   });
+  });
+ });
+ assert.ok(measured > 0, "no button was ever compared with any code, so this reading is vacuous");
+ assert.deepStrictEqual(found, [], "a block whose lines are longer than its column runs its first "
+  + "line under anything seated beside it, and the seat travels with the block's own scrolling, so "
+  + "no scroll position shows a reader the characters it covers: "
+  + JSON.stringify(found, null, 1));
+});
+
+// The panel the quote bookmarklet shows sits in one corner, and at the phone width it is most of
+// the width and a fifth of the height, so the corner a reader selects in is the corner it covers.
+// Read twice for each block: once with the line selected and the panel offering to quote it, and
+// once after the key the panel's own words name, when the status line it has rewritten has made the
+// panel a different height.
+test("the quote panel stays off the text it is quoting, before and after the copy", function () {
+ assert.ok(overlays.panels.length >= VIEWPORTS.length,
+  "the quote panel reading should cover every viewport, it covered " + overlays.panels.length);
+ var measured = 0;
+ var found = [];
+ overlays.panels.forEach(function (round) {
+  [["with the line selected", round.picked], ["after the copy", round.copied]].forEach(function (pair) {
+   var when = pair[0];
+   var seen = pair[1];
+   assert.ok(seen.panel, round.at + ", " + round.block + ", " + when + ": the panel is not there");
+   assert.ok(seen.says, round.at + ", " + round.block + ", " + when + ": the panel says nothing");
+   seen.runs.forEach(function (run) {
+    measured++;
+    var hit = overlap(seen.panel, run);
+    if (hit) {
+     found.push(round.at + ": " + when + ", the panel covers " + hit.w + "x" + hit.h + " of the "
+      + "line of " + round.block + " it is quoting; panel " + box(seen.panel)
+      + ", the line " + box(run) + ", the panel reading " + JSON.stringify(seen.says));
+    }
+   });
+  });
+  assert.ok(round.picked.runs.length > 0, round.at + ", " + round.block + ": the line selected on "
+   + "it was never on the screen, so nothing was compared against the panel");
+  // Whether the clipboard took the quote is test-bm.json's reading, not this one. What this needs
+  // is that the key reached the bookmarklet, or the second reading is the first one over again.
+  assert.ok(/Copied|Could not copy/.test(round.copied.says), round.at + ", " + round.block
+   + ": the key the panel's own words name never reached it, so the reading after the copy is the "
+   + "one before it. The panel reads " + JSON.stringify(round.copied.says));
+ });
+ assert.ok(measured > 0, "no panel was ever compared with any selection, so this reading is vacuous");
+ assert.deepStrictEqual(found, [], "at the end of a page there is no scroll position that puts a "
+  + "selection and a fixed panel apart, so the panel has to move off what it is quoting: "
+  + JSON.stringify(found, null, 1));
+});
+
+// The reading above is taken with every block at rest, and the block the defect showed on is the
+// one whose lines are longer than its column. Its seat travels with the block's own scrolling
+// overflow, so the button is over a different part of that line at every scroll position, and the
+// end of the scroll is the position a reader reaches by dragging the block to read the rest of the
+// line. A right padding, or a button moved rather than a block inset, would pass the reading above
+// and fail this one.
+test("the copy button still clears the code with each block scrolled to the end of its own overflow",
+ function () {
+  assert.strictEqual(overlays.scrolled.length, VIEWPORTS.length,
+   "the scrolled reading should cover every viewport, it covered " + overlays.scrolled.length);
+  var measured = 0;
+  var found = [];
+  overlays.scrolled.forEach(function (round) {
+   var scrolls = round.ran.filter(function (b) { return b.max > 0 && b.scrollLeft >= b.max - 1; });
+   assert.ok(scrolls.length > 0, round.at + ": no block on the page scrolls sideways at all, so "
+    + "this reading says nothing about a line longer than its column. The blocks read "
+    + JSON.stringify(round.ran));
+   round.seen.forEach(function (added) {
+    added.runs.forEach(function (run) {
+     measured++;
+     var hit = overlap(added.button, run);
+     if (hit) {
+      found.push(round.at + ": with " + added.block + " scrolled to the end of its own overflow "
+       + "the button paints over its code, " + hit.w + "x" + hit.h + " of it; button "
+       + box(added.button) + ", the code " + box(run));
+     }
+    });
+   });
+  });
+  assert.ok(measured > 0, "no button was ever compared with any code, so this reading is vacuous");
+  assert.deepStrictEqual(found, [], "the block is inset at the top for its button, so the code "
+   + "starts below it and the two scroll together: no sideways scroll puts a character behind it: "
+   + JSON.stringify(found, null, 1));
+ });
+
+// The band the block is inset by is a style the bookmarklet set on the page's own element, so
+// turning it off has that to put back as well as a button to take away. Nothing read that a block
+// came back the size it was, and a bookmarklet of this repository leaves the page as it found it.
+test("Escape gives every code block back the padding its button's band was added to", function () {
+ assert.strictEqual(overlays.undone.length, VIEWPORTS.length,
+  "the Escape reading should cover every viewport, it covered " + overlays.undone.length);
+ overlays.undone.forEach(function (round) {
+  // The inset has to have happened, or Escape putting it back proves nothing.
+  var changed = round.inset.filter(function (b, i) { return b.padTop !== round.before[i].padTop; });
+  assert.ok(changed.length > 0, round.at + ": no block was inset for a button, so this reading "
+   + "says nothing about the padding coming back. The blocks read "
+   + JSON.stringify(round.inset.map(function (b) { return b.id + " " + b.padTop; })));
+  assert.strictEqual(round.seats, 0, round.at + ": Escape left " + round.seats + " buttons on the "
+   + "page");
+  assert.deepStrictEqual(round.after, round.before, round.at + ": Escape left the blocks laid out "
+   + "differently from the way the page served them. " + changed.length + " of them had been "
+   + "inset for a button");
+ });
 });
