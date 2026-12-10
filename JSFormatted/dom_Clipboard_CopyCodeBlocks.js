@@ -17,6 +17,8 @@ javascript:(function(){
     row or a figure and puts its copy button there, so the button is not inside the pre at all;
     a wrapper holding more than one pre is the page's furniture rather than this block's.      */
  var reachClipboardCopyCodeBlocks = 2;
+ /* How far the button sits from the block's own edges, and the gap left under it. */
+ var insetClipboardCopyCodeBlocks = 6;
 
  /* The trim setting outlives an exit, so a second run copies the way the last one was left. */
  var stateClipboardCopyCodeBlocks = window[stateKeyClipboardCopyCodeBlocks] || (window[stateKeyClipboardCopyCodeBlocks] = { exit: null, trim: trimClipboardCopyCodeBlocks });
@@ -158,7 +160,8 @@ javascript:(function(){
     textContent is the code and nothing else.                                                 */
  const addButtonClipboardCopyCodeBlocks = (pre) => {
   let seat = makeClipboardCopyCodeBlocks("span", {
-   all: "initial", display: "block", position: "absolute", top: "6px", right: "6px",
+   all: "initial", display: "block", position: "absolute",
+   top: insetClipboardCopyCodeBlocks + "px", right: insetClipboardCopyCodeBlocks + "px",
    "z-index": "2147483646", "line-height": "0"
   });
   seat.className = markClipboardCopyCodeBlocks;
@@ -181,13 +184,29 @@ javascript:(function(){
    seat: seat,
    value: pre.style.getPropertyValue("position"),
    priority: pre.style.getPropertyPriority("position"),
-   moved: false
+   moved: false,
+   padValue: pre.style.getPropertyValue("padding-top"),
+   padPriority: pre.style.getPropertyPriority("padding-top"),
+   padded: false
   };
   if (window.getComputedStyle(pre).position == "static") {
    pre.style.setProperty("position", "relative", "important");
    held.moved = true;
   }
   pre.appendChild(seat);
+  /* The band the button needs above the code. A block whose lines are longer than its column
+     runs its first line the whole width of the box and straight under anything seated beside
+     it, and the seat is in the block's own scrolling overflow, so it travels with the content
+     and no scroll position shows a reader the characters it covers. A right padding does not
+     answer that - an overflowing line paints across the padding - but a top padding does, at
+     every scroll position, because the first line starts below the button and the two scroll
+     together. A block already padded that far keeps its own padding.                        */
+  let needs = Math.ceil(button.getBoundingClientRect().height)
+   + insetClipboardCopyCodeBlocks * 2;
+  if ((parseFloat(window.getComputedStyle(pre).paddingTop) || 0) < needs) {
+   pre.style.setProperty("padding-top", needs + "px", "important");
+   held.padded = true;
+  }
   addedClipboardCopyCodeBlocks.push(held);
  };
 
@@ -205,15 +224,24 @@ javascript:(function(){
   });
  };
 
+ /* One property back the way the block held it, which is a value and its priority or nothing. */
+ const restoreClipboardCopyCodeBlocks = (pre, name, value, priority) => {
+  if (value) {
+   pre.style.setProperty(name, value, priority);
+  } else {
+   pre.style.removeProperty(name);
+  }
+ };
+
  /* Take every button off again, and give each block the layout it had. */
  const removeButtonsClipboardCopyCodeBlocks = () => {
   addedClipboardCopyCodeBlocks.forEach(function(held) {
    if (held.seat && held.seat.parentNode) { held.seat.parentNode.removeChild(held.seat); }
-   if (!held.moved) { return; }
-   if (held.value) {
-    held.pre.style.setProperty("position", held.value, held.priority);
-   } else {
-    held.pre.style.removeProperty("position");
+   if (held.moved) {
+    restoreClipboardCopyCodeBlocks(held.pre, "position", held.value, held.priority);
+   }
+   if (held.padded) {
+    restoreClipboardCopyCodeBlocks(held.pre, "padding-top", held.padValue, held.padPriority);
    }
   });
   addedClipboardCopyCodeBlocks = [];

@@ -1038,7 +1038,17 @@ that:
 - every page links back to the index, every page the index lists resolves, and every page the
   index lists carries the `Try these on this page` box the index promises it does;
 - the pages' own scrolling boxes, captions, readouts and keyboard stops behave
-  at each width.
+  at each width;
+- a bookmarklet's own overlay stays off the text it is working on. Everything
+  above reads the pages as they are served, and a panel or a button a
+  bookmarklet adds exists only once a reader has run one, so a last pass runs
+  the two clipboard bookmarklets on the code blocks page from the code a
+  bookmark would run and reads where their elements paint: each added copy
+  button against every glyph run of the block it was given to, and the quote
+  panel against every on-screen rectangle of the selection, once with a line
+  selected and again after the key that copies it. Two defects of that shape
+  shipped before this reading existed, each doing exactly what its `test-bm.json`
+  entry said on top of the code it had just acted on.
 
 ### `test:gallery`
 

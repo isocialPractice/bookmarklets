@@ -6,6 +6,69 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.10.2026]
+
+### Fixed
+
+- `dom_Clipboard_CopyCodeBlocks.js`: the copy button it adds no longer paints
+  over the block it belongs to. The button is seated inside the block, out of
+  the flow and pinned to the corner, which is empty on a block whose lines are
+  shorter than the column and is the first line itself on a block whose lines
+  are longer: on the practice page's one-line block it hid seven characters at
+  1280px and another seven at 400px, and the seat travels with the block's own
+  sideways scrolling, so there was no scroll position at which a reader could
+  read the characters under it. The block is now inset for the button rather
+  than the button moved: the button's height is measured once it is seated and
+  that much padding, plus the gap either side, goes on the top of the block,
+  through the CSSOM as every other style here does, and only where the block is
+  not already padded that far. The code then starts below the button at every
+  scroll position, because the two scroll together. The padding is recorded and
+  put back the way the block's `position` already was, so a second run still
+  leaves every block laid out exactly as it was.
+- `dom_Clipboard_QuoteSelectionWithSource.js`: the panel moves out of the way of
+  the text it is quoting. It sat in one fixed corner, which at a phone width is
+  most of the width and a fifth of the height, so at the end of a page it
+  reported a quote while sitting on the line it had just quoted and the page
+  could not be scrolled far enough to separate them. It now reads every
+  on-screen rectangle of the selection and takes the first of the four corners
+  that is clear of all of them, starting from the one it has always used and
+  going back to it the moment nothing is behind it; with a selection in the way
+  of all four it stays where it is, since moving it would only put it on
+  something else. The reading runs as the selection is made, again once the copy
+  has rewritten the status line and changed the panel's height, and on a scroll
+  or a resize, which is the other way a selection ends up behind it. The scroll
+  listener captures, so a block of code scrolling in its own box is read as well
+  as the page, and both new listeners come off when the bookmarklet does.
+- The practice pages' index said the code blocks page holds four blocks. It
+  holds five, which is what the page's own try box and the gallery already said,
+  so a reader who followed the link counted a different number than the line
+  promised.
+
+### Added
+
+- `test/pages.test.js` reads where a bookmarklet's own overlay paints, at the
+  three viewports it already uses. Everything else in that file measures the
+  pages as they are served, and a panel or a button exists only once a reader
+  has run something, so the two defects above passed every check in the
+  repository: `test-bm.json` counts what a bookmarklet added and reads the
+  clipboard it wrote, and neither it nor the overlay reading already there ever
+  looked at a bookmarklet's own elements. A third pass now runs the two
+  clipboard bookmarklets on the code blocks page from the code a bookmark would
+  run, compares each added button with every glyph run of the block it was given
+  to, and compares the quote panel with every on-screen rectangle of the
+  selection, once with a line selected and again after the key that copies it.
+  Each reading asserts it measured something, so neither can pass by finding
+  nothing.
+
+### Changed
+
+- `install.html` was regenerated, so its drag links carry the two fixed
+  bookmarklets rather than the code that was there before. Three links moved
+  rather than two: `media_Audio_SimpleProfanityFilter.js` was improved the day
+  before and the page was not written again, so its link had been offering the
+  older file. `test:install` is what said so, and it says so whenever a
+  bookmarklet changes without the page being rewritten.
+
 ## [12.09.2026]
 
 ### Added

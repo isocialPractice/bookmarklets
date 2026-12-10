@@ -4,7 +4,8 @@ javascript:(function(){
  var longestClipboardQuoteSelectionWithSource = 300;    /* how long a selection may be before the fragment names its first and last words instead of the whole of it */
 
  /* Declare global variables. */
- var hostClipboardQuoteSelectionWithSource, linkLineClipboardQuoteSelectionWithSource,
+ var hostClipboardQuoteSelectionWithSource, panelClipboardQuoteSelectionWithSource,
+     linkLineClipboardQuoteSelectionWithSource,
      statusClipboardQuoteSelectionWithSource; /* added elements */
 
  /* Define global variables. */
@@ -15,6 +16,13 @@ javascript:(function(){
     start and an end rather than the whole passage, which is what keeps a link to three paragraphs
     short enough to paste.                                                                       */
  var endsClipboardQuoteSelectionWithSource = 60;
+ /* How far the panel sits from the edge of the window, and the corners it is offered in turn.
+    The first is where it starts and where it goes back to the moment nothing is behind it.  */
+ var marginClipboardQuoteSelectionWithSource = 12;
+ var cornersClipboardQuoteSelectionWithSource = [
+  { right: true, bottom: true }, { right: true, top: true },
+  { left: true, bottom: true }, { left: true, top: true }
+ ];
 
  /* A per cent sign, built rather than written. A javascript: URL is unescaped on its way into the
     bookmark, so a per cent escape written out in this file would decode there and the decoded text
@@ -57,6 +65,62 @@ javascript:(function(){
   if (mineClipboardQuoteSelectionWithSource(picked.anchorNode)
    || mineClipboardQuoteSelectionWithSource(picked.focusNode)) { return ""; }
   return String(picked.toString() == null ? "" : picked.toString());
+ };
+
+ /* Every rectangle of the selection that is on the screen now. A passage across several lines is
+    several rectangles rather than one box, and a selection scrolled out of the window is none:
+    what is not on the screen is not something the panel can be sitting on.                    */
+ const runsClipboardQuoteSelectionWithSource = () => {
+  let picked = window.getSelection();
+  let out = [];
+  if (!picked || !picked.rangeCount || picked.isCollapsed) { return out; }
+  if (mineClipboardQuoteSelectionWithSource(picked.anchorNode)
+   || mineClipboardQuoteSelectionWithSource(picked.focusNode)) { return out; }
+  let rects = picked.getRangeAt(0).getClientRects();
+  for (let i = 0; i < rects.length; i++) {
+   if (rects[i].width < 1 || rects[i].height < 1) { continue; }
+   if (rects[i].bottom <= 0 || rects[i].top >= window.innerHeight) { continue; }
+   if (rects[i].right <= 0 || rects[i].left >= window.innerWidth) { continue; }
+   out.push(rects[i]);
+  }
+  return out;
+ };
+
+ /* Seat the panel in one of the corners above, the sides it is not held by set to auto. */
+ const seatClipboardQuoteSelectionWithSource = (corner) => {
+  let gap = marginClipboardQuoteSelectionWithSource + "px";
+  ["top", "right", "bottom", "left"].forEach(function(side) {
+   panelClipboardQuoteSelectionWithSource.style.setProperty(side,
+    corner[side] ? gap : "auto", "important");
+  });
+ };
+
+ /* Put the panel where it is not on top of what it is quoting. At a phone width the panel is
+    most of the window's width and a fifth of its height, so the band it sits in is a band a
+    reader selects in, and at the end of a page there is no scroll position that separates the
+    two. Each corner is offered in turn and the first clear of every on-screen rectangle of the
+    selection is taken. With a selection in the way of all four the panel stays where it is,
+    since moving it would only put it on something else.                                      */
+ const placeClipboardQuoteSelectionWithSource = () => {
+  if (!panelClipboardQuoteSelectionWithSource) { return; }
+  let runs = runsClipboardQuoteSelectionWithSource();
+  if (!runs.length) { return; }
+  let box = panelClipboardQuoteSelectionWithSource.getBoundingClientRect();
+  let gap = marginClipboardQuoteSelectionWithSource;
+  for (let i = 0; i < cornersClipboardQuoteSelectionWithSource.length; i++) {
+   let corner = cornersClipboardQuoteSelectionWithSource[i];
+   let left = corner.left ? gap : window.innerWidth - gap - box.width;
+   let top = corner.top ? gap : window.innerHeight - gap - box.height;
+   let clear = true;
+   runs.forEach(function(run) {
+    if (left < run.right - 0.5 && left + box.width > run.left + 0.5
+     && top < run.bottom - 0.5 && top + box.height > run.top + 0.5) { clear = false; }
+   });
+   if (clear) {
+    seatClipboardQuoteSelectionWithSource(corner);
+    return;
+   }
+  }
  };
 
  /* The selection as a Markdown blockquote. Every line takes the marker, the blank ones included,
@@ -201,6 +265,9 @@ javascript:(function(){
   copyClipboardQuoteSelectionWithSource(textOfClipboardQuoteSelectionWithSource(said), function(ok) {
    reportClipboardQuoteSelectionWithSource((ok ? "Copied " : "Could not copy ")
     + quoted.split("\n").length + " line(s) as a quote, credited to this page");
+   /* The status line it has just written is a different length, so the panel is a different
+      height, and the corner it was clear in may no longer be one.                          */
+   placeClipboardQuoteSelectionWithSource();
   });
  };
 
@@ -211,6 +278,14 @@ javascript:(function(){
   stateClipboardQuoteSelectionWithSource.said = said;
   reportClipboardQuoteSelectionWithSource(said.replace(/\s+/g, " ").trim().length
    + " character(s) selected, ready to quote");
+  placeClipboardQuoteSelectionWithSource();
+ };
+
+ /* The selection stays where it is on the page and moves on the screen, so a scroll or a resize
+    is the other way the panel ends up on it. Capture, because a scroll never bubbles: a block
+    of code scrolling in its own box is the case this reads.                                  */
+ const onMoveClipboardQuoteSelectionWithSource = () => {
+  placeClipboardQuoteSelectionWithSource();
  };
 
  /* Keys work only while the bookmarklet is on. */
@@ -257,7 +332,7 @@ javascript:(function(){
   hostClipboardQuoteSelectionWithSource.id = hostIDClipboardQuoteSelectionWithSource;
   let root = hostClipboardQuoteSelectionWithSource.attachShadow({ mode: "open" });
   let panel = makeClipboardQuoteSelectionWithSource("div", {
-   position: "fixed", right: "12px", bottom: "12px", "max-width": "330px", font: fontClipboardQuoteSelectionWithSource,
+   position: "fixed", "max-width": "330px", font: fontClipboardQuoteSelectionWithSource,
    color: "#f6f8fa", background: "#161b22", border: "1px solid #30363d", "border-radius": "8px",
    padding: "8px 10px", "box-shadow": "0 4px 16px rgba(0,0,0,.4)", "pointer-events": "auto",
    cursor: "default", "user-select": "none", "text-align": "left"
@@ -272,14 +347,19 @@ javascript:(function(){
   panel.appendChild(makeButtonClipboardQuoteSelectionWithSource("Link target", switchFragmentClipboardQuoteSelectionWithSource));
   panel.appendChild(makeButtonClipboardQuoteSelectionWithSource("Done", function() { stateClipboardQuoteSelectionWithSource.exit(); }));
   root.appendChild(panel);
+  panelClipboardQuoteSelectionWithSource = panel;
+  seatClipboardQuoteSelectionWithSource(cornersClipboardQuoteSelectionWithSource[0]);
  };
 
  /* Turn off: the page keeps the clipboard and nothing else. */
  const exitClipboardQuoteSelectionWithSource = () => {
   document.removeEventListener("selectionchange", onSelectClipboardQuoteSelectionWithSource, true);
   window.removeEventListener("keydown", onKeyClipboardQuoteSelectionWithSource, true);
+  window.removeEventListener("scroll", onMoveClipboardQuoteSelectionWithSource, true);
+  window.removeEventListener("resize", onMoveClipboardQuoteSelectionWithSource, true);
   if (hostClipboardQuoteSelectionWithSource && hostClipboardQuoteSelectionWithSource.parentNode) { hostClipboardQuoteSelectionWithSource.parentNode.removeChild(hostClipboardQuoteSelectionWithSource); }
   hostClipboardQuoteSelectionWithSource = null;
+  panelClipboardQuoteSelectionWithSource = null;
   stateClipboardQuoteSelectionWithSource.exit = null;
   console.log("Bookmarklet stopped:");
  };
@@ -301,6 +381,8 @@ javascript:(function(){
   document.documentElement.appendChild(hostClipboardQuoteSelectionWithSource);
   document.addEventListener("selectionchange", onSelectClipboardQuoteSelectionWithSource, true);
   window.addEventListener("keydown", onKeyClipboardQuoteSelectionWithSource, true);
+  window.addEventListener("scroll", onMoveClipboardQuoteSelectionWithSource, true);
+  window.addEventListener("resize", onMoveClipboardQuoteSelectionWithSource, true);
   stateClipboardQuoteSelectionWithSource.exit = exitClipboardQuoteSelectionWithSource;
   reportClipboardQuoteSelectionWithSource(null);
   /* a reader who selected first gets the copy without pressing anything */
