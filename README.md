@@ -1359,7 +1359,7 @@ Copy/paste: open [media_Audio_SimpleProfanityFilter.js](https://raw.githubuserco
 
 The built-in list is near the top of the file, one word to a line: to take a word off it, delete its line.
 
-Two more settings sit at the top: `muteMsAudioSimpleProfanityFilter`, how long each filtered word mutes the video in milliseconds (0 holds the mute for as long as a filtered word is on screen), and `captionsAudioSimpleProfanityFilter`, `"mask"`, `"hide"` to keep the captions off the screen with `display: none` while the filter still reads them, or `"hideLine"` to hide only a caption holding a filtered word. Words close behind one another are each muted, and the mute ends early once no filtered word is left on screen.
+Two more settings sit at the top: `muteMsAudioSimpleProfanityFilter`, how long each filtered word mutes the video in milliseconds (0 holds the mute for as long as a filtered word is on screen), and `captionsAudioSimpleProfanityFilter`, `"mask"`, `"hide"` to keep the captions off the screen with `display: none` while the filter still reads them, `"hideLine"` to hide only a caption holding a filtered word, or `"maskLine"` to show the captions only while the filter has the video muted, the word masked, so what was said under the mute can still be read. Words close behind one another are each muted, and the mute ends early once no filtered word is left on screen.
 
 The badge can be dragged anywhere on the page, and the round button on its corner folds it down to that button alone and opens it again; it stays as it was left on that site the next time it runs. When the page moves on to another video, as a streaming site does between episodes, the filter starts again by itself.
 

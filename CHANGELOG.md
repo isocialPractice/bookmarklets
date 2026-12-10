@@ -59,6 +59,19 @@ this file.
   selection, once with a line selected and again after the key that copies it.
   Each reading asserts it measured something, so neither can pass by finding
   nothing.
+- `"maskLine"`, a fourth value for `captionsAudioSimpleProfanityFilter` in
+  `media_Audio_SimpleProfanityFilter.js`. The captions stay off the screen as
+  `"hide"` keeps them, and come back while the filter has the video muted, every
+  filtered word in them masked, so what was said under the mute can still be
+  read; they go off again when the mute ends, at its time or once no filtered
+  word is left on screen. Drawn captions come back by switching the filter's own
+  stylesheets off, which still beats a player that writes its caption layer's
+  style with every line, and a track the filter hides is shown by its mode, its
+  cues masked before they show. A mute the reader undoes takes the captions off
+  with it. Off puts a track back to the mode it had even when it ends during a
+  mute. The scheduled entry has a `"maskLine"` pass: the clean first line off the
+  screen, the muted lines on it with `****`, the track `showing` then `hidden`,
+  the clean last line off again, and both put back by Off.
 
 ### Changed
 
