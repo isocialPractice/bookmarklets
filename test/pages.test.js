@@ -84,6 +84,35 @@ var OVERLAYS = [
 ];
 var jsDir = path.resolve(__dirname, "..", "JSFormatted");
 
+// The practice form, and the two bookmarklets written for it. Their panels are the second thing
+// here to be measured against the page they paint on, after the two clipboard overlays above, and
+// they are the first whose own placement is the thing being read: dom_Form_SaveFormDraft offers
+// itself four corners and takes the first clear of every field on the screen, and
+// dom_Form_AllowPaste is seated in one corner and never moves. Neither claim was readable from
+// test-bm.json, which counts what each bookmarklet did to the page and never asks where it sat.
+var FORM_PAGE = "form.html";
+var FORM_PANELS = {
+ draft: { file: "dom_Form_SaveFormDraft.js",
+   host: "formSaveFormDraft--__-unlikely_-_name-__--formSaveFormDraft" },
+ paste: { file: "dom_Form_AllowPaste.js",
+   host: "formAllowPaste--__-unlikely_-_name-__--formAllowPaste" }
+};
+
+// The sentence the paste panel's count line reads on this page: two inline handlers, the box's own
+// oncontextmenu and the note field's oncopy, and the one paragraph held unselectable by the
+// stylesheet. test-bm.json pins the same sentence, so a fixture edited to carry another handler
+// fails there as well as here.
+var PASTE_CLEARED = "Cleared 2 inline handler(s), freed 1 element(s) to select";
+
+// The contrast the panels' own words owe the face they are painted on (WCAG 1.4.3 at this size),
+// and the contrast the one-pixel border that is the whole of a panel's outline owes the page
+// behind it (1.4.11). Both figures are the ones test/gallery.test.js and test/install.test.js
+// carry. Both panels fix their colours and read no scheme, so both are read in each scheme a
+// reader can ask for: a value chosen once is still shown to a reader who asked for the other.
+var PANEL_TEXT_CONTRAST = 4.5;
+var PANEL_EDGE_CONTRAST = 3;
+var PANEL_SCHEMES = ["light", "dark"];
+
 // A pixel of overlap is a rounding edge rather than a character a reader cannot read, which is the
 // tolerance readCoveredText already uses.
 var TOUCH = 1;
@@ -97,6 +126,38 @@ function overlap(a, b) {
 function box(r) {
  return Math.round(r.left) + "," + Math.round(r.top) + " to "
   + Math.round(r.right) + "," + Math.round(r.bottom);
+}
+
+// The sRGB relative luminance and contrast formulae, as test/gallery.test.js states them: the
+// panels' colours all come out of the CSSOM here, since each paints an opaque face of its own and
+// the page behind it is a flat colour this stylesheet names.
+function lumOf(c) {
+ var f = [c[0], c[1], c[2]].map(function (v) {
+  v = v / 255;
+  return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+ });
+ return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
+}
+
+function contrastOf(a, b) {
+ var la = lumOf(a);
+ var lb = lumOf(b);
+ return Math.round(((Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)) * 100) / 100;
+}
+
+function rgbOf(text) {
+ var m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(String(text || ""));
+ return m ? [Math.round(+m[1]), Math.round(+m[2]), Math.round(+m[3])] : null;
+}
+
+// Whether a seat is clear of every field, to the half pixel placeFormSaveFormDraft itself allows.
+// The panel's choice of corner is only readable against the corners it passed over, and reading
+// them with a different tolerance than its own would make a defect of a rounding edge.
+function clearOfFields(seat, fields) {
+ return !fields.some(function (run) {
+  return seat.left < run.right - 0.5 && seat.right > run.left + 0.5
+   && seat.top < run.bottom - 0.5 && seat.bottom > run.top + 0.5;
+ });
 }
 
 // What a URL field leaves of a pasted bookmarklet, and the percent escapes decoded the way a
@@ -301,7 +362,10 @@ function readTables() {
 }
 
 function readControls() {
- var found = document.querySelectorAll("input,select,textarea");
+ // A hidden input is left out: it paints nothing, so there is no control for a label to point at
+ // and nothing for a reader to be told the name of. form.html carries one because a site's form
+ // does, and because it is one of the four kinds of field a saved draft has to leave out.
+ var found = document.querySelectorAll("input:not([type=hidden]),select,textarea");
  return Array.prototype.map.call(found, function (c) {
   var tied = c.id ? document.querySelector("label[for=" + JSON.stringify(c.id) + "]") : null;
   var label = tied || c.closest("label");
@@ -435,6 +499,122 @@ function readBlockBoxes() {
    inlinePad: pre.style.getPropertyValue("padding-top"),
    inlinePosition: pre.style.getPropertyValue("position") };
  });
+}
+
+// Where a form panel paints, and everything on the practice form it could be painting on. The
+// panel is in a shadow root, so the walker over the document never reaches its own words, and the
+// host carries none of its own.
+//
+// Three things are read that the clipboard readings above had no use for. The four corners are
+// computed as the panel computes them, because the corner it took says nothing on its own: at the
+// desktop widths the fields are capped at 360px at the left of the column and no corner on the
+// right can hold one, and at a phone width the panel is wider than the window less its two
+// margins, so every corner overlaps the column the fields are in and a clear corner is a matter of
+// height alone. The labels are measured as glyph runs beside the field boxes, since the question a
+// field answers is read while the field is being answered. And the panel's own lines are measured
+// one by one, because a panel inside the window can still be a panel whose last line is not.
+function readFormPanel(hostId) {
+ // The tolerance readCoveredText uses, and for its reason: a pixel of overlap is a rounding edge
+ // rather than a line a reader cannot read.
+ var TOUCHES = 1;
+
+ function nameOf(el) {
+  var at = el;
+  while (at && at !== document.body && !at.id) { at = at.parentElement; }
+  var named = at && at.id ? " in #" + at.id : "";
+  return el.tagName.toLowerCase() + (el.id ? "#" + el.id : named);
+ }
+ function onScreen(r) {
+  return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight
+   && r.right > 0 && r.left < window.innerWidth;
+ }
+ // The flat colour painted at a point, found by walking out of whatever is there until something
+ // names an opaque background. The practice pages paint no gradients and no images behind these
+ // corners, so the CSSOM answers this and no screenshot is needed.
+ function surfaceAt(x, y) {
+  if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) { return null; }
+  var at = document.elementFromPoint(x, y);
+  while (at) {
+   var c = getComputedStyle(at).backgroundColor;
+   var m = /^rgba?\(\s*[\d.]+[\s,]+[\d.]+[\s,]+[\d.]+(?:[\s,/]+([\d.]+))?/.exec(c || "");
+   if (m && (m[1] === undefined || Number(m[1]) > 0.95)) { return c; }
+   at = at.parentElement;
+  }
+  return getComputedStyle(document.documentElement).backgroundColor;
+ }
+
+ var host = document.getElementById(hostId);
+ var panel = host && host.shadowRoot ? host.shadowRoot.firstElementChild : null;
+ var out = { panel: null, sides: null, corner: null, corners: null, says: null, colour: null,
+  lines: [], buttons: [], fields: [], labels: [],
+  viewport: { width: window.innerWidth, height: window.innerHeight },
+  scrollY: Math.round(window.scrollY) };
+
+ Array.prototype.forEach.call(document.querySelectorAll("input, select, textarea, button"),
+  function (el) {
+   var r = el.getBoundingClientRect();
+   if (!onScreen(r)) { return; }
+   out.fields.push({ where: nameOf(el), left: r.left, right: r.right,
+    top: r.top, bottom: r.bottom });
+  });
+
+ Array.prototype.forEach.call(document.querySelectorAll("label"), function (el) {
+  var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+  var node = null;
+  while ((node = walk.nextNode())) {
+   if (!node.nodeValue || !node.nodeValue.trim()) { continue; }
+   var range = document.createRange();
+   range.selectNodeContents(node);
+   var rects = range.getClientRects();
+   for (var i = 0; i < rects.length; i++) {
+    if (!onScreen(rects[i])) { continue; }
+    out.labels.push({ where: "the label for " + (el.getAttribute("for") || "its own field"),
+     text: node.nodeValue.trim().slice(0, 50), left: rects[i].left, right: rects[i].right,
+     top: rects[i].top, bottom: rects[i].bottom });
+   }
+  }
+ });
+
+ if (!panel) { return out; }
+
+ var pr = panel.getBoundingClientRect();
+ out.panel = { left: pr.left, right: pr.right, top: pr.top, bottom: pr.bottom,
+  width: Math.round(pr.width), height: Math.round(pr.height) };
+ var held = {};
+ ["top", "right", "bottom", "left"].forEach(function (side) {
+  // The inline value alone: a panel holding itself by two sides computes a pixel value for the
+  // other two, and reading those would answer left for a panel seated on the right.
+  held[side] = panel.style.getPropertyValue(side) || "(unset)";
+ });
+ out.sides = held;
+ out.corner = (held.top !== "auto" && held.top !== "(unset)" ? "top" : "bottom")
+  + " " + (held.left !== "auto" && held.left !== "(unset)" ? "left" : "right");
+ // The margin and the order of the corners are dom_Form_SaveFormDraft's own.
+ out.corners = [["top right"], ["bottom right"], ["top left"], ["bottom left"]].map(function (pair) {
+  var name = pair[0];
+  var gap = 12;
+  var left = name.indexOf("left") >= 0 ? gap : window.innerWidth - gap - pr.width;
+  var top = name.indexOf("top") >= 0 ? gap : window.innerHeight - gap - pr.height;
+  return { corner: name, left: left, top: top, right: left + pr.width, bottom: top + pr.height };
+ });
+ out.says = panel.textContent.replace(/\s+/g, " ").trim();
+ var ps = getComputedStyle(panel);
+ out.colour = { color: ps.color, background: ps.backgroundColor, border: ps.borderTopColor,
+  behind: { above: surfaceAt(Math.round((pr.left + pr.right) / 2), Math.round(pr.top) - 4),
+   below: surfaceAt(Math.round((pr.left + pr.right) / 2), Math.round(pr.bottom) + 4),
+   beside: surfaceAt(Math.round(pr.left) - 4, Math.round((pr.top + pr.bottom) / 2)) } };
+ Array.prototype.forEach.call(panel.children, function (kid) {
+  var kr = kid.getBoundingClientRect();
+  var ks = getComputedStyle(kid);
+  var entry = { text: kid.textContent.replace(/\s+/g, " ").trim(),
+   left: kr.left, right: kr.right, top: kr.top, bottom: kr.bottom,
+   width: Math.round(kr.width), height: Math.round(kr.height),
+   color: ks.color, background: ks.backgroundColor,
+   inside: kr.left >= -TOUCHES && kr.top >= -TOUCHES
+    && kr.right <= window.innerWidth + TOUCHES && kr.bottom <= window.innerHeight + TOUCHES };
+  if (kid.tagName.toLowerCase() === "button") { out.buttons.push(entry); } else { out.lines.push(entry); }
+ });
+ return out;
 }
 
 // ---- the pass that fills the report ----
@@ -636,9 +816,135 @@ async function overlaid() {
  return out;
 }
 
+// ---- the pass that runs the two form bookmarklets ----
+
+// The fourth and last pass, kept to one launch of its own for the reason the other three are. The
+// offsets each panel is read at come from the form's own place on the page rather than from round
+// numbers: the top of the document and the end of it both leave the window holding one field, and
+// the band where the form's fields fill the window top to bottom is the one the four-corner choice
+// was written for. The draft panel is read again after each of its three controls, because each
+// writes a line of a different length and so makes the panel a different height, and a corner it
+// was clear in at one height is not one at another.
+async function formPanelStops(page) {
+ return await page.evaluate(function () {
+  var box = document.getElementById("survey").getBoundingClientRect();
+  var top = Math.round(box.top + window.scrollY);
+  var range = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  return [
+   { when: "the form's first fields at the top of the window", y: top - 40 },
+   { when: "the form filling the window", y: top + Math.round(box.height / 3) },
+   { when: "the form's last fields at the top of the window",
+     y: top + box.height - window.innerHeight + 120 },
+   { when: "scrolled to the end of the page", y: range }
+  ].map(function (one) {
+   return { when: one.when, y: Math.max(0, Math.min(range, Math.round(one.y))) };
+  });
+ });
+}
+
+async function formPanels() {
+ var browser = await playwright.chromium.launch();
+ var out = { draft: [], paste: [], schemes: [] };
+ try {
+  for (var v = 0; v < VIEWPORTS.length; v++) {
+   var viewport = VIEWPORTS[v];
+   var at = FORM_PAGE + " @" + viewport.width + "px";
+
+   var ctx = await browser.newContext({ viewport: viewport });
+   var page = await ctx.newPage();
+   await serveFixtures(page);
+   await page.goto(origin + "/" + FORM_PAGE, { waitUntil: "load" });
+   await page.evaluate(pasteable(FORM_PANELS.draft.file));
+   await page.waitForTimeout(150);
+   var rounds = [{ when: "the first run", seen: await page.evaluate(readFormPanel,
+    FORM_PANELS.draft.host) }];
+
+   // The keys are for a page whose focus is nowhere in a field, which is where a page that has
+   // just been clicked on a bookmark leaves it.
+   await page.keyboard.press("s");
+   await page.waitForTimeout(150);
+   rounds.push({ when: "after the S the panel's own words name",
+    seen: await page.evaluate(readFormPanel, FORM_PANELS.draft.host) });
+
+   var pressed = [["Restore", "after Restore"], ["Forget", "after Forget"]];
+   for (var b = 0; b < pressed.length; b++) {
+    await page.locator("#" + FORM_PANELS.draft.host + " button")
+     .filter({ hasText: pressed[b][0] }).click();
+    await page.waitForTimeout(150);
+    rounds.push({ when: pressed[b][1],
+     seen: await page.evaluate(readFormPanel, FORM_PANELS.draft.host) });
+   }
+
+   var stops = await formPanelStops(page);
+   for (var d = 0; d < stops.length; d++) {
+    await page.evaluate(function (y) { window.scrollTo(0, y); }, stops[d].y);
+    await page.waitForTimeout(200);
+    rounds.push({ when: stops[d].when + ", at " + stops[d].y,
+     seen: await page.evaluate(readFormPanel, FORM_PANELS.draft.host) });
+   }
+   out.draft.push({ at: at, rounds: rounds });
+   await ctx.close();
+
+   var pasteCtx = await browser.newContext({ viewport: viewport });
+   var pastePage = await pasteCtx.newPage();
+   await serveFixtures(pastePage);
+   await pastePage.goto(origin + "/" + FORM_PAGE, { waitUntil: "load" });
+   await pastePage.evaluate(pasteable(FORM_PANELS.paste.file));
+   await pastePage.waitForTimeout(150);
+   var pasteRounds = [{ when: "the first run",
+    seen: await pastePage.evaluate(readFormPanel, FORM_PANELS.paste.host) }];
+
+   // The status line is empty until the bookmarklet has let something through, and the panel is a
+   // line taller once it is not, so the right click the entry in test-bm.json makes is made here
+   // too and the panel read again after it.
+   await pastePage.locator("#locked_note_field").scrollIntoViewIfNeeded();
+   await pastePage.locator("#locked_note_field").click({ button: "right" });
+   await pastePage.waitForTimeout(200);
+   pasteRounds.push({ when: "after the right click it let through",
+    seen: await pastePage.evaluate(readFormPanel, FORM_PANELS.paste.host) });
+
+   var pasteStops = await formPanelStops(pastePage);
+   for (var q = 0; q < pasteStops.length; q++) {
+    await pastePage.evaluate(function (y) { window.scrollTo(0, y); }, pasteStops[q].y);
+    await pastePage.waitForTimeout(200);
+    pasteRounds.push({ when: pasteStops[q].when + ", at " + pasteStops[q].y,
+     seen: await pastePage.evaluate(readFormPanel, FORM_PANELS.paste.host) });
+   }
+   out.paste.push({ at: at, rounds: pasteRounds });
+   await pasteCtx.close();
+  }
+
+  // Both panels in both schemes, at the desktop width: the colours are the answer here and they
+  // are the same at every width, so the widths above are not walked again for them.
+  for (var c = 0; c < PANEL_SCHEMES.length; c++) {
+   var schemeCtx = await browser.newContext({ viewport: VIEWPORTS[0],
+    colorScheme: PANEL_SCHEMES[c] });
+   var schemePage = await schemeCtx.newPage();
+   await serveFixtures(schemePage);
+   await schemePage.goto(origin + "/" + FORM_PAGE, { waitUntil: "load" });
+   await schemePage.evaluate(pasteable(FORM_PANELS.draft.file));
+   await schemePage.waitForTimeout(150);
+   var draftSeen = await schemePage.evaluate(readFormPanel, FORM_PANELS.draft.host);
+   // Off again before the next one goes on, so each panel is read in the corner it chose rather
+   // than in the corner it chose around the other one.
+   await schemePage.keyboard.press("Escape");
+   await schemePage.waitForTimeout(150);
+   await schemePage.evaluate(pasteable(FORM_PANELS.paste.file));
+   await schemePage.waitForTimeout(150);
+   out.schemes.push({ scheme: PANEL_SCHEMES[c], draft: draftSeen,
+    paste: await schemePage.evaluate(readFormPanel, FORM_PANELS.paste.host) });
+   await schemeCtx.close();
+  }
+ } finally {
+  await browser.close();
+ }
+ return out;
+}
+
 var report = null;
 var exercised = null;
 var overlays = null;
+var panels = null;
 
 function eachPage(run) {
  Object.keys(report.pages).forEach(function (at) { run(at, report.pages[at]); });
@@ -654,7 +960,8 @@ test.before(async function () {
  report = await measure();
  exercised = await exercise();
  overlays = await overlaid();
-}, { timeout: 420000 });
+ panels = await formPanels();
+}, { timeout: 600000 });
 
 // ----------------------------------------------------------------------------------------------- //
 // Every page, at both viewports
@@ -1102,5 +1409,240 @@ test("Escape gives every code block back the padding its button's band was added
   assert.deepStrictEqual(round.after, round.before, round.at + ": Escape left the blocks laid out "
    + "differently from the way the page served them. " + changed.length + " of them had been "
    + "inset for a button");
+ });
+});
+
+// ----------------------------------------------------------------------------------------------- //
+// The two form panels, on the practice form
+// ----------------------------------------------------------------------------------------------- //
+
+// dom_Form_SaveFormDraft offers itself four corners and takes the first clear of every field on the
+// screen, and where none is clear it stays where it is, since moving it would only put it on
+// another field. Both halves are read here, and both have to happen or the reading says nothing:
+// on this page the open corners are all open or all shut, because the fields sit at the left of the
+// column at the desktop widths and the panel is wider than the whole column at the phone width.
+test("the draft panel takes the first of its four corners that is clear of every field", function () {
+ assert.strictEqual(panels.draft.length, VIEWPORTS.length,
+  "the draft panel reading should cover every viewport, it covered " + panels.draft.length);
+ var tookAnOpenOne = 0;
+ var stayed = 0;
+ panels.draft.forEach(function (round) {
+  round.rounds.forEach(function (one, n) {
+   var seen = one.seen;
+   assert.ok(seen.panel, round.at + ", " + one.when + ": the panel is not there");
+   assert.ok(seen.fields.length > 0, round.at + ", " + one.when + ": no field was on the screen, "
+    + "so nothing was compared with the corners");
+   var open = seen.corners.filter(function (corner) {
+    return clearOfFields(corner, seen.fields);
+   });
+   if (open.length) {
+    assert.strictEqual(seen.corner, open[0].corner, round.at + ", " + one.when + ": the first "
+     + "corner clear of every field is the " + open[0].corner + " one, the panel took the "
+     + seen.corner + ". Clear: " + JSON.stringify(open.map(function (c) { return c.corner; })));
+    tookAnOpenOne++;
+   } else {
+    var before = n > 0 ? round.rounds[n - 1].seen.corner : seen.corner;
+    assert.strictEqual(seen.corner, before, round.at + ", " + one.when + ": a field is in the way "
+     + "of all four corners, so the panel should be in the " + before + " corner the reading "
+     + "before it left it in, and it is in the " + seen.corner + " one");
+    stayed++;
+   }
+  });
+ });
+ assert.ok(tookAnOpenOne > 0, "no reading found a corner clear of the fields, so nothing here read "
+  + "the choice the panel makes");
+ assert.ok(stayed > 0, "every reading found a corner clear of the fields, so nothing here read the "
+  + "panel staying where it is when none of them is");
+});
+
+// The corners are what the panel has instead of a place of its own, so the thing to assert of them
+// is the promise they are kept for: a reader answering a field is not answering it underneath the
+// panel. Where no corner is clear the panel sits on a field by its own design, and that is the one
+// case this cannot ask about, so it asks only of the readings that had somewhere to go.
+test("the draft panel covers no field in any reading where one of its corners was clear", function () {
+ var measured = 0;
+ var found = [];
+ panels.draft.forEach(function (round) {
+  round.rounds.forEach(function (one) {
+   var seen = one.seen;
+   if (!seen.corners.some(function (corner) { return clearOfFields(corner, seen.fields); })) {
+    return;
+   }
+   seen.fields.forEach(function (field) {
+    measured++;
+    var hit = overlap(seen.panel, field);
+    if (hit) {
+     found.push(round.at + ", " + one.when + ": the panel is in the " + seen.corner + " corner "
+      + "and covers " + hit.w + "x" + hit.h + " of " + field.where + "; panel " + box(seen.panel)
+      + ", the field " + box(field));
+    }
+   });
+  });
+ });
+ assert.ok(measured > 0, "no panel was ever compared with any field, so this reading is vacuous");
+ assert.deepStrictEqual(found, [], "a corner was clear of every field and the panel was not in it: "
+  + JSON.stringify(found, null, 1));
+});
+
+// Each of the three controls writes a line of a different length, which is the whole reason
+// reportFormSaveFormDraft places the panel again after writing one. Two readings are needed for
+// that to mean anything: that the control reached the bookmarklet at all, and that the panel is a
+// different height afterwards. A panel that never changed height would pass every reading above
+// while saying nothing about the case they were written for.
+test("each line the draft panel's controls write is that control's, and resizes the panel",
+ function () {
+  var want = [["the first run", /^Saved 9 field\(s\) for this page, and left 4 out: /],
+   ["after the S the panel's own words name", /^Saved 9 field\(s\) for this page, and left 4 out: /],
+   ["after Restore", /^Restored 9 field\(s\) from the draft saved /],
+   ["after Forget", /^The draft of this page is forgotten$/]];
+  panels.draft.forEach(function (round) {
+   var heights = {};
+   want.forEach(function (pair) {
+    var one = round.rounds.filter(function (r) { return r.when === pair[0]; })[0];
+    assert.ok(one, round.at + ": the reading " + JSON.stringify(pair[0]) + " is missing");
+    var line = one.seen.lines[one.seen.lines.length - 1];
+    assert.ok(line, round.at + ", " + pair[0] + ": the panel has no status line");
+    assert.ok(pair[1].test(line.text), round.at + ", " + pair[0] + ": the control never reached "
+     + "the bookmarklet, so this reading is the one before it. The line reads "
+     + JSON.stringify(line.text));
+    heights[one.seen.panel.height] = true;
+   });
+   assert.ok(Object.keys(heights).length > 1, round.at + ": the panel was "
+    + Object.keys(heights)[0] + "px tall after all four of its lines, so nothing here read a "
+    + "status line changing the height the corners are chosen against");
+  });
+ });
+
+// dom_Form_AllowPaste takes the opposite decision: one corner, held by two sides, and no listener
+// that would ever move it. Pinning it is what makes a later edit that gives it a placement of its
+// own a change somebody chose rather than one nobody noticed.
+test("the paste panel stays in the one corner it is seated in, at every width and offset", function () {
+ assert.strictEqual(panels.paste.length, VIEWPORTS.length,
+  "the paste panel reading should cover every viewport, it covered " + panels.paste.length);
+ panels.paste.forEach(function (round) {
+  var first = null;
+  round.rounds.forEach(function (one) {
+   var seen = one.seen;
+   assert.ok(seen.panel, round.at + ", " + one.when + ": the panel is not there");
+   assert.strictEqual(seen.corner, "top right",
+    round.at + ", " + one.when + ": the panel is in the " + seen.corner + " corner");
+   assert.deepStrictEqual({ top: seen.sides.top, right: seen.sides.right },
+    { top: "12px", right: "12px" }, round.at + ", " + one.when + ": the panel holds itself by "
+    + JSON.stringify(seen.sides));
+   if (!first) {
+    first = seen.panel;
+    return;
+   }
+   assert.deepStrictEqual(
+    { left: Math.round(seen.panel.left), top: Math.round(seen.panel.top) },
+    { left: Math.round(first.left), top: Math.round(first.top) },
+    round.at + ", " + one.when + ": the panel moved to " + box(seen.panel) + " from "
+    + box(first));
+  });
+ });
+});
+
+// What the panel says it did, which is the sentence this page's two handlers and one unselectable
+// paragraph add up to, and what it says it let through once the page has refused something.
+test("the paste panel says what it cleared on this page, and what it let through", function () {
+ panels.paste.forEach(function (round) {
+  round.rounds.forEach(function (one) {
+   assert.ok(one.seen.says.indexOf(PASTE_CLEARED) >= 0, round.at + ", " + one.when + ": the panel "
+    + "reads " + JSON.stringify(one.seen.says));
+   assert.strictEqual(one.seen.buttons.length, 1, round.at + ", " + one.when + ": the panel "
+    + "carries " + one.seen.buttons.length + " button(s)");
+   assert.strictEqual(one.seen.buttons[0].text, "Done", round.at + ", " + one.when + ": the "
+    + "button reads " + JSON.stringify(one.seen.buttons[0].text));
+  });
+  var after = round.rounds.filter(function (one) {
+   return one.when === "after the right click it let through";
+  })[0];
+  assert.ok(after, round.at + ": the reading after the right click is missing");
+  assert.ok(/Let through 1 blocked event\(s\): contextmenu/.test(after.seen.says), round.at
+   + ": the right click never reached the bookmarklet, so the panel is the one before it. It "
+   + "reads " + JSON.stringify(after.seen.says));
+ });
+});
+
+// A panel inside the window can still be a panel whose last line is not, and a line painted past
+// the edge is a line nobody reads. Both panels cap their width at 330px, which is wider than the
+// phone width's column, so this is the reading that says the cap still leaves the words somewhere.
+test("both form panels keep every line and button of their own inside the window", function () {
+ var out = [];
+ [["draft", panels.draft], ["paste", panels.paste]].forEach(function (pair) {
+  pair[1].forEach(function (round) {
+   round.rounds.forEach(function (one) {
+    var parts = one.seen.lines.concat(one.seen.buttons);
+    assert.ok(parts.length > 1, round.at + ", " + one.when + ": the " + pair[0] + " panel holds "
+     + parts.length + " part(s), so this reading is vacuous");
+    parts.forEach(function (part) {
+     if (part.inside) { return; }
+     out.push(round.at + ", " + one.when + ", the " + pair[0] + " panel: "
+      + JSON.stringify(part.text.slice(0, 40)) + " lands at " + box(part) + ", outside a "
+      + one.seen.viewport.width + "x" + one.seen.viewport.height + " window");
+    });
+   });
+  });
+ });
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+});
+
+// Both panels fix their colours and read no scheme, so a reader who asked for the other one is
+// shown the same face. That is allowed - the face is opaque and carries its own words - but it is
+// only allowed while the face reads on what the page paints behind it, which is what this asks, in
+// each scheme rather than in the one the values were chosen in.
+test("both form panels' words read on their own face, and their edge on the page behind them",
+ function () {
+  assert.strictEqual(panels.schemes.length, PANEL_SCHEMES.length,
+   "the scheme reading should cover every scheme, it covered " + panels.schemes.length);
+  var thin = [];
+  panels.schemes.forEach(function (round) {
+   ["draft", "paste"].forEach(function (which) {
+    var seen = round[which];
+    assert.ok(seen.panel, round.scheme + ", the " + which + " panel is not there");
+    var face = rgbOf(seen.colour.background);
+    assert.ok(face, round.scheme + ", the " + which + " panel paints no opaque face: "
+     + seen.colour.background);
+    seen.lines.concat(seen.buttons).forEach(function (part) {
+     var on = rgbOf(part.background) || face;
+     var got = contrastOf(rgbOf(part.color), on);
+     if (got < PANEL_TEXT_CONTRAST) {
+      thin.push(round.scheme + ", the " + which + " panel: "
+       + JSON.stringify(part.text.slice(0, 40)) + " is rgb(" + rgbOf(part.color) + ") on rgb("
+       + on + "), a contrast of " + got + ":1, under the " + PANEL_TEXT_CONTRAST + " a run of "
+       + "words owes the surface it is painted on");
+     }
+    });
+    var edge = rgbOf(seen.colour.border);
+    assert.ok(edge, round.scheme + ", the " + which + " panel has no edge colour");
+    Object.keys(seen.colour.behind).forEach(function (side) {
+     var behind = rgbOf(seen.colour.behind[side]);
+     if (!behind) { return; }
+     var got = contrastOf(edge, behind);
+     if (got < PANEL_EDGE_CONTRAST) {
+      thin.push(round.scheme + ", the " + which + " panel: the edge " + side + " it is rgb(" + edge
+       + ") on the rgb(" + behind + ") the page paints, a contrast of " + got + ":1, under the "
+       + PANEL_EDGE_CONTRAST + " an edge that is a panel's whole outline owes what is behind it");
+     }
+    });
+   });
+  });
+  assert.deepStrictEqual(thin, [], JSON.stringify(thin, null, 1));
+ });
+
+// And that neither of them changed with the scheme, which is the premise the reading above rests
+// on: a panel that did follow the scheme would need reading on both of its own faces instead.
+test("neither form panel's colours change with the scheme, because neither reads it", function () {
+ var light = panels.schemes.filter(function (r) { return r.scheme === "light"; })[0];
+ var dark = panels.schemes.filter(function (r) { return r.scheme === "dark"; })[0];
+ assert.ok(light && dark, "both schemes should have been read");
+ ["draft", "paste"].forEach(function (which) {
+  assert.deepStrictEqual(
+   { color: dark[which].colour.color, background: dark[which].colour.background,
+     border: dark[which].colour.border },
+   { color: light[which].colour.color, background: light[which].colour.background,
+     border: light[which].colour.border },
+   "the " + which + " panel's own colours differ between the two schemes, which nothing in its "
+   + "file reads");
  });
 });
