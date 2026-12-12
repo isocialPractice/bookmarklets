@@ -53,6 +53,12 @@ this file.
   of four thousand elements so the run stays a click. The status line says how
   many blocked events have been let through and which. Esc, or a second run,
   gives the page back every handler, attribute and style that was taken off it.
+- A short for `media_Video_ForcePictureInPicture.js`, posted to the
+  `Bookmarklet Shorts` playlist and linked from its README entry in place of the
+  entry's placeholder comment, with its GIF posted to Giphy and added to the
+  `Bookmarklets` collection. It was rendered from the recording taken on
+  12.09.2026 on this repository's own footage fixture, once the video project
+  was saved in the newer After Effects that had stopped the two runs before.
 
 ### Changed
 

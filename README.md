@@ -1506,7 +1506,10 @@ Open the largest video on the page in a picture-in-picture window, including whe
 
 Copy/paste: open [media_Video_ForcePictureInPicture.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Video_ForcePictureInPicture.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Video - Force Picture In Picture](https://www.youtube.com/shorts/IHIyFNoDD1c)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Video - Force Picture In Picture](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [media_Video_ForcePictureInPicture.js](https://gist.github.com/jhauga/c90c360ea0aba77614c63ca3743b8e20)
 

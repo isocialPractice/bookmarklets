@@ -454,7 +454,23 @@ the bookmarklet has a demo.
   - **Evidence**: `.user-feedback/img/update-short-chatgpt-paste-ready.png` (local only; the answer
     toolbar with the page's copy button struck through and the inserted
     Bookmarklet button marked as the one to use)
-- [ ] `media_Video_ForcePictureInPicture.js`: make and post its short, `Short - Video - Force Picture In Picture`, and its GIF, then put the video block in place of its README entry's comment
+- [x] `media_Video_ForcePictureInPicture.js`: make and post its short, `Short - Video - Force Picture In Picture`, and its GIF, then put the video block in place of its README entry's comment
+  - Posted 12.12.2026: [Short - Video - Force Picture In Picture](https://www.youtube.com/shorts/IHIyFNoDD1c),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in
+    place of the comment. It runs 4.2 seconds, so it is one video. Its GIF is
+    posted to Giphy with the short as its source, and is in the `Bookmarklets`
+    collection.
+    - The maintainer opened the project once at a desktop in After Effects 2027,
+      saved it there, and removed the `Waiting on the maintainer:` line. The
+      probe then answered in about 24 seconds, and the render, from the
+      12.09.2026 recording in `source-gifs`, finished on the first try. The
+      bookmarklet has not changed since that recording.
+    - `check-still.mjs` reads `STILL=none` for the recording, the render and the
+      GIF (42 frames), and the contact sheets of the recording and the render
+      were read frame by frame: the result in view, no other bookmarklet's name,
+      no login screen. The page is the `footage.html` fixture the playback speed
+      short also shows, the shared page for the video bookmarklets; what each
+      short shows on it is its own bookmarklet's result.
   - 12.09.2026: not made. The recording was taken and is kept at
     `.videos/support/source-gifs/media_Video_ForcePictureInPicture.gif`, 4.16
     seconds, `check-still.mjs` reading `STILL=none longest=0.3`, and its contact
@@ -491,10 +507,6 @@ the bookmarklet has a demo.
     is the same before and after. The instance would not take the quit script
     either and is still running, for the maintainer to close; it was never
     killed.
-  - Waiting on the maintainer: After Effects answers no `-s` probe, so nothing
-    can be rendered. The project was last saved by 2026 and 2027 is what opens
-    it now, so opening it once at a desktop and saving it under 2027 is what a
-    headless run needs before it can script the application again.
 - [ ] `media_Video_LoopSection.js`: make and post its short, `Short - Video - Loop Section`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_FrameStep.js`: make and post its short, `Short - Video - Frame Step`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_GrabFrame.js`: make and post its short, `Short - Video - Grab Frame`, and its GIF, then put the video block in place of its README entry's comment
