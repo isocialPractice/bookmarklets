@@ -19,11 +19,17 @@
    <ul>
     <li><strong>Note - take page notes</strong>: a notebox you can drag over the form.</li>
     <li><strong>Clutter - click to hide</strong>: hide a question you would not answer.</li>
+    <li><strong>Form - save form draft</strong>: write the answers down, change one, and put the
+     saved ones back.</li>
+    <li><strong>Form - allow paste</strong>: give back the clipboard and the right click that the
+     locked note below refuses.</li>
    </ul>
   </div>
 
   <h2>About your journey</h2>
-  <form action="form.html" method="get">
+  <form action="form.html" method="get" id="survey">
+   <input type="hidden" name="survey_token" value="placeholder">
+
    <label for="name">Name</label>
    <input id="name" name="name" type="text" value="Jane Doe" autocomplete="off">
 
@@ -40,11 +46,51 @@
    <label for="boardings">Boardings on an ordinary weekday</label>
    <input id="boardings" name="boardings" type="number" min="0" max="20" value="3">
 
+   <label class="check" for="shelter"><input id="shelter" name="shelter" type="checkbox" checked>Your
+    usual stop has a shelter</label>
+
+   <label class="check" for="when_week"><input id="when_week" name="when" type="radio" value="week"
+    checked>You ride on weekdays</label>
+   <label class="check" for="when_weekend"><input id="when_weekend" name="when" type="radio"
+    value="weekend">You ride at weekends</label>
+
    <label for="comment">Anything else</label>
    <textarea id="comment" name="comment" rows="4">The stop outside the library needs a light.</textarea>
+   <p class="field_note" id="comment_count">The note holds 0 character(s)</p>
+
+   <h3>Fields a draft never holds</h3>
+   <p>Four of the fields below are here to be left out rather than filled in. A bookmarklet that
+    writes a draft into this page's own storage puts it where the site's own scripts can read it,
+    so a password, a card number, a one-time code and a hidden field are counted and named rather
+    than written down. The hidden one is at the top of the form, where a site puts it.</p>
+
+   <label for="account_password">A password, which is never saved</label>
+   <input id="account_password" name="account_password" type="password" autocomplete="off">
+
+   <label for="card_number">A card number, which is never saved</label>
+   <input id="card_number" name="card_number" type="text" autocomplete="cc-number"
+    inputmode="numeric" placeholder="nothing real, and nothing saved">
+
+   <label for="sent_code">A one-time code, which is never saved</label>
+   <input id="sent_code" name="sent_code" type="text" autocomplete="one-time-code"
+    inputmode="numeric" placeholder="nothing real, and nothing saved">
 
    <button type="submit">Send the survey</button>
   </form>
+
+  <h2>A note the page keeps to itself</h2>
+  <p>Some pages refuse the clipboard and the context menu, and a reader who wanted their own words
+   back has to retype them. This page refuses both inside the box below, and counts every refusal,
+   so a bookmarklet that gives them back has something to give back.</p>
+
+  <div class="locked_box" id="locked_box" oncontextmenu="return false">
+   <p class="locked_note">This paragraph cannot be selected, and a right click on it does nothing.
+    It is the page refusing, not the browser.</p>
+
+   <label for="locked_note_field">A note the page will not let you copy out of</label>
+   <textarea id="locked_note_field" name="locked_note" rows="2" oncopy="return false">Typed in once, and the page keeps it.</textarea>
+  </div>
+  <p class="field_note" id="blocked_log">Blocked so far: nothing</p>
 
   <h2>What happens to it</h2>
   <p>Nothing. The form's action is this page, so the browser reloads it with the answers in the
@@ -55,5 +101,40 @@
  <footer class="page">
   <a href="index.html">All practice pages</a>
  </footer>
+
+ <script>
+  /* A character count under the note, as a form that cares about its answers has. It is read on
+     every input event, so it also says whether something that filled the field in - a reader
+     typing, or a bookmarklet putting a saved draft back - told the page it had. */
+  (function () {
+   var comment = document.getElementById("comment");
+   var count = document.getElementById("comment_count");
+   function sayCount() {
+    count.textContent = "The note holds " + comment.value.length + " character(s)";
+   }
+   comment.addEventListener("input", sayCount);
+   sayCount();
+  })();
+
+  /* The locked box refuses the clipboard, the context menu and even selecting its paragraph, and
+     counts what it refused. The listeners are on the box rather than on the document, so the rest
+     of the page stays a page a reader can work on: a notebox a bookmarklet adds is still one
+     anything can be pasted into. */
+  (function () {
+   var box = document.getElementById("locked_box");
+   var log = document.getElementById("blocked_log");
+   var counted = {};
+   function refuse(e) {
+    counted[e.type] = (counted[e.type] || 0) + 1;
+    log.textContent = "Blocked so far: " + Object.keys(counted).sort().map(function (name) {
+     return name + " " + counted[name];
+    }).join(", ");
+    e.preventDefault();
+   }
+   ["copy", "cut", "paste", "contextmenu", "selectstart"].forEach(function (name) {
+    box.addEventListener(name, refuse);
+   });
+  })();
+ </script>
 </body>
 </html>

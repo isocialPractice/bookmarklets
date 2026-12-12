@@ -188,3 +188,15 @@ p code { padding: 1px 4px; border-radius: 4px; background: var(--tint); }
  font-size: 13px;
 }
 .code_bar button.code_copy { margin: 0; padding: 2px 10px; font-size: 13px; }
+
+/* A line under a field, saying something about what the field holds, on form.html. It is in the
+   flow rather than fixed over the page: a readout that floats is what .readout is for, and the
+   one page that has one insets its text to make room. */
+.field_note { margin: 6px 0 0; color: var(--quiet); font-size: 14px; }
+
+/* The box on form.html that refuses the clipboard, the context menu and selecting its paragraph,
+   so the bookmarklet that gives those back has a page that has taken them away. Only the
+   paragraph is unselectable: the fields inside the box are still fields a reader can answer. */
+.locked_box { margin: 16px 0; padding: 12px 14px; border: 1px dashed var(--rule); border-radius: 6px; }
+.locked_box > p:first-child { margin-top: 0; }
+.locked_note { user-select: none; -webkit-user-select: none; }

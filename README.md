@@ -26,6 +26,8 @@
   - [Clipboard - Log Make Md Link List](#clipboard-make-md-link-list) - ready to use
   - [Clipboard - Quote Selection With Source](#clipboard---quote-selection-with-source) - ready to use
   - [Clutter - Click To Hide](#clutter---click-to-hide) - ready to use
+  - [Form - Allow Paste](#form---allow-paste) - ready to use
+  - [Form - Save Form Draft](#form---save-form-draft) - ready to use
   - [Inspect - Copy Element Selector](#inspect---copy-element-selector) - ready to use
   - [Note - Take Page Notes](#note-take-page-notes) - ready to use
   - [Parse - Dom Stop Page Parsing](#parse---dom-stop-page-parsing) - ready to use
@@ -285,6 +287,38 @@ Copy/paste: open [dom_Clutter_ClickToHide.js](https://raw.githubusercontent.com/
 Gist page for [dom_Clutter_ClickToHide.js](https://gist.github.com/jhauga/95d74982e82a5a825bc3ccd65542a835)
 
 <!-- PASTE VIDEO HERE -->
+
+</dd></dl></dd></dl>
+
+Form - Allow Paste:
+----
+<dl><dd><dl><dd>
+
+Give back paste, copy, cut, drag and the context menu on a page that blocks them. Each event is heard on the window before the page's own handlers and stopped there, so the browser's own default goes ahead, and the inline handlers the page wrote are cleared while the bookmarklet is on. Text the page refuses to let you select is freed as well, since there is nothing to copy without it. Esc, or a second run, gives the page back every handler, attribute and style it had <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Form_AllowPaste.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Form_AllowPaste.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [dom_Form_AllowPaste.js](https://gist.github.com/jhauga/6c785711a1a1453977c1d0bdb5afaea4)
+
+</dd></dl></dd></dl>
+
+Form - Save Form Draft:
+----
+<dl><dd><dl><dd>
+
+Save every field on the page into this page's own storage, and put the answers back the next time you click it, so a long form survives a crash or an expired session. Password, hidden, payment and one-time-code fields are counted and named rather than saved, since the site's own scripts can read what a draft holds. S saves, R restores, X forgets the draft and Esc is done, and the panel's own buttons do the same while the keyboard is in a field <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Form_SaveFormDraft.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Form_SaveFormDraft.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [dom_Form_SaveFormDraft.js](https://gist.github.com/jhauga/57f7efa6aa5f561e8e878d652558d2d3)
 
 </dd></dl></dd></dl>
 

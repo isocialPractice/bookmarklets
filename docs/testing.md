@@ -556,6 +556,23 @@ captions and those links are read as well: the Markdown entry carries the
 caption as a bold line above the pipe table it copies, and brings back a cell
 whose whole content is one link as a Markdown link.
 
+`form.html` holds a survey a reader can answer: text, an email, a select, a
+number, a checkbox, a pair of radios and a textarea, and, since 12.12.2026,
+four fields a saved draft has to leave out - a hidden field at the top where a
+site puts one, a password, a card number marked `autocomplete="cc-number"` and
+a code marked `autocomplete="one-time-code"`. No expectation can read an
+input's value, so the page says what one holds in the DOM instead:
+`#comment_count` gives the length of the note on every `input` event, which is
+how an entry sees both that a value came back and that whatever put it back
+told the page it had. Below the form, `#locked_box` is a page refusing: an
+inline `oncontextmenu`, an inline `oncopy` on its textarea, listeners of its
+own for `copy`, `cut`, `paste`, `contextmenu` and `selectstart`, and a
+paragraph it will not let a reader select. Each refusal is counted in
+`#blocked_log`, so an entry can right-click twice - once with a bookmarklet
+freeing the page and once without - and read which one the page heard. The
+listeners are on the box rather than on the document, so the rest of the page
+stays one a reader and every other bookmarklet can work on.
+
 `scroll.html`'s own script sets `scrollbar-width: thin` on the page, as some
 sites set theirs inline, so a bookmarklet that hides the scrollbars has a
 setting of the page's to put back, and an entry can read it back.

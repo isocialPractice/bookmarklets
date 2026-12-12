@@ -130,6 +130,51 @@
   ]
  },
 
+ "dom_Form_AllowPaste": {
+  "url": "fixture:form.html",
+  "scheduled": true,
+  "requires": ["[oncontextmenu]", "[oncopy]"],
+  "steps": [
+   { "click": "#locked_note_field", "button": "right" },
+   { "expect": { "selector": "#blocked_log", "text": "Blocked so far: contextmenu 1" } },
+   { "run": true },
+   { "expect": { "selector": "#formAllowPaste--__-unlikely_-_name-__--formAllowPaste", "count": 1 } },
+   { "expect": { "selector": "#formAllowPaste--__-unlikely_-_name-__--formAllowPaste div", "text": "Cleared 2 inline handler(s), freed 1 element(s) to select" } },
+   { "expect": { "selector": "#locked_box[oncontextmenu]", "count": 0 } },
+   { "click": "#locked_note_field", "button": "right" },
+   { "expect": { "selector": "#blocked_log", "text": "Blocked so far: contextmenu 1" } },
+   { "expect": { "selector": "#formAllowPaste--__-unlikely_-_name-__--formAllowPaste div", "text": "Let through 1 blocked event(s): contextmenu" } },
+   { "press": "Escape" },
+   { "expect": { "selector": "#formAllowPaste--__-unlikely_-_name-__--formAllowPaste", "count": 0 } },
+   { "expect": { "selector": "#locked_box[oncontextmenu]", "count": 1 } },
+   { "click": "#locked_note_field", "button": "right" },
+   { "expect": { "selector": "#blocked_log", "text": "Blocked so far: contextmenu 2" } }
+  ]
+ },
+
+ "dom_Form_SaveFormDraft": {
+  "url": "fixture:form.html",
+  "scheduled": true,
+  "requires": ["input, select, textarea"],
+  "steps": [
+   { "expect": { "selector": "#comment_count", "text": "The note holds 43 character(s)" } },
+   { "run": true },
+   { "expect": { "selector": "#formSaveFormDraft--__-unlikely_-_name-__--formSaveFormDraft", "count": 1 } },
+   { "expect": { "selector": "#formSaveFormDraft--__-unlikely_-_name-__--formSaveFormDraft div", "text": "Saved 9 field(s) for this page, and left 4 out: 1 password, 1 hidden, 1 payment, 1 one-time code" } },
+   { "expect": { "storage": "local", "newKeys": 1, "valueIncludes": "The stop outside the library needs a light.", "remove": false } },
+   { "fill": { "selector": "#comment", "value": "Changed after the save" } },
+   { "expect": { "selector": "#comment_count", "text": "The note holds 22 character(s)" } },
+   { "click": "#formSaveFormDraft--__-unlikely_-_name-__--formSaveFormDraft button", "withText": "Restore" },
+   { "expect": { "selector": "#formSaveFormDraft--__-unlikely_-_name-__--formSaveFormDraft div", "text": "Restored 9 field(s) from the draft saved just now" } },
+   { "expect": { "selector": "#comment_count", "text": "The note holds 43 character(s)" } },
+   { "click": "#formSaveFormDraft--__-unlikely_-_name-__--formSaveFormDraft button", "withText": "Forget" },
+   { "expect": { "selector": "#formSaveFormDraft--__-unlikely_-_name-__--formSaveFormDraft div", "text": "The draft of this page is forgotten" } },
+   { "expect": { "storage": "local", "newKeys": 0 } },
+   { "run": true },
+   { "expect": { "selector": "#formSaveFormDraft--__-unlikely_-_name-__--formSaveFormDraft", "count": 0 } }
+  ]
+ },
+
  "dom_Inspect_CopyElementSelector": {
   "url": "fixture:table.html",
   "scheduled": true,
