@@ -49,20 +49,16 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `media_Video_ForcePictureInPicture.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+- [ ] `media_Video_LoopSection.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
   - From: X Posts
 
-- [ ] `dom_Form_SaveFormDraft.js` - save every field on the page to
-  `localStorage` for this URL and restore it on the next click, so a long form
-  survives a crash or an expired session
-  - Never stores password, hidden, payment (`autocomplete="cc-*"`) or
-    one-time-code fields, and says on first use that the site's own scripts
-    can read what it saves.
+- [ ] `dom_Edit_ToggleDesignMode.js` - toggle `document.designMode` so any text
+  on the page can be edited in place, with a corner badge while it is on
   - From: New Bookmarklets - DOM
 
-- [ ] `dom_Form_AllowPaste.js` - restore paste, copy and the context menu on
-  pages that block them, using capture-phase listeners that stop the page's
-  handlers
+- [ ] `dom_Clutter_RemoveStickyElements.js` - un-fix every fixed and sticky
+  header, footer and banner in one click, with undo; the bulk companion to
+  `dom_Clutter_ClickToHide.js`
   - From: New Bookmarklets - DOM
 
 ### Create and Deploy GitHub Pages Override
@@ -83,7 +79,7 @@ Every item that built this section is finished and archived in `## Complete`,
 the last of them on 11.23.2026. What they built is `test-bm.js` with its
 `test-bm.json` schema, `docs/testing.md`, and the first three of the five
 `node --test` files `npm test` runs ahead of the bookmarklets:
-`test/harness.test.js` (151), `test/pages.test.js` (21),
+`test/harness.test.js` (151), `test/pages.test.js` (29),
 `test/gallery.test.js` (46), `test/install.test.js` (22) and
 `test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
 and is the unattended run's second command rather than an `npm test` stage,
@@ -103,10 +99,43 @@ width, the third is the reading `test/gallery.test.js` grew by, and the second
 is two of the readings `test/harness.test.js` grew by. The counts above were
 read from `npm test` on 12.10.2026, which also moved `test/harness.test.js`
 from the 144 recorded here to the 151 later runs had grown it to.
-`test/pages.test.js` is at 21 because the UI/UX override of 12.10.2026 gave it
-the four readings of where a bookmarklet's own overlay paints, which are the
-first thing here to measure a bookmarklet's added elements against the text
-they sit on.
+`test/pages.test.js` is at 29 because of the two UI/UX readings of where a
+bookmarklet's own overlay paints, which are the first thing here to measure a
+bookmarklet's added elements against the text they sit on. The override of
+12.10.2026 gave it four, for the two clipboard bookmarklets on `code.html`, and
+the verification of 12.12.2026 gave it eight, for the two `Form` panels on
+`form.html`. The second eight are the first to read where a bookmarklet decided
+to sit rather than only what it covers: the four corners
+`dom_Form_SaveFormDraft.js` offers itself are computed as it computes them, so
+the corner it took is read against the corners it passed over, and
+`dom_Form_AllowPaste.js` is pinned to the one corner it is seated in. That
+reading also left the section the item below, which is the half of the choice
+`form.html` cannot ask about, so the section holds one item again.
+
+- [ ] Give the practice pages a form whose fields reach the top right corner,
+  so the three corners `dom_Form_SaveFormDraft.js` never takes are read
+  - **Issue**: The panel offers itself four corners in order - top right,
+    bottom right, top left, bottom left - and takes the first clear of every
+    field on the screen. On `form.html` it takes the top right one in all
+    twenty-four readings of 12.12.2026, at 1280px, 880px and 400px, at rest,
+    after each of its three controls, and at four offsets down the page. The
+    page cannot do otherwise: its fields are capped at 360px at the left of a
+    760px column, so no corner on the right can hold one at the desktop
+    widths, and at 400px the panel is wider than the column, so the four
+    corners are clear of the fields together or blocked together. The three
+    later corners, and `seatFormSaveFormDraft` writing `auto` into the two
+    sides a corner does not hold, are reached by no test in the repository.
+  - **Goal**: A form on a practice page whose layout puts a field under the
+    top right corner at a width the suite already reads - a second column, or
+    a field that is not capped at 360px - so the panel has to pass over its
+    first corner and take a later one. The reading in `test/pages.test.js`
+    then asserts what it already computes: that the corner taken is the first
+    of the four clear of every field, with a later corner actually taken in at
+    least one reading. Whether that is a new fixture page or a wide field
+    added to `form.html` is the open question, and the second is cheaper only
+    if it leaves every `test-bm.json` entry on that page reading what it reads
+    now: `dom_Form_SaveFormDraft`, `dom_Form_AllowPaste` and the pages' own
+    readings of the form all pin sentences that a new field changes.
 
 ## Test Configurations
 
@@ -495,6 +524,21 @@ the bookmarklet has a demo.
     `test/fixtures/pages/article.html`, this repository's own, and the
     recording needs no mask beyond that page's `Try these on this page` block,
     which names six other bookmarklets.
+- [ ] `dom_Form_SaveFormDraft.js`: make and post its short, `Short - Form - Save Form Draft`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.12.2026: the bookmarklet was built, gisted and documented in its own item
+    this run, and its short could not be made in the same run because the
+    `media_Video_ForcePictureInPicture.js` item above carries a
+    `Waiting on the maintainer:` line, which stops every short until the
+    maintainer removes it, as `## Create and Post Short` in the constants says.
+    Its page is `test/fixtures/pages/form.html`, this repository's own, so
+    nothing real is on screen and the recording needs no mask beyond the
+    `Try these on this page` block, which names four bookmarklets.
+- [ ] `dom_Form_AllowPaste.js`: make and post its short, `Short - Form - Allow Paste`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.12.2026: queued for the same reason as the item above it. Its page is
+    `test/fixtures/pages/form.html`, whose `#locked_box` is the page refusing
+    the clipboard and the right click, which is what the short has to show, and
+    the recording needs no mask beyond that page's `Try these on this page`
+    block.
 
 ## X Posts
 
@@ -511,9 +555,9 @@ is queued into `## Current` and the rest wait their turn here. The
 was queued into `## Current` on 12.08.2026, the same run its short went up, so
 the pair for that bookmarklet closed together, and it was posted on 12.09.2026.
 The `media_Video_ForcePictureInPicture.js` item was queued into `## Current` on
-12.09.2026, which is the one this section can give at a time.
+12.09.2026 and posted on 12.12.2026, and the `media_Video_LoopSection.js` item
+was queued on 12.12.2026, which is the one this section can give at a time.
 
-- [ ] `media_Video_LoopSection.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_FrameStep.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_GrabFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Capture_ElementBounds.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
@@ -573,13 +617,18 @@ holding a `pre` at all; the second reads a selection, so it runs on
 `article.html` beside the bookmarklets that style one. The two `Form` items,
 `dom_Form_SaveFormDraft.js` and `dom_Form_AllowPaste.js`, were queued into
 `## Current` on 12.09.2026, both at once because both are read on a form and
-`form.html` is the fixture either would be tried on.
+`form.html` is the fixture either would be tried on. Both were finished on
+12.12.2026, and that page grew what each is read on: the checkbox, the radios
+and the four fields a draft has to leave out for the first, and `#locked_box`,
+a page refusing the clipboard and the right click, for the second. The
+`Clipboard` and `Form` runs are over, so `dom_Edit_ToggleDesignMode.js` and
+`dom_Clutter_RemoveStickyElements.js` were queued into `## Current` on
+12.12.2026: the first because it is what the section lists next and needs no
+fixture of its own, the second because it is the bulk companion to the
+`dom_Clutter_ClickToHide.js` already here and wants a page with a fixed header
+to work on. `dom_Clutter_ReaderView.js` stays here so the two larger clutter
+items are not in one run.
 
-- [ ] `dom_Edit_ToggleDesignMode.js` - toggle `document.designMode` so any text
-  on the page can be edited in place, with a corner badge while it is on
-- [ ] `dom_Clutter_RemoveStickyElements.js` - un-fix every fixed and sticky
-  header, footer and banner in one click, with undo; the bulk companion to
-  `dom_Clutter_ClickToHide.js`
 - [ ] `dom_Clutter_ReaderView.js` - keep only the main content in a readable
   column, chosen by text density rather than a site's class names
 - [ ] `dom_Search_FindAndReplaceText.js` - find and replace in text nodes only,
@@ -3429,5 +3478,18 @@ roadmap section each one came from.
     three viewports and the second at 880px as well as 400px, which is a width
     the review never reported.
   - From: UI/UX Override - what the two clipboard panels paint over
+- [x] `media_Video_ForcePictureInPicture.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+  - From: X Posts
+- [x] `dom_Form_SaveFormDraft.js` - save every field on the page to
+  `localStorage` for this URL and restore it on the next click, so a long form
+  survives a crash or an expired session
+  - Never stores password, hidden, payment (`autocomplete="cc-*"`) or
+    one-time-code fields, and says on first use that the site's own scripts
+    can read what it saves.
+  - From: New Bookmarklets - DOM
+- [x] `dom_Form_AllowPaste.js` - restore paste, copy and the context menu on
+  pages that block them, using capture-phase listeners that stop the page's
+  handlers
+  - From: New Bookmarklets - DOM
 
 </details>
