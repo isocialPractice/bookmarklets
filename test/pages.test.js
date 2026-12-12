@@ -364,7 +364,7 @@ function readTables() {
 function readControls() {
  // A hidden input is left out: it paints nothing, so there is no control for a label to point at
  // and nothing for a reader to be told the name of. form.html carries one because a site's form
- // does, and because it is one of the four kinds of field a saved draft has to leave out.
+ // does, and because it is one of the five kinds of field a saved draft has to leave out.
  var found = document.querySelectorAll("input:not([type=hidden]),select,textarea");
  return Array.prototype.map.call(found, function (c) {
   var tied = c.id ? document.querySelector("label[for=" + JSON.stringify(c.id) + "]") : null;

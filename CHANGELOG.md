@@ -6,6 +6,75 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.12.2026]
+
+### Added
+
+- `dom_Form_SaveFormDraft.js`: a new bookmarklet. It writes every field on the
+  page into that page's own `localStorage`, under one key named for itself and
+  for the path and query of the page it holds a draft of, and puts the answers
+  back on the next click, so a long form survives a crash or a session that
+  expired while it was being filled in. A click on a page with no draft saves
+  one; a click on a page that has one restores it, which is the click a reader
+  makes after a reload. Five kinds of field are counted and named rather than
+  saved: a password, a hidden field, a field whose `autocomplete` names a `cc-*`
+  and one whose `autocomplete` names a `one-time-code`, because a draft sits
+  where the site's own scripts can read it, and a file input, because script
+  cannot set one back. That value is read as the words it is made of and the
+  field name is taken as the last of them, which is how a `billing cc-number`
+  is left out as surely as a `cc-number`: the autofill spec lets a field name
+  carry a scope in front of it, and a test on the whole string would have
+  written down the card number of every page that named one. A field is found
+  again by its own id, then by its name and the count of the fields before it
+  sharing that name, which is what tells one radio of a group from the next.
+  Each restored field is given an `input` and a `change` event, so a character
+  count, or a button a page enables once a field is answered, hears the draft
+  arrive. The panel carries that caution in words, and `S`, `R` and `X` save,
+  restore and forget while the keyboard is not in a field, which its own
+  buttons do while it is. The panel takes the first of the four corners clear
+  of every field on screen, reading them again whenever a status line changes
+  its height and on a scroll or a resize, since a form is what it reports on;
+  a form fills the middle of a page, so on a wide window a corner is usually
+  clear and at a phone width often none is, where it stays put rather than
+  moving onto another field. Esc, or a second run, takes the panel off and
+  leaves the page its fields and its draft.
+- `dom_Form_AllowPaste.js`: a new bookmarklet. It gives back paste, copy, cut,
+  drag and the context menu on a page that refuses them. Each of the nine events
+  a page blocks is heard on `window` in the capture phase, which is before the
+  page's own listeners and before an inline handler on an element, and stopped
+  there with `stopImmediatePropagation`: nothing after it hears the event, so the
+  page's refusal never runs, and the browser goes on to paste or to open its menu
+  because nobody called `preventDefault`. The matching inline attributes are
+  cleared as the second half of the same job, on the document, the root, the body
+  and every element carrying one, and the panel's count of them is a count of
+  what the page was actually doing. Text a page refuses to let a reader select is
+  freed too, since there is nothing to copy without it: every element whose own
+  computed `user-select` is `none` is given `text` through the CSSOM, up to a cap
+  of four thousand elements so the run stays a click. The status line says how
+  many blocked events have been let through and which. Esc, or a second run,
+  gives the page back every handler, attribute and style that was taken off it.
+
+### Changed
+
+- `test/fixtures/pages/form.html`: the practice form grew the fields the two new
+  bookmarklets are read on. A checkbox, a pair of radios and a hidden field at
+  the top where a site puts one; a password, a card number and a one-time code,
+  all three empty, as the four kinds of field a draft has to leave out;
+  `#comment_count`, a character count under the note, which is how an entry sees
+  that a value came back and that whatever put it back told the page it had; and
+  `#locked_box`, a page refusing - an inline `oncontextmenu`, an inline `oncopy`,
+  listeners of its own for five events and a paragraph it will not let a reader
+  select - with every refusal counted in `#blocked_log`. Those listeners are on
+  the box rather than on the document, so the rest of the page stays one a reader
+  and every other bookmarklet can work on: a notebox a bookmarklet adds is still
+  one anything can be pasted into.
+- `test/pages.test.js`: the label reading leaves a hidden input out. A hidden
+  input paints nothing, so there is no control for a `label[for]` to point at and
+  nothing for a reader to be told the name of, and the reading failed on
+  `form.html` the moment that page carried the one a site's form carries.
+- `media_Video_ForcePictureInPicture.js`'s gist was announced on X, which is the
+  whole of that item.
+
 ## [12.10.2026]
 
 ### Fixed
