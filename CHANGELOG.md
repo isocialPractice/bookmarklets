@@ -6,6 +6,71 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.13.2026]
+
+### Added
+
+- `dom_Edit_ToggleDesignMode.js`: a new bookmarklet. It switches
+  `document.designMode` on, so every word on the page becomes text a reader can
+  click into and type over, and puts a badge in a corner of its own while it is
+  on. The badge is the part that makes the switch readable: it counts the edits
+  the page takes and names the element the last one landed in, and it reads that
+  element off the caret rather than off the `input` event, whose target in an
+  editable document is the editing host - the body - and so would name the same
+  thing whatever a reader typed into. The badge is in a shadow root and marked
+  `contenteditable="false"`, since an editable document would otherwise hand a
+  reader the badge's own words to retype, and the browser's spelling underlines
+  are turned off for the page while the mode is on, which is a setting the page
+  gets back along with `designMode` itself. Esc, or a second run, gives both
+  back; what was typed stays, because taking that out again is the one thing
+  nobody asked for.
+- `dom_Clutter_RemoveStickyElements.js`: a new bookmarklet, the bulk companion
+  to `dom_Clutter_ClickToHide.js`. One click reads every element the page is
+  holding in place - computed `position` of `fixed` or `sticky`, painting
+  something, and not already inside another one found, since un-fixing the outer
+  one carries its children with it - and makes each of them part of the page
+  again with `position: static`, so a header, a section row, a footer bar, a
+  chat bubble and a cookie notice scroll away with everything else rather than
+  being hidden. A page a pop-up stopped scrolling gets its scrolling back in the
+  same click. A sticky table heading is left pinned, because that one is a
+  feature rather than clutter, and only the vertical axis of a locked page is
+  given back, as the companion bookmarklet gives it back and because
+  `overflow-x: visible` beside a scrolling `overflow-y` is not a pair CSS
+  allows - it computes back to a scrolling axis and reads as a value nobody
+  wrote. The panel names what went, Undo writes every property back at the
+  priority the page had it at, and Again sweeps whatever the page has pinned
+  since, for a site that pins its header on the first scroll. Esc, or a second
+  run, puts the panel away and leaves the page readable; the undo steps stay on
+  the window, so a later run can still put the bars back.
+- `test/fixtures/pages/sticky.html`: a practice page pinned at every edge, which
+  is the page the un-fix bookmarklet is read on. A fixed header, a section row
+  that sticks under it, a fixed footer bar, a chat bubble and a cookie notice
+  whose own script locks the document's scrolling until something gives it back,
+  all set in the stylesheet rather than inline, so a bookmarklet has to read the
+  computed value to find any of them. It is the first page here whose own
+  furniture is meant to cover its text, so `test/pages.test.js` names it in
+  `COVERS_ITSELF` and reads it the other way round: the rule that nothing a page
+  floats over itself may cover its text still holds for the other thirteen
+  pages, and this one is held to covering something at every viewport, so a page
+  that stopped covering anything fails as loudly as a page that started.
+- A short for `media_Video_LoopSection.js`, posted to the `Bookmarklet Shorts`
+  playlist and linked from its README entry in place of the entry's placeholder
+  comment, with its GIF posted to Giphy and added to the `Bookmarklets`
+  collection. It was recorded this run on this repository's own footage fixture,
+  with the page's list of other bookmarklets and its figure captions detached
+  before the run and checked gone after it, and it shows the reel playing, A and
+  B set a second apart, and the player's own clock jumping back to A three times
+  while the badge counts the loops.
+
+### Changed
+
+- `test/fixtures/pages/article.html` lists the new design mode bookmarklet in
+  its own box of what to try, the practice page index lists the new page, and
+  the deployed site's practice section lists both new bookmarklets and the page
+  the un-fix one is read on.
+- `media_Video_LoopSection.js`'s gist was announced on X, which is the whole of
+  that item.
+
 ## [12.12.2026]
 
 ### Added
