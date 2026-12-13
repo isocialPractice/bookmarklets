@@ -489,10 +489,10 @@ opaque origin and refuses all three. Its files answer byte ranges as a web
 server's do (`206` for a range, `416` for one past the end), which is what lets
 a page's video seek: answered whole every time, a video is seekable only at 0.
 
-The folder holds thirteen practice pages (`index.html`, `article.html`,
+The folder holds fourteen practice pages (`index.html`, `article.html`,
 `table.html`, `form.html`, `sidebar.html`, `video.html`, `footage.html`,
-`captions.html`, `images.html`, `lazy.html`, `scroll.html`, `snippet.html` and
-`code.html`), which the deployed site also
+`captions.html`, `images.html`, `lazy.html`, `scroll.html`, `snippet.html`,
+`code.html` and `sticky.html`), which the deployed site also
 links to, and four self-test pages: three that `test/harness.test.js` reads, and one that holds an
 answer for `siteSpecific_ChatGPT_PasteReadyBookmarkResponse`. A fixture that names a
 page that is not there, or reaches outside the folder, is a configuration
@@ -585,6 +585,15 @@ SVGs written into the page, none with an `xmlns` of its own: a bus, a bus stop
 sign, and a map pin drawn with `<use>` from a `<symbol>` in a hidden sprite
 elsewhere on the page and coloured by `currentColor`, which a standalone copy
 has to bring with it.
+
+`sticky.html` is pinned at every edge, the way a site pins its furniture: a
+fixed header, a section row that sticks under it, a fixed footer bar, a chat
+bubble and a cookie notice whose own script sets `overflow: hidden` on the
+document element and holds it there until the notice is dismissed. Each
+position is set in the stylesheet rather than inline, so a bookmarklet has to
+read the computed value to find any of them, and an entry can read the inline
+value each one is given back as. It is the page the clutter bookmarklets are
+read on, and the one page whose own furniture covers its own text on purpose.
 
 A fixture page is the right place for a bookmarklet whose job can be shown on
 any page of the right shape: a run there needs no network and the page never
@@ -1042,13 +1051,17 @@ prove the harness reads them correctly. Neither says the pages are fit to show
 anyone, and **`test/pages.test.js` is what keeps the practice pages fit to show
 a reader.**
 
-It renders the thirteen practice pages at 1280, 880 and 400 pixels wide and checks
+It renders the fourteen practice pages at 1280, 880 and 400 pixels wide and checks
 that:
 
 - every page is served, titled, and has exactly one `h1`, and no page skips a
   heading level;
 - no page scrolls sideways, and nothing a page floats over itself covers the
-  text under it;
+  text under it. `sticky.html` is the one page named as an exception, in
+  `COVERS_ITSELF`: its pinned bars are over its words on purpose, since that is
+  what `dom_Clutter_RemoveStickyElements` is run on, and a reading of its own
+  holds it to covering something at every width, so a page that stopped
+  covering anything fails as loudly as a page that started;
 - every table has a header row, and a caption where a reader reads it as
   content;
 - every form control has a visible label tied to it;
@@ -1234,7 +1247,7 @@ because every reading is of the same unchanged page:
   the saved pages paint inline code with, and the `<kbd>` carries a border the
   `<code>` does not: a key is drawn as a key, and a box around an address reads
   as a box;
-- that it lists the twelve practice pages with what to try on each;
+- that it lists the thirteen practice pages with what to try on each;
 - that the open example is marked with `aria-current`, and that nothing on the
   page still carries the `data-active` the style sheet alone used to read;
 - that the address bar names the example a reader is looking at, that two

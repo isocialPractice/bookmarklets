@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Practice page: pinned bars</title>
+ <meta name="description" content="A practice page pinned at every edge - a fixed header, a sticky section nav, a fixed footer bar, a chat bubble and a cookie wall that locks scrolling - for trying the bookmarklets that clear clutter.">
+ <link rel="stylesheet" href="fixture.css">
+</head>
+<body class="pinned_page">
+ <div class="top_bar" id="top_bar">
+  <strong>Springfield Transit</strong>
+  <span>Timetables</span>
+  <span>Fares</span>
+  <span>Contact</span>
+ </div>
+
+ <nav class="section_nav" id="section_nav" aria-label="Sections">
+  <a href="#depot">Depot</a>
+  <a href="#fleet">Fleet</a>
+  <a href="#drivers">Drivers</a>
+ </nav>
+
+ <main>
+  <h1>Springfield Transit service notes</h1>
+  <div class="try">
+   <h2>Try these on this page</h2>
+   <ul>
+    <li><strong>Clutter - remove sticky elements</strong>: one click and every pinned bar is part of the page again.</li>
+    <li><strong>Clutter - click to hide</strong>: click a bar to take it off the page instead.</li>
+   </ul>
+  </div>
+
+  <h2 id="depot">Depot</h2>
+  <p>A practice page, pinned at every edge on purpose. The header, the section row, the footer
+   bar, the chat bubble and the notice at the bottom are all held in place by the page, and the
+   notice stops the page scrolling until something gives it back.</p>
+  <p>Acme Transit keeps two depots. The eastern one holds the loop buses and the pair of school
+   services; the western one holds everything that leaves the valley. Nothing here is real.</p>
+
+  <h2 id="fleet">Fleet</h2>
+  <p>Forty one vehicles, of which six are the oldest in the county and three are newer than the
+   garage they sleep in. Northwind Traders sponsors the two in a different livery.</p>
+  <p>The western loop is the only route whose buses carry a paper timetable, and the only one
+   whose drivers are asked for it.</p>
+  <p>A rider who changes at the public library pays once, as long as the second bus is boarded
+   inside ninety minutes. Nobody advertises this, and the drivers are used to explaining it.</p>
+
+  <h2 id="drivers">Drivers</h2>
+  <p>Jane Doe has driven the eastern loop for eleven years. John Smith covers the western one on
+   the days it runs at all. Between them they know every stop whose sign still faces the wrong
+   way, which is most of them along the reversed loop.</p>
+  <p>Lighting is the complaint that arrives most often, and it is the one the town can act on
+   without asking anyone's permission, so it is usually fixed inside a fortnight.</p>
+  <p>Figures are invented. Names are the usual placeholders: Acme Corp, Northwind Traders,
+   Jane Doe, John Smith.</p>
+ </main>
+
+ <div class="bottom_bar" id="bottom_bar">
+  Fares rise in the spring. <a href="index.html">All practice pages</a>
+ </div>
+
+ <div class="chat_bubble" id="chat_bubble">Chat with us</div>
+
+ <div class="cookie_wall" id="cookie_wall">
+  <p><strong>We value your attention.</strong> This practice page sets no cookies and sends
+   nothing anywhere. The notice is here so a bookmarklet has one to clear.</p>
+  <button type="button" id="cookie_ok">Not now</button>
+ </div>
+
+ <script>
+  /* The scroll lock a cookie wall puts on the page, set the way a site sets it: overflow hidden on
+     the document element, held until the notice is dismissed. The page's own button gives it back,
+     and so does any bookmarklet that un-fixes the notice and unlocks the page. */
+  (function () {
+   var wall = document.getElementById("cookie_wall");
+   var ok = document.getElementById("cookie_ok");
+   document.documentElement.style.overflow = "hidden";
+   ok.addEventListener("click", function () {
+    wall.remove();
+    document.documentElement.style.removeProperty("overflow");
+   });
+  })();
+ </script>
+</body>
+</html>

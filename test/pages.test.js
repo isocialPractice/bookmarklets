@@ -38,7 +38,7 @@ var types = {
  ".webm": "video/webm"
 };
 
-// The thirteen pages a reader is shown. Four more sit in the same folder and are not among them, for a
+// The fourteen pages a reader is shown. Four more sit in the same folder and are not among them, for a
 // test to read rather than for anyone to practise on: self-test-noisy.html logs a console error and
 // throws on purpose, self-test-overflow.html paints a heading out of its own cell on purpose, over a
 // heading that paints its words in one table and over one served at font-size 0 in the next,
@@ -47,7 +47,7 @@ var types = {
 // the bookmarklet that copies one.
 var PAGES = ["index.html", "article.html", "table.html", "form.html", "sidebar.html",
  "video.html", "footage.html", "captions.html", "images.html", "lazy.html", "scroll.html",
- "snippet.html", "code.html"];
+ "snippet.html", "code.html", "sticky.html"];
 
 // A desktop width, a tablet width and a phone width. Two of the three defects above showed at the
 // desktop width and not the phone width, or the other way about. 880px is here for a third reason:
@@ -66,6 +66,15 @@ var VIEWPORTS = [{ width: 1280, height: 720 }, { width: 880, height: 720 }, { wi
 // three and then two. Nothing else here holds a colspan or a rowspan, so it is the only page that
 // says what a bookmarklet reading a table does with one.
 var UNCAPTIONED = ["snippet.html"];
+
+// The one page whose own furniture is meant to cover its text. Every other page here is read for
+// that as a defect - a readout laid over the log it reports on, a banner over a paragraph - and
+// sticky.html is the page where it is the subject: a fixed header, a sticky section row, a fixed
+// footer bar, a chat bubble and a notice that locks scrolling, all over the words a reader came
+// for, which is what dom_Clutter_RemoveStickyElements is run on. Naming it here rather than
+// dropping the reading keeps the rule meaningful for the thirteen pages that must not do it, and
+// the test below holds this page to doing it, so a page that stopped covering anything fails too.
+var COVERS_ITSELF = ["sticky.html"];
 
 // The one page a bookmarklet is run on here, and the two bookmarklets run on it. Everything above
 // reads the pages as they are served; these two appear only once a reader has run something, and
@@ -999,12 +1008,27 @@ test("no page scrolls the document sideways", function () {
 
 test("nothing a page floats over itself covers the text underneath it", function () {
  eachPage(function (at, found) {
+  if (COVERS_ITSELF.some(function (name) { return at.indexOf(name + " @") === 0; })) { return; }
   if (found.covered.length === 0) { return; }
   var worst = found.covered[0];
   assert.fail(at + ": scrolled to " + worst.at + ", " + worst.seen.total
    + " text run(s) covered: " + JSON.stringify(worst.seen.hits));
  });
 });
+
+test("sticky.html covers its own text, which is what the un-fix bookmarklet is read against",
+ function () {
+  COVERS_ITSELF.forEach(function (name) {
+   var read = 0;
+   onlyPage(name, function (at, found) {
+    read++;
+    assert.ok(found.covered.length > 0, at + ": this page's pinned bars should be over its text, "
+     + "and nothing of it was covered at any offset");
+   });
+   assert.strictEqual(read, VIEWPORTS.length, name + ": should be read at every viewport, it was "
+    + "read at " + read);
+  });
+ });
 
 test("every table has a header row, and a caption where a reader reads it as content", function () {
  eachPage(function (at, found) {

@@ -26,6 +26,8 @@
   - [Clipboard - Log Make Md Link List](#clipboard-make-md-link-list) - ready to use
   - [Clipboard - Quote Selection With Source](#clipboard---quote-selection-with-source) - ready to use
   - [Clutter - Click To Hide](#clutter---click-to-hide) - ready to use
+  - [Clutter - Remove Sticky Elements](#clutter---remove-sticky-elements) - ready to use
+  - [Edit - Toggle Design Mode](#edit---toggle-design-mode) - ready to use
   - [Form - Allow Paste](#form---allow-paste) - ready to use
   - [Form - Save Form Draft](#form---save-form-draft) - ready to use
   - [Inspect - Copy Element Selector](#inspect---copy-element-selector) - ready to use
@@ -287,6 +289,38 @@ Copy/paste: open [dom_Clutter_ClickToHide.js](https://raw.githubusercontent.com/
 Gist page for [dom_Clutter_ClickToHide.js](https://gist.github.com/jhauga/95d74982e82a5a825bc3ccd65542a835)
 
 <!-- PASTE VIDEO HERE -->
+
+</dd></dl></dd></dl>
+
+Clutter - Remove Sticky Elements:
+----
+<dl><dd><dl><dd>
+
+Un-fix every bar a page pins to an edge - the header, the section row, the footer, the cookie notice, the chat bubble - so each one is part of the page again and scrolls away with it, and give back the scrolling a pop-up locked. A sticky table heading is left alone, because that one is a feature. Undo puts every bar back, Again sweeps whatever the page has pinned since, and Esc puts the panel away and leaves the page readable <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Clutter_RemoveStickyElements.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Clutter_RemoveStickyElements.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [dom_Clutter_RemoveStickyElements.js](https://gist.github.com/jhauga/32694ce23a90b8028b0eaae41b0c34ca)
+
+</dd></dl></dd></dl>
+
+Edit - Toggle Design Mode:
+----
+<dl><dd><dl><dd>
+
+Switch the whole page to editable with one click, so any text can be corrected, shortened or rewritten in place, and a corner badge counts the edits and says where the last one landed. Esc, or a second run, gives the page back, and the text you typed stays <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Edit_ToggleDesignMode.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Edit_ToggleDesignMode.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [dom_Edit_ToggleDesignMode.js](https://gist.github.com/jhauga/20bdb8f52c8ffd1a698ede3f6c2377fe)
 
 </dd></dl></dd></dl>
 
@@ -1557,7 +1591,10 @@ Loop part of a video: press Set A where it starts and Set B where it ends, and t
 
 Copy/paste: open [media_Video_LoopSection.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Video_LoopSection.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Video - Loop Section](https://www.youtube.com/shorts/UM1o3z_fgdM)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Video - Loop Section](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [media_Video_LoopSection.js](https://gist.github.com/jhauga/647ad615fa7859dbc392f90f3a67ebc8)
 

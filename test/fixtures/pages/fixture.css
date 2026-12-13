@@ -200,3 +200,72 @@ p code { padding: 1px 4px; border-radius: 4px; background: var(--tint); }
 .locked_box { margin: 16px 0; padding: 12px 14px; border: 1px dashed var(--rule); border-radius: 6px; }
 .locked_box > p:first-child { margin-top: 0; }
 .locked_note { user-select: none; -webkit-user-select: none; }
+
+/* The bars on sticky.html, pinned at every edge the way a site pins them: a header held at the
+   top, a section nav that sticks under it once it reaches it, a footer bar, a cookie wall over
+   the lot, and a chat bubble in the corner. Each sets position in the stylesheet rather than
+   inline, so a bookmarklet that un-fixes one has to read the computed value to find it. */
+.pinned_page { padding: 56px 0 48px; }
+.top_bar {
+ position: fixed;
+ top: 0;
+ left: 0;
+ right: 0;
+ height: 56px;
+ display: flex;
+ align-items: center;
+ gap: 16px;
+ padding: 0 32px;
+ border-bottom: 1px solid var(--rule);
+ background: var(--tint);
+ z-index: 5;
+}
+.top_bar strong { font-size: 18px; }
+.section_nav {
+ position: sticky;
+ top: 56px;
+ display: flex;
+ gap: 16px;
+ padding: 8px 32px;
+ border-bottom: 1px solid var(--rule);
+ background: #fff;
+ font-size: 14px;
+ z-index: 4;
+}
+.bottom_bar {
+ position: fixed;
+ bottom: 0;
+ left: 0;
+ right: 0;
+ padding: 12px 32px;
+ border-top: 1px solid var(--rule);
+ background: var(--tint);
+ font-size: 14px;
+ z-index: 5;
+}
+.chat_bubble {
+ position: fixed;
+ right: 24px;
+ bottom: 72px;
+ padding: 10px 16px;
+ border: 1px solid var(--rule);
+ border-radius: 20px;
+ background: #fff;
+ box-shadow: 0 2px 10px rgba(0, 0, 0, .15);
+ font-size: 14px;
+ z-index: 6;
+}
+/* The wall is what locks the page: the page's own script sets overflow hidden on the document
+   element while it is up, which is the scroll lock a reader meets and cannot scroll past. */
+.cookie_wall {
+ position: fixed;
+ left: 0;
+ right: 0;
+ bottom: 0;
+ padding: 16px 32px;
+ border-top: 2px solid var(--rule);
+ background: #fff;
+ box-shadow: 0 -4px 16px rgba(0, 0, 0, .2);
+ z-index: 7;
+}
+.cookie_wall p { margin: 0 0 8px; }

@@ -130,6 +130,64 @@
   ]
  },
 
+ "dom_Clutter_RemoveStickyElements": {
+  "url": "fixture:sticky.html",
+  "scheduled": true,
+  "steps": [
+   { "expect": { "selector": "html[style*=\"overflow: hidden\"]", "count": 1 } },
+   { "run": true },
+   { "expect": { "selector": "#clutterRemoveStickyElements--__-unlikely_-_name-__--clutterRemoveStickyElements", "count": 1 } },
+   { "expect": { "selector": "#top_bar[style*=\"position: static\"]", "count": 1 } },
+   { "expect": { "selector": "#section_nav[style*=\"position: static\"]", "count": 1 } },
+   { "expect": { "selector": "#bottom_bar[style*=\"position: static\"]", "count": 1 } },
+   { "expect": { "selector": "#chat_bubble[style*=\"position: static\"]", "count": 1 } },
+   { "expect": { "selector": "#cookie_wall[style*=\"position: static\"]", "count": 1 } },
+   { "expect": { "selector": "html[style*=\"overflow-y: auto\"]", "count": 1 } },
+   { "expect": { "selector": "#clutterRemoveStickyElements--__-unlikely_-_name-__--clutterRemoveStickyElements div", "text": "Un-fixed: 5" } },
+   { "expect": { "selector": "#clutterRemoveStickyElements--__-unlikely_-_name-__--clutterRemoveStickyElements div", "text": "Un-fixed 5 pinned element(s), and unlocked scrolling" } },
+   { "expect": { "selector": "#clutterRemoveStickyElements--__-unlikely_-_name-__--clutterRemoveStickyElements div", "text": "div#top_bar.top_bar, nav#section_nav.section_nav, div#bottom_bar.bottom_bar, div#chat_bubble.chat_bubble, div#cookie_wall.cookie_wall" } },
+   { "click": "#clutterRemoveStickyElements--__-unlikely_-_name-__--clutterRemoveStickyElements button", "withText": "Again" },
+   { "expect": { "selector": "#clutterRemoveStickyElements--__-unlikely_-_name-__--clutterRemoveStickyElements div", "text": "Nothing is pinned on this page" } },
+   { "expect": { "selector": "#clutterRemoveStickyElements--__-unlikely_-_name-__--clutterRemoveStickyElements div", "text": "Un-fixed: 5" } },
+   { "click": "#clutterRemoveStickyElements--__-unlikely_-_name-__--clutterRemoveStickyElements button", "withText": "Undo" },
+   { "expect": { "selector": "#clutterRemoveStickyElements--__-unlikely_-_name-__--clutterRemoveStickyElements div", "text": "Put back 6 change(s)" } },
+   { "expect": { "selector": "#top_bar[style*=\"position: static\"]", "count": 0 } },
+   { "expect": { "selector": "#cookie_wall[style*=\"position: static\"]", "count": 0 } },
+   { "expect": { "selector": "html[style*=\"overflow-y: auto\"]", "count": 0 } },
+   { "press": "Escape" },
+   { "expect": { "selector": "#clutterRemoveStickyElements--__-unlikely_-_name-__--clutterRemoveStickyElements", "count": 0 } },
+   { "run": true },
+   { "expect": { "selector": "#clutterRemoveStickyElements--__-unlikely_-_name-__--clutterRemoveStickyElements", "count": 1 } },
+   { "expect": { "selector": "#clutterRemoveStickyElements--__-unlikely_-_name-__--clutterRemoveStickyElements div", "text": "Un-fixed: 10" } },
+   { "expect": { "selector": "#top_bar[style*=\"position: static\"]", "count": 1 } },
+   { "run": true },
+   { "expect": { "selector": "#clutterRemoveStickyElements--__-unlikely_-_name-__--clutterRemoveStickyElements", "count": 0 } }
+  ]
+ },
+
+ "dom_Edit_ToggleDesignMode": {
+  "url": "fixture:article.html",
+  "scheduled": true,
+  "steps": [
+   { "expect": { "selector": "body[spellcheck]", "count": 0 } },
+   { "run": true },
+   { "expect": { "selector": "#editToggleDesignMode--__-unlikely_-_name-__--editToggleDesignMode", "count": 1 } },
+   { "expect": { "selector": "#editToggleDesignMode--__-unlikely_-_name-__--editToggleDesignMode div", "text": "Edits: 0" } },
+   { "expect": { "selector": "body[spellcheck=\"false\"]", "count": 1 } },
+   { "click": "p.try-styling" },
+   { "press": "x" },
+   { "expect": { "selector": "#editToggleDesignMode--__-unlikely_-_name-__--editToggleDesignMode div", "text": "Edits: 1" } },
+   { "expect": { "selector": "#editToggleDesignMode--__-unlikely_-_name-__--editToggleDesignMode div", "text": "Edited p.try-styling" } },
+   { "press": "Escape" },
+   { "expect": { "selector": "#editToggleDesignMode--__-unlikely_-_name-__--editToggleDesignMode", "count": 0 } },
+   { "expect": { "selector": "body[spellcheck]", "count": 0 } },
+   { "run": true },
+   { "expect": { "selector": "#editToggleDesignMode--__-unlikely_-_name-__--editToggleDesignMode", "count": 1 } },
+   { "run": true },
+   { "expect": { "selector": "#editToggleDesignMode--__-unlikely_-_name-__--editToggleDesignMode", "count": 0 } }
+  ]
+ },
+
  "dom_Form_AllowPaste": {
   "url": "fixture:form.html",
   "scheduled": true,
