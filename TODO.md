@@ -49,68 +49,12 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `media_Video_LoopSection.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+- [ ] `media_Video_FrameStep.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
   - From: X Posts
 
-- [ ] `dom_Edit_ToggleDesignMode.js` - toggle `document.designMode` so any text
-  on the page can be edited in place, with a corner badge while it is on
+- [ ] `dom_Clutter_ReaderView.js` - keep only the main content in a readable
+  column, chosen by text density rather than a site's class names
   - From: New Bookmarklets - DOM
-
-- [ ] `dom_Clutter_RemoveStickyElements.js` - un-fix every fixed and sticky
-  header, footer and banner in one click, with undo; the bulk companion to
-  `dom_Clutter_ClickToHide.js`
-  - From: New Bookmarklets - DOM
-
-### Create and Deploy GitHub Pages Override
-
-- No site
-
-## Test Harness
-
-A script that answers one question for any bookmarklet: does it still work on
-the page it was written for? Playwright drives a real Chromium, which is the
-nearest thing to a user clicking the bookmark: real layout, real content
-security policies, real dialogs and clipboard. It records video when asked, and
-it can reuse a signed-in session without the session ever entering the
-repository. Puppeteer covers Chromium only, and Selenium needs a driver per
-browser for the same result.
-
-Every item that built this section is finished and archived in `## Complete`,
-the last of them on 11.23.2026. What they built is `test-bm.js` with its
-`test-bm.json` schema, `docs/testing.md`, and the first three of the five
-`node --test` files `npm test` runs ahead of the bookmarklets:
-`test/harness.test.js` (151), `test/pages.test.js` (29),
-`test/gallery.test.js` (46), `test/install.test.js` (22) and
-`test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
-and is the unattended run's second command rather than an `npm test` stage,
-since it is the one reading here that needs a network and a build. New harness work is queued here when there is
-some; the section stays as the record of what the harness is and why it is
-Playwright. The badge label reading in the corner sweep was queued into
-`## Current` on 11.26.2026 and finished on 12.02.2026, which is the four
-readings `test/gallery.test.js` grew by. The section's other item - say what
-the server answered when the page an entry opened is not that page - was queued
-into `## Current` on 12.02.2026 and finished on 12.05.2026. The three items
-this section still held were queued into `## Current` on 12.05.2026 and
-finished on 12.06.2026, which leaves it with none again: the two pages' own
-surfaces at a phone width, the status of a request a bookmarklet's own code
-made, and the half of `:focus-visible` that is a box reached by clicking rather
-than by the key. The first is the two readings each page takes at a second
-width, the third is the reading `test/gallery.test.js` grew by, and the second
-is two of the readings `test/harness.test.js` grew by. The counts above were
-read from `npm test` on 12.10.2026, which also moved `test/harness.test.js`
-from the 144 recorded here to the 151 later runs had grown it to.
-`test/pages.test.js` is at 29 because of the two UI/UX readings of where a
-bookmarklet's own overlay paints, which are the first thing here to measure a
-bookmarklet's added elements against the text they sit on. The override of
-12.10.2026 gave it four, for the two clipboard bookmarklets on `code.html`, and
-the verification of 12.12.2026 gave it eight, for the two `Form` panels on
-`form.html`. The second eight are the first to read where a bookmarklet decided
-to sit rather than only what it covers: the four corners
-`dom_Form_SaveFormDraft.js` offers itself are computed as it computes them, so
-the corner it took is read against the corners it passed over, and
-`dom_Form_AllowPaste.js` is pinned to the one corner it is seated in. That
-reading also left the section the item below, which is the half of the choice
-`form.html` cannot ask about, so the section holds one item again.
 
 - [ ] Give the practice pages a form whose fields reach the top right corner,
   so the three corners `dom_Form_SaveFormDraft.js` never takes are read
@@ -136,6 +80,120 @@ reading also left the section the item below, which is the half of the choice
     if it leaves every `test-bm.json` entry on that page reading what it reads
     now: `dom_Form_SaveFormDraft`, `dom_Form_AllowPaste` and the pages' own
     readings of the form all pin sentences that a new field changes.
+  - From: Test Harness
+
+### UI/UX Override - the two new panels and the page pinned at every edge
+
+#### Resolve Issues
+
+- [ ] Design Mode Badge 1 - the badge takes the click a reader aims at
+  `article.html`'s footer link
+  - **Issue**: Read at 1280x720 and 400x720. The badge holds itself `bottom
+    left` and measures 322x144, so its box (left 12, right 334, top 564,
+    bottom 708) covers all 109x19 of `footer.page a` (left 32, right 141, top
+    683, bottom 702) at both widths. The badge, not the link, is what
+    `elementFromPoint` answers at the link's own centre, and a real click
+    proves the consequence: with no badge that click leaves the reader at
+    `/index.html`, and with the badge up it leaves them on `/article.html`.
+    Walking the page every 20px, the link is on screen at 2 stops and clear of
+    the badge at none of them at 1280px, and at one 27px band at 400px, so no
+    scroll position a reader finds separates them. The same seat covers 6
+    glyph runs of the article's prose at 1280px and 8 at 400px, among them the
+    paragraph being edited. Everything else read was sound: the corner is the
+    one the config names, all four lines fit the badge's own box, `Done` is
+    the element at its own centre, the count and status lines change without
+    growing the badge by a pixel, the caret stays where the click put it, and
+    Escape restores `designMode`, the `spellcheck` attribute and the typed
+    text.
+  - **Goal**: Resolve to [design-mode-badge-footer-link-12-13-26.prompt.md](.claude/prompts/design-mode-badge-footer-link-12-13-26.prompt.md)
+  - From: New Bookmarklets - DOM
+
+#### Found Issues
+
+- [ ] `test/pages.test.js` reads no panel for a link it covers, which is the
+  reading that would have caught the badge above
+  - **Issue**: The file measures where a panel paints - `OVERLAYS` on
+    `code.html`, `FORM_PANELS` on `form.html` - and reads its lines, its
+    buttons and the prose under it, but never asks whether an interactive
+    element of the page that a panel covers is still the element
+    `elementFromPoint` answers at its own centre. That is the one reading that
+    separates a panel which merely sits over a link from one which takes its
+    click, and it is why `Design Mode Badge 1` passed `test-bm.json`,
+    `npm test` and the 12.12.2026 panel readings together. Neither of this
+    run's two bookmarklets is read by the file at all.
+  - **Goal**: Add a pass for `dom_Edit_ToggleDesignMode` on `article.html` and
+    `dom_Clutter_RemoveStickyElements` on `sticky.html`, at the viewports the
+    file already walks, asserting three things per panel: every interactive
+    element of the page under the panel's box is still the element at its own
+    centre, every line of the panel fits the panel's own border box rather
+    than only the window, and each of the panel's buttons is the element at
+    its own centre. Add it with the fix above, so the suite is green when it
+    lands. `dom_Clutter_RemoveStickyElements` passes all three today - its
+    panel is seated `bottom right` and `sticky.html`'s footer link is still
+    the element at its own centre after the sweep - so for that one the pass
+    is a guard rather than a fix.
+  - From: UI/UX Override - the two new panels and the page pinned at every edge
+
+### Create and Deploy GitHub Pages Override
+
+- No site
+
+## Test Harness
+
+A script that answers one question for any bookmarklet: does it still work on
+the page it was written for? Playwright drives a real Chromium, which is the
+nearest thing to a user clicking the bookmark: real layout, real content
+security policies, real dialogs and clipboard. It records video when asked, and
+it can reuse a signed-in session without the session ever entering the
+repository. Puppeteer covers Chromium only, and Selenium needs a driver per
+browser for the same result.
+
+Every item that built this section is finished and archived in `## Complete`,
+the last of them on 11.23.2026. What they built is `test-bm.js` with its
+`test-bm.json` schema, `docs/testing.md`, and the first three of the five
+`node --test` files `npm test` runs ahead of the bookmarklets:
+`test/harness.test.js` (151), `test/pages.test.js` (30),
+`test/gallery.test.js` (46), `test/install.test.js` (22) and
+`test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
+and is the unattended run's second command rather than an `npm test` stage,
+since it is the one reading here that needs a network and a build. New harness work is queued here when there is
+some; the section stays as the record of what the harness is and why it is
+Playwright. The badge label reading in the corner sweep was queued into
+`## Current` on 11.26.2026 and finished on 12.02.2026, which is the four
+readings `test/gallery.test.js` grew by. The section's other item - say what
+the server answered when the page an entry opened is not that page - was queued
+into `## Current` on 12.02.2026 and finished on 12.05.2026. The three items
+this section still held were queued into `## Current` on 12.05.2026 and
+finished on 12.06.2026, which leaves it with none again: the two pages' own
+surfaces at a phone width, the status of a request a bookmarklet's own code
+made, and the half of `:focus-visible` that is a box reached by clicking rather
+than by the key. The first is the two readings each page takes at a second
+width, the third is the reading `test/gallery.test.js` grew by, and the second
+is two of the readings `test/harness.test.js` grew by. The counts above were
+read from `npm test` on 12.10.2026, which also moved `test/harness.test.js`
+from the 144 recorded here to the 151 later runs had grown it to.
+`test/pages.test.js` is at 30 because of the two UI/UX readings of where a
+bookmarklet's own overlay paints, which are the first thing here to measure a
+bookmarklet's added elements against the text they sit on. The override of
+12.10.2026 gave it four, for the two clipboard bookmarklets on `code.html`, and
+the verification of 12.12.2026 gave it eight, for the two `Form` panels on
+`form.html`. The second eight are the first to read where a bookmarklet decided
+to sit rather than only what it covers: the four corners
+`dom_Form_SaveFormDraft.js` offers itself are computed as it computes them, so
+the corner it took is read against the corners it passed over, and
+`dom_Form_AllowPaste.js` is pinned to the one corner it is seated in. That
+reading also left the section the item below, which is the half of the choice
+`form.html` cannot ask about, so the section holds one item again. The thirtieth
+reading is 12.13.2026's, and it is the only one here that holds a page to a
+fault rather than against one: `sticky.html` joined the pages a reader is shown,
+as the page `dom_Clutter_RemoveStickyElements.js` is run on, and it is the first
+whose own bars are meant to cover its text. Naming it in `COVERS_ITSELF` keeps
+the covering reading meaningful for the thirteen pages that must not do it, and
+the new reading holds this one to doing it at every viewport, so a page that
+stopped covering anything fails as loudly as a page that started. The item that
+reading left - a practice form whose fields reach the top right corner, so the
+three corners the draft panel never takes are read - was queued into
+`## Current` on 12.13.2026, which leaves the section with none again.
 
 ## Test Configurations
 
@@ -454,60 +512,6 @@ the bookmarklet has a demo.
   - **Evidence**: `.user-feedback/img/update-short-chatgpt-paste-ready.png` (local only; the answer
     toolbar with the page's copy button struck through and the inserted
     Bookmarklet button marked as the one to use)
-- [x] `media_Video_ForcePictureInPicture.js`: make and post its short, `Short - Video - Force Picture In Picture`, and its GIF, then put the video block in place of its README entry's comment
-  - Posted 12.12.2026: [Short - Video - Force Picture In Picture](https://www.youtube.com/shorts/IHIyFNoDD1c),
-    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in
-    place of the comment. It runs 4.2 seconds, so it is one video. Its GIF is
-    posted to Giphy with the short as its source, and is in the `Bookmarklets`
-    collection.
-    - The maintainer opened the project once at a desktop in After Effects 2027,
-      saved it there, and removed the `Waiting on the maintainer:` line. The
-      probe then answered in about 24 seconds, and the render, from the
-      12.09.2026 recording in `source-gifs`, finished on the first try. The
-      bookmarklet has not changed since that recording.
-    - `check-still.mjs` reads `STILL=none` for the recording, the render and the
-      GIF (42 frames), and the contact sheets of the recording and the render
-      were read frame by frame: the result in view, no other bookmarklet's name,
-      no login screen. The page is the `footage.html` fixture the playback speed
-      short also shows, the shared page for the video bookmarklets; what each
-      short shows on it is its own bookmarklet's result.
-  - 12.09.2026: not made. The recording was taken and is kept at
-    `.videos/support/source-gifs/media_Video_ForcePictureInPicture.gif`, 4.16
-    seconds, `check-still.mjs` reading `STILL=none longest=0.3`, and its contact
-    sheet shows the reel playing, the note reading `Picture-in-picture opened,
-    although the site refuses it`, the player's own line turning to
-    `in picture-in-picture` and back, and no other bookmarklet's name: the
-    `Try these on this page` block and the three figure captions were detached
-    before the run from a scratch config under `.tmp\`, and checked gone after
-    it, so the tracked entry is unchanged.
-  - The render is what stopped. After Effects started and kept running, and
-    answered no `-s` probe at all: four probes over nine minutes, the last two
-    with the project open for six and eight minutes, each left
-    `.tmp\shorte-probe.json` unwritten. A sign-in or licence prompt on a
-    session with no desktop is the usual cause. Nothing half-made was posted,
-    the README entry keeps its `<!-- PASTE VIDEO HERE -->` comment, and the
-    project file's hash is the same before and after. The instance this run
-    opened would not take the quit script either and is still running, for the
-    maintainer to close; it was never killed.
-  - The next run renders the recording already in `source-gifs` rather than
-    shooting it again. This is the first run this step has failed; a second in
-    a row adds the `Waiting on the maintainer:` line.
-  - 12.10.2026: not made, the same step and the second run in a row. The render
-    was tried from the recording already in `support/source-gifs`, which is
-    unchanged, so nothing was shot again. After Effects 2026 is no longer on
-    this machine: 2027 was installed on 12.09.2026 after that run, and the
-    `Support Files` path the skill named is now 2027's. The project opened
-    under it and the instance ran and kept responding, with no window title and
-    no answer to either `-s` probe, one sent each way the skill gives, bounded
-    at three and at two and a half minutes. A project last saved by an older
-    version is asked about in a modal, and a session with no desktop has
-    nothing that can answer one, which is the likeliest cause and is the line
-    the skill gained today. Nothing half-made was posted, the README entry
-    keeps its `<!-- PASTE VIDEO HERE -->` comment, and the project file's hash
-    is the same before and after. The instance would not take the quit script
-    either and is still running, for the maintainer to close; it was never
-    killed.
-- [ ] `media_Video_LoopSection.js`: make and post its short, `Short - Video - Loop Section`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_FrameStep.js`: make and post its short, `Short - Video - Frame Step`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Video_GrabFrame.js`: make and post its short, `Short - Video - Grab Frame`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Capture_ElementBounds.js`: make and post its short, `Short - Capture - Element Bounds`, and its GIF, then put the video block in place of its README entry's comment
@@ -568,9 +572,11 @@ was queued into `## Current` on 12.08.2026, the same run its short went up, so
 the pair for that bookmarklet closed together, and it was posted on 12.09.2026.
 The `media_Video_ForcePictureInPicture.js` item was queued into `## Current` on
 12.09.2026 and posted on 12.12.2026, and the `media_Video_LoopSection.js` item
-was queued on 12.12.2026, which is the one this section can give at a time.
+was queued on 12.12.2026 and posted on 12.13.2026, the same run its short went
+up, so the pair for that bookmarklet closed together. The
+`media_Video_FrameStep.js` item was queued on 12.13.2026, which is the one this
+section can give at a time.
 
-- [ ] `media_Video_FrameStep.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Video_GrabFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Capture_ElementBounds.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Capture_RecordingFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
@@ -638,11 +644,17 @@ a page refusing the clipboard and the right click, for the second. The
 12.12.2026: the first because it is what the section lists next and needs no
 fixture of its own, the second because it is the bulk companion to the
 `dom_Clutter_ClickToHide.js` already here and wants a page with a fixed header
-to work on. `dom_Clutter_ReaderView.js` stays here so the two larger clutter
-items are not in one run.
+to work on. `dom_Clutter_ReaderView.js` stayed here so the two larger clutter
+items were not in one run. Both were finished on 12.13.2026: the first is read
+on `article.html` as planned, and the second brought the practice pages
+`sticky.html`, pinned at every edge, which is the first page here whose own bars
+are meant to cover its text and the first a reading holds to doing it. The
+clutter run being half over is what freed `dom_Clutter_ReaderView.js`, queued
+into `## Current` on 12.13.2026 as this section's one item that turn: it reads a
+page the way the un-fix one does, by what the page computes rather than by what
+a site calls its parts, so the pair is worked while that reading is the recent
+one.
 
-- [ ] `dom_Clutter_ReaderView.js` - keep only the main content in a readable
-  column, chosen by text density rather than a site's class names
 - [ ] `dom_Search_FindAndReplaceText.js` - find and replace in text nodes only,
   with a regular-expression option and undo; for mock-ups and screenshots
 - [ ] `dom_Parse_PrettyPrintJson.js` - turn a raw JSON response page into a
@@ -3503,5 +3515,125 @@ roadmap section each one came from.
   pages that block them, using capture-phase listeners that stop the page's
   handlers
   - From: New Bookmarklets - DOM
+- [x] `media_Video_LoopSection.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+  - Posted 12.13.2026 through the everyday route, the draft's receipt for x
+    reading `status: published` with its link. The recipe had not drifted from
+    the constants, and the draft was the one whose `source` is
+    `JSFormatted/media_Video_LoopSection.js`.
+  - From: X Posts
+- [x] **Design Mode Badge**: `dom_Edit_ToggleDesignMode.js` - toggle
+  `document.designMode` so any text on the page can be edited in place, with a
+  corner badge while it is on
+  - Built 12.13.2026 on `article.html`, which needed no fixture of its own. The
+    badge sits in a corner the config names, counts the edits the page takes
+    and says which element the last one landed in, read from the caret rather
+    than from the input event, whose target in an editable document is the body.
+    Escape or a second run puts design mode and the page's own spellcheck
+    setting back, and the text that was typed stays.
+  - `node test-bm.js dom_Edit_ToggleDesignMode` passes: the entry types into a
+    paragraph and reads the count and the element name off the badge, which is
+    what says the page is really taking the keystrokes rather than only that
+    design mode was switched on.
+  - From: New Bookmarklets - DOM
+- [x] `dom_Clutter_RemoveStickyElements.js` - un-fix every fixed and sticky
+  header, footer and banner in one click, with undo; the bulk companion to
+  `dom_Clutter_ClickToHide.js`
+  - Built 12.13.2026 with a practice page of its own,
+    `test/fixtures/pages/sticky.html`: a fixed header, a sticky section row, a
+    fixed footer bar, a chat bubble and a notice that locks scrolling, which is
+    the page the un-fix is read on. It is the fourteenth page a reader is shown
+    and the first whose own furniture is meant to cover its text, so
+    `test/pages.test.js` names it in `COVERS_ITSELF` and holds it to covering
+    something at every viewport rather than dropping the reading.
+  - A sticky table heading is left pinned by default, as the companion
+    bookmarklet leaves one: that one is a feature rather than clutter. Only the
+    vertical axis of a locked page is given back, for the same reason and
+    because `overflow-x: visible` beside a scrolling `overflow-y` computes back
+    to a scrolling axis.
+  - `node test-bm.js dom_Clutter_RemoveStickyElements` passes: five bars un-fixed
+    and the scroll lock lifted in one click, Again sweeping a page with nothing
+    left pinned, Undo putting all six changes back, and a second run toggling the
+    panel away.
+  - From: New Bookmarklets - DOM
+- [x] `media_Video_ForcePictureInPicture.js`: make and post its short, `Short - Video - Force Picture In Picture`, and its GIF, then put the video block in place of its README entry's comment
+  - Posted 12.12.2026: [Short - Video - Force Picture In Picture](https://www.youtube.com/shorts/IHIyFNoDD1c),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in
+    place of the comment. It runs 4.2 seconds, so it is one video. Its GIF is
+    posted to Giphy with the short as its source, and is in the `Bookmarklets`
+    collection.
+    - The maintainer opened the project once at a desktop in After Effects 2027,
+      saved it there, and removed the `Waiting on the maintainer:` line. The
+      probe then answered in about 24 seconds, and the render, from the
+      12.09.2026 recording in `source-gifs`, finished on the first try. The
+      bookmarklet has not changed since that recording.
+    - `check-still.mjs` reads `STILL=none` for the recording, the render and the
+      GIF (42 frames), and the contact sheets of the recording and the render
+      were read frame by frame: the result in view, no other bookmarklet's name,
+      no login screen. The page is the `footage.html` fixture the playback speed
+      short also shows, the shared page for the video bookmarklets; what each
+      short shows on it is its own bookmarklet's result.
+  - 12.09.2026: not made. The recording was taken and is kept at
+    `.videos/support/source-gifs/media_Video_ForcePictureInPicture.gif`, 4.16
+    seconds, `check-still.mjs` reading `STILL=none longest=0.3`, and its contact
+    sheet shows the reel playing, the note reading `Picture-in-picture opened,
+    although the site refuses it`, the player's own line turning to
+    `in picture-in-picture` and back, and no other bookmarklet's name: the
+    `Try these on this page` block and the three figure captions were detached
+    before the run from a scratch config under `.tmp\`, and checked gone after
+    it, so the tracked entry is unchanged.
+  - The render is what stopped. After Effects started and kept running, and
+    answered no `-s` probe at all: four probes over nine minutes, the last two
+    with the project open for six and eight minutes, each left
+    `.tmp\shorte-probe.json` unwritten. A sign-in or licence prompt on a
+    session with no desktop is the usual cause. Nothing half-made was posted,
+    the README entry keeps its `<!-- PASTE VIDEO HERE -->` comment, and the
+    project file's hash is the same before and after. The instance this run
+    opened would not take the quit script either and is still running, for the
+    maintainer to close; it was never killed.
+  - The next run renders the recording already in `source-gifs` rather than
+    shooting it again. This is the first run this step has failed; a second in
+    a row adds the `Waiting on the maintainer:` line.
+  - 12.10.2026: not made, the same step and the second run in a row. The render
+    was tried from the recording already in `support/source-gifs`, which is
+    unchanged, so nothing was shot again. After Effects 2026 is no longer on
+    this machine: 2027 was installed on 12.09.2026 after that run, and the
+    `Support Files` path the skill named is now 2027's. The project opened
+    under it and the instance ran and kept responding, with no window title and
+    no answer to either `-s` probe, one sent each way the skill gives, bounded
+    at three and at two and a half minutes. A project last saved by an older
+    version is asked about in a modal, and a session with no desktop has
+    nothing that can answer one, which is the likeliest cause and is the line
+    the skill gained today. Nothing half-made was posted, the README entry
+    keeps its `<!-- PASTE VIDEO HERE -->` comment, and the project file's hash
+    is the same before and after. The instance would not take the quit script
+    either and is still running, for the maintainer to close; it was never
+    killed.
+  - From: Short Videos
+- [x] `media_Video_LoopSection.js`: make and post its short, `Short - Video - Loop Section`, and its GIF, then put the video block in place of its README entry's comment
+  - Posted 12.13.2026: [Short - Video - Loop Section](https://www.youtube.com/shorts/UM1o3z_fgdM),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in
+    place of the comment. It runs 5.3 seconds, so it is one video. Its GIF is
+    posted to Giphy with the short as its source, and is in the `Bookmarklets`
+    collection.
+    - The recording is `node test-bm.js --short` from a scratch config under
+      `.tmp\`, which detaches the `Try these on this page` block and the three
+      figure captions before the run and checks both gone after it, so the
+      tracked entry is unchanged. It shows the reel playing, the badge, Set A at
+      1.664 s, Set B at 2.710 s, and the player's own time jumping back to A
+      three times while the badge counts the loops.
+    - `check-still.mjs` reads `STILL=none longest=0.2` for the recording, the
+      render and the GIF (53 frames), and the contact sheets of both were read
+      frame by frame: the result in view and readable, no login screen, no other
+      bookmarklet's name. The player's own readout line reads `speed 1x` and
+      `not in picture-in-picture` throughout, which is the page describing its
+      own player and names no bookmarklet; `footage.html` is this repository's
+      shared fixture for the video bookmarklets, as the picture-in-picture item
+      above records, and what each short shows on it is its own bookmarklet's
+      result.
+    - After Effects 2027 answered the probe in about 20 seconds and rendered on
+      the first try, from the recording shot this run. No `Waiting on the
+      maintainer:` line stood on any item in this section, so the attempts were
+      not stopped.
+  - From: Short Videos
 
 </details>
