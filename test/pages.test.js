@@ -122,6 +122,26 @@ var PANEL_TEXT_CONTRAST = 4.5;
 var PANEL_EDGE_CONTRAST = 3;
 var PANEL_SCHEMES = ["light", "dark"];
 
+// The two panels of 12.13.2026, and the pages each is run on. Everything above measures a panel
+// against the page's own furniture and its text; these two are measured against the page's
+// controls, which nothing here asked about. That is how a badge seated on the one link
+// article.html carries passed test-bm.json, npm test and the panel readings above together while
+// taking the click a reader aimed at that link. The buttons are named because a panel's own
+// controls have to answer at their own centres once its box has stopped answering at all.
+var SEATED_PANELS = [
+ { file: "dom_Edit_ToggleDesignMode.js", page: "article.html",
+   host: "editToggleDesignMode--__-unlikely_-_name-__--editToggleDesignMode",
+   buttons: ["Done"] },
+ { file: "dom_Clutter_RemoveStickyElements.js", page: "sticky.html",
+   host: "clutterRemoveStickyElements--__-unlikely_-_name-__--clutterRemoveStickyElements",
+   buttons: ["Undo", "Again", "Done"] }
+];
+
+// Each page's own controls, as a reader meets them: the links in the prose, the one link in the
+// footer, and the practice notice's button. A page carrying none of them would make the reading
+// below vacuous, which is why the count is asserted rather than assumed.
+var SEATED_CONTROLS = "a[href], button, input, select, textarea, summary";
+
 // A pixel of overlap is a rounding edge rather than a character a reader cannot read, which is the
 // tolerance readCoveredText already uses.
 var TOUCH = 1;
@@ -626,6 +646,115 @@ function readFormPanel(hostId) {
  return out;
 }
 
+// Where a seated panel paints, and what a reader can still reach underneath it. The readings above
+// ask where a panel sits and what it says; this one asks what it takes, which is a different
+// question and the one the 12.13.2026 review had to answer by hand.
+//
+// Two things make a reading of this honest. A control is read at the centre of each rectangle it
+// paints, clipped to the window, rather than at the centre of its bounding box, because a link
+// wrapped over two lines has a box as wide as its paragraph whose centre is the whitespace
+// between the lines, and because the centre of a control half off the screen is not a point
+// anyone clicks. And every hit test walks the shadow roots: document.elementFromPoint retargets
+// to the host, so a point inside a panel's own shadow root is answered as the host, and a panel's
+// own button is never the thing the document names.
+function readSeatedPanel(asked) {
+ // The tolerance readCoveredText and readFormPanel both use, for its reason: a pixel of overlap is
+ // a rounding edge rather than something a reader cannot reach.
+ var TOUCHES = 1;
+
+ function nameOf(el) {
+  if (!el) { return "(nothing)"; }
+  var at = el;
+  while (at && at !== document.body && !at.id) { at = at.parentElement; }
+  var named = at && at.id ? " in #" + at.id : "";
+  return el.tagName.toLowerCase() + (el.id ? "#" + el.id : named);
+ }
+ function onScreen(r) {
+  return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight
+   && r.right > 0 && r.left < window.innerWidth;
+ }
+ function rectOf(r) {
+  return { left: r.left, right: r.right, top: r.top, bottom: r.bottom,
+   width: Math.round(r.width), height: Math.round(r.height) };
+ }
+ function hits(a, b) {
+  var w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  var h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  return (w > TOUCHES && h > TOUCHES) ? { w: Math.round(w), h: Math.round(h) } : null;
+ }
+ function deepestAt(x, y) {
+  if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) { return null; }
+  var at = document.elementFromPoint(x, y);
+  var guard = 0;
+  while (at && at.shadowRoot && guard++ < 10) {
+   var inner = at.shadowRoot.elementFromPoint(x, y);
+   if (!inner || inner === at) { break; }
+   at = inner;
+  }
+  return at;
+ }
+
+ var host = document.getElementById(asked.host);
+ var panel = host && host.shadowRoot ? host.shadowRoot.firstElementChild : null;
+ var out = { panel: null, says: null, lines: [], buttons: [], controls: [],
+  viewport: { width: window.innerWidth, height: window.innerHeight },
+  scrollY: Math.round(window.scrollY) };
+ if (!panel) { return out; }
+
+ var pr = panel.getBoundingClientRect();
+ out.panel = rectOf(pr);
+ out.says = panel.textContent.replace(/\s+/g, " ").trim();
+
+ Array.prototype.forEach.call(panel.children, function (kid) {
+  var kr = kid.getBoundingClientRect();
+  var entry = rectOf(kr);
+  entry.text = kid.textContent.replace(/\s+/g, " ").trim();
+  // The panel's own border box, not the window: a panel inside the window can still paint a line
+  // past its own edge, where the face a line is meant to read on stops short of it.
+  entry.inPanel = kr.left >= pr.left - TOUCHES && kr.top >= pr.top - TOUCHES
+   && kr.right <= pr.right + TOUCHES && kr.bottom <= pr.bottom + TOUCHES;
+  entry.inWindow = kr.left >= -TOUCHES && kr.top >= -TOUCHES
+   && kr.right <= window.innerWidth + TOUCHES && kr.bottom <= window.innerHeight + TOUCHES;
+  if (kid.tagName.toLowerCase() === "button") {
+   var found = deepestAt(Math.round((kr.left + kr.right) / 2),
+    Math.round((kr.top + kr.bottom) / 2));
+   entry.at = nameOf(found);
+   entry.atIsSelf = found === kid || (!!found && kid.contains(found));
+   out.buttons.push(entry);
+  } else {
+   out.lines.push(entry);
+  }
+ });
+
+ // One entry per rectangle a control paints, not one per control, for the reason this file
+ // measures text as glyph runs: a link wrapped over two lines has a bounding box as wide as the
+ // paragraph, and the centre of that box is the whitespace between its two lines rather than
+ // anything a reader clicks. Each line box's own centre is on the control.
+ Array.prototype.forEach.call(document.querySelectorAll(asked.controls),
+  function (el) {
+   if (host && host.contains(el)) { return; }
+   var rects = el.getClientRects();
+   for (var i = 0; i < rects.length; i++) {
+    if (!onScreen(rects[i])) { continue; }
+    var x = Math.round((Math.max(rects[i].left, 0)
+     + Math.min(rects[i].right, window.innerWidth)) / 2);
+    var y = Math.round((Math.max(rects[i].top, 0)
+     + Math.min(rects[i].bottom, window.innerHeight)) / 2);
+    var found = deepestAt(x, y);
+    var entry = rectOf(rects[i]);
+    entry.where = nameOf(el) + (rects.length > 1 ? " line " + (i + 1) + " of " + rects.length : "");
+    entry.text = (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    entry.centre = { x: x, y: y };
+    entry.covered = hits(out.panel, entry);
+    entry.at = nameOf(found);
+    entry.atIsSelf = found === el || (!!found && el.contains(found));
+    entry.atIsPanel = !!found && (found === host || panel.contains(found) || host.contains(found));
+    out.controls.push(entry);
+   }
+  });
+ return out;
+}
+
 // ---- the pass that fills the report ----
 
 // One browser, one pass, every page at every viewport. The launch is the slow part, so the
@@ -950,10 +1079,53 @@ async function formPanels() {
  return out;
 }
 
+// ---- the pass that runs the two seated panels ----
+
+// The fifth pass, one launch of its own for the reason the other four are. Each panel is read
+// twice at each width: at rest, and at the end of the page. The second stop is what makes the
+// reading mean anything - both panels seat themselves in a bottom corner, and both pages keep
+// their one footer link at the end of the document, so a reading taken at the top of the page
+// never has the panel and the link on the screen together.
+async function seatedPanels() {
+ var browser = await playwright.chromium.launch();
+ var out = { panels: [] };
+ try {
+  for (var p = 0; p < SEATED_PANELS.length; p++) {
+   var one = SEATED_PANELS[p];
+   for (var v = 0; v < VIEWPORTS.length; v++) {
+    var viewport = VIEWPORTS[v];
+    var asked = { host: one.host, controls: SEATED_CONTROLS };
+    var ctx = await browser.newContext({ viewport: viewport });
+    var page = await ctx.newPage();
+    await serveFixtures(page);
+    await page.goto(origin + "/" + one.page, { waitUntil: "load" });
+    await page.evaluate(pasteable(one.file));
+    await page.waitForTimeout(200);
+    var rounds = [{ when: "at rest", seen: await page.evaluate(readSeatedPanel, asked) }];
+    // sticky.html serves itself with the scroll locked, and the sweep is what gives it back, so
+    // this is a scripted scroll of a page that is free by the time it is asked to move.
+    await page.evaluate(function () {
+     window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await page.waitForTimeout(200);
+    rounds.push({ when: "scrolled to the end of the page",
+     seen: await page.evaluate(readSeatedPanel, asked) });
+    out.panels.push({ at: one.page + " @" + viewport.width + "px", which: one.file,
+     buttons: one.buttons, rounds: rounds });
+    await ctx.close();
+   }
+  }
+ } finally {
+  await browser.close();
+ }
+ return out;
+}
+
 var report = null;
 var exercised = null;
 var overlays = null;
 var panels = null;
+var seated = null;
 
 function eachPage(run) {
  Object.keys(report.pages).forEach(function (at) { run(at, report.pages[at]); });
@@ -970,7 +1142,8 @@ test.before(async function () {
  exercised = await exercise();
  overlays = await overlaid();
  panels = await formPanels();
-}, { timeout: 600000 });
+ seated = await seatedPanels();
+}, { timeout: 900000 });
 
 // ----------------------------------------------------------------------------------------------- //
 // Every page, at both viewports
@@ -1668,5 +1841,87 @@ test("neither form panel's colours change with the scheme, because neither reads
      border: light[which].colour.border },
    "the " + which + " panel's own colours differ between the two schemes, which nothing in its "
    + "file reads");
+ });
+});
+
+// ----------------------------------------------------------------------------------------------- //
+// The two panels seated in a corner, on the pages they are run on
+// ----------------------------------------------------------------------------------------------- //
+
+// The reading the 12.13.2026 review had to take by hand, and the one that separates a panel which
+// merely sits over a link from one which takes its click. Both are true of a badge covering
+// article.html's footer link; only the second is a defect, and nothing in this file could tell
+// them apart, so dom_Edit_ToggleDesignMode passed test-bm.json, npm test and every panel reading
+// above while swallowing the one click that page offers.
+//
+// It is asked of the readings where the panel covers something, because that is the only case it
+// has anything to say about, and the count of those is asserted per bookmarklet: a fixture edited
+// until no panel covers any control would leave this passing while reading nothing.
+test("neither seated panel takes a click aimed at a control of the page under it", function () {
+ assert.strictEqual(seated.panels.length, SEATED_PANELS.length * VIEWPORTS.length,
+  "the seated panel reading should cover every panel at every viewport, it covered "
+  + seated.panels.length);
+ var covered = {};
+ var taken = [];
+ seated.panels.forEach(function (round) {
+  covered[round.which] = covered[round.which] || 0;
+  round.rounds.forEach(function (one) {
+   var seen = one.seen;
+   assert.ok(seen.panel, round.at + ", " + one.when + ": the panel is not there");
+   seen.controls.forEach(function (control) {
+    if (!control.covered) { return; }
+    covered[round.which]++;
+    if (control.atIsSelf && !control.atIsPanel) { return; }
+    taken.push(round.at + ", " + one.when + ": the panel covers " + control.covered.w + "x"
+     + control.covered.h + " of " + control.where + " " + JSON.stringify(control.text)
+     + ", and what answers at " + control.centre.x + "," + control.centre.y + " is "
+     + (control.atIsPanel ? "the panel itself" : control.at) + ". Panel " + box(seen.panel)
+     + ", the control " + box(control));
+   });
+  });
+ });
+ Object.keys(covered).forEach(function (which) {
+  assert.ok(covered[which] > 0, which + " covered no control of its page in any reading, so "
+   + "nothing here read whether it takes a click");
+ });
+ assert.deepStrictEqual(taken, [], JSON.stringify(taken, null, 1));
+});
+
+// A panel inside the window can still paint a line past its own edge, which is a line painted on
+// the page rather than on the face it was written for. The form panels above are read against the
+// window; these are read against the panel's own border box, which is the stricter of the two and
+// the one a reader sees.
+test("every line and button of both seated panels fits the panel's own box", function () {
+ var out = [];
+ seated.panels.forEach(function (round) {
+  round.rounds.forEach(function (one) {
+   var parts = one.seen.lines.concat(one.seen.buttons);
+   assert.ok(parts.length > 1, round.at + ", " + one.when + ": the panel holds " + parts.length
+    + " part(s), so this reading is vacuous");
+   parts.forEach(function (part) {
+    if (part.inPanel) { return; }
+    out.push(round.at + ", " + one.when + ": " + JSON.stringify(part.text.slice(0, 40))
+     + " lands at " + box(part) + ", outside the panel's own " + box(one.seen.panel));
+   });
+  });
+ });
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+});
+
+// And the other half of the pointer-events answer: a box that takes no clicks has to hand them
+// back to its own buttons, or the panel is a readout nobody can turn off. The names are pinned
+// because a button added or renamed changes what a reader is offered, and the hit test is walked
+// through the shadow root, since the document answers the host for every point inside one.
+test("each seated panel's own buttons answer at their own centres", function () {
+ seated.panels.forEach(function (round) {
+  round.rounds.forEach(function (one) {
+   assert.deepStrictEqual(one.seen.buttons.map(function (b) { return b.text; }), round.buttons,
+    round.at + ", " + one.when + ": the panel carries "
+    + JSON.stringify(one.seen.buttons.map(function (b) { return b.text; })));
+   one.seen.buttons.forEach(function (button) {
+    assert.ok(button.atIsSelf, round.at + ", " + one.when + ": " + JSON.stringify(button.text)
+     + " is at " + box(button) + ", and what answers at its own centre is " + button.at);
+   });
+  });
  });
 });

@@ -1071,14 +1071,31 @@ that:
   at each width;
 - a bookmarklet's own overlay stays off the text it is working on. Everything
   above reads the pages as they are served, and a panel or a button a
-  bookmarklet adds exists only once a reader has run one, so a last pass runs
+  bookmarklet adds exists only once a reader has run one, so a later pass runs
   the two clipboard bookmarklets on the code blocks page from the code a
   bookmark would run and reads where their elements paint: each added copy
   button against every glyph run of the block it was given to, and the quote
   panel against every on-screen rectangle of the selection, once with a line
   selected and again after the key that copies it. Two defects of that shape
   shipped before this reading existed, each doing exactly what its `test-bm.json`
-  entry said on top of the code it had just acted on.
+  entry said on top of the code it had just acted on;
+- a panel seated in a corner leaves the page's own controls reachable. The
+  reading above asks where a panel paints; this one asks what it takes, which
+  is a different question. A last pass runs `dom_Edit_ToggleDesignMode` on the
+  article page and `dom_Clutter_RemoveStickyElements` on the pinned-bars page,
+  at the same three widths, each at rest and again at the end of the page,
+  where both panels and both footer links are on screen together, and checks
+  three things: every control the panel's box covers is still the element
+  `elementFromPoint` answers at the centre of each rectangle it paints, every
+  line of the panel fits the panel's own border box rather than only the
+  window, and each of the panel's own buttons answers at its own centre. The
+  hit tests walk the shadow roots, because `document.elementFromPoint`
+  retargets to the host and so never names an element inside a panel. Both
+  bookmarklets had this defect, and only one of them was known: the first was
+  found by hand in a UI/UX review and fixed before the reading existed, and the
+  second was found by the reading on the day it was written. A panel that
+  merely covers a link and one that swallows its click look the same to every
+  other check here.
 
 ### `test:gallery`
 

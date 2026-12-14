@@ -1559,7 +1559,10 @@ Pause a video and step it one frame at a time, back with , and forward with . or
 
 Copy/paste: open [media_Video_FrameStep.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Video_FrameStep.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Video - Frame Step](https://www.youtube.com/shorts/krMtcgFtPFU)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Video - Frame Step](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [media_Video_FrameStep.js](https://gist.github.com/jhauga/7e0dd4cbc6633782f3f85a2354f54c58)
 

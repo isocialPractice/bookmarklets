@@ -148,11 +148,13 @@ javascript:(function(){
   }
  };
 
- /* One panel button. */
+ /* One panel button. The panel's own box takes no pointer events, so each button asks for them
+    back: the three buttons are the only part of it a reader clicks.                             */
  const makeButtonClutterRemoveStickyElements = (label, run) => {
   let b = makeClutterRemoveStickyElements("button", {
    font: fontClutterRemoveStickyElements, color: "#f6f8fa", background: "#30363d", border: "1px solid #484f58",
-   "border-radius": "6px", padding: "2px 8px", margin: "6px 6px 0 0", cursor: "pointer"
+   "border-radius": "6px", padding: "2px 8px", margin: "6px 6px 0 0", cursor: "pointer",
+   "pointer-events": "auto"
   }, label);
   b.type = "button";
   b.addEventListener("click", function(e) {
@@ -174,7 +176,9 @@ javascript:(function(){
   e.stopImmediatePropagation();
  };
 
- /* The panel, in a shadow root so the page's own rules never reach it. */
+ /* The panel, in a shadow root so the page's own rules never reach it. The page keeps every click
+    the panel is not using: the panel is 352px wide, so at a phone width it covers most of the
+    window, and a notice's own button under it would otherwise never be pressed.                 */
  const buildClutterRemoveStickyElements = () => {
   hostClutterRemoveStickyElements = makeClutterRemoveStickyElements("div", {
    all: "initial", display: "block", position: "fixed", top: "0", left: "0", width: "0", height: "0",
@@ -186,7 +190,7 @@ javascript:(function(){
    position: "fixed", right: marginClutterRemoveStickyElements + "px", bottom: marginClutterRemoveStickyElements + "px",
    "max-width": "330px", font: fontClutterRemoveStickyElements,
    color: "#f6f8fa", background: "#161b22", border: "1px solid #30363d", "border-radius": "8px",
-   padding: "8px 10px", "box-shadow": "0 4px 16px rgba(0,0,0,.4)", "pointer-events": "auto",
+   padding: "8px 10px", "box-shadow": "0 4px 16px rgba(0,0,0,.4)", "pointer-events": "none",
    cursor: "default", "user-select": "none", "text-align": "left"
   });
   panel.appendChild(makeClutterRemoveStickyElements("div", { "font-weight": "600", "margin-bottom": "4px" }, "Clutter - Remove Sticky Elements"));

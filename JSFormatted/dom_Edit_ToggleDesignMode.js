@@ -98,11 +98,13 @@ javascript:(function(){
   e.stopImmediatePropagation();
  };
 
- /* One badge button. */
+ /* One badge button. The badge's own box takes no pointer events, so each button asks for them
+    back: the badge is the only part of it a reader clicks.                                     */
  const makeButtonEditToggleDesignMode = (label, run) => {
   let b = makeEditToggleDesignMode("button", {
    font: fontEditToggleDesignMode, color: "#f6f8fa", background: "#30363d", border: "1px solid #484f58",
-   "border-radius": "6px", padding: "2px 8px", margin: "6px 6px 0 0", cursor: "pointer"
+   "border-radius": "6px", padding: "2px 8px", margin: "6px 6px 0 0", cursor: "pointer",
+   "pointer-events": "auto"
   }, label);
   b.type = "button";
   b.addEventListener("click", function(e) {
@@ -133,7 +135,11 @@ javascript:(function(){
   css["border-radius"] = "8px";
   css.padding = "8px 10px";
   css["box-shadow"] = "0 4px 16px rgba(0,0,0,.4)";
-  css["pointer-events"] = "auto";
+  /* The page keeps every click the badge is not using. The badge is 322px wide and the page under
+     it is editable, so a corner clear of the text is not on offer at a phone width, and a seat
+     that covers a link would otherwise take the click a reader aimed at it. Its words are not
+     text a reader selects anyway, so "none" costs the badge nothing.                           */
+  css["pointer-events"] = "none";
   css.cursor = "default";
   css["user-select"] = "none";
   css["text-align"] = "left";
