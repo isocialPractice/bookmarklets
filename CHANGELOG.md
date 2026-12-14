@@ -6,6 +6,68 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.14.2026]
+
+### Fixed
+
+- `dom_Edit_ToggleDesignMode.js`: the badge no longer takes a click aimed at
+  something under it. Its box sets `pointer-events: none` and its `Done` button
+  asks for them back, so every click, selection and link beneath the badge
+  reaches the page again. The badge is 322 pixels wide - its 300px `max-width`
+  plus the padding and border a content-box leaves outside that figure - so on
+  a 400 pixel window no corner it could take is clear of the text column, and
+  the corner it does take covered all of `article.html`'s one footer link at
+  every width read: the badge, not the link, was what answered at the link's
+  own centre, and a click there put the caret in the page's heading rather
+  than in the link. The click reaches the link again, though its navigation
+  does not come back with it: an editable document places a caret rather than
+  following a link, so the seat was taking the click and design mode was
+  always taking the navigation. Nothing is lost by the change, since the
+  badge carries no other control and its words were already not text a reader
+  selects.
+- `dom_Clutter_RemoveStickyElements.js`: the same fix, for the same defect,
+  found by the reading added below rather than by the review that queued it.
+  Its panel is 352 pixels wide, so at a 400 pixel window it covers most of the
+  screen, and at the end of `sticky.html` it covered 91x44 of the cookie
+  notice's own `Not now` button and answered at that button's centre. The panel
+  box now takes no pointer events and its three buttons ask for them back.
+
+### Added
+
+- `test/pages.test.js`: a pass that reads a panel against the page's controls
+  rather than against its text. For each of the two bookmarklets above, on the
+  page it is run on, at 1280, 880 and 400 pixels wide, at rest and again at the
+  end of the page, it asserts that every control the panel covers is still the
+  element `elementFromPoint` answers at its own centre, that every line and
+  button of the panel fits the panel's own border box, and that each of the
+  panel's buttons answers at its own centre. Three details decide whether such
+  a reading says anything. The hit tests walk the shadow roots, because
+  `document.elementFromPoint` retargets to the host and so can never name an
+  element inside a panel. A control is read at the centre of each rectangle it
+  paints rather than of its bounding box, since a link wrapped over two lines
+  has a box as wide as its paragraph whose centre is the whitespace between
+  them. And the count of controls each panel actually covers is asserted, so a
+  fixture edited until no panel covers anything fails here instead of passing
+  while reading nothing.
+- A short for `media_Video_FrameStep.js`, posted to the `Bookmarklet Shorts`
+  playlist and linked from its README entry in place of the entry's placeholder
+  comment, with its GIF posted to Giphy and added to the `Bookmarklets`
+  collection. It was recorded this run on this repository's own footage
+  fixture, with the page's list of other bookmarklets and its figure captions
+  detached before the run and checked gone after it, and it shows the reel
+  playing, the badge reading the frame rate off the video, eight frames forward
+  and five back on the comma and full stop keys, and three more on the badge's
+  own buttons, with the player's clock and the frame number changing on each.
+
+### Changed
+
+- `install.html` carries the two bookmarklets' revised code. The page embeds
+  each file as the `javascript:` href a reader drags to their bookmarks bar, so
+  a bookmarklet edited without the page being generated again leaves the page
+  handing out the version before the fix. `test/install.test.js` is what says
+  so, and it failed on this run's two files until `npm run install-page` was
+  run.
+
 ## [12.13.2026]
 
 ### Added
