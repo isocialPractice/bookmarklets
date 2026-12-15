@@ -1086,6 +1086,48 @@ test("each row links the bookmarklet's entry, its gist and its raw file", functi
   + "every row should link one; " + (wide.rows.length - withGist.length) + " do not");
 });
 
+// The short is the one link in the More cell that nothing outside make-install-page.js reads. The
+// round-trip test at the top of this file regenerates the page with the same generator, so a
+// generator that stopped reading shorts, or read a different address out of an entry, would
+// rewrite the committed file and agree with itself. This reads README.md instead, which is where
+// a short's address is written, and which the generator is built from.
+function shortInReadme(file) {
+ var body = readmeBodyOf(file);
+ assert.ok(body, file + ": no README block names it, so the page has nothing to have been built "
+  + "from");
+ // The comments go, as make-install-page.js takes them out before it reads an entry: an entry with
+ // no short of its own keeps the line for one commented out, placeholder address and all.
+ return (/\((https:\/\/www\.youtube\.com\/shorts\/[^)\s]+)\)/
+  .exec(body.replace(/<!--[\s\S]*?-->/g, "")) || [])[1] || null;
+}
+
+test("the short a row links is the one its README entry names, and no row links one the entry does "
+ + "not", function () {
+  var linked = 0;
+  wide.rows.forEach(function (row) {
+   // readmeBodyOf names a file the way the README's raw link does, without the extension, as the
+   // withdrawn reading above calls it.
+   var file = row.file.replace(/\.js$/, "");
+   var named = shortInReadme(file);
+   var shown = row.links.filter(function (l) { return l.text === "short"; });
+   assert.ok(shown.length <= 1,
+    file + ": the More cell carries " + shown.length + " links reading short");
+   if (!named) {
+    assert.strictEqual(shown.length, 0, file + ": its README entry names no short of its own "
+     + "and the page links " + JSON.stringify(shown.length ? shown[0].href : null));
+    return;
+   }
+   assert.strictEqual(shown.length, 1,
+    file + ": its README entry names the short " + named + " and the page links none");
+   assert.strictEqual(shown[0].href, named,
+    file + ": the page links " + shown[0].href + " and its README entry names " + named);
+   linked++;
+  });
+  // A reading that found no short anywhere would assert nothing at all, which is the state this
+  // page was in before a short was posted for any of these.
+  assert.ok(linked > 0, "no row on the page links a short, so this reading read nothing");
+ });
+
 test("the headings and the tables are built the way a reader is read them out", function () {
  assert.strictEqual(wide.title, "Install a Bookmarklet");
  var levels = wide.headings.map(function (h) { return h.level; });
