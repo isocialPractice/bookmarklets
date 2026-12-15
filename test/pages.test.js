@@ -142,6 +142,23 @@ var SEATED_PANELS = [
 // below vacuous, which is why the count is asserted rather than assumed.
 var SEATED_CONTROLS = "a[href], button, input, select, textarea, summary";
 
+// The two widths the real clicks below are made at. The hit test reads all three, because one
+// more rectangle costs nothing once a page is up; a real click costs a context of its own and a
+// round of interactions, and the two ends of the range are where the two panels answer
+// differently. At 1280px the design badge covers the whole of article.html's one footer link
+// while the clutter panel covers none of sticky.html's notice button; at 400px both panels are
+// wider than the column and cover most of what is under them.
+var CLICK_VIEWPORTS = [VIEWPORTS[0], VIEWPORTS[VIEWPORTS.length - 1]];
+
+// The words each panel writes, as the real clicks read them back. A panel that stopped saying
+// what it did would leave the clicks below asserting only that nothing threw.
+var CLICK_SAYS = {
+ edits: /^Edits: /,
+ edited: /^Edited |^Nothing edited/,
+ undone: /Put back \d+ change\(s\)/,
+ swept: /Un-fixed \d+ pinned element\(s\)/
+};
+
 // A pixel of overlap is a rounding edge rather than a character a reader cannot read, which is the
 // tolerance readCoveredText already uses.
 var TOUCH = 1;
@@ -755,6 +772,93 @@ function readSeatedPanel(asked) {
  return out;
 }
 
+// A panel's own border box, and the centre of each button inside its shadow root. readSeatedPanel
+// above reads the same geometry and hit-tests it; this one is read because a click needs a point
+// rather than a rectangle, and because a button inside a shadow root has to be found through that
+// root - document.elementFromPoint retargets every point inside a host to the host itself.
+function readPanelBox(hostId) {
+ var host = document.getElementById(hostId);
+ var panel = host && host.shadowRoot ? host.shadowRoot.firstElementChild : null;
+ if (!panel) { return null; }
+ var r = panel.getBoundingClientRect();
+ var out = { left: r.left, top: r.top, right: r.right, bottom: r.bottom,
+  width: Math.round(r.width), height: Math.round(r.height), buttons: {},
+  says: Array.prototype.map.call(panel.children, function (kid) {
+   return (kid.textContent || "").replace(/\s+/g, " ").trim();
+  }) };
+ Array.prototype.forEach.call(panel.querySelectorAll("button"), function (b) {
+  var br = b.getBoundingClientRect();
+  out.buttons[(b.textContent || "").trim()] = {
+   x: Math.round((br.left + br.right) / 2), y: Math.round((br.top + br.bottom) / 2),
+   width: Math.round(br.width), height: Math.round(br.height)
+  };
+ });
+ return out;
+}
+
+// One control of the page, at the centre of the first rectangle it paints on screen, clipped to
+// the window. The same point readSeatedPanel hit-tests, for the same reasons: a control is read
+// at a rectangle it paints rather than at its bounding box, and the centre of a control half off
+// the screen is not a point anyone clicks.
+function readControlBox(selector) {
+ var el = document.querySelector(selector);
+ if (!el) { return null; }
+ var rects = el.getClientRects();
+ for (var i = 0; i < rects.length; i++) {
+  var r = rects[i];
+  if (r.width <= 0 || r.height <= 0) { continue; }
+  if (r.bottom <= 0 || r.top >= window.innerHeight) { continue; }
+  if (r.right <= 0 || r.left >= window.innerWidth) { continue; }
+  return { left: r.left, top: r.top, right: r.right, bottom: r.bottom,
+   width: Math.round(r.width), height: Math.round(r.height),
+   x: Math.round((Math.max(r.left, 0) + Math.min(r.right, window.innerWidth)) / 2),
+   y: Math.round((Math.max(r.top, 0) + Math.min(r.bottom, window.innerHeight)) / 2),
+   text: (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40) };
+ }
+ return null;
+}
+
+// Where the caret sits after a click, and whether it is inside a named element of the page or
+// inside the panel itself. The caret is what separates a click the panel handed back from one it
+// took: elementFromPoint answers the link either way, as the pass below says.
+function readCaret(asked) {
+ var sel = window.getSelection();
+ var node = sel ? sel.anchorNode : null;
+ var el = node ? (node.nodeType === 1 ? node : node.parentElement) : null;
+ var host = document.getElementById(asked.host);
+ var want = asked.inside ? document.querySelector(asked.inside) : null;
+ return {
+  where: location.pathname,
+  caretIn: el ? el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") : "(nothing)",
+  caretInControl: !!(el && want && (el === want || want.contains(el))),
+  caretInPanel: !!(el && host && host.contains(el))
+ };
+}
+
+// The first paragraph of the page's own prose with a glyph run on the screen, for the readings
+// that type into the page rather than at a named control. The page is scrolled to its end by the
+// time these run, so the first paragraph in the document is not always one a click can reach.
+function readTypingSpot() {
+ var found = null;
+ Array.prototype.forEach.call(document.querySelectorAll("main p"), function (p) {
+  if (found) { return; }
+  var range = document.createRange();
+  range.selectNodeContents(p);
+  var runs = range.getClientRects();
+  for (var i = 0; i < runs.length; i++) {
+   var r = runs[i];
+   if (r.width < 8 || r.height < 6) { continue; }
+   if (r.bottom <= 0 || r.top >= window.innerHeight) { continue; }
+   if (r.right <= 0 || r.left >= window.innerWidth) { continue; }
+   found = { tag: p.tagName.toLowerCase(),
+    x: Math.round((Math.max(r.left, 0) + Math.min(r.right, window.innerWidth)) / 2),
+    y: Math.round((Math.max(r.top, 0) + Math.min(r.bottom, window.innerHeight)) / 2) };
+   return;
+  }
+ });
+ return found;
+}
+
 // ---- the pass that fills the report ----
 
 // One browser, one pass, every page at every viewport. The launch is the slow part, so the
@@ -1121,11 +1225,363 @@ async function seatedPanels() {
  return out;
 }
 
+// ---- the pass that presses a mouse ----
+
+// Everything above asks document.elementFromPoint which element would answer a point. Nothing
+// above presses one, and on article.html the two readings do not answer the same question. With
+// design mode on, elementFromPoint names the footer link whether the caret lands in that link or
+// in the page's heading, so the hit test cannot tell a click the badge handed back from one it
+// took - and that separation is the whole of what the 12.13.2026 fix did. Four states were
+// measured at that link's own centre: on the page as it is served the click reaches
+// /index.html; with design mode switched on by hand and no badge anywhere, the same click puts a
+// caret in the link and leaves the browser on /article.html; with the badge as it is now, the
+// same; and with the badge's old pointer-events: auto, the caret landed in h1 instead. So the
+// click's navigation was never the badge's to give back - an editable document places a caret
+// rather than following a link - and the caret is the only reading that separates the last two.
+//
+// The clicks are asserted against the caret for that reason, and the two baselines are what say
+// the point really is the link's rather than a point that was never on it. sticky.html is not
+// editable, so its clicks are read by what the page did: a notice dismissed, a bar un-pinned, a
+// link followed.
+function seatedFor(file) {
+ for (var i = 0; i < SEATED_PANELS.length; i++) {
+  if (SEATED_PANELS[i].file === file) { return SEATED_PANELS[i]; }
+ }
+ return null;
+}
+
+var DESIGN_LINK = "footer.page a[href='index.html']";
+var STICKY_OK = "#cookie_ok";
+var STICKY_BAR = "#bottom_bar";
+var STICKY_BAR_LINK = "#bottom_bar a[href='index.html']";
+
+async function realClicks() {
+ var design = seatedFor("dom_Edit_ToggleDesignMode.js");
+ var clutter = seatedFor("dom_Clutter_RemoveStickyElements.js");
+ var browser = await playwright.chromium.launch();
+ var out = { link: [], baseline: {}, prose: [], done: [], escape: null,
+  notice: [], controls: [], barLink: [], drags: [], toggles: [] };
+
+ // One page, one run of one bookmarklet, scrolled where the reading needs it. Both panels seat
+ // themselves in a bottom corner and both pages keep their one footer link at the end of the
+ // document, which is why every reading but the toggle count is taken at the end of the page.
+ async function open(pageName, file, viewport, toEnd) {
+  var ctx = await browser.newContext({ viewport: viewport });
+  var page = await ctx.newPage();
+  await serveFixtures(page);
+  await page.goto(origin + "/" + pageName, { waitUntil: "load" });
+  if (file) {
+   await page.evaluate(pasteable(file));
+   await page.waitForTimeout(200);
+  }
+  if (toEnd) {
+   await page.evaluate(function () {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+   });
+   await page.waitForTimeout(200);
+  }
+  return { ctx: ctx, page: page };
+ }
+
+ try {
+  for (var v = 0; v < CLICK_VIEWPORTS.length; v++) {
+   var viewport = CLICK_VIEWPORTS[v];
+   var at = design.page + " @" + viewport.width + "px";
+
+   // The defect itself: a click at the covered footer link's own centre.
+   var o = await open(design.page, design.file, viewport, true);
+   try {
+    var badge = await o.page.evaluate(readPanelBox, design.host);
+    var link = await o.page.evaluate(readControlBox, DESIGN_LINK);
+    if (badge && link) {
+     await o.page.mouse.click(link.x, link.y);
+     await o.page.waitForTimeout(250);
+    }
+    out.link.push({ at: at, panel: badge, control: link,
+     covers: badge && link ? overlap(badge, link) : null,
+     after: badge && link
+      ? await o.page.evaluate(readCaret, { host: design.host, inside: DESIGN_LINK })
+      : null });
+   } finally {
+    await o.ctx.close();
+   }
+
+   // The prose under the badge, and the keys that follow the caret. The badge has to agree that
+   // the page took them, or it is a readout that says the mode is on while the page is not
+   // taking a thing.
+   o = await open(design.page, design.file, viewport, true);
+   try {
+    var over = await o.page.evaluate(readPanelBox, design.host);
+    // A point inside the badge's box that is also inside a glyph run of the page's own prose, so
+    // the click is aimed through the badge rather than beside it.
+    var spot = over ? await o.page.evaluate(function (face) {
+     var found = null;
+     Array.prototype.forEach.call(document.querySelectorAll("main p, main li"), function (p) {
+      if (found) { return; }
+      var range = document.createRange();
+      range.selectNodeContents(p);
+      var runs = range.getClientRects();
+      for (var i = 0; i < runs.length; i++) {
+       var r = runs[i];
+       if (r.width < 8 || r.height < 6) { continue; }
+       var x = Math.round((Math.max(r.left, face.left) + Math.min(r.right, face.right)) / 2);
+       var y = Math.round((Math.max(r.top, face.top) + Math.min(r.bottom, face.bottom)) / 2);
+       if (x <= Math.max(r.left, face.left) || x >= Math.min(r.right, face.right)) { continue; }
+       if (y <= Math.max(r.top, face.top) || y >= Math.min(r.bottom, face.bottom)) { continue; }
+       found = { x: x, y: y, tag: p.tagName.toLowerCase() };
+       return;
+      }
+     });
+     return found;
+    }, { left: over.left, top: over.top, right: over.right, bottom: over.bottom }) : null;
+    var typed = null;
+    if (spot) {
+     await o.page.mouse.click(spot.x, spot.y);
+     await o.page.keyboard.type("Acme");
+     await o.page.waitForTimeout(150);
+     typed = await o.page.evaluate(readCaret, { host: design.host, inside: null });
+     typed.panel = await o.page.evaluate(readPanelBox, design.host);
+     typed.body = await o.page.evaluate(function () {
+      return (document.body.textContent || "").replace(/\s+/g, " ");
+     });
+    }
+    out.prose.push({ at: at, panel: over, spot: spot, after: typed });
+   } finally {
+    await o.ctx.close();
+   }
+
+   // The other half of the pointer-events answer: a box that takes no clicks hands them back to
+   // its own button, or the badge is a readout nobody can turn off.
+   o = await open(design.page, design.file, viewport, true);
+   try {
+    var was = await o.page.evaluate(function () {
+     return { designMode: document.designMode,
+      spellcheck: document.body.hasAttribute("spellcheck") };
+    });
+    var into = await o.page.evaluate(readTypingSpot);
+    if (into) {
+     await o.page.mouse.click(into.x, into.y);
+     await o.page.keyboard.type("Northwind");
+     await o.page.waitForTimeout(100);
+    }
+    var hasDone = await o.page.evaluate(readPanelBox, design.host);
+    if (hasDone && hasDone.buttons.Done) {
+     await o.page.mouse.click(hasDone.buttons.Done.x, hasDone.buttons.Done.y);
+     await o.page.waitForTimeout(200);
+    }
+    out.done.push({ at: at, was: was, panel: hasDone, typedInto: into,
+     after: await o.page.evaluate(function (hostId) {
+      return { hosts: document.querySelectorAll("#" + hostId).length,
+       designMode: document.designMode,
+       spellcheck: document.body.hasAttribute("spellcheck"),
+       kept: (document.body.textContent || "").indexOf("Northwind") >= 0 };
+     }, design.host) });
+   } finally {
+    await o.ctx.close();
+   }
+
+   // sticky.html's notice, whose own button the panel covers at the narrow width and not at the
+   // wide one. The dismissal is read at both; the cover is asserted where there is one.
+   var stickyAt = clutter.page + " @" + viewport.width + "px";
+   o = await open(clutter.page, clutter.file, viewport, true);
+   try {
+    var panel = await o.page.evaluate(readPanelBox, clutter.host);
+    var ok = await o.page.evaluate(readControlBox, STICKY_OK);
+    if (panel && ok) {
+     await o.page.mouse.click(ok.x, ok.y);
+     await o.page.waitForTimeout(200);
+    }
+    out.notice.push({ at: stickyAt, panel: panel, control: ok,
+     covers: panel && ok ? overlap(panel, ok) : null,
+     after: await o.page.evaluate(function () {
+      return { wall: !document.getElementById("cookie_wall") };
+     }) });
+   } finally {
+    await o.ctx.close();
+   }
+
+   // The panel's three buttons in turn, read by what the page's footer bar does rather than by
+   // what the panel says it did - though the panel's own words are read too, since a sweep that
+   // reports nothing is a sweep a reader cannot tell happened.
+   o = await open(clutter.page, clutter.file, viewport, true);
+   try {
+    var rounds = { at: stickyAt, swept: null, names: [], undo: null, again: null, done: null };
+    rounds.swept = await o.page.evaluate(function (sel) {
+     return window.getComputedStyle(document.querySelector(sel)).position;
+    }, STICKY_BAR);
+    var three = await o.page.evaluate(readPanelBox, clutter.host);
+    rounds.names = three ? Object.keys(three.buttons) : [];
+    var steps = ["Undo", "Again", "Done"];
+    for (var s = 0; s < steps.length; s++) {
+     var now = await o.page.evaluate(readPanelBox, clutter.host);
+     if (!now || !now.buttons[steps[s]]) { break; }
+     await o.page.mouse.click(now.buttons[steps[s]].x, now.buttons[steps[s]].y);
+     await o.page.waitForTimeout(200);
+     var seen = await o.page.evaluate(function (asked) {
+      var host = document.getElementById(asked.host);
+      var panel = host && host.shadowRoot ? host.shadowRoot.firstElementChild : null;
+      return { hosts: document.querySelectorAll("#" + asked.host).length,
+       bar: window.getComputedStyle(document.querySelector(asked.bar)).position,
+       says: panel ? Array.prototype.map.call(panel.children, function (kid) {
+        return (kid.textContent || "").replace(/\s+/g, " ").trim();
+       }).join(" | ") : "" };
+     }, { host: clutter.host, bar: STICKY_BAR });
+     seen.button = now.buttons[steps[s]];
+     rounds[steps[s].toLowerCase()] = seen;
+    }
+    out.controls.push(rounds);
+   } finally {
+    await o.ctx.close();
+   }
+
+   // And the one link the footer bar carries, which the sweep un-pins into the end of the
+   // document, where the panel is beside it rather than over it at either width: this click
+   // reads that the sweep left the link working, not that a panel handed it back.
+   // sticky.html is not editable, so this click does navigate.
+   o = await open(clutter.page, clutter.file, viewport, true);
+   try {
+    var bar = await o.page.evaluate(readPanelBox, clutter.host);
+    var barLink = await o.page.evaluate(readControlBox, STICKY_BAR_LINK);
+    var went = null;
+    if (bar && barLink) {
+     await o.page.mouse.click(barLink.x, barLink.y);
+     await o.page.waitForLoadState("load");
+     await o.page.waitForTimeout(150);
+     went = new URL(o.page.url()).pathname;
+    }
+    out.barLink.push({ at: stickyAt, panel: bar, control: barLink,
+     covers: bar && barLink ? overlap(bar, barLink) : null, went: went });
+   } finally {
+    await o.ctx.close();
+   }
+  }
+
+  // The baselines the caret readings above rest on, both at the wide width, where the badge
+  // covers the whole of the link. Without the first, a caret in the link is consistent with a
+  // point that was never on the link at all; without the second, the navigation the fix does not
+  // give back reads as something the fix took.
+  var plain = await open(design.page, null, VIEWPORTS[0], true);
+  try {
+   var served = await plain.page.evaluate(readControlBox, DESIGN_LINK);
+   if (served) {
+    await plain.page.mouse.click(served.x, served.y);
+    await plain.page.waitForLoadState("load");
+    await plain.page.waitForTimeout(150);
+   }
+   out.baseline.served = { control: served,
+    went: served ? new URL(plain.page.url()).pathname : null };
+  } finally {
+   await plain.ctx.close();
+  }
+
+  var byHand = await open(design.page, null, VIEWPORTS[0], false);
+  try {
+   await byHand.page.evaluate(function () { document.designMode = "on"; });
+   await byHand.page.evaluate(function () {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+   });
+   await byHand.page.waitForTimeout(200);
+   var noBadge = await byHand.page.evaluate(readControlBox, DESIGN_LINK);
+   if (noBadge) {
+    await byHand.page.mouse.click(noBadge.x, noBadge.y);
+    await byHand.page.waitForTimeout(400);
+   }
+   out.baseline.editable = { control: noBadge,
+    hosts: await byHand.page.evaluate(function (hostId) {
+     return document.querySelectorAll("#" + hostId).length;
+    }, design.host),
+    after: noBadge
+     ? await byHand.page.evaluate(readCaret, { host: design.host, inside: DESIGN_LINK })
+     : null };
+  } finally {
+   await byHand.ctx.close();
+  }
+
+  // Escape never went through the badge's box, so the change had no reason to touch it. It is
+  // read because the two have to agree: a reader told "Esc, or a second run, gives it back" who
+  // finds Esc and Done doing different things has been told something false.
+  var esc = await open(design.page, design.file, VIEWPORTS[VIEWPORTS.length - 1], true);
+  try {
+   var at400 = await esc.page.evaluate(readTypingSpot);
+   if (at400) {
+    await esc.page.mouse.click(at400.x, at400.y);
+    await esc.page.keyboard.type("Contoso");
+    await esc.page.keyboard.press("Escape");
+    await esc.page.waitForTimeout(200);
+   }
+   out.escape = await esc.page.evaluate(function (hostId) {
+    return { hosts: document.querySelectorAll("#" + hostId).length,
+     designMode: document.designMode,
+     spellcheck: document.body.hasAttribute("spellcheck"),
+     kept: (document.body.textContent || "").indexOf("Contoso") >= 0 };
+   }, design.host);
+  } finally {
+   await esc.ctx.close();
+  }
+
+  // What pointer-events: none costs, read rather than assumed. Neither panel was draggable and
+  // both already carried user-select: none, so a real drag across a panel's own heading should
+  // leave the panel where it is with its words out of the selection, as it did before.
+  for (var d = 0; d < SEATED_PANELS.length; d++) {
+   var one = SEATED_PANELS[d];
+   var drag = await open(one.page, one.file, VIEWPORTS[VIEWPORTS.length - 1], true);
+   try {
+    var face = await drag.page.evaluate(readPanelBox, one.host);
+    if (face) {
+     var y = Math.round(face.top + 8);
+     await drag.page.mouse.move(Math.round(face.left + 4), y);
+     await drag.page.mouse.down();
+     await drag.page.mouse.move(Math.round(face.right - 4), y, { steps: 12 });
+     await drag.page.mouse.up();
+     await drag.page.waitForTimeout(150);
+    }
+    // ShadowRoot.getSelection is not a selection of its own in Chromium - it answers the
+    // document's - so what the panel did or did not give up is read from the selected text and
+    // from where its anchor sits rather than from asking the root.
+    out.drags.push({ which: one.file, heading: face ? face.says[0] : null,
+     picked: face ? await drag.page.evaluate(function (hostId) {
+      var host = document.getElementById(hostId);
+      var sel = window.getSelection();
+      var node = sel ? sel.anchorNode : null;
+      var el = node ? (node.nodeType === 1 ? node : node.parentElement) : null;
+      return { text: String(sel || "").replace(/\s+/g, " ").trim(),
+       anchorInPanel: !!(el && host && host.contains(el)), stillThere: !!host };
+     }, one.host) : null });
+   } finally {
+    await drag.ctx.close();
+   }
+
+   // And a second run still toggles rather than stacking, which the change had every chance to
+   // break: both exits run from a button inside a box that now takes no pointer events.
+   var again = await open(one.page, one.file, VIEWPORTS[VIEWPORTS.length - 1], false);
+   try {
+    var counts = [await again.page.evaluate(function (id) {
+     return document.querySelectorAll("#" + id).length;
+    }, one.host)];
+    for (var run = 0; run < 3; run++) {
+     await again.page.evaluate(pasteable(one.file));
+     await again.page.waitForTimeout(150);
+     counts.push(await again.page.evaluate(function (id) {
+      return document.querySelectorAll("#" + id).length;
+     }, one.host));
+    }
+    out.toggles.push({ which: one.file, counts: counts });
+   } finally {
+    await again.ctx.close();
+   }
+  }
+ } finally {
+  await browser.close();
+ }
+ return out;
+}
+
 var report = null;
 var exercised = null;
 var overlays = null;
 var panels = null;
 var seated = null;
+var clicked = null;
 
 function eachPage(run) {
  Object.keys(report.pages).forEach(function (at) { run(at, report.pages[at]); });
@@ -1143,6 +1599,7 @@ test.before(async function () {
  overlays = await overlaid();
  panels = await formPanels();
  seated = await seatedPanels();
+ clicked = await realClicks();
 }, { timeout: 900000 });
 
 // ----------------------------------------------------------------------------------------------- //
@@ -1923,5 +2380,222 @@ test("each seated panel's own buttons answer at their own centres", function () 
      + " is at " + box(button) + ", and what answers at its own centre is " + button.at);
    });
   });
+ });
+});
+
+// ----------------------------------------------------------------------------------------------- //
+// The two seated panels, under a real mouse
+// ----------------------------------------------------------------------------------------------- //
+
+// The reading above asks which element would answer a point. These press the mouse at the same
+// points and read what the page did with the click. The two are not the same question on
+// article.html: elementFromPoint names the footer link whether the caret lands in the link or in
+// the page's heading, so only a real click says whether the badge handed the click back.
+
+test("a real click at article.html's covered footer link puts the caret in the link", function () {
+ assert.strictEqual(clicked.link.length, CLICK_VIEWPORTS.length,
+  "the footer link should be clicked at every width, it was clicked at " + clicked.link.length);
+ clicked.link.forEach(function (one) {
+  assert.ok(one.panel, one.at + ": the badge is not there");
+  assert.ok(one.control, one.at + ": the footer link paints nothing on the screen");
+  assert.ok(one.covers, one.at + ": the badge covers no part of the footer link, so this click "
+   + "reads nothing. Badge " + one.panel.width + "x" + one.panel.height + " at "
+   + box(one.panel) + ", the link " + one.control.width + "x" + one.control.height + " at "
+   + box(one.control));
+  assert.ok(one.covers.w >= one.control.width && one.covers.h >= one.control.height,
+   one.at + ": the badge covers " + one.covers.w + "x" + one.covers.h + " of the link's "
+   + one.control.width + "x" + one.control.height + ", so the click may be landing on a part of "
+   + "it the badge never covered");
+  assert.ok(!one.after.caretInPanel,
+   one.at + ": the click landed inside the badge itself, at " + one.after.caretIn);
+  assert.strictEqual(one.after.caretInControl, true,
+   one.at + ": a real click at the footer link's own centre (" + one.control.x + ","
+   + one.control.y + "), under a badge covering " + one.covers.w + "x" + one.covers.h
+   + " of it, put the caret in " + one.after.caretIn + " rather than in the link");
+ });
+});
+
+// What says the point really is the link's, and what says the navigation was never the badge's to
+// give back. Both are read at the wide width, where the badge covers the whole of the link.
+test("the same point follows the link on the page as it is served, and not once design mode is on",
+ function () {
+  var served = clicked.baseline.served;
+  assert.ok(served && served.control,
+   "the footer link paints nothing on article.html as it is served");
+  assert.strictEqual(served.went, "/index.html",
+   "a real click at " + served.control.x + "," + served.control.y + " on article.html with no "
+   + "bookmarklet run left the browser at " + served.went + ", so that point is not the link's "
+   + "and the readings above read nothing");
+  var editable = clicked.baseline.editable;
+  assert.ok(editable && editable.control, "the footer link paints nothing with design mode on");
+  assert.strictEqual(editable.hosts, 0,
+   "this baseline switches design mode on by hand, and it found " + editable.hosts
+   + " badge(s) on the page");
+  assert.strictEqual(editable.after.where, "/article.html",
+   "with design mode on by hand and no badge anywhere on the page, a real click at "
+   + editable.control.x + "," + editable.control.y + " left the browser at "
+   + editable.after.where + ". The navigation the badge was blamed for is design mode's, and if "
+   + "this click navigates then the caret readings above are reading the wrong thing");
+  assert.strictEqual(editable.after.caretInControl, true,
+   "with design mode on by hand the same click put the caret in " + editable.after.caretIn
+   + " rather than in the link");
+ });
+
+// The other thing the badge was taking: a caret in the prose under it, and the keys that follow.
+// The badge has to agree that the page took them, or it is a readout saying the mode is on while
+// the page takes nothing.
+test("a real click on prose the badge covers puts the caret there, and typing goes into the page",
+ function () {
+  assert.strictEqual(clicked.prose.length, CLICK_VIEWPORTS.length,
+   "the prose under the badge should be clicked at every width, it was clicked at "
+   + clicked.prose.length);
+  clicked.prose.forEach(function (one) {
+   assert.ok(one.panel, one.at + ": the badge is not there");
+   assert.ok(one.spot, one.at + ": no glyph run of the page's own prose sits under the badge's "
+    + box(one.panel) + ", so this reading has nothing to click through");
+   assert.ok(!one.after.caretInPanel, one.at + ": the caret landed inside the badge itself");
+   assert.strictEqual(one.after.caretIn.split("#")[0], one.spot.tag,
+    one.at + ": a real click at " + one.spot.x + "," + one.spot.y + ", inside the badge and on a "
+    + one.spot.tag + " of the page, put the caret in " + one.after.caretIn);
+   assert.ok(one.after.body.indexOf("Acme") >= 0,
+    one.at + ": what was typed after that click is not in the page's own text");
+   var says = one.after.panel ? one.after.panel.says : [];
+   var count = says.filter(function (line) { return CLICK_SAYS.edits.test(line); })[0] || "";
+   var status = says.filter(function (line) { return CLICK_SAYS.edited.test(line); })[0] || "";
+   assert.strictEqual(count, "Edits: 4",
+    one.at + ": four keys were typed into the page and the badge reads " + JSON.stringify(count));
+   assert.ok(status.indexOf("Edited ") === 0 && status.indexOf(one.spot.tag) >= 0,
+    one.at + ": the badge's status line reads " + JSON.stringify(status) + ", which does not name "
+    + "the " + one.spot.tag + " that was typed into");
+  });
+ });
+
+// A box that takes no pointer events has to hand them back to its own button, or the badge is a
+// readout nobody can turn off.
+test("a real click on the badge's Done button gives the page back and keeps what was typed",
+ function () {
+  assert.strictEqual(clicked.done.length, CLICK_VIEWPORTS.length,
+   "Done should be clicked at every width, it was clicked at " + clicked.done.length);
+  clicked.done.forEach(function (one) {
+   assert.strictEqual(one.was.designMode, "on", one.at + ": the run left design mode "
+    + one.was.designMode + ", so there is nothing here for Done to give back");
+   assert.strictEqual(one.was.spellcheck, true,
+    one.at + ": the run did not set the spellcheck attribute it is meant to take back");
+   assert.ok(one.panel && one.panel.buttons.Done, one.at + ": the badge carries no Done button");
+   assert.ok(one.typedInto, one.at + ": no paragraph of the page was on the screen to type into");
+   assert.deepStrictEqual(one.after,
+    { hosts: 0, designMode: "off", spellcheck: false, kept: true },
+    one.at + ": a real click on Done at " + one.panel.buttons.Done.x + ","
+    + one.panel.buttons.Done.y + " left " + JSON.stringify(one.after)
+    + ", rather than no badge, design mode off, no spellcheck attribute and the typed word kept");
+  });
+ });
+
+// Escape never went through the badge's box, so the change had no reason to touch it. It is read
+// because the two have to agree: a reader told "Esc, or a second run, gives it back" who finds Esc
+// and Done doing different things has been told something false.
+test("Escape leaves the page exactly as the Done button does", function () {
+ assert.deepStrictEqual(clicked.escape,
+  { hosts: 0, designMode: "off", spellcheck: false, kept: true },
+  "at 400px, Escape left " + JSON.stringify(clicked.escape) + ", which is not what Done leaves");
+});
+
+// sticky.html is not editable, so its clicks are read by what the page did. The notice's own
+// button is the control the panel covers at the narrow width, and the one a reader has to reach
+// to get the page's scrolling back.
+test("a real click on sticky.html's Not now button under the panel dismisses the notice",
+ function () {
+  assert.strictEqual(clicked.notice.length, CLICK_VIEWPORTS.length,
+   "the notice's button should be clicked at every width, it was clicked at "
+   + clicked.notice.length);
+  var covered = 0;
+  clicked.notice.forEach(function (one) {
+   assert.ok(one.panel, one.at + ": the panel is not there");
+   assert.ok(one.control, one.at + ": the notice's button paints nothing on the screen");
+   if (one.covers) { covered++; }
+   assert.strictEqual(one.after.wall, true,
+    one.at + ": a real click at the Not now button's own centre (" + one.control.x + ","
+    + one.control.y + "), with the panel covering "
+    + (one.covers ? one.covers.w + "x" + one.covers.h : "none") + " of it, left the notice on "
+    + "the page");
+  });
+  assert.ok(covered > 0, "the panel covered the notice's button at no width, so none of these "
+   + "clicks read whether it takes one");
+ });
+
+// The panel's own three buttons, read by what the page's footer bar does and by what the panel
+// says it did. A sweep that reports nothing is one a reader cannot tell happened.
+test("real clicks on the panel's Undo, Again and Done each answer", function () {
+ assert.strictEqual(clicked.controls.length, CLICK_VIEWPORTS.length,
+  "the panel's buttons should be clicked at every width, they were clicked at "
+  + clicked.controls.length);
+ clicked.controls.forEach(function (one) {
+  assert.strictEqual(one.swept, "static",
+   one.at + ": the sweep left sticky.html's footer bar " + one.swept);
+  assert.deepStrictEqual(one.names, ["Undo", "Again", "Done"],
+   one.at + ": the panel carries " + JSON.stringify(one.names));
+  assert.ok(one.undo, one.at + ": the Undo button was never reached");
+  assert.strictEqual(one.undo.bar, "fixed",
+   one.at + ": after a real click on Undo the footer bar is " + one.undo.bar
+   + ", and the panel says " + JSON.stringify(one.undo.says));
+  assert.ok(CLICK_SAYS.undone.test(one.undo.says),
+   one.at + ": after Undo the panel says " + JSON.stringify(one.undo.says));
+  assert.ok(one.again, one.at + ": the Again button was never reached");
+  assert.strictEqual(one.again.bar, "static",
+   one.at + ": after a real click on Again the footer bar is " + one.again.bar
+   + ", and the panel says " + JSON.stringify(one.again.says));
+  assert.ok(CLICK_SAYS.swept.test(one.again.says),
+   one.at + ": after Again the panel says " + JSON.stringify(one.again.says));
+  assert.ok(one.done, one.at + ": the Done button was never reached");
+  assert.strictEqual(one.done.hosts, 0,
+   one.at + ": the panel is still on the page after a real click on Done");
+  assert.strictEqual(one.done.bar, "static",
+   one.at + ": Done left the footer bar " + one.done.bar);
+ });
+});
+
+test("a real click on sticky.html's footer bar link reaches the index at both widths", function () {
+ assert.strictEqual(clicked.barLink.length, CLICK_VIEWPORTS.length,
+  "the footer bar's link should be clicked at every width, it was clicked at "
+  + clicked.barLink.length);
+ clicked.barLink.forEach(function (one) {
+  assert.ok(one.panel, one.at + ": the panel is not there");
+  assert.ok(one.control, one.at + ": the footer bar's link paints nothing on the screen");
+  assert.strictEqual(one.went, "/index.html",
+   one.at + ": a real click at the footer bar link's own centre (" + one.control.x + ","
+   + one.control.y + "), with the panel covering "
+   + (one.covers ? one.covers.w + "x" + one.covers.h : "none") + " of it, left the browser at "
+   + one.went);
+ });
+});
+
+// What pointer-events: none costs, read rather than assumed. Both panels already carried
+// user-select: none and neither was ever draggable, so a real drag across a panel's heading takes
+// nothing of the panel either way - which is what says the change took nothing away.
+test("neither seated panel's own words are taken by a real drag across its heading", function () {
+ assert.strictEqual(clicked.drags.length, SEATED_PANELS.length,
+  "both panels should be dragged across, " + clicked.drags.length + " were");
+ clicked.drags.forEach(function (one) {
+  assert.ok(one.picked, one.which + ": the panel is not there to drag across");
+  assert.strictEqual(one.picked.stillThere, true, one.which + ": the drag removed the panel");
+  assert.ok(one.heading, one.which + ": the panel's first line is empty, so a selection holding "
+   + "nothing of it reads nothing");
+  assert.ok(one.picked.text.indexOf(one.heading) < 0,
+   one.which + ": the panel's own heading came out in the selection: "
+   + JSON.stringify(one.picked.text.slice(0, 80)));
+  assert.strictEqual(one.picked.anchorInPanel, false,
+   one.which + ": the selection a drag across the panel left is anchored inside the panel");
+ });
+});
+
+// A second run toggles rather than stacking, which the change had every chance to break: both
+// exits now run from a button inside a box that takes no pointer events.
+test("a second run of each seated bookmarklet still toggles what the first run added", function () {
+ assert.strictEqual(clicked.toggles.length, SEATED_PANELS.length,
+  "both panels should be run four times, " + clicked.toggles.length + " were");
+ clicked.toggles.forEach(function (one) {
+  assert.deepStrictEqual(one.counts, [1, 0, 1, 0],
+   one.which + ": four runs left " + JSON.stringify(one.counts)
+   + " panel(s) on the page, rather than toggling");
  });
 });

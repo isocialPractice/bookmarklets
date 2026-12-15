@@ -1578,7 +1578,10 @@ Save the frame a video is showing as a PNG at the video's own size, named for it
 
 Copy/paste: open [media_Video_GrabFrame.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Video_GrabFrame.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Video - Grab Frame](https://www.youtube.com/shorts/ZUudwwbvVSY)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Video - Grab Frame](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [media_Video_GrabFrame.js](https://gist.github.com/jhauga/1f52bfc69e1679acf998392d114e5625)
 

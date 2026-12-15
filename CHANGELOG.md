@@ -6,6 +6,57 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.15.2026]
+
+### Added
+
+- `test/pages.test.js`: ten readings that press a real mouse, which is the one
+  thing the pass added the day before cannot do. `document.elementFromPoint`
+  names `article.html`'s footer link whether a click there puts the caret in
+  the link or in the page's heading, so the hit test cannot tell a click a
+  panel handed back from one it took - and that separation is the whole of
+  what the `pointer-events` fix did. The new pass clicks at the same points,
+  at 1280 and 400 pixels wide, and reads what the page did: the caret lands
+  inside the covered footer link and inside the prose under the badge, four
+  typed keys read back as `Edits: 4` with the status line naming the element
+  typed into, `Done` and `Esc` each leave `designMode` `off` with no
+  `spellcheck` attribute and the typed word kept, `sticky.html`'s cookie
+  notice is dismissed by its own button under the panel, that panel's `Undo`,
+  `Again` and `Done` each answer with the footer bar reading `fixed` then
+  `static`, the bar's own link reaches the index, a drag across either panel's
+  heading takes none of the panel's words, and four runs of each leave
+  `[1, 0, 1, 0]` panels. Two baselines are what make the caret a reading
+  rather than an assumption: the same click on the page as it is served
+  follows the link, and the same click with design mode switched on by hand
+  and no panel anywhere on the page does not. The cover is asserted wherever a
+  reading rests on one - at both widths for the footer link and for the prose
+  under the badge, and at the one width the panel covers the notice's button -
+  so a fixture edited until no panel covers those fails here rather than
+  passing while clicking at nothing. The footer bar's link asserts no cover,
+  because the sweep un-pins that bar into the end of the document, where the
+  panel is beside the link rather than over it at either width: what that
+  click reads is that the sweep left the link working. A button inside a panel
+  is found through the shadow root. The pass is in `test/pages.test.js` rather
+  than in `test-bm.json`, because an entry there runs its bookmarklet by
+  definition and neither baseline has one running. It costs the stage a sixth
+  browser launch, 24.1 seconds to 38.8.
+- A short for `media_Video_GrabFrame.js`, posted to the `Bookmarklet Shorts`
+  playlist and linked from its README entry in place of the entry's
+  placeholder comment, with its GIF posted to Giphy and added to the
+  `Bookmarklets` collection. It was recorded this run on this repository's own
+  footage fixture, with the page's list of other bookmarklets and its figure
+  captions detached before the run and checked gone after it, and it shows the
+  reel played and paused three times with the frame saved at each stop, the
+  note naming the file, `320 x 180` and the time of the frame, and the
+  player's own line under it reading the same time each time.
+
+### Changed
+
+- `install.html` links the new short beside the README, gist and raw file for
+  `media_Video_GrabFrame.js`. The page is generated from `README.md`, so an
+  entry that gained a video block leaves the committed page a link short until
+  `npm run install-page` is run, and `test/install.test.js` is what says so.
+
 ## [12.14.2026]
 
 ### Fixed

@@ -1081,7 +1081,7 @@ that:
   entry said on top of the code it had just acted on;
 - a panel seated in a corner leaves the page's own controls reachable. The
   reading above asks where a panel paints; this one asks what it takes, which
-  is a different question. A last pass runs `dom_Edit_ToggleDesignMode` on the
+  is a different question. A further pass runs `dom_Edit_ToggleDesignMode` on the
   article page and `dom_Clutter_RemoveStickyElements` on the pinned-bars page,
   at the same three widths, each at rest and again at the end of the page,
   where both panels and both footer links are on screen together, and checks
@@ -1095,7 +1095,33 @@ that:
   found by hand in a UI/UX review and fixed before the reading existed, and the
   second was found by the reading on the day it was written. A panel that
   merely covers a link and one that swallows its click look the same to every
-  other check here.
+  other check here;
+- and the same two panels under a real mouse, which is the one thing the
+  reading above cannot make. `document.elementFromPoint` says which element
+  *would* answer a point, and on the article page that is the footer link
+  whether a click there puts the caret in the link or in the page's heading, so
+  the hit test cannot tell a click a panel handed back from one it took. A last
+  pass presses the mouse at the same points, at 1280 and 400 pixels wide, and
+  reads what the page did: the caret lands inside the covered footer link and
+  inside the prose under the badge, four typed keys read back on the badge's own
+  count line, the badge's `Done` and the `Esc` key each leave design mode off
+  with the typed words kept, the pinned-bars page's notice is dismissed by its
+  own button under the panel, that panel's three buttons each answer, its footer
+  bar's link reaches the index, a drag across either panel's heading takes
+  nothing of the panel, and four runs of each leave the page with no panel on
+  it. Two baselines are what make the caret a reading rather than an assumption:
+  the same click on the article page as it is served follows the link, and the
+  same click with design mode switched on by hand and **no panel anywhere on the
+  page** does not - an editable document places a caret rather than following a
+  link, so a seat over a link costs the click and design mode costs the
+  navigation, and only the first of those is a bookmarklet's to give back. The
+  cover is asserted wherever a reading rests on one - at both widths for the
+  footer link and for the prose under the badge, and at the one width the panel
+  covers the notice's button - so a fixture edited until no panel covers those
+  fails here rather than passing while clicking at nothing. The footer bar's
+  link asserts no cover, because the sweep un-pins that bar into the end of the
+  document, where the panel is beside the link rather than over it at either
+  width: what that click reads is that the sweep left the link working.
 
 ### `test:gallery`
 
