@@ -82,35 +82,35 @@ from an item nobody got to.
     readings of the form all pin sentences that a new field changes.
   - From: Test Harness
 
-### UI/UX Override - the two panels' real clicks, 12.14.2026
+### UI/UX Override - the two seated panels at 880px, and the grab frame short
 
 #### Found Issues
 
-- [ ] No reading in the suite presses a mouse, and the hit test cannot see
-  what design mode does to a link
-  - **Issue**: The `pointer-events` fix works. A real click at
-    `article.html`'s footer link, under a badge covering all 109x19 of it,
-    now puts the caret inside that link at both 1280x720 and 400x720; with
-    the badge's old `pointer-events: auto` the same click put the caret in
-    `h1`, so it never reached the link at all. What the fix did not do, and
-    what `pointer-events` cannot do, is give the link its navigation back:
-    with design mode on and **no badge anywhere on the page**, that click
-    still leaves the browser on `/article.html`, because an editable document
-    places a caret rather than following a link. The completed item's
-    `**Issue**` and the `CHANGELOG.md` entry both read as though the badge
-    was what cost the reader the navigation, and design mode was. Two
-    readings miss this. `elementFromPoint` answers `a` at that point whether
-    the caret lands in the link or in the heading, so the new `SEATED_PANELS`
-    pass cannot separate them, and nothing anywhere in the repository makes a
-    real click. Everything else verified green: the prose under the badge
-    takes a caret and four keys, `Done` and Escape each leave `designMode`
-    `off` with no `spellcheck` attribute and the typed text kept, the cookie
-    notice's `Not now` under 91x44 of panel dismisses it at 400px,
-    `Undo`/`Again`/`Done` all answer, `sticky.html`'s footer bar link reaches
-    `/index.html` at both widths, neither panel's words are selectable, and
-    four runs of each leave `[1, 0, 1, 0]` panels.
-  - **Goal**: Resolve to [real-click-reading-12-14-26.prompt.md](.claude/prompts/real-click-reading-12-14-26.prompt.md)
-  - From: UI/UX Override - the two panels' real clicks, 12.14.2026
+- [ ] Read where a `media_` note paints at the size a short is recorded at
+  - **Issue**: Every `media_` bookmarklet answers with a fixed note seated
+    `12px` from the top and right of the window, capped at `340px`, and that
+    note is most of what a viewer of a short sees. Nothing in the repository
+    reads where it paints. `test-bm.json` pins the note's text, its
+    `data-result` and its count, and `test/harness.test.js` pins that `--short`
+    records at 648x648, but no reading puts the two together: a note at its own
+    cap in a 648px window leaves 296px of the frame, and a cap raised, an inset
+    dropped or a longer sentence would be found in a recorded short rather than
+    in a test. `test/pages.test.js` reads panel geometry only at 1280px, 880px
+    and 400px, and only on `code.html`, `form.html`, `article.html` and
+    `sticky.html`; `footage.html` is read by no geometry at all.
+  - **Goal**: A reading in `test/pages.test.js` that runs each `media_`
+    bookmarklet whose note answers on `footage.html`, at the 648x648 viewport
+    `--short` records at, and asserts of the note: `position` `fixed`, `12px`
+    from the top and `12px` from the right of the window, a width no greater
+    than its `340px` cap, its whole box inside the window, no sideways scroll
+    added to the page, and its text painting on glyph runs that all end inside
+    the note's own right edge. The reel is played and paused through `#play`
+    first, as the bookmarklets' own `test-bm.json` entries do, since that is
+    also what scrolls the player into view. Verified by hand on 12.15.2026 for
+    `media_Video_GrabFrame.js`, which reads 340x54 at 296,12 with its sentence
+    on two lines, both well inside the note; the item is to make that a reading
+    the suite takes on every change rather than one a person took once.
+  - From: UI/UX Override - the two seated panels at 880px, and the grab frame short
 
 ### Create and Deploy GitHub Pages Override
 
@@ -130,7 +130,7 @@ Every item that built this section is finished and archived in `## Complete`,
 the last of them on 11.23.2026. What they built is `test-bm.js` with its
 `test-bm.json` schema, `docs/testing.md`, and the first three of the five
 `node --test` files `npm test` runs ahead of the bookmarklets:
-`test/harness.test.js` (151), `test/pages.test.js` (33),
+`test/harness.test.js` (151), `test/pages.test.js` (43),
 `test/gallery.test.js` (46), `test/install.test.js` (22) and
 `test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
 and is the unattended run's second command rather than an `npm test` stage,
@@ -181,7 +181,19 @@ buttons answers at its own centre. Both bookmarklets they were written for
 failed the first of the three, one of them found by the reading itself, and the
 count of controls each panel actually covers is asserted so a fixture edited
 until no panel covers anything fails here rather than passing while reading
-nothing.
+nothing. The thirty-fourth to the forty-third are 12.15.2026's, and they are
+the first here to press a mouse: `document.elementFromPoint` names the same
+element at `article.html`'s footer link whether a click there puts the caret in
+the link or in the page's heading, so the three readings above cannot tell a
+click a panel handed back from one it took. These ten click at the same points
+at 1280 and 400 pixels wide and read what the page did - the caret, the typed
+keys and the badge's own count of them, each panel's buttons, the notice
+dismissed by its own button, the footer bar's link followed, a drag that takes
+nothing of either panel, and four runs leaving no panel - with two baselines
+that make the caret a reading rather than an assumption: the same click on the
+page as it is served follows the link, and the same click with design mode
+switched on by hand and no panel anywhere on the page does not. They cost the
+stage a sixth browser launch, 24.1 seconds to 38.8.
 
 ## Test Configurations
 
@@ -500,7 +512,6 @@ the bookmarklet has a demo.
   - **Evidence**: `.user-feedback/img/update-short-chatgpt-paste-ready.png` (local only; the answer
     toolbar with the page's copy button struck through and the inserted
     Bookmarklet button marked as the one to use)
-- [ ] `media_Video_GrabFrame.js`: make and post its short, `Short - Video - Grab Frame`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Capture_ElementBounds.js`: make and post its short, `Short - Capture - Element Bounds`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Capture_RecordingFrame.js`: make and post its short, `Short - Capture - Recording Frame`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Audio_ListMediaSources.js`: make and post its short, `Short - Audio - List Media Sources`, and its GIF, then put the video block in place of its README entry's comment
@@ -3710,6 +3721,47 @@ roadmap section each one came from.
       the recording's own 9.7 seconds with no stretch. No `Waiting on the
       maintainer:` line stood on any item in this section, so the attempts were
       not stopped.
+  - From: Short Videos
+- [x] No reading in the suite presses a mouse, and the hit test cannot see
+  what design mode does to a link
+  - **Issue**: The `pointer-events` fix works. A real click at
+    `article.html`'s footer link, under a badge covering all 109x19 of it,
+    now puts the caret inside that link at both 1280x720 and 400x720; with
+    the badge's old `pointer-events: auto` the same click put the caret in
+    `h1`, so it never reached the link at all. What the fix did not do, and
+    what `pointer-events` cannot do, is give the link its navigation back:
+    with design mode on and **no badge anywhere on the page**, that click
+    still leaves the browser on `/article.html`, because an editable document
+    places a caret rather than following a link. The completed item's
+    `**Issue**` and the `CHANGELOG.md` entry both read as though the badge
+    was what cost the reader the navigation, and design mode was. Two
+    readings miss this. `elementFromPoint` answers `a` at that point whether
+    the caret lands in the link or in the heading, so the new `SEATED_PANELS`
+    pass cannot separate them, and nothing anywhere in the repository makes a
+    real click. Everything else verified green: the prose under the badge
+    takes a caret and four keys, `Done` and Escape each leave `designMode`
+    `off` with no `spellcheck` attribute and the typed text kept, the cookie
+    notice's `Not now` under 91x44 of panel dismisses it at 400px,
+    `Undo`/`Again`/`Done` all answer, `sticky.html`'s footer bar link reaches
+    `/index.html` at both widths, neither panel's words are selectable, and
+    four runs of each leave `[1, 0, 1, 0]` panels.
+  - **Goal**: Resolve to [real-click-reading-12-14-26.prompt.md](.claude/prompts/real-click-reading-12-14-26.prompt.md)
+  - From: UI/UX Override - the two panels' real clicks, 12.14.2026
+- [x] `media_Video_GrabFrame.js`: make and post its short, `Short - Video - Grab Frame`, and its GIF, then put the video block in place of its README entry's comment
+  - Posted 12.15.2026: [Short - Video - Grab Frame](https://www.youtube.com/shorts/ZUudwwbvVSY),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in
+    place of the comment. It runs 9.2 seconds, so it is one video. Its GIF is
+    posted to Giphy with the short as its source, and is in the `Bookmarklets`
+    collection.
+    - The recording is `node test-bm.js --short` from a scratch config under
+      `.tmp\`, which detaches the `Try these on this page` block and the three
+      figure captions before the run and checks both gone after it, so the
+      tracked entry is unchanged. Its page is this repository's own
+      `test/fixtures/pages/footage.html`, so nothing real is on screen. It
+      shows the reel played and paused three times and the frame saved at each
+      stop, with the note naming the file, `320 × 180` and the time of the
+      frame - 1.166 s, 3.032 s and 4.895 s - and the player's own line under it
+      reading the same time each time.
   - From: Short Videos
 
 </details>
