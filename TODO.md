@@ -101,10 +101,16 @@ from an item nobody got to.
   - **Goal**: A reading in `test/pages.test.js` that runs each `media_`
     bookmarklet whose note answers on `footage.html`, at the 648x648 viewport
     `--short` records at, and asserts of the note: `position` `fixed`, `12px`
-    from the top and `12px` from the right of the window, a width no greater
-    than its `340px` cap, its whole box inside the window, no sideways scroll
-    added to the page, and its text painting on glyph runs that all end inside
-    the note's own right edge. The reel is played and paused through `#play`
+    from the top and `12px` from the right of the window, its whole box inside
+    the window, no sideways scroll added to the page, and its text painting on
+    glyph runs that all end inside the note's own right edge. The width is read
+    against the cap through the page's own `box-sizing`, not against `340`
+    flat: `footage.html` sets `border-box`, so the note paints 340 there and
+    sits exactly at its cap, but the same note on a page that leaves
+    `content-box` paints 360 - the cap plus its own `8px 10px` padding - as the
+    seated panels of 12.13.2026 did at 330 reading 352. A reading that asserts
+    `<= 340` passes on this fixture and would fail the first practice page
+    added without that sheet, for a note that is behaving. The reel is played and paused through `#play`
     first, as the bookmarklets' own `test-bm.json` entries do, since that is
     also what scrolls the player into view. Verified by hand on 12.15.2026 for
     `media_Video_GrabFrame.js`, which reads 340x54 at 296,12 with its sentence
