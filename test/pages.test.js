@@ -159,6 +159,53 @@ var CLICK_SAYS = {
  swept: /Un-fixed \d+ pinned element\(s\)/
 };
 
+// The six media bookmarklets footage.html is the practice page for, and the readout each one
+// answers with. Everything above measures a panel against the page it paints on; this reads one
+// against the frame a viewer of a short sees, which is where these readouts are mostly read and
+// the one place nothing measured them. test-bm.json pins each readout's words, its data-
+// attributes and its count, and test/harness.test.js pins that --short records at 648x648. Nothing
+// put the two together, so a cap raised, an inset dropped or a longer sentence would have been
+// found in a posted video rather than in a test: a note at its own cap in a 648px window leaves
+// 296px of the frame, and the readings above stop at 1280px, 880px and 400px on four other pages.
+//
+// Each file names its element for what it says - a note, a badge, a panel - and all six seat it
+// the same way, 12px from the top and 12px from the right of the window. The cap is each one's
+// own: 340px for grab frame, 320px for picture-in-picture, calc(100vw - 24px) for the media list,
+// and none at all for the three that let their own longest line size them. Both halves of it are
+// read, because a cap goes wrong two ways. The figure is pinned here, so a cap raised is read as
+// raised - a note capped at 600px would still paint inside its cap and leave 36px of a 648px
+// frame. And what the cap allows the box to paint is computed from the page rather than from the
+// figure, so a note at its cap on a page that lays it out content-box is read as behaving.
+var SHORT_PAGE = "footage.html";
+var SHORT_VIEWPORT = { width: 648, height: 648 };
+var SHORT_INSET = 12;
+
+// What each readout says on this page once the reel has been played and paused, which is the
+// sentence a short shows. Two of them read differently here than in test-bm.json, for reasons that
+// belong to the bookmarklet rather than to this reading: frame step reports the rate it assumes
+// until it has seen the video play, because it is run on a paused player here and its entry runs it
+// on a playing one, and picture-in-picture says the site refused the window it opened anyway.
+var SHORT_NOTES = [
+ { file: "media_Video_PlaybackSpeed.js", id: "badge--__-unlikely_-_name-__--VideoPlaybackSpeed",
+   cap: null, says: /^Speed 1x/ },
+ { file: "media_Video_ForcePictureInPicture.js",
+   id: "note--__-unlikely_-_name-__--VideoForcePictureInPicture", cap: 320,
+   says: /^Picture-in-picture / },
+ { file: "media_Video_LoopSection.js", id: "badge--__-unlikely_-_name-__--VideoLoopSection",
+   cap: null, says: /^Loop sectionA not set, B not set/ },
+ // The badge's lines run together in textContent, so the frame number and the rate meet with no
+ // space between them: "frame 17" and "30 fps" read as "frame 1730 fps". 30 is the rate the file
+ // assumes before it has seen the video play, which is what it is run on here.
+ { file: "media_Video_FrameStep.js", id: "badge--__-unlikely_-_name-__--VideoFrameStep",
+   cap: null, says: /^Frame step[\d.]+ s, frame \d+30 fps assumed until the video plays/ },
+ { file: "media_Video_GrabFrame.js", id: "note--__-unlikely_-_name-__--VideoGrabFrame",
+   cap: 340, says: /^Saved .+\.png, 320 \u00d7 180, the frame at [\d.]+ s\.$/ },
+ // calc(100vw - 24px), which is 624 in the 648px frame every reading here is taken in.
+ { file: "media_Audio_ListMediaSources.js",
+   id: "panel--__-unlikely_-_name-__--AudioListMediaSources", cap: 624,
+   says: /^3 players on this page/ }
+];
+
 // A pixel of overlap is a rounding edge rather than a character a reader cannot read, which is the
 // tolerance readCoveredText already uses.
 var TOUCH = 1;
@@ -857,6 +904,71 @@ function readTypingSpot() {
   }
  });
  return found;
+}
+
+// A media bookmarklet's readout, at the size a short is recorded at: where it sits, what it says,
+// the cap its own file asks for and what that cap allows once the page's box-sizing has had its
+// say, and every glyph run of its text against the note's own content edge.
+//
+// The cap is read twice over on purpose. border-box counts the padding and the border inside the
+// cap, so a note capped at 340px paints 340px; content-box adds both to it, so the same note paints
+// 360px on a page whose stylesheet leaves the default. footage.html sets border-box on everything,
+// which is why a reading written as "at most 340" would pass here and fail the first practice page
+// added without that sheet, for a note that is behaving - the same 330-reading-352 the seated
+// panels of 12.13.2026 showed.
+//
+// The text is measured as glyph runs, as everything else in this file is, and against the note's
+// content edge rather than its border edge: the padding is the note's own margin for its words, so
+// a word that reaches into it is a word painting on the face the note was not written for.
+function readShortNote(asked) {
+ // The tolerance the readings above use, for its reason: a pixel is a rounding edge rather than
+ // something a reader can see.
+ var TOUCHES = 1;
+ var note = document.getElementById(asked.id);
+ var d = document.documentElement;
+ var out = { found: false, scrollWidth: d.scrollWidth, clientWidth: d.clientWidth,
+  viewport: { width: window.innerWidth, height: window.innerHeight } };
+ if (!note) { return out; }
+
+ var s = getComputedStyle(note);
+ var r = note.getBoundingClientRect();
+ var padRight = parseFloat(s.paddingRight) + parseFloat(s.borderRightWidth);
+ var padX = parseFloat(s.paddingLeft) + parseFloat(s.paddingRight)
+  + parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth);
+ var cap = s.maxWidth === "none" ? null : parseFloat(s.maxWidth);
+ function to2(n) { return Math.round(n * 100) / 100; }
+
+ out.found = true;
+ out.position = s.position;
+ out.boxSizing = s.boxSizing;
+ out.says = (note.textContent || "").replace(/\s+/g, " ").trim();
+ out.box = { left: to2(r.left), top: to2(r.top), right: to2(r.right), bottom: to2(r.bottom),
+  width: to2(r.width), height: to2(r.height) };
+ out.fromTop = to2(r.top);
+ out.fromRight = to2(window.innerWidth - r.right);
+ out.inWindow = r.left >= -TOUCHES && r.top >= -TOUCHES
+  && r.right <= window.innerWidth + TOUCHES && r.bottom <= window.innerHeight + TOUCHES;
+ out.cap = cap === null || !isFinite(cap) ? null : to2(cap);
+ out.padX = to2(padX);
+ out.allowed = out.cap === null ? null
+  : to2(out.cap + (s.boxSizing === "content-box" ? padX : 0));
+ out.contentRight = to2(r.right - padRight);
+
+ out.runs = [];
+ var walker = document.createTreeWalker(note, NodeFilter.SHOW_TEXT, null);
+ var node = null;
+ while ((node = walker.nextNode())) {
+  if (!node.nodeValue || !node.nodeValue.trim()) { continue; }
+  var range = document.createRange();
+  range.selectNodeContents(node);
+  var runs = range.getClientRects();
+  for (var i = 0; i < runs.length; i++) {
+   if (!(runs[i].width > 0 && runs[i].height > 0)) { continue; }
+   out.runs.push({ text: node.nodeValue.trim().slice(0, 40), left: to2(runs[i].left),
+    right: to2(runs[i].right), top: to2(runs[i].top), bottom: to2(runs[i].bottom) });
+  }
+ }
+ return out;
 }
 
 // ---- the pass that fills the report ----
@@ -1576,12 +1688,64 @@ async function realClicks() {
  return out;
 }
 
+// ---- the pass that reads each media note at the size a short is recorded at ----
+
+// The seventh pass, one launch of its own for the reason the other six are, and one context per
+// bookmarklet because each leaves the player where it left it. Every reading is taken at 648x648,
+// the viewport test-bm.js lays a --short recording out at, so what is measured is the frame a
+// viewer of a short is shown rather than a desktop page nobody posts.
+//
+// The reel is played and paused through the page's own button first, as these entries' own steps in
+// test-bm.json do. Two things come of that and both are wanted: the player has a frame to read, so
+// grab frame saves one and reports its size rather than asking for the video to be played, and the
+// click scrolls the player into view, which is where a reader running one of these is looking. The
+// page's own report line is waited for rather than a timeout, so a slow load is a slow pass instead
+// of a note that was read before it was written.
+async function shortNotes() {
+ var browser = await playwright.chromium.launch();
+ var out = { notes: [] };
+ try {
+  for (var n = 0; n < SHORT_NOTES.length; n++) {
+   var one = SHORT_NOTES[n];
+   // Grab frame saves its PNG through a download link, and a context that refuses downloads would
+   // have it report a refusal rather than the sentence a short shows.
+   var ctx = await browser.newContext({ viewport: SHORT_VIEWPORT, acceptDownloads: true });
+   var page = await ctx.newPage();
+   await serveFixtures(page);
+   await page.goto(origin + "/" + SHORT_PAGE, { waitUntil: "load" });
+   await page.click("#play");
+   await page.waitForSelector("#playing[data-state='playing']", { timeout: 15000 });
+   await page.waitForTimeout(500);
+   await page.click("#play");
+   await page.waitForSelector("#playing[data-state='paused']", { timeout: 15000 });
+   // The page as it is served, so a sideways scroll found after the run is the note's and not the
+   // page's own at a width nothing else here reads.
+   var before = await page.evaluate(readOverflow);
+   await page.evaluate(pasteable(one.file));
+   var appeared = true;
+   try {
+    await page.waitForSelector("#" + one.id, { timeout: 10000, state: "attached" });
+   } catch (err) {
+    appeared = false;
+   }
+   out.notes.push({ which: one.file, id: one.id, cap: one.cap, says: one.says,
+    appeared: appeared, before: before,
+    seen: await page.evaluate(readShortNote, { id: one.id }) });
+   await ctx.close();
+  }
+ } finally {
+  await browser.close();
+ }
+ return out;
+}
+
 var report = null;
 var exercised = null;
 var overlays = null;
 var panels = null;
 var seated = null;
 var clicked = null;
+var shorts = null;
 
 function eachPage(run) {
  Object.keys(report.pages).forEach(function (at) { run(at, report.pages[at]); });
@@ -1600,6 +1764,7 @@ test.before(async function () {
  panels = await formPanels();
  seated = await seatedPanels();
  clicked = await realClicks();
+ shorts = await shortNotes();
 }, { timeout: 900000 });
 
 // ----------------------------------------------------------------------------------------------- //
@@ -2598,4 +2763,136 @@ test("a second run of each seated bookmarklet still toggles what the first run a
    one.which + ": four runs left " + JSON.stringify(one.counts)
    + " panel(s) on the page, rather than toggling");
  });
+});
+
+// ----------------------------------------------------------------------------------------------- //
+// The media notes, at the size a short is recorded at
+// ----------------------------------------------------------------------------------------------- //
+
+// Everything above reads a panel on a desktop page. These read the six readouts footage.html is the
+// practice page for at 648x648, the viewport a --short recording is laid out at, because a short is
+// where most of these are ever seen and nothing here read them at that size until 12.16.2026.
+
+test("every media note answers on footage.html at the size a short is recorded at", function () {
+ assert.strictEqual(shorts.notes.length, SHORT_NOTES.length,
+  "every media bookmarklet on " + SHORT_PAGE + " should be read, " + shorts.notes.length
+  + " were");
+ shorts.notes.forEach(function (one) {
+  assert.ok(one.appeared, one.which + ": #" + one.id + " never appeared on " + SHORT_PAGE
+   + " at " + SHORT_VIEWPORT.width + "x" + SHORT_VIEWPORT.height);
+  assert.ok(one.seen.found, one.which + ": #" + one.id + " is not on the page to read");
+  assert.deepStrictEqual(one.seen.viewport, SHORT_VIEWPORT,
+   one.which + ": read at " + JSON.stringify(one.seen.viewport));
+  assert.match(one.seen.says, one.says,
+   one.which + ": the note reads " + JSON.stringify(one.seen.says));
+ });
+});
+
+// The seat itself. All six fix themselves 12px from the top and right of the window, which in a
+// short is the top right of the frame, so an inset dropped or a readout that drifted off the frame
+// is the first thing a viewer of a short would see and the last thing a test would catch.
+test("every media note is fixed 12px from the top and right of the window, whole and on the frame",
+ function () {
+  var out = [];
+  shorts.notes.forEach(function (one) {
+   var seen = one.seen;
+   if (!seen.found) { return; }
+   if (seen.position !== "fixed") {
+    out.push(one.which + ": the note is " + seen.position + ", not fixed");
+   }
+   if (Math.abs(seen.fromTop - SHORT_INSET) > TOUCH) {
+    out.push(one.which + ": the note sits " + seen.fromTop + "px from the top of the window, not "
+     + SHORT_INSET + "px. " + box(seen.box));
+   }
+   if (Math.abs(seen.fromRight - SHORT_INSET) > TOUCH) {
+    out.push(one.which + ": the note sits " + seen.fromRight
+     + "px from the right of the window, not " + SHORT_INSET + "px. " + box(seen.box));
+   }
+   if (!seen.inWindow) {
+    out.push(one.which + ": the note lands at " + box(seen.box) + ", outside the "
+     + seen.viewport.width + "x" + seen.viewport.height + " frame a short is recorded in");
+   }
+  });
+  assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+ });
+
+// The cap each file asks for, read twice: the figure, against the one pinned above, so a cap
+// raised is read as raised rather than as a note still inside a cap nobody looked at; and what that
+// cap allows the box to paint, computed from the page rather than from the figure. footage.html
+// sets border-box on everything, so a note capped at 340px paints 340px here and sits exactly at
+// its cap; the same note on a page that leaves content-box paints 360px, the cap plus its own
+// 8px 10px padding, and is still behaving. A reading written as "at most 340" would pass here and
+// call that page's note a defect. Three of the six ask for no cap at all and are sized by their own
+// longest line, which the readings above and below hold instead.
+test("every media note paints inside the cap its own file asks for", function () {
+ var atCap = [];
+ var out = [];
+ shorts.notes.forEach(function (one) {
+  var seen = one.seen;
+  if (!seen.found) { return; }
+  if (seen.cap !== one.cap) {
+   out.push(one.which + ": the note caps itself at " + (seen.cap === null ? "nothing" : seen.cap)
+    + ", and this reading was written for " + (one.cap === null ? "nothing" : one.cap)
+    + ". A cap changed is a note framed differently in every short it is in");
+   return;
+  }
+  if (seen.cap === null) { return; }
+  if (seen.box.width > seen.allowed + TOUCH) {
+   out.push(one.which + ": the note paints " + seen.box.width + "px wide, and its "
+    + seen.cap + "px cap allows " + seen.allowed + "px on a page laying it out "
+    + seen.boxSizing + " with " + seen.padX + "px of padding and border across it");
+  }
+  if (Math.abs(seen.box.width - seen.allowed) <= TOUCH) {
+   atCap.push(one.which + " at " + seen.box.width + "px");
+  }
+ });
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+ assert.ok(atCap.length > 0, "no note reached its own cap in any reading, so nothing here read "
+  + "what a cap does: " + JSON.stringify(shorts.notes.map(function (one) {
+   return one.which + " " + (one.seen.box ? one.seen.box.width : "nothing") + "px of "
+    + one.seen.allowed + ", cap " + one.seen.cap + " asked for " + one.cap;
+  }), null, 1));
+});
+
+// And the other half of a cap: a box that stops at its cap can still have a word painting past the
+// face the words were written on. The note's padding is its own margin for its text, so each glyph
+// run is read against the content edge rather than the border edge.
+test("no media note's text paints past the note's own right edge", function () {
+ var out = [];
+ shorts.notes.forEach(function (one) {
+  var seen = one.seen;
+  if (!seen.found) { return; }
+  assert.ok(seen.runs.length > 0,
+   one.which + ": the note paints no text, so this reading is vacuous");
+  seen.runs.forEach(function (run) {
+   if (run.right <= seen.contentRight + TOUCH) { return; }
+   out.push(one.which + ": " + JSON.stringify(run.text) + " ends at " + run.right
+    + ", past the note's own content edge at " + seen.contentRight + ". The note is "
+    + box(seen.box));
+  });
+ });
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+});
+
+// A fixed note cannot widen the page it is on, but a note that stopped being fixed, or that was
+// seated from the left instead, would push the document sideways - and at 648px there is 296px of
+// frame left beside a note at its cap, so there is room to do it unnoticed. The page is read before
+// the run as well, so an overflow of footage.html's own at a width nothing else here reads is told
+// apart from one the note added.
+test("no media note adds a sideways scroll to footage.html at a short's size", function () {
+ var out = [];
+ shorts.notes.forEach(function (one) {
+  if (one.before.scrollWidth > one.before.clientWidth + TOUCH) {
+   out.push(one.which + ": " + SHORT_PAGE + " already scrolled sideways before the run, "
+    + one.before.scrollWidth + " wide in " + one.before.clientWidth
+    + ", from " + JSON.stringify(one.before.culprits));
+   return;
+  }
+  if (!one.seen.found) { return; }
+  if (one.seen.scrollWidth > one.seen.clientWidth + TOUCH) {
+   out.push(one.which + ": the note left the page " + one.seen.scrollWidth + " wide in "
+    + one.seen.clientWidth + ", and the note itself is " + box(one.seen.box));
+  }
+ });
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
 });

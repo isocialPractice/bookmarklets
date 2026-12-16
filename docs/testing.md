@@ -1123,6 +1123,46 @@ that:
   document, where the panel is beside the link rather than over it at either
   width: what that click reads is that the sweep left the link working.
 
+A last pass leaves the suite's three widths behind and reads the six `media_`
+bookmarklets that `footage.html` is the practice page for - playback speed,
+force picture-in-picture, loop section, frame step, grab frame and list media
+sources - at **648 by 648 pixels, the viewport `--short` records a short at**.
+That is where most of these readouts are ever seen, and until 12.16.2026 it was
+the one size nothing measured. `test-bm.json` pins each readout's words, its
+`data-` attributes and its count, and the harness tests pin that `--short`
+records at 648x648; neither puts the two together, so a cap raised, an inset
+dropped or a longer sentence would have been found in a posted video rather
+than in a test.
+
+The reel is played and paused through the page's own button first, as those
+entries' own steps do - it gives the player a frame to read and it scrolls the
+player into view - and then each bookmarklet is run from the code a bookmark
+would run. Of the readout it leaves, the pass reads four things:
+
+- it is `position: fixed`, 12 pixels from the top and 12 pixels from the right
+  of the window, and its whole box is inside the frame;
+- it paints inside the cap its own file asks for. The cap is read twice: the
+  figure, against the one the test names, so a cap raised is read as raised -
+  a readout capped at 600 pixels would still be inside its cap and would leave
+  36 pixels of a 648 pixel frame; and what that cap allows the box to paint,
+  **computed from the page's own `box-sizing` rather than from the figure**.
+  `footage.html` sets `border-box` on everything, so a note capped at 340
+  pixels paints 340 and sits exactly at its cap, while the same note on a page
+  that leaves `content-box` paints 360 - the cap plus its own padding - and is
+  still behaving. A reading written as "at most 340" would pass on this fixture
+  and call the first practice page added without that stylesheet a defect;
+- every glyph run of its text ends inside the readout's own content edge, which
+  is its border edge less its padding: a box that stops at its cap can still
+  have a word painting on the page rather than on the face it was written for;
+- and the page is no wider after the run than before it, read at 648 pixels
+  both times, so a readout that stopped being fixed is told apart from a page
+  that was already scrolling sideways at a width nothing else here reads.
+
+Three of the six ask for no cap at all and are sized by their own longest line;
+the other three are held to 340, 320 and `calc(100vw - 24px)`. Each readout's
+own sentence is pinned too, so one that stopped saying what it did fails here
+rather than being filmed saying nothing.
+
 ### `test:gallery`
 
 `index.html` and the five pages it frames from `examples/` are the whole of the

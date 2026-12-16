@@ -6,6 +6,40 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.16.2026]
+
+### Added
+
+- `test/pages.test.js`: five readings of the six `media_` bookmarklets
+  `footage.html` is the practice page for - playback speed, force
+  picture-in-picture, loop section, frame step, grab frame and list media
+  sources - taken at 648 by 648 pixels, the viewport `--short` records a short
+  at. That is where most of those readouts are ever seen and it was the one
+  size nothing here measured: `test-bm.json` pins each readout's words, its
+  `data-` attributes and its count, and `test/harness.test.js` pins that
+  `--short` records at 648x648, and nothing put the two together, so a cap
+  raised, an inset dropped or a longer sentence would have been found in a
+  posted video rather than in a test. The reel is played and paused through the
+  page's own button first, as those entries' own steps do, and each readout is
+  then read for four things: it is `position: fixed`, 12 pixels from the top
+  and 12 pixels from the right with its whole box inside the frame; it paints
+  inside the cap its own file asks for, with the cap's figure pinned so a cap
+  raised is read as raised and what that cap allows computed from the page's
+  own `box-sizing` rather than from the figure, since `footage.html` sets
+  `border-box` and a page that leaves `content-box` paints the same note 20
+  pixels wider while behaving; every glyph run of its text ends inside the
+  readout's own content edge; and the page is no wider after the run than
+  before it. Each readout's own sentence is pinned too. Three of the six ask
+  for no cap at all and are sized by their longest line; the other three are
+  held to 340, 320 and `calc(100vw - 24px)`. `docs/testing.md` carries the
+  whole of it under `test:pages`.
+
+### Changed
+
+- `README.md`: the `Capture - Element Bounds` entry links its short in place of
+  its `<!-- PASTE VIDEO HERE -->` comment, and `install.html` was regenerated
+  with `npm run install-page` so that row's `More` column carries the link too.
+
 ## [12.15.2026]
 
 ### Added

@@ -1452,7 +1452,10 @@ Click any element to copy its position on the page and in the window, its size a
 
 Copy/paste: open [media_Capture_ElementBounds.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Capture_ElementBounds.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Capture - Element Bounds](https://www.youtube.com/shorts/G02UI_MLUGA)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Capture - Element Bounds](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [media_Capture_ElementBounds.js](https://gist.github.com/jhauga/8d59bd9d889fc99b0a41dbff9cc6ca61)
 
