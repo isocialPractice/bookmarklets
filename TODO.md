@@ -82,41 +82,74 @@ from an item nobody got to.
     readings of the form all pin sentences that a new field changes.
   - From: Test Harness
 
-### UI/UX Override - the two seated panels at 880px, and the grab frame short
+### UI/UX Override - the notes the short reading never opened
 
 #### Found Issues
 
-- [ ] Read where a `media_` note paints at the size a short is recorded at
-  - **Issue**: Every `media_` bookmarklet answers with a fixed note seated
-    `12px` from the top and right of the window, capped at `340px`, and that
-    note is most of what a viewer of a short sees. Nothing in the repository
-    reads where it paints. `test-bm.json` pins the note's text, its
-    `data-result` and its count, and `test/harness.test.js` pins that `--short`
-    records at 648x648, but no reading puts the two together: a note at its own
-    cap in a 648px window leaves 296px of the frame, and a cap raised, an inset
-    dropped or a longer sentence would be found in a recorded short rather than
-    in a test. `test/pages.test.js` reads panel geometry only at 1280px, 880px
-    and 400px, and only on `code.html`, `form.html`, `article.html` and
-    `sticky.html`; `footage.html` is read by no geometry at all.
-  - **Goal**: A reading in `test/pages.test.js` that runs each `media_`
-    bookmarklet whose note answers on `footage.html`, at the 648x648 viewport
-    `--short` records at, and asserts of the note: `position` `fixed`, `12px`
-    from the top and `12px` from the right of the window, its whole box inside
-    the window, no sideways scroll added to the page, and its text painting on
-    glyph runs that all end inside the note's own right edge. The width is read
-    against the cap through the page's own `box-sizing`, not against `340`
-    flat: `footage.html` sets `border-box`, so the note paints 340 there and
-    sits exactly at its cap, but the same note on a page that leaves
-    `content-box` paints 360 - the cap plus its own `8px 10px` padding - as the
-    seated panels of 12.13.2026 did at 330 reading 352. A reading that asserts
-    `<= 340` passes on this fixture and would fail the first practice page
-    added without that sheet, for a note that is behaving. The reel is played and paused through `#play`
-    first, as the bookmarklets' own `test-bm.json` entries do, since that is
-    also what scrolls the player into view. Verified by hand on 12.15.2026 for
-    `media_Video_GrabFrame.js`, which reads 340x54 at 296,12 with its sentence
-    on two lines, both well inside the note; the item is to make that a reading
-    the suite takes on every change rather than one a person took once.
-  - From: UI/UX Override - the two seated panels at 880px, and the grab frame short
+- [ ] `media_Capture_ElementBounds.js` paints its hint over half of its own
+  size label
+  - **Issue**: Read on `article.html` at 648x648, the frame `test-bm.js
+    --short` records in, and again at 880x720 and 1280x720. The pick draws two
+    things at once: a hint fixed at 12,12, 317.81 by 30.84, and the red label
+    naming the hovered element's size, seated at `r.top - 24` whenever the
+    element's own top is 24 or more. `header.page h1` has a top of exactly 24,
+    so its label lands at top 0, 22.84 tall, its glyphs painting 2 to 19 -
+    inside the hint's own band of 12 to 42.84. The hint is appended after the
+    label, so it paints over it: the label reads `h1  584 × 44.8` and only the
+    upper half of the figure is visible. Hiding the hint and taking the same
+    frame again shows the whole of it, which is how this was told apart from a
+    label clipped by the top of the frame; `elementFromPoint` cannot see it at
+    all, because the whole pick is `pointer-events: none`. The seat already
+    dodges the top of the window, dropping the label below the element when
+    `r.top` is under 24, so the one thing it does not dodge is the
+    bookmarklet's own hint. Every element whose top is between 24 and about 67
+    and whose left edge is under about 318 loses part of its label the same
+    way, and `header.page h1` is both the element the page's own `Try these on
+    this page` box names and the one the entry in `test-bm.json` hovers and
+    clicks. All three viewports read the same, so a short's size does not
+    cause this - it is where it costs most, the figure being the whole subject
+    of the frame.
+  - **Goal**: Seat the label clear of the hint as well as of the window edge.
+    The hint's rect is known where the label is placed, so the cheapest fix is
+    to drop the label below the element whenever its seat would meet the hint,
+    the way `r.top < 24` already does, rather than moving the hint. Pin it in
+    `test/pages.test.js` with the reading that found it: hover
+    `header.page h1`, take the label's glyph run from `Range.getClientRects`,
+    and assert it does not fall inside the hint's box.
+  - From: UI/UX Override - the notes the short reading never opened
+
+- [ ] No media note is read at a short's size on any page but `footage.html`
+  - **Issue**: `shortNotes()` reads the six `media_` readouts `footage.html`
+    is the practice page for, at 648x648. Six more answer on `article.html`,
+    `scroll.html`, `images.html` and `captions.html`, and nothing reads them
+    at that size. All six were read by hand this run, at that size, with the
+    same collector: five were sound, and the sixth is the label above, which
+    no test in the repository would have caught. Two of the five also sit
+    outside what the present pass asserts, so a second table alone will not
+    carry them. `media_Image_ImageGallery.js` is a dialog inset 0 on all four
+    sides, 648 by 648 with nothing of the page beside it, whose content stands
+    912 tall in a 648 box, so two of its six tiles are below the fold and the
+    browser a short is recorded in paints no scrollbar anywhere to say so -
+    the 12px seat and the `inWindow` reading both mean something different for
+    it. `media_Capture_RecordingFrame.js` and
+    `media_Audio_SimpleProfanityFilter.js` seat themselves 12px from the
+    bottom right, not the top right, and the filter's fold button sits half
+    outside the badge's own corner by design, 2.33px past its right edge, so
+    the `fromTop` reading and the content-edge reading both have to allow for
+    them.
+  - **Goal**: A second table beside `SHORT_NOTES`, one row per readout, naming
+    its page, its id, its cap and the seat it takes, with the steps its own
+    `test-bm.json` entry uses to bring it up - a hover and a click for element
+    bounds, a size button for the recording frame, the reel played for the
+    filter. Assert of each what the six already assert, with the seat read
+    from the row rather than fixed at top right, the cap read through the
+    page's own `box-sizing`, every glyph run inside the readout's own content
+    edge, and no sideways scroll added. `.tmp/ui-ux-648/read-notes.js` holds
+    the working collector these readings were taken with, including the
+    overlay-scrollbar and below-the-fold measurements, so it is a port rather
+    than a rewrite. Leave the element bounds row out, or expect it to fail,
+    until the item above lands.
+  - From: UI/UX Override - the notes the short reading never opened
 
 ### Create and Deploy GitHub Pages Override
 
@@ -136,8 +169,8 @@ Every item that built this section is finished and archived in `## Complete`,
 the last of them on 11.23.2026. What they built is `test-bm.js` with its
 `test-bm.json` schema, `docs/testing.md`, and the first three of the five
 `node --test` files `npm test` runs ahead of the bookmarklets:
-`test/harness.test.js` (151), `test/pages.test.js` (43),
-`test/gallery.test.js` (46), `test/install.test.js` (22) and
+`test/harness.test.js` (151), `test/pages.test.js` (48),
+`test/gallery.test.js` (46), `test/install.test.js` (23) and
 `test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
 and is the unattended run's second command rather than an `npm test` stage,
 since it is the one reading here that needs a network and a build. New harness work is queued here when there is
@@ -199,7 +232,22 @@ nothing of either panel, and four runs leaving no panel - with two baselines
 that make the caret a reading rather than an assumption: the same click on the
 page as it is served follows the link, and the same click with design mode
 switched on by hand and no panel anywhere on the page does not. They cost the
-stage a sixth browser launch, 24.1 seconds to 38.8.
+stage a sixth browser launch, 24.1 seconds to 38.8. The forty-fourth to the
+forty-eighth are 12.16.2026's, from the UI/UX override of the day before, and
+they are the first here to leave the three desktop widths: the six `media_`
+bookmarklets `footage.html` is the practice page for are read at 648x648, the
+viewport `--short` records a short at, which is where most of those readouts
+are ever seen and the one size nothing here measured. Each is read for its
+seat (`fixed`, 12px from the top and right, the whole box in the frame), its
+width against the cap its own file asks for, every glyph run of its text
+against the readout's own content edge, and a page no wider after the run than
+before it. The cap is read twice over, which is what the item's goal was
+amended on 12.15.2026 to ask for: the figure is pinned, so a cap raised reads
+as raised rather than as a readout still inside a cap nobody looked at, and
+what that cap allows the box to paint is computed through the page's own
+`box-sizing`, so the same readout painting 340 here and 360 on a page that
+leaves `content-box` is behaving in both places. They cost the stage a seventh
+browser launch and six contexts, 38.8 seconds to 43.4.
 
 ## Test Configurations
 
@@ -518,7 +566,6 @@ the bookmarklet has a demo.
   - **Evidence**: `.user-feedback/img/update-short-chatgpt-paste-ready.png` (local only; the answer
     toolbar with the page's copy button struck through and the inserted
     Bookmarklet button marked as the one to use)
-- [ ] `media_Capture_ElementBounds.js`: make and post its short, `Short - Capture - Element Bounds`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Capture_RecordingFrame.js`: make and post its short, `Short - Capture - Recording Frame`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Audio_ListMediaSources.js`: make and post its short, `Short - Audio - List Media Sources`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Svg_ExportSvgs.js`: make and post its short, `Short - Svg - Export Svgs`, and its GIF, then put the video block in place of its README entry's comment
@@ -3768,6 +3815,53 @@ roadmap section each one came from.
       stop, with the note naming the file, `320 × 180` and the time of the
       frame - 1.166 s, 3.032 s and 4.895 s - and the player's own line under it
       reading the same time each time.
+  - From: Short Videos
+- [x] Read where a `media_` note paints at the size a short is recorded at
+  - **Issue**: Every `media_` bookmarklet answers with a fixed note seated
+    `12px` from the top and right of the window, capped at `340px`, and that
+    note is most of what a viewer of a short sees. Nothing in the repository
+    reads where it paints. `test-bm.json` pins the note's text, its
+    `data-result` and its count, and `test/harness.test.js` pins that `--short`
+    records at 648x648, but no reading puts the two together: a note at its own
+    cap in a 648px window leaves 296px of the frame, and a cap raised, an inset
+    dropped or a longer sentence would be found in a recorded short rather than
+    in a test. `test/pages.test.js` reads panel geometry only at 1280px, 880px
+    and 400px, and only on `code.html`, `form.html`, `article.html` and
+    `sticky.html`; `footage.html` is read by no geometry at all.
+  - **Goal**: A reading in `test/pages.test.js` that runs each `media_`
+    bookmarklet whose note answers on `footage.html`, at the 648x648 viewport
+    `--short` records at, and asserts of the note: `position` `fixed`, `12px`
+    from the top and `12px` from the right of the window, its whole box inside
+    the window, no sideways scroll added to the page, and its text painting on
+    glyph runs that all end inside the note's own right edge. The width is read
+    against the cap through the page's own `box-sizing`, not against `340`
+    flat: `footage.html` sets `border-box`, so the note paints 340 there and
+    sits exactly at its cap, but the same note on a page that leaves
+    `content-box` paints 360 - the cap plus its own `8px 10px` padding - as the
+    seated panels of 12.13.2026 did at 330 reading 352. A reading that asserts
+    `<= 340` passes on this fixture and would fail the first practice page
+    added without that sheet, for a note that is behaving. The reel is played and paused through `#play`
+    first, as the bookmarklets' own `test-bm.json` entries do, since that is
+    also what scrolls the player into view. Verified by hand on 12.15.2026 for
+    `media_Video_GrabFrame.js`, which reads 340x54 at 296,12 with its sentence
+    on two lines, both well inside the note; the item is to make that a reading
+    the suite takes on every change rather than one a person took once.
+  - From: UI/UX Override - the two seated panels at 880px, and the grab frame short
+- [x] `media_Capture_ElementBounds.js`: make and post its short, `Short - Capture - Element Bounds`, and its GIF, then put the video block in place of its README entry's comment
+  - Posted 12.16.2026: [Short - Capture - Element Bounds](https://www.youtube.com/shorts/G02UI_MLUGA),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in
+    place of the comment. It runs 12.2 seconds, so it is one video. Its GIF is
+    posted to Giphy with the short as its source, and is in the `Bookmarklets`
+    collection.
+    - The recording is `node test-bm.js --short` from a scratch config under
+      `.tmp\`, which detaches the `Try these on this page` block before the run and
+      checks it gone after it, so the tracked entry is unchanged. Its page is this
+      repository's own `test/fixtures/pages/article.html`, so nothing real is on
+      screen: the prose is invented and the names in it are the usual placeholders.
+      It shows the pick started twice, the red outline and its size label following
+      the pointer from the heading to `h2#routes`, and the note naming what was
+      copied each time - `h2#routes, 584 × 40.19 at 32, 171.39` and `h1, 584 × 44.8
+      at 32, 24`, both with the device pixel ratio.
   - From: Short Videos
 
 </details>
