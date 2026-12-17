@@ -82,74 +82,62 @@ from an item nobody got to.
     readings of the form all pin sentences that a new field changes.
   - From: Test Harness
 
-### UI/UX Override - the notes the short reading never opened
+### UI/UX Override - the note over the heading it names
 
 #### Found Issues
 
-- [ ] `media_Capture_ElementBounds.js` paints its hint over half of its own
-  size label
+- [ ] `media_Capture_ElementBounds.js` lands its note on the heading it names
   - **Issue**: Read on `article.html` at 648x648, the frame `test-bm.js
-    --short` records in, and again at 880x720 and 1280x720. The pick draws two
-    things at once: a hint fixed at 12,12, 317.81 by 30.84, and the red label
-    naming the hovered element's size, seated at `r.top - 24` whenever the
-    element's own top is 24 or more. `header.page h1` has a top of exactly 24,
-    so its label lands at top 0, 22.84 tall, its glyphs painting 2 to 19 -
-    inside the hint's own band of 12 to 42.84. The hint is appended after the
-    label, so it paints over it: the label reads `h1  584 × 44.8` and only the
-    upper half of the figure is visible. Hiding the hint and taking the same
-    frame again shows the whole of it, which is how this was told apart from a
-    label clipped by the top of the frame; `elementFromPoint` cannot see it at
-    all, because the whole pick is `pointer-events: none`. The seat already
-    dodges the top of the window, dropping the label below the element when
-    `r.top` is under 24, so the one thing it does not dodge is the
-    bookmarklet's own hint. Every element whose top is between 24 and about 67
-    and whose left edge is under about 318 loses part of its label the same
-    way, and `header.page h1` is both the element the page's own `Try these on
-    this page` box names and the one the entry in `test-bm.json` hovers and
-    clicks. All three viewports read the same, so a short's size does not
-    cause this - it is where it costs most, the figure being the whole subject
-    of the frame.
-  - **Goal**: Seat the label clear of the hint as well as of the window edge.
-    The hint's rect is known where the label is placed, so the cheapest fix is
-    to drop the label below the element whenever its seat would meet the hint,
-    the way `r.top < 24` already does, rather than moving the hint. Pin it in
-    `test/pages.test.js` with the reading that found it: hover
-    `header.page h1`, take the label's glyph run from `Range.getClientRects`,
-    and assert it does not fall inside the hint's box.
-  - From: UI/UX Override - the notes the short reading never opened
+    --short` records in, after a hover and a click on `header.page h1`. The
+    note takes the seat it asks for - 12px from the top, 12px from the right,
+    360 wide and 53.69 tall - its sentence is whole at contrast 15.8, and it
+    reads `Copied the bounds of h1, 584 x 44.8 at 32, 24 on the page, device
+    pixel ratio 1.` The heading that sentence names runs 32 to 616 at top 24,
+    and the note covers 54% of it. A viewer of a short reads `Field notes on
+    the` and the rest of the heading is behind the note at the one moment the
+    note is naming it. The same reading covers 39% at 880x720 and 26% at
+    1280x720, so the short's own width is where it costs most. Nothing here is
+    the label fix of this date, which holds at all three widths: the label is
+    gone by the time the note is drawn. What no reading holds is the note
+    against the element it reports on. The second table in `test/pages.test.js`
+    asserts the seat, the cap, the sentence and the right edge, and none of
+    those four moves when the note sits on its own subject.
+  - **Goal**: Seat the note the way the label now seats itself - keep the top
+    right corner, and move only when that seat would meet the box of the
+    element just picked, which the bookmarklet already holds. The bottom right
+    corner at the same 12px inset is the first answer, as it is clear of an
+    element at the top of the page; a note whose subject fills the window is
+    the case to leave at the top right rather than chase. Read it with a row
+    beside the existing one in `SHORT_ELSEWHERE`, asserting the picked
+    element's box and the note's box do not meet at 648x648, and a second
+    reading on an element at the bottom of the page so a note that simply moved
+    its seat for every pick fails too.
+  - From: UI/UX Override - the note over the heading it names
 
-- [ ] No media note is read at a short's size on any page but `footage.html`
-  - **Issue**: `shortNotes()` reads the six `media_` readouts `footage.html`
-    is the practice page for, at 648x648. Six more answer on `article.html`,
-    `scroll.html`, `images.html` and `captions.html`, and nothing reads them
-    at that size. All six were read by hand this run, at that size, with the
-    same collector: five were sound, and the sixth is the label above, which
-    no test in the repository would have caught. Two of the five also sit
-    outside what the present pass asserts, so a second table alone will not
-    carry them. `media_Image_ImageGallery.js` is a dialog inset 0 on all four
-    sides, 648 by 648 with nothing of the page beside it, whose content stands
-    912 tall in a 648 box, so two of its six tiles are below the fold and the
-    browser a short is recorded in paints no scrollbar anywhere to say so -
-    the 12px seat and the `inWindow` reading both mean something different for
-    it. `media_Capture_RecordingFrame.js` and
-    `media_Audio_SimpleProfanityFilter.js` seat themselves 12px from the
-    bottom right, not the top right, and the filter's fold button sits half
-    outside the badge's own corner by design, 2.33px past its right edge, so
-    the `fromTop` reading and the content-edge reading both have to allow for
-    them.
-  - **Goal**: A second table beside `SHORT_NOTES`, one row per readout, naming
-    its page, its id, its cap and the seat it takes, with the steps its own
-    `test-bm.json` entry uses to bring it up - a hover and a click for element
-    bounds, a size button for the recording frame, the reel played for the
-    filter. Assert of each what the six already assert, with the seat read
-    from the row rather than fixed at top right, the cap read through the
-    page's own `box-sizing`, every glyph run inside the readout's own content
-    edge, and no sideways scroll added. `.tmp/ui-ux-648/read-notes.js` holds
-    the working collector these readings were taken with, including the
-    overlay-scrollbar and below-the-fold measurements, so it is a port rather
-    than a rewrite. Leave the element bounds row out, or expect it to fail,
-    until the item above lands.
-  - From: UI/UX Override - the notes the short reading never opened
+- [ ] Nothing pins the seat the element bounds label keeps for every element
+  that does not meet the hint
+  - **Issue**: `seatLabelCaptureElementBounds` of this date has three answers -
+    24px above the element, below the element, and below the hint - and the
+    reading that came with it, `the element bounds label never paints under the
+    bookmarklet's own hint`, exercises one of them: `header.page h1` at
+    648x648, which is the element that takes the second. A change that moved
+    every label below its element, or that dropped them all beneath the hint,
+    passes that reading while changing where the label sits for every other
+    element on every page. Measured on `article.html` at 648x648, 880x720 and
+    1280x720, the two seats the fix had to leave alone are identical at all
+    three widths: `main h2` at top 167.39 takes a label at 143.39, and
+    `footer.page a[href='index.html']` at top 610.84 (648x648) or 682.88 (the
+    two 720-tall widths) takes a label at 586.84 or 658.88 - each exactly 24
+    above its element, with the hint's box ending at 42.84.
+  - **Goal**: Hover two more elements in the `media_Capture_ElementBounds.js`
+    row's `bring()`, before the click it already makes, and hand their readings
+    back beside the pick it already returns: `main h2` and `footer.page
+    a[href='index.html']`. Assert of each that the label's top is its element's
+    top less 24, within the 1px `TOUCH` the file already allows, so the seat a
+    label keeps is pinned as firmly as the seat the one label that moves takes.
+    Both hovers land in the context the row already opens, so the pass gains no
+    page load and no viewport.
+  - From: UI/UX Override - the note over the heading it names
 
 ### Create and Deploy GitHub Pages Override
 
@@ -169,7 +157,7 @@ Every item that built this section is finished and archived in `## Complete`,
 the last of them on 11.23.2026. What they built is `test-bm.js` with its
 `test-bm.json` schema, `docs/testing.md`, and the first three of the five
 `node --test` files `npm test` runs ahead of the bookmarklets:
-`test/harness.test.js` (151), `test/pages.test.js` (48),
+`test/harness.test.js` (151), `test/pages.test.js` (55),
 `test/gallery.test.js` (46), `test/install.test.js` (23) and
 `test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
 and is the unattended run's second command rather than an `npm test` stage,
@@ -247,7 +235,30 @@ as raised rather than as a readout still inside a cap nobody looked at, and
 what that cap allows the box to paint is computed through the page's own
 `box-sizing`, so the same readout painting 340 here and 360 on a page that
 leaves `content-box` is behaving in both places. They cost the stage a seventh
-browser launch and six contexts, 38.8 seconds to 43.4.
+browser launch and six contexts, 38.8 seconds to 43.4. The forty-ninth to the
+fifty-fifth are 12.17.2026's, from the UI/UX override of the day before, and
+they are the first here to read a `media_` readout on a page that is not
+`footage.html`: element bounds on `article.html`, the recording frame on
+`scroll.html`, the gallery, the copied image list and the SVG export panel on
+`images.html`, and the profanity filter badge on `captions.html`, each at
+648x648 and each brought up the way its own `test-bm.json` entry brings it up.
+Six of the seven are the four readings the first six already take, with two
+things the first six never needed: the seat comes from the row rather than
+being fixed at the top right, since three of these sit 12px from the bottom
+right and the gallery is a dialog inset to all four edges at once, and a row
+may name a glyph meant to paint outside, which is the profanity filter's fold
+button and nothing else. A row also says whether its readout holds more than it
+shows, which the gallery alone does, so the two tiles below the fold of a 648px
+frame are a reading rather than something nobody looked at. The seventh is the
+defect that override was opened for: the label the element bounds pick draws was
+painted over by the same bookmarklet's own hint whenever the hovered element's
+top was between 24 and about 67 and its left edge under about 318, which is
+`header.page h1` on the page that entry opens. The label now drops below the
+element when its seat would meet the hint, the way it already dropped below one
+at the very top of the window, and the reading takes its glyph runs from
+`Range.getClientRects` and holds them against the hint's box, because the whole
+pick is `pointer-events: none` and `elementFromPoint` cannot see it. They cost
+the stage an eighth browser launch and six contexts, 43.4 seconds to 48.4.
 
 ## Test Configurations
 
@@ -298,15 +309,80 @@ resolve; a run never works one.
 
 Fixes and changes to bookmarklets already published. The first full test run
 files its failures here. A fix is finished when its posted gist carries it too.
-The one item here is not queued into `## Current`, and will not be until
-something changes: `siteSpecific_ChatGPT_NavigateAnswers`'s entry carries
-`"drive": "everyday"`, so an unattended run skips it rather than judging it,
-and a fix written here could be neither proved nor disproved by the run that
-wrote it. It is the maintainer's to take, or it waits for a fixture the
-bookmarklet can be driven on signed out.
+None of the three items here is queued into `## Current`, and none will be
+until something changes: each names a bookmarklet whose `test-bm.json` entry
+carries `"drive": "everyday"` - `siteSpecific_ChatGPT_NavigateAnswers` for the
+first and `siteSpecific_Google_PasteReadyBookmarkAIResponse` for the two taken
+from the feedback inbox on 12.17.2026 - so an unattended run skips the entry
+rather than judging it, and a fix written here could be neither proved nor
+disproved by the run that wrote it. They are the maintainer's to take, or they
+wait for a fixture each bookmarklet can be driven on signed out. The saved page
+the Google one writes is its own document rather than a site's, so a fixture
+for the colour item is the nearer of the two.
 
 - [ ] Add an `s, s` key sequence to `siteSpecific_ChatGPT_NavigateAnswers.js`
   that returns the page to normal
+- [ ] `siteSpecific_Google_PasteReadyBookmarkAIResponse-mind-text-color`: text inside a highlighted passage is unreadable on the saved page in dark mode
+  - **Issue**: The page the copied bookmarklet writes carries `pageScript` from
+    `JSFormatted/siteSpecific_Google_PasteReadyBookmarkAIResponse.js`, which
+    waits 500ms and, when `window.matchMedia('(prefers-color-scheme: dark)')`
+    matches, appends `color: white` for `p, h1, h2, h3, h4, h6, h7, ul *, ol *,
+    table td, table th, div, span` to the first `<style>` in the document. The
+    rule takes no account of what an element sits on. A Google answer that
+    carries a highlighted passage keeps that passage's yellow background
+    through the copy, so every run of text inside it that takes its colour from
+    the rule paints white on yellow and cannot be read. In the recording the
+    passage's own `[Highlight start]` and `[Highlight end]` labels are blank
+    yellow until the reader drags a selection across them, at which point the
+    browser's own selection colours make them legible again.
+  - **Goal**: Keep the saved page readable in both colour modes when the answer
+    holds a highlight. The dark rule in `pageScript` is what decides the colour,
+    so it is where the fix belongs: leave an element that carries its own
+    non-transparent background out of the white rule, or give the highlighted
+    passage a text colour chosen against the background it actually sits on,
+    rather than against the page. Light mode already reads correctly and must
+    keep doing so, since the script changes nothing there.
+  - **Repro**: Run the bookmarklet on a Google answer that contains a
+    highlighted passage, paste the copied bookmarklet into a bookmark, open it
+    in a browser set to a dark theme, and read the highlighted passage.
+  - **Done when**: The saved page is opened in a dark colour scheme with a
+    highlighted answer and every run of text inside the highlight is a colour
+    that reads against the highlight's own background, with the light colour
+    scheme unchanged.
+  - **Evidence**: `.user-feedback/gif/siteSpecific_Google_PasteReadyBookmarkAIResponse-mind-text-color.gif` (local only; the saved page in a dark theme, the highlighted passage's marker labels blank until a selection is dragged over them)
+- [ ] `siteSpecific_Google_PasteReadyBookmarkAIResponse-mind-ai-mode-and-add-paste-ready-btn-adjacent-to-copy-btn`: no answer can be bookmarked in Google's AI Mode
+  - **Issue**: `JSFormatted/siteSpecific_Google_PasteReadyBookmarkAIResponse.js`
+    reads the answer from `document.querySelectorAll(".UxeQfc, .mZJni.Dn7Fzd")`
+    and takes `answerDiv[0].innerHTML`, which are the containers the AI overview
+    on a results page uses. AI Mode is a different surface: the answers sit in a
+    running conversation, each with its own row of actions under it holding a
+    copy control, a share control and the rest. Neither selector matches there,
+    so the bookmarklet reads `innerHTML` of an undefined element and stops
+    before it writes anything to the clipboard. The one selector the file calls
+    out as hot glue is also the only place the answer is chosen, so there is no
+    second path to fall back to, and no way to say which of a conversation's
+    answers is wanted: the file always takes the first match.
+  - **Goal**: Bookmark an answer from AI Mode as well as from a results page,
+    chosen by the reader rather than by position. Follow the pattern
+    `JSFormatted/siteSpecific_ChatGPT_PasteReadyBookmarkResponse.js` already
+    uses on its own site: find each answer's copy control, walk up to the row it
+    sits in, and append a button beside it drawn like the page's own controls,
+    marked with an attribute so a second run reuses the buttons rather than
+    adding a second set. Clicking that button builds the bookmarklet from the
+    answer that row belongs to, through the same page style, cleanup and
+    clipboard write the file already has. Keep the results page working as it
+    does now, give the AI Mode selectors the same hot glue comments the existing
+    ones carry, and suffix every new top-level name with the file's focus and
+    action as the repository's other bookmarklets do.
+  - **Repro**: Ask a question in Google's AI Mode, wait for the answer, and run
+    the bookmarklet. Nothing reaches the clipboard, and no button is offered
+    beside the answer's copy control.
+  - **Done when**: On an AI Mode answer the bookmarklet adds a button beside
+    that answer's copy control, clicking it writes a bookmarklet to the
+    clipboard, and pasting that bookmarklet into a bookmark opens a page holding
+    that answer. A results page with an AI overview still bookmarks as it does
+    now.
+  - **Evidence**: `.user-feedback/gif/siteSpecific_Google_PasteReadyBookmarkAIResponse-mind-ai-mode-and-add-paste-ready-btn-adjacent-to-copy-btn.gif` (local only; an AI Mode conversation, the row of actions under each answer, and the copy control putting plain text into a text editor)
 
 ### From the Open Issues
 
@@ -566,7 +642,6 @@ the bookmarklet has a demo.
   - **Evidence**: `.user-feedback/img/update-short-chatgpt-paste-ready.png` (local only; the answer
     toolbar with the page's copy button struck through and the inserted
     Bookmarklet button marked as the one to use)
-- [ ] `media_Capture_RecordingFrame.js`: make and post its short, `Short - Capture - Recording Frame`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Audio_ListMediaSources.js`: make and post its short, `Short - Audio - List Media Sources`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Svg_ExportSvgs.js`: make and post its short, `Short - Svg - Export Svgs`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `dom_Clipboard_CopyTableAsCsv.js`: make and post its short, `Short - Clipboard - Copy Table As CSV`, and its GIF, then put the video block in place of its README entry's comment
@@ -3862,6 +3937,85 @@ roadmap section each one came from.
       the pointer from the heading to `h2#routes`, and the note naming what was
       copied each time - `h2#routes, 584 × 40.19 at 32, 171.39` and `h1, 584 × 44.8
       at 32, 24`, both with the device pixel ratio.
+  - From: Short Videos
+- [x] `media_Capture_ElementBounds.js` paints its hint over half of its own
+  size label
+  - **Issue**: Read on `article.html` at 648x648, the frame `test-bm.js
+    --short` records in, and again at 880x720 and 1280x720. The pick draws two
+    things at once: a hint fixed at 12,12, 317.81 by 30.84, and the red label
+    naming the hovered element's size, seated at `r.top - 24` whenever the
+    element's own top is 24 or more. `header.page h1` has a top of exactly 24,
+    so its label lands at top 0, 22.84 tall, its glyphs painting 2 to 19 -
+    inside the hint's own band of 12 to 42.84. The hint is appended after the
+    label, so it paints over it: the label reads `h1  584 × 44.8` and only the
+    upper half of the figure is visible. Hiding the hint and taking the same
+    frame again shows the whole of it, which is how this was told apart from a
+    label clipped by the top of the frame; `elementFromPoint` cannot see it at
+    all, because the whole pick is `pointer-events: none`. The seat already
+    dodges the top of the window, dropping the label below the element when
+    `r.top` is under 24, so the one thing it does not dodge is the
+    bookmarklet's own hint. Every element whose top is between 24 and about 67
+    and whose left edge is under about 318 loses part of its label the same
+    way, and `header.page h1` is both the element the page's own `Try these on
+    this page` box names and the one the entry in `test-bm.json` hovers and
+    clicks. All three viewports read the same, so a short's size does not
+    cause this - it is where it costs most, the figure being the whole subject
+    of the frame.
+  - **Goal**: Seat the label clear of the hint as well as of the window edge.
+    The hint's rect is known where the label is placed, so the cheapest fix is
+    to drop the label below the element whenever its seat would meet the hint,
+    the way `r.top < 24` already does, rather than moving the hint. Pin it in
+    `test/pages.test.js` with the reading that found it: hover
+    `header.page h1`, take the label's glyph run from `Range.getClientRects`,
+    and assert it does not fall inside the hint's box.
+  - From: UI/UX Override - the notes the short reading never opened
+- [x] No media note is read at a short's size on any page but `footage.html`
+  - **Issue**: `shortNotes()` reads the six `media_` readouts `footage.html`
+    is the practice page for, at 648x648. Six more answer on `article.html`,
+    `scroll.html`, `images.html` and `captions.html`, and nothing reads them
+    at that size. All six were read by hand this run, at that size, with the
+    same collector: five were sound, and the sixth is the label above, which
+    no test in the repository would have caught. Two of the five also sit
+    outside what the present pass asserts, so a second table alone will not
+    carry them. `media_Image_ImageGallery.js` is a dialog inset 0 on all four
+    sides, 648 by 648 with nothing of the page beside it, whose content stands
+    912 tall in a 648 box, so two of its six tiles are below the fold and the
+    browser a short is recorded in paints no scrollbar anywhere to say so -
+    the 12px seat and the `inWindow` reading both mean something different for
+    it. `media_Capture_RecordingFrame.js` and
+    `media_Audio_SimpleProfanityFilter.js` seat themselves 12px from the
+    bottom right, not the top right, and the filter's fold button sits half
+    outside the badge's own corner by design, 2.33px past its right edge, so
+    the `fromTop` reading and the content-edge reading both have to allow for
+    them.
+  - **Goal**: A second table beside `SHORT_NOTES`, one row per readout, naming
+    its page, its id, its cap and the seat it takes, with the steps its own
+    `test-bm.json` entry uses to bring it up - a hover and a click for element
+    bounds, a size button for the recording frame, the reel played for the
+    filter. Assert of each what the six already assert, with the seat read
+    from the row rather than fixed at top right, the cap read through the
+    page's own `box-sizing`, every glyph run inside the readout's own content
+    edge, and no sideways scroll added. `.tmp/ui-ux-648/read-notes.js` holds
+    the working collector these readings were taken with, including the
+    overlay-scrollbar and below-the-fold measurements, so it is a port rather
+    than a rewrite. Leave the element bounds row out, or expect it to fail,
+    until the item above lands.
+  - From: UI/UX Override - the notes the short reading never opened
+- [x] `media_Capture_RecordingFrame.js`: make and post its short, `Short - Capture - Recording Frame`, and its GIF, then put the video block in place of its README entry's comment
+  - Posted 12.17.2026: [Short - Capture - Recording Frame](https://www.youtube.com/shorts/MYUb6iVO4ME),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in place
+    of the comment. It runs 8.7 seconds, so it is one video. Its GIF is posted to Giphy
+    with the short as its source, and is in the `Bookmarklets` collection.
+    - The recording is `node test-bm.js --short` from a scratch config under `.tmp\`,
+      which detaches the `Try these on this page` block and the closing line before the
+      run and checks both gone after it, so the tracked entry is unchanged. The closing
+      line is detached because it names another bookmarklet of this repository by what it
+      does. Its page is this repository's own `test/fixtures/pages/scroll.html`, so
+      nothing real is on screen: the log is invented figures. It shows the panel asking
+      for a size, the 1280 x 720 frame drawn at 648 x 365 with everything outside it
+      dimmed, the page paged down twice with no scrollbar anywhere while it still
+      scrolls, the 1080 x 1920 frame drawn at 365 x 648, and Hide panel leaving the frame
+      alone, which is what a recording would be made in.
   - From: Short Videos
 
 </details>
