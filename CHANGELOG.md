@@ -6,6 +6,57 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.17.2026]
+
+### Fixed
+
+- `media_Capture_ElementBounds.js`: the label naming the hovered element's size
+  is seated clear of the bookmarklet's own hint as well as of the top of the
+  window. The hint is fixed in the top left and added to the page after the
+  label, so it paints over whatever of the label is underneath, and the label
+  dodged only the top of the window: any element whose top was between 24 and
+  about 67 pixels and whose left edge was under about 330 lost part of its
+  figure to it, including the `h1` of the practice page the bookmarklet's own
+  test entry hovers. The label now drops below the element whenever its seat
+  would meet the hint, the way it already dropped below an element at the very
+  top of the window, and below the hint when below the element is still under
+  it. An element seated clear of the hint keeps the seat it had.
+
+### Added
+
+- `test/pages.test.js`: seven readings of the six `media_` readouts that answer
+  somewhere other than `footage.html`, taken at the same 648 by 648 pixels the
+  six on that page are read at. Element bounds on `article.html`, the recording
+  frame on `scroll.html`, the gallery, the copied image list and the SVG export
+  panel on `images.html`, and the profanity filter badge on `captions.html`,
+  each brought up the way its own `test-bm.json` entry brings it up. Six of the
+  seven are the four readings the first six already take - the seat, the cap
+  read through the page's own `box-sizing`, every glyph run inside the
+  readout's own content edge, and no sideways scroll added - with two things
+  the first six never needed: the seat is read from each row rather than fixed
+  at the top right, since three of these sit 12 pixels from the bottom right
+  and the gallery is a dialog inset to all four edges at once, and a row may
+  name a glyph meant to paint outside, which is the profanity filter's fold
+  button and nothing else. A row also says whether its readout holds more than
+  it shows, which the gallery alone does, so the two tiles standing below the
+  fold of a 648 pixel frame with no scrollbar to say so are read rather than
+  passed over. The seventh holds the element bounds label's glyph runs against
+  the hint's box, which is the defect above; `document.elementFromPoint` cannot
+  see either, the whole pick being `pointer-events: none`, so the runs come
+  from `Range.getClientRects`. `docs/testing.md` carries the whole of it under
+  `test:pages`.
+
+### Changed
+
+- `README.md`: the `Capture - Recording Frame` entry links its short in place of
+  its `<!-- PASTE VIDEO HERE -->` comment, and `install.html` was regenerated,
+  which also carries the element bounds fix above into that page's drag link.
+- `TODO.md`: two items taken from this repository's feedback inbox, both about
+  `siteSpecific_Google_PasteReadyBookmarkAIResponse.js` - text inside a
+  highlighted passage painting white on yellow on the saved page in a dark
+  colour scheme, and no answer being reachable at all in Google's AI Mode -
+  queued under `## Existing Bookmarklets`.
+
 ## [12.16.2026]
 
 ### Added

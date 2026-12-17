@@ -1471,7 +1471,10 @@ Stage a screen recording: a frame at 1280x720, 1080x1080 or 1080x1920 in the scr
 
 Copy/paste: open [media_Capture_RecordingFrame.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Capture_RecordingFrame.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Capture - Recording Frame](https://www.youtube.com/shorts/MYUb6iVO4ME)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Capture - Recording Frame](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [media_Capture_RecordingFrame.js](https://gist.github.com/jhauga/be5280d97b49320d1870fd02af6c6be2)
 

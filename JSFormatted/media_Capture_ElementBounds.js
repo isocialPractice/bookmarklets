@@ -153,6 +153,22 @@ javascript:(function(){
    window.addEventListener(type, fn, true);
    state.listeners.push([type, fn]);
   };
+  /* Where the label's top goes: above the element, as it always has, unless that seat would meet
+     the hint this bookmarklet draws in the top left corner. The hint is added after the label, so
+     it paints over it, and a label that dodges only the top of the window loses its figure to the
+     hint for any element seated just under it. Below the element is the first answer, the way a
+     label on an element at the very top already goes below it; below the hint is the answer when
+     the element is short enough that below it is still under the hint. */
+  const seatLabelCaptureElementBounds = (r, left) => {
+   let below = Math.min(r.bottom + 4, window.innerHeight - 24);
+   let lr = label.getBoundingClientRect(), hr = hint.getBoundingClientRect();
+   const meetsHint = (top) => left < hr.right && left + lr.width > hr.left
+    && top < hr.bottom && top + lr.height > hr.top;
+   let top = r.top >= 24 ? r.top - 24 : below;
+   if (meetsHint(top)) { top = below; }
+   if (meetsHint(top)) { top = hr.bottom + 4; }
+   return top;
+  };
   const draw = (el) => {
    state.target = el;
    if (!el) {
@@ -163,10 +179,10 @@ javascript:(function(){
    let r = el.getBoundingClientRect();
    styleCaptureElementBounds(box, { display: "block", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
    label.textContent = describeCaptureElementBounds(el) + "  " + roundCaptureElementBounds(r.width) + " × " + roundCaptureElementBounds(r.height);
-   styleCaptureElementBounds(label, {
-    display: "block", left: Math.max(0, r.left) + "px",
-    top: (r.top >= 24 ? r.top - 24 : Math.min(r.bottom + 4, window.innerHeight - 24)) + "px"
-   });
+   /* The left is set before the label is measured, so its width is the width it will paint at. */
+   let left = Math.max(0, r.left);
+   styleCaptureElementBounds(label, { display: "block", left: left + "px" });
+   styleCaptureElementBounds(label, { top: seatLabelCaptureElementBounds(r, left) + "px" });
   };
   /* The page does not get a press while the pick is on, so a link or a button under the pointer
      does nothing but get picked. */

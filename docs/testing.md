@@ -1163,6 +1163,44 @@ the other three are held to 340, 320 and `calc(100vw - 24px)`. Each readout's
 own sentence is pinned too, so one that stopped saying what it did fails here
 rather than being filmed saying nothing.
 
+Six more `media_` readouts answer somewhere other than `footage.html`, and
+nothing read any of them at a short's size until 12.17.2026. A second pass
+reads those at 648 by 648 as well: element bounds on `article.html`, the
+recording frame on `scroll.html`, the gallery, the copied image list and the
+SVG export panel on `images.html`, and the profanity filter badge on
+`captions.html`. Each has a row of its own naming the page its `test-bm.json`
+entry opens, the steps that entry takes to bring the readout up, the seat it
+asks for and the cap its file asks for, and the four readings above are made of
+each - with two differences that the first six never needed:
+
+- **The seat comes from the row rather than from the top right.** Three of
+  these six fix themselves 12 pixels from the *bottom* right, and the gallery
+  is a dialog inset to all four edges at once, so at 648 by 648 it is the whole
+  frame with nothing of the page beside it. One seat for all twelve would call
+  four of these a defect and read nothing about the two it happened to fit.
+- **A row may name a glyph that is meant to be outside.** The profanity
+  filter's fold button sits half out of the badge's own top right corner by
+  design, a minus in a white ring, so that one run is named in its row rather
+  than the content-edge reading being loosened for everything.
+
+A row also says whether its readout holds more than it shows, and the gallery
+is the one that does: its six tiles stand taller than a 648 pixel frame, and
+the browser a short is recorded in paints no scrollbar anywhere to say so, so
+nothing on screen tells a viewer there is more. Reading it from the row means a
+gallery that started fitting, or a note that started overflowing, fails here
+rather than passing a seat and a cap that both still hold.
+
+The element bounds row reads one more thing, because that bookmarklet draws two
+elements rather than one: a hint fixed in the top left and a label naming the
+hovered element's size. The hint is added to the page after the label, so it
+paints over whatever of the label is underneath, and until 12.17.2026 the label
+dodged only the top of the window. An element whose own top was 24 pixels - the
+`h1` of `article.html`, which is the element the entry hovers - put its label at
+the very top of the window and inside the hint's band, where half the figure was
+painted over. `document.elementFromPoint` cannot see any of this, the whole pick
+being `pointer-events: none`, so the reading takes the label's glyph runs from
+`Range.getClientRects` and holds them against the hint's box.
+
 ### `test:gallery`
 
 `index.html` and the five pages it frames from `examples/` are the whole of the

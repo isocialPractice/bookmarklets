@@ -206,6 +206,106 @@ var SHORT_NOTES = [
    says: /^3 players on this page/ }
 ];
 
+// SHORT_NOTES above is footage.html's six. Six more media readouts answer on article.html,
+// scroll.html, images.html and captions.html, and nothing read any of them at a short's size until
+// 12.17.2026. A row carries what the reading cannot work out for itself: the page the readout's own
+// test-bm.json entry opens, the steps that entry takes to bring it up, the seat it asks for, and
+// the cap its file asks for. The seat is read from the row rather than fixed at the top right,
+// because three of these seat themselves from the bottom and one is a dialog inset to all four
+// edges at once, so a single seat for all of them would read nothing about any of them.
+var PICK_HOST = "#pick--__-unlikely_-_name-__--CaptureElementBounds";
+var SHORT_ELSEWHERE = [
+ // The pick is read before the click as well as the note after it. The hint this bookmarklet draws
+ // in the top left painted over the label naming the hovered element's size until 12.17.2026, and
+ // that figure is the whole subject of a short of it, so bring() hands the pick back and the last
+ // reading in this file holds the label's glyphs against the hint's box.
+ { file: "media_Capture_ElementBounds.js", page: "article.html",
+   id: "note--__-unlikely_-_name-__--CaptureElementBounds", cap: 360,
+   seat: { top: SHORT_INSET, right: SHORT_INSET },
+   says: /^Copied the bounds of h1, 584 \u00d7 44\.8 at 32, 24 on the page, device pixel ratio 1\.$/,
+   bring: async function (page) {
+    await page.waitForSelector(PICK_HOST + " [data-role='hint']", { timeout: 10000 });
+    await page.hover("header.page h1");
+    // The label is seated on the mousemove, so one frame after the hover is enough; the reading
+    // below says so loudly if it was taken before the label was drawn at all.
+    await page.waitForTimeout(200);
+    var picked = await page.evaluate(readPickLabel, PICK_HOST);
+    await page.click("header.page h1");
+    await page.waitForSelector(
+     "#note--__-unlikely_-_name-__--CaptureElementBounds[data-result='copied']", { timeout: 10000 });
+    return picked;
+   } },
+ // 1080 x 1920 is the one size on the panel that cannot fit a 648px frame, so the sentence is the
+ // one a viewer of a short would read: the shape kept and the window asked for.
+ { file: "media_Capture_RecordingFrame.js", page: "scroll.html",
+   id: "panel--__-unlikely_-_name-__--CaptureRecordingFrame", cap: 300,
+   seat: { bottom: SHORT_INSET, right: SHORT_INSET },
+   says: /^Recording frame1080 \u00d7 1920 is bigger than this window, so the box is the same shape/,
+   bring: async function (page) {
+    await page.waitForSelector("#panel--__-unlikely_-_name-__--CaptureRecordingFrame",
+     { timeout: 10000 });
+    await page.click(
+     "#panel--__-unlikely_-_name-__--CaptureRecordingFrame button:has-text('1080 \u00d7 1920')");
+    // The frame host holds the dimmed masks and the dashed edge and has no box of its own, so it
+    // is waited for as attached rather than as visible.
+    await page.waitForSelector(
+     "#frame--__-unlikely_-_name-__--CaptureRecordingFrame[data-size='1080x1920']",
+     { timeout: 10000, state: "attached" });
+    return null;
+   } },
+ // A dialog inset to all four edges rather than a note in a corner: at 648x648 it is the whole
+ // frame with nothing of the page beside it, and its six tiles stand taller than the frame holds.
+ { file: "media_Image_ImageGallery.js", page: "images.html",
+   id: "gallery--__-unlikely_-_name-__--ImageImageGallery", cap: null, scrolls: true,
+   seat: { top: 0, right: 0, bottom: 0, left: 0 },
+   says: /^Image gallery: 6 images/,
+   bring: async function (page) {
+    await page.waitForSelector("#gallery--__-unlikely_-_name-__--ImageImageGallery figure",
+     { timeout: 10000 });
+    await page.waitForSelector("#gallery--__-unlikely_-_name-__--ImageImageGallery"
+     + " figure[data-url$='/badge.svg'][data-natural='48x48']", { timeout: 10000 });
+    return null;
+   } },
+ { file: "media_Image_CopyImageList.js", page: "images.html",
+   id: "panel--__-unlikely_-_name-__--ImageCopyImageList", cap: 624,
+   seat: { bottom: SHORT_INSET, right: SHORT_INSET },
+   says: /^Copied 6 image addresses as a plain list\./,
+   bring: async function (page) {
+    await page.waitForSelector(
+     "#panel--__-unlikely_-_name-__--ImageCopyImageList[data-copied='yes']", { timeout: 10000 });
+    return null;
+   } },
+ { file: "media_Svg_ExportSvgs.js", page: "images.html",
+   id: "panel--__-unlikely_-_name-__--SvgExportSvgs", cap: 624,
+   seat: { top: SHORT_INSET, right: SHORT_INSET },
+   says: /^3 SVG drawings on this page/,
+   bring: async function (page) {
+    await page.waitForSelector("#panel--__-unlikely_-_name-__--SvgExportSvgs"
+     + " li[data-name='A map pin'][data-preview='loaded']", { timeout: 10000 });
+    return null;
+   } },
+ // The badge's fold button sits half outside its own top right corner by design, a minus in a
+ // white ring, so that glyph is the one run here allowed past the content edge. The sentence is
+ // read after the reel has muted twice, which is the count a short of it shows.
+ { file: "media_Audio_SimpleProfanityFilter.js", page: "captions.html",
+   id: "badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter", cap: 300, outside: ["-"],
+   seat: { bottom: SHORT_INSET, right: SHORT_INSET },
+   says: /Profanity filter onMuted 2 times/,
+   bring: async function (page) {
+    await page.waitForSelector("#badge--__-unlikely_-_name-__--AudioSimpleProfanityFilter",
+     { timeout: 10000 });
+    await page.click("#play");
+    await page.waitForSelector("#sound[data-sound='muted']", { timeout: 30000 });
+    // The third caption line is where the second mute has been counted. It is waited for as
+    // attached rather than as visible, because this bookmarklet's whole job is to take the drawn
+    // line off the screen while it mutes, so the line a short shows the count for has no box.
+    await page.waitForSelector("#captionLine[data-line='3']",
+     { timeout: 30000, state: "attached" });
+    await page.waitForTimeout(400);
+    return null;
+   } }
+];
+
 // A pixel of overlap is a rounding edge rather than a character a reader cannot read, which is the
 // tolerance readCoveredText already uses.
 var TOUCH = 1;
@@ -946,6 +1046,14 @@ function readShortNote(asked) {
   width: to2(r.width), height: to2(r.height) };
  out.fromTop = to2(r.top);
  out.fromRight = to2(window.innerWidth - r.right);
+ // The two edges footage.html's six never seat themselves from, which three of the six elsewhere
+ // do, and the fourth is a dialog inset to all four at once.
+ out.fromBottom = to2(window.innerHeight - r.bottom);
+ out.fromLeft = to2(r.left);
+ // A readout holding more than it shows. The gallery's tiles stand taller than a 648px frame, and
+ // the browser a short is recorded in paints no bar anywhere to say so, so nothing on screen does.
+ out.scrollsDown = note.scrollHeight > note.clientHeight + TOUCHES;
+ out.heldHeight = note.scrollHeight;
  out.inWindow = r.left >= -TOUCHES && r.top >= -TOUCHES
   && r.right <= window.innerWidth + TOUCHES && r.bottom <= window.innerHeight + TOUCHES;
  out.cap = cap === null || !isFinite(cap) ? null : to2(cap);
@@ -969,6 +1077,45 @@ function readShortNote(asked) {
   }
  }
  return out;
+}
+
+// The element bounds pick, which is a second pair of added elements rather than one readout: a hint
+// fixed in the top left and a label naming the hovered element's size. The label's glyph runs are
+// read the way readShortNote reads a note's, because the hint is appended after the label and paints
+// over whatever of it is underneath, and a figure half painted over is a figure a viewer of a short
+// reads wrong rather than one they know is missing.
+function readPickLabel(host) {
+ function to2(n) { return Math.round(n * 100) / 100; }
+ function boxOf(el) {
+  var r = el.getBoundingClientRect();
+  return { left: to2(r.left), top: to2(r.top), right: to2(r.right), bottom: to2(r.bottom),
+   width: to2(r.width), height: to2(r.height) };
+ }
+ var hint = document.querySelector(host + " [data-role='hint']");
+ var label = document.querySelector(host + " [data-role='label']");
+ if (!hint || !label) { return { found: false, hint: !!hint, label: !!label }; }
+ var h = boxOf(hint);
+ var runs = [];
+ var walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT, null);
+ var node = null;
+ while ((node = walker.nextNode())) {
+  if (!node.nodeValue || !node.nodeValue.trim()) { continue; }
+  var range = document.createRange();
+  range.selectNodeContents(node);
+  var list = range.getClientRects();
+  for (var i = 0; i < list.length; i++) {
+   if (!(list[i].width > 0 && list[i].height > 0)) { continue; }
+   runs.push({ text: node.nodeValue.trim(), left: to2(list[i].left), right: to2(list[i].right),
+    top: to2(list[i].top), bottom: to2(list[i].bottom),
+    underHint: list[i].left < h.right && list[i].right > h.left
+     && list[i].top < h.bottom && list[i].bottom > h.top });
+  }
+ }
+ var l = boxOf(label);
+ return { found: true, hint: h, label: l, runs: runs,
+  says: (label.textContent || "").replace(/\s+/g, " ").trim(),
+  boxesOverlap: l.left < h.right && l.right > h.left && l.top < h.bottom && l.bottom > h.top,
+  viewport: { width: window.innerWidth, height: window.innerHeight } };
 }
 
 // ---- the pass that fills the report ----
@@ -1739,6 +1886,56 @@ async function shortNotes() {
  return out;
 }
 
+// ---- the pass that reads the media readouts away from footage.html ----
+
+// shortNotes() above opens one page six times. This one opens four pages six times, because each
+// row names the page its own test-bm.json entry opens, and brings the readout up the way that entry
+// does. One context per row, as above, so a bookmarklet that leaves state behind cannot be read
+// through the next one's reading.
+async function shortElsewhere() {
+ var browser = await playwright.chromium.launch();
+ var out = { notes: [] };
+ try {
+  for (var n = 0; n < SHORT_ELSEWHERE.length; n++) {
+   var one = SHORT_ELSEWHERE[n];
+   // Export SVGs offers a download and two of these copy, so the context allows both rather than
+   // having a readout report a refusal instead of the sentence a short shows.
+   var ctx = await browser.newContext({ viewport: SHORT_VIEWPORT, acceptDownloads: true,
+    permissions: ["clipboard-read", "clipboard-write"] });
+   var page = await ctx.newPage();
+   await serveFixtures(page);
+   await page.goto(origin + "/" + one.page, { waitUntil: "load" });
+   // The page as it is served, so a sideways scroll found after the run is the readout's and not
+   // the page's own at a width nothing else here reads.
+   var before = await page.evaluate(readOverflow);
+   await page.evaluate(pasteable(one.file));
+   var brought = null;
+   var appeared = true;
+   var why = null;
+   try {
+    brought = await one.bring(page);
+   } catch (err) {
+    appeared = false;
+    why = String(err && err.message || err).split("\n")[0];
+   }
+   try {
+    await page.waitForSelector("#" + one.id, { timeout: 10000, state: "attached" });
+   } catch (err) {
+    appeared = false;
+    why = why || String(err && err.message || err).split("\n")[0];
+   }
+   out.notes.push({ which: one.file, on: one.page, id: one.id, cap: one.cap, seat: one.seat,
+    says: one.says, outside: one.outside || [], scrolls: one.scrolls === true,
+    appeared: appeared, why: why, before: before, brought: brought,
+    seen: await page.evaluate(readShortNote, { id: one.id }) });
+   await ctx.close();
+  }
+ } finally {
+  await browser.close();
+ }
+ return out;
+}
+
 var report = null;
 var exercised = null;
 var overlays = null;
@@ -1746,6 +1943,7 @@ var panels = null;
 var seated = null;
 var clicked = null;
 var shorts = null;
+var elsewhere = null;
 
 function eachPage(run) {
  Object.keys(report.pages).forEach(function (at) { run(at, report.pages[at]); });
@@ -1765,7 +1963,8 @@ test.before(async function () {
  seated = await seatedPanels();
  clicked = await realClicks();
  shorts = await shortNotes();
-}, { timeout: 900000 });
+ elsewhere = await shortElsewhere();
+}, { timeout: 1200000 });
 
 // ----------------------------------------------------------------------------------------------- //
 // Every page, at both viewports
@@ -2895,4 +3094,182 @@ test("no media note adds a sideways scroll to footage.html at a short's size", f
   }
  });
  assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+});
+
+// ----------------------------------------------------------------------------------------------- //
+// The media readouts that answer away from footage.html, at the size a short is recorded at
+// ----------------------------------------------------------------------------------------------- //
+
+// The six above are footage.html's. These are the six that answer on article.html, scroll.html,
+// images.html and captions.html, read at the same 648x648 and asserted the same four ways, with
+// the seat taken from each row instead of fixed at the top right.
+
+test("every media readout away from footage.html answers at the size a short is recorded at",
+ function () {
+  assert.strictEqual(elsewhere.notes.length, SHORT_ELSEWHERE.length,
+   "every media readout away from " + SHORT_PAGE + " should be read, "
+   + elsewhere.notes.length + " were");
+  elsewhere.notes.forEach(function (one) {
+   assert.ok(one.appeared, one.which + ": #" + one.id + " never came up on " + one.on + " at "
+    + SHORT_VIEWPORT.width + "x" + SHORT_VIEWPORT.height
+    + (one.why ? ", " + one.why : ""));
+   assert.ok(one.seen.found, one.which + ": #" + one.id + " is not on " + one.on + " to read");
+   assert.deepStrictEqual(one.seen.viewport, SHORT_VIEWPORT,
+    one.which + ": read at " + JSON.stringify(one.seen.viewport));
+   assert.match(one.seen.says, one.says,
+    one.which + " on " + one.on + ": the readout reads " + JSON.stringify(one.seen.says));
+  });
+ });
+
+// The seat, from the row. Three of these six seat themselves 12px from the bottom right rather
+// than the top right, and the gallery is a dialog inset to all four edges, so the reading the six
+// on footage.html share - 12px from the top and right - would call four of these a defect and read
+// nothing about the two it fitted. Every edge the row names is held; an edge it does not name is
+// the readout's own business.
+test("every media readout away from footage.html takes the seat its own file asks for",
+ function () {
+  var out = [];
+  var edges = { top: "fromTop", right: "fromRight", bottom: "fromBottom", left: "fromLeft" };
+  elsewhere.notes.forEach(function (one) {
+   var seen = one.seen;
+   if (!seen.found) { return; }
+   if (seen.position !== "fixed") {
+    out.push(one.which + ": the readout is " + seen.position + ", not fixed");
+   }
+   Object.keys(edges).forEach(function (edge) {
+    if (!(edge in one.seat)) { return; }
+    var got = seen[edges[edge]];
+    if (Math.abs(got - one.seat[edge]) > TOUCH) {
+     out.push(one.which + " on " + one.on + ": the readout sits " + got + "px from the " + edge
+      + " of the window, not " + one.seat[edge] + "px. " + box(seen.box));
+    }
+   });
+   if (!seen.inWindow) {
+    out.push(one.which + ": the readout lands at " + box(seen.box) + ", outside the "
+     + seen.viewport.width + "x" + seen.viewport.height + " frame a short is recorded in");
+   }
+  });
+  assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+ });
+
+// The cap, read the way the six on footage.html are read: the figure, so a cap raised is read as
+// raised, and what the figure allows the box to paint, computed through the page's own box-sizing
+// rather than taken as the figure flat. Two of these four capped readouts sit on images.html and
+// two elsewhere, so the box-sizing is read per page rather than assumed from footage.html's.
+test("every media readout away from footage.html paints inside the cap its own file asks for",
+ function () {
+  var atCap = [];
+  var out = [];
+  elsewhere.notes.forEach(function (one) {
+   var seen = one.seen;
+   if (!seen.found) { return; }
+   if (seen.cap !== one.cap) {
+    out.push(one.which + ": the readout caps itself at "
+     + (seen.cap === null ? "nothing" : seen.cap) + ", and this reading was written for "
+     + (one.cap === null ? "nothing" : one.cap)
+     + ". A cap changed is a readout framed differently in every short it is in");
+    return;
+   }
+   if (seen.cap === null) { return; }
+   if (seen.box.width > seen.allowed + TOUCH) {
+    out.push(one.which + " on " + one.on + ": the readout paints " + seen.box.width
+     + "px wide, and its " + seen.cap + "px cap allows " + seen.allowed
+     + "px on a page laying it out " + seen.boxSizing + " with " + seen.padX
+     + "px of padding and border across it");
+   }
+   if (Math.abs(seen.box.width - seen.allowed) <= TOUCH) {
+    atCap.push(one.which + " at " + seen.box.width + "px");
+   }
+  });
+  assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+  assert.ok(atCap.length > 0, "no readout away from " + SHORT_PAGE + " reached its own cap, so "
+   + "nothing here read what a cap does: " + JSON.stringify(elsewhere.notes.map(function (one) {
+    return one.which + " " + (one.seen.box ? one.seen.box.width : "nothing") + "px of "
+     + one.seen.allowed + ", cap " + one.seen.cap + " asked for " + one.cap;
+   }), null, 1));
+ });
+
+// And the other half of a cap, again as the six are read: a box that stops at its cap can still
+// have a word painting past the face the words were written on. The profanity filter's fold button
+// is the one glyph here that is meant to be outside, half out of the badge's own top right corner,
+// so its row names it rather than the reading being loosened for all six.
+test("no media readout away from footage.html paints its text past its own right edge",
+ function () {
+  var out = [];
+  elsewhere.notes.forEach(function (one) {
+   var seen = one.seen;
+   if (!seen.found) { return; }
+   assert.ok(seen.runs.length > 0,
+    one.which + ": the readout paints no text, so this reading is vacuous");
+   seen.runs.forEach(function (run) {
+    if (run.right <= seen.contentRight + TOUCH) { return; }
+    if (one.outside.indexOf(run.text) >= 0) { return; }
+    out.push(one.which + " on " + one.on + ": " + JSON.stringify(run.text) + " ends at "
+     + run.right + ", past the readout's own content edge at " + seen.contentRight
+     + ". The readout is " + box(seen.box));
+   });
+  });
+  assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+ });
+
+// A fixed readout cannot widen the page it is on, but one that stopped being fixed, or that was
+// seated from the left instead, would push the document sideways. Each page is read before the run
+// as well, so an overflow of the page's own at a width nothing else here reads is told apart from
+// one the readout added.
+test("no media readout away from footage.html adds a sideways scroll to its page", function () {
+ var out = [];
+ elsewhere.notes.forEach(function (one) {
+  if (one.before.scrollWidth > one.before.clientWidth + TOUCH) {
+   out.push(one.which + ": " + one.on + " already scrolled sideways before the run, "
+    + one.before.scrollWidth + " wide in " + one.before.clientWidth);
+   return;
+  }
+  if (!one.seen.found) { return; }
+  if (one.seen.scrollWidth > one.seen.clientWidth + TOUCH) {
+   out.push(one.which + ": the readout left " + one.on + " " + one.seen.scrollWidth + " wide in "
+    + one.seen.clientWidth + ", and the readout itself is " + box(one.seen.box));
+  }
+ });
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+});
+
+// The gallery holds more than it shows: inset to all four edges of a 648px frame, its six tiles
+// stand taller than the frame, and the browser a short is recorded in paints no bar anywhere to
+// say so. The row says which readouts do that, so a gallery that started fitting, or a note that
+// started overflowing, is read rather than passed over by a seat and a cap that both still hold.
+test("only the media readouts the table says hold more than they show do", function () {
+ var out = [];
+ elsewhere.notes.forEach(function (one) {
+  if (!one.seen.found) { return; }
+  if (one.seen.scrollsDown === one.scrolls) { return; }
+  out.push(one.which + " on " + one.on + ": the readout "
+   + (one.seen.scrollsDown ? "holds more than it shows" : "fits what it holds")
+   + ", and this reading was written for the other. It is " + box(one.seen.box)
+   + " holding content " + one.seen.heldHeight + "px tall");
+ });
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+});
+
+// The label the element bounds pick draws is the figure a short of that bookmarklet is about, and
+// the hint the same bookmarklet fixes in the top left is appended after it, so it paints over
+// whatever of the label is underneath. header.page h1 has a top of exactly 24, which was the one
+// case the old seat read as clear of the window's top and therefore above the element, landing the
+// label at top 0 with its glyphs inside the hint's own band. elementFromPoint cannot see any of
+// this, the whole pick being pointer-events: none, so the glyph runs are read against the hint's
+// box instead.
+test("the element bounds label never paints under the bookmarklet's own hint", function () {
+ var one = elsewhere.notes.filter(function (x) {
+  return x.which === "media_Capture_ElementBounds.js";
+ })[0];
+ assert.ok(one, "media_Capture_ElementBounds.js was not read away from " + SHORT_PAGE);
+ var pick = one.brought;
+ assert.ok(pick && pick.found, "the pick's hint and label were not both on the page to read: "
+  + JSON.stringify(pick));
+ assert.match(pick.says, /584 . 44\.8/,
+  "the label should name the hovered h1's size, it reads " + JSON.stringify(pick.says));
+ assert.ok(pick.runs.length > 0, "the label paints no text, so this reading is vacuous");
+ var under = pick.runs.filter(function (run) { return run.underHint; });
+ assert.deepStrictEqual(under, [], "the label's text paints inside the hint's box, which is "
+  + box(pick.hint) + ", and the label is " + box(pick.label) + ": "
+  + JSON.stringify(under, null, 1));
 });
