@@ -1409,7 +1409,10 @@ List every audio and video player on the page with what it plays now, its src an
 
 Copy/paste: open [media_Audio_ListMediaSources.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Audio_ListMediaSources.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Audio - List Media Sources](https://www.youtube.com/shorts/tSdibLxjSnA)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Audio - List Media Sources](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [media_Audio_ListMediaSources.js](https://gist.github.com/jhauga/5c8bc8b550cee633bf524f8065f9c665)
 

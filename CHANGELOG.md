@@ -6,6 +6,48 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.18.2026]
+
+### Fixed
+
+- `media_Capture_ElementBounds.js`: the note that says what was copied is
+  seated clear of the element it names. The note took the top right corner
+  whatever element the pick had just read, so on the practice page the
+  bookmarklet's own test entry uses it covered 54 per cent of the heading it
+  was naming, read at the 648 by 648 pixels a short is recorded in: a viewer
+  read the first four words of the heading and the rest was behind the sentence
+  about it. The top right corner is still the seat, and the note leaves it only
+  when that seat would meet the box of the element just picked, taking the
+  bottom right corner at the same 12 pixel inset. An element that fills the
+  window meets both corners, so the note stays where it started rather than
+  chasing a seat the window does not hold, and a cancelled pick, which names no
+  element, never moves at all.
+
+### Added
+
+- `test/pages.test.js`: a second reading of the element bounds note, on an
+  element at the bottom of the practice page, beside the reading of the heading
+  at the top. The two together say which seat the note takes and when: the
+  heading at the top moves it to the bottom right corner, the footer at the
+  bottom leaves it at the top right, and each row also holds the note's box
+  against the box of the element it names. A note that simply moved for every
+  pick rather than for the picks that need it fails both of the second row's
+  readings, which is what a single reading of one element could not tell apart.
+- `test/pages.test.js`: a reading of the seat the element bounds label keeps
+  for an element that is clear of the bookmarklet's own hint. The label has
+  three seats - 24 pixels above the element, below the element, and below the
+  hint - and the reading added on 12.17.2026 exercised the one element whose
+  seat moves, so a change that put every label below its element, or dropped
+  them all beneath the hint, would have passed it while moving the label for
+  every other element on every page. Two more elements are now hovered before
+  the click the row already makes, and each is asserted to carry its label
+  exactly 24 pixels above itself.
+
+### Changed
+
+- `install.html` is rebuilt, so its drag link for
+  `media_Capture_ElementBounds.js` holds the bookmarklet as it now stands.
+
 ## [12.17.2026]
 
 ### Fixed

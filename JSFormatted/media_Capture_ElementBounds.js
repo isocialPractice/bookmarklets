@@ -19,6 +19,7 @@ javascript:(function(){
  var hostIdCaptureElementBounds = "pick--__-unlikely_-_name-__--CaptureElementBounds";
  var noteIdCaptureElementBounds = "note--__-unlikely_-_name-__--CaptureElementBounds";
  var noteSecondsCaptureElementBounds = 6;
+ var noteInsetCaptureElementBounds = 12;
  var fontCaptureElementBounds = "13px/1.45 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
 
  /************************************* SUPPORT FUNCTIONS *************************************/
@@ -99,12 +100,35 @@ javascript:(function(){
   return Promise.resolve(byHand());
  };
 
- /* A note saying what was copied, which takes itself away. */
- const noteCaptureElementBounds = (words, result) => {
+ /* Whether two boxes meet. A pixel of touching is rounding rather than one box standing over the
+    other, which is the same tolerance the readings of this file allow. */
+ const meetsCaptureElementBounds = (a, b) => a.left < b.right - 1 && a.right > b.left + 1
+  && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+
+ /* Where the note goes. The top right corner is its seat, and it leaves that seat only when the
+    seat would meet the box of the element it is naming: a note standing over its own subject hides
+    the one thing the sentence is about, and a reader has no way of knowing what it covered. The
+    bottom right corner at the same inset is the first answer, since an element at the top of the
+    page is clear of it. An element that fills the window meets both corners, so the note goes back
+    to the top right rather than chasing a seat the window does not hold. */
+ const seatNoteCaptureElementBounds = (note, subject) => {
+  if (!subject) { return; }
+  let avoid = { left: subject.x, top: subject.y,
+   right: subject.x + subject.width, bottom: subject.y + subject.height };
+  if (!meetsCaptureElementBounds(note.getBoundingClientRect(), avoid)) { return; }
+  styleCaptureElementBounds(note, { top: "auto", bottom: noteInsetCaptureElementBounds + "px" });
+  if (!meetsCaptureElementBounds(note.getBoundingClientRect(), avoid)) { return; }
+  styleCaptureElementBounds(note, { bottom: "auto", top: noteInsetCaptureElementBounds + "px" });
+ };
+
+ /* A note saying what was copied, which takes itself away. The subject is the box, in the window's
+    own pixels, of the element the note names, so the note can keep off it. */
+ const noteCaptureElementBounds = (words, result, subject) => {
   let old = document.getElementById(noteIdCaptureElementBounds);
   if (old && old.parentNode) { old.parentNode.removeChild(old); }
   let note = makeCaptureElementBounds("div", {
-   position: "fixed", top: "12px", right: "12px", "z-index": "2147483647", "max-width": "360px",
+   position: "fixed", top: noteInsetCaptureElementBounds + "px",
+   right: noteInsetCaptureElementBounds + "px", "z-index": "2147483647", "max-width": "360px",
    padding: "8px 10px", background: "#1f2328", color: "#ffffff", font: fontCaptureElementBounds,
    "border-radius": "6px", "box-shadow": "0 2px 8px rgba(0,0,0,.35)", "text-align": "left",
    "overflow-wrap": "anywhere"
@@ -113,6 +137,7 @@ javascript:(function(){
   note.setAttribute("role", "status");
   note.setAttribute("data-result", result);
   (document.body || document.documentElement).appendChild(note);
+  seatNoteCaptureElementBounds(note, subject);
   setTimeout(function() { if (note.parentNode) { note.parentNode.removeChild(note); } }, noteSecondsCaptureElementBounds * 1000);
  };
 
@@ -205,7 +230,7 @@ javascript:(function(){
    copyCaptureElementBounds(json).then(function(copied) {
     let said = found.element + ", " + found.page.width + " × " + found.page.height + " at " + found.page.x + ", " + found.page.y
      + " on the page, device pixel ratio " + found.devicePixelRatio;
-    noteCaptureElementBounds(copied ? "Copied the bounds of " + said + "." : "Could not copy the bounds of " + said + ": " + json, copied ? "copied" : "failed");
+    noteCaptureElementBounds(copied ? "Copied the bounds of " + said + "." : "Could not copy the bounds of " + said + ": " + json, copied ? "copied" : "failed", found.viewport);
    });
   });
   listen("keydown", function(event) {

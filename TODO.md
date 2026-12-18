@@ -82,63 +82,6 @@ from an item nobody got to.
     readings of the form all pin sentences that a new field changes.
   - From: Test Harness
 
-### UI/UX Override - the note over the heading it names
-
-#### Found Issues
-
-- [ ] `media_Capture_ElementBounds.js` lands its note on the heading it names
-  - **Issue**: Read on `article.html` at 648x648, the frame `test-bm.js
-    --short` records in, after a hover and a click on `header.page h1`. The
-    note takes the seat it asks for - 12px from the top, 12px from the right,
-    360 wide and 53.69 tall - its sentence is whole at contrast 15.8, and it
-    reads `Copied the bounds of h1, 584 x 44.8 at 32, 24 on the page, device
-    pixel ratio 1.` The heading that sentence names runs 32 to 616 at top 24,
-    and the note covers 54% of it. A viewer of a short reads `Field notes on
-    the` and the rest of the heading is behind the note at the one moment the
-    note is naming it. The same reading covers 39% at 880x720 and 26% at
-    1280x720, so the short's own width is where it costs most. Nothing here is
-    the label fix of this date, which holds at all three widths: the label is
-    gone by the time the note is drawn. What no reading holds is the note
-    against the element it reports on. The second table in `test/pages.test.js`
-    asserts the seat, the cap, the sentence and the right edge, and none of
-    those four moves when the note sits on its own subject.
-  - **Goal**: Seat the note the way the label now seats itself - keep the top
-    right corner, and move only when that seat would meet the box of the
-    element just picked, which the bookmarklet already holds. The bottom right
-    corner at the same 12px inset is the first answer, as it is clear of an
-    element at the top of the page; a note whose subject fills the window is
-    the case to leave at the top right rather than chase. Read it with a row
-    beside the existing one in `SHORT_ELSEWHERE`, asserting the picked
-    element's box and the note's box do not meet at 648x648, and a second
-    reading on an element at the bottom of the page so a note that simply moved
-    its seat for every pick fails too.
-  - From: UI/UX Override - the note over the heading it names
-
-- [ ] Nothing pins the seat the element bounds label keeps for every element
-  that does not meet the hint
-  - **Issue**: `seatLabelCaptureElementBounds` of this date has three answers -
-    24px above the element, below the element, and below the hint - and the
-    reading that came with it, `the element bounds label never paints under the
-    bookmarklet's own hint`, exercises one of them: `header.page h1` at
-    648x648, which is the element that takes the second. A change that moved
-    every label below its element, or that dropped them all beneath the hint,
-    passes that reading while changing where the label sits for every other
-    element on every page. Measured on `article.html` at 648x648, 880x720 and
-    1280x720, the two seats the fix had to leave alone are identical at all
-    three widths: `main h2` at top 167.39 takes a label at 143.39, and
-    `footer.page a[href='index.html']` at top 610.84 (648x648) or 682.88 (the
-    two 720-tall widths) takes a label at 586.84 or 658.88 - each exactly 24
-    above its element, with the hint's box ending at 42.84.
-  - **Goal**: Hover two more elements in the `media_Capture_ElementBounds.js`
-    row's `bring()`, before the click it already makes, and hand their readings
-    back beside the pick it already returns: `main h2` and `footer.page
-    a[href='index.html']`. Assert of each that the label's top is its element's
-    top less 24, within the 1px `TOUCH` the file already allows, so the seat a
-    label keeps is pinned as firmly as the seat the one label that moves takes.
-    Both hovers land in the context the row already opens, so the pass gains no
-    page load and no viewport.
-  - From: UI/UX Override - the note over the heading it names
-
 ### Create and Deploy GitHub Pages Override
 
 - No site
@@ -642,7 +585,6 @@ the bookmarklet has a demo.
   - **Evidence**: `.user-feedback/img/update-short-chatgpt-paste-ready.png` (local only; the answer
     toolbar with the page's copy button struck through and the inserted
     Bookmarklet button marked as the one to use)
-- [ ] `media_Audio_ListMediaSources.js`: make and post its short, `Short - Audio - List Media Sources`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `media_Svg_ExportSvgs.js`: make and post its short, `Short - Svg - Export Svgs`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `dom_Clipboard_CopyTableAsCsv.js`: make and post its short, `Short - Clipboard - Copy Table As CSV`, and its GIF, then put the video block in place of its README entry's comment
   - 12.07.2026: the bookmarklet was built, gisted and documented in its own
@@ -4016,6 +3958,79 @@ roadmap section each one came from.
       dimmed, the page paged down twice with no scrollbar anywhere while it still
       scrolls, the 1080 x 1920 frame drawn at 365 x 648, and Hide panel leaving the frame
       alone, which is what a recording would be made in.
+  - From: Short Videos
+- [x] `media_Capture_ElementBounds.js` lands its note on the heading it names
+  - **Issue**: Read on `article.html` at 648x648, the frame `test-bm.js
+    --short` records in, after a hover and a click on `header.page h1`. The
+    note takes the seat it asks for - 12px from the top, 12px from the right,
+    360 wide and 53.69 tall - its sentence is whole at contrast 15.8, and it
+    reads `Copied the bounds of h1, 584 x 44.8 at 32, 24 on the page, device
+    pixel ratio 1.` The heading that sentence names runs 32 to 616 at top 24,
+    and the note covers 54% of it. A viewer of a short reads `Field notes on
+    the` and the rest of the heading is behind the note at the one moment the
+    note is naming it. The same reading covers 39% at 880x720 and 26% at
+    1280x720, so the short's own width is where it costs most. Nothing here is
+    the label fix of this date, which holds at all three widths: the label is
+    gone by the time the note is drawn. What no reading holds is the note
+    against the element it reports on. The second table in `test/pages.test.js`
+    asserts the seat, the cap, the sentence and the right edge, and none of
+    those four moves when the note sits on its own subject.
+  - **Goal**: Seat the note the way the label now seats itself - keep the top
+    right corner, and move only when that seat would meet the box of the
+    element just picked, which the bookmarklet already holds. The bottom right
+    corner at the same 12px inset is the first answer, as it is clear of an
+    element at the top of the page; a note whose subject fills the window is
+    the case to leave at the top right rather than chase. Read it with a row
+    beside the existing one in `SHORT_ELSEWHERE`, asserting the picked
+    element's box and the note's box do not meet at 648x648, and a second
+    reading on an element at the bottom of the page so a note that simply moved
+    its seat for every pick fails too.
+  - From: UI/UX Override - the note over the heading it names
+- [x] Nothing pins the seat the element bounds label keeps for every element
+  that does not meet the hint
+  - **Issue**: `seatLabelCaptureElementBounds` of this date has three answers -
+    24px above the element, below the element, and below the hint - and the
+    reading that came with it, `the element bounds label never paints under the
+    bookmarklet's own hint`, exercises one of them: `header.page h1` at
+    648x648, which is the element that takes the second. A change that moved
+    every label below its element, or that dropped them all beneath the hint,
+    passes that reading while changing where the label sits for every other
+    element on every page. Measured on `article.html` at 648x648, 880x720 and
+    1280x720, the two seats the fix had to leave alone are identical at all
+    three widths: `main h2` at top 167.39 takes a label at 143.39, and
+    `footer.page a[href='index.html']` at top 610.84 (648x648) or 682.88 (the
+    two 720-tall widths) takes a label at 586.84 or 658.88 - each exactly 24
+    above its element, with the hint's box ending at 42.84.
+  - **Goal**: Hover two more elements in the `media_Capture_ElementBounds.js`
+    row's `bring()`, before the click it already makes, and hand their readings
+    back beside the pick it already returns: `main h2` and `footer.page
+    a[href='index.html']`. Assert of each that the label's top is its element's
+    top less 24, within the 1px `TOUCH` the file already allows, so the seat a
+    label keeps is pinned as firmly as the seat the one label that moves takes.
+    Both hovers land in the context the row already opens, so the pass gains no
+    page load and no viewport.
+  - From: UI/UX Override - the note over the heading it names
+- [x] `media_Audio_ListMediaSources.js`: make and post its short, `Short - Audio - List Media Sources`, and its GIF, then put the video block in place of its README entry's comment
+  - Posted 12.18.2026: [Short - Audio - List Media Sources](https://www.youtube.com/shorts/tSdibLxjSnA),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in
+    place of the comment. It runs 5.8 seconds, so it is one video. Its GIF is
+    posted to Giphy with the short as its source, and is in the `Bookmarklets`
+    collection.
+    - The recording is `node test-bm.js --short` from a scratch config under
+      `.tmp\`, which detaches the `Try these on this page` block and the three
+      figure captions before the run and checks both gone after it, so the
+      tracked entry is unchanged. Its page is this repository's own
+      `test/fixtures/pages/footage.html`, so nothing real is on screen. It
+      shows the reel playing, the panel naming `3 players on this page`, each
+      player's own line - the reel's `src`, the chime's two `<source>` files
+      with the one in use marked, and the small clip's `blob:` address with the
+      red line saying it cannot be saved from its address - and the list copied
+      with `Copied.` under the heading.
+    - The contact sheets of the recording and the render were read frame by
+      frame: the panel is the subject of every frame, nothing in view names
+      another bookmarklet, and no login screen appears.
+      `check-still.mjs` prints `STILL=none` for the recording, the render and
+      the GIF, and the GIF is 58 frames at 10 fps.
   - From: Short Videos
 
 </details>

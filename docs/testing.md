@@ -1168,10 +1168,11 @@ nothing read any of them at a short's size until 12.17.2026. A second pass
 reads those at 648 by 648 as well: element bounds on `article.html`, the
 recording frame on `scroll.html`, the gallery, the copied image list and the
 SVG export panel on `images.html`, and the profanity filter badge on
-`captions.html`. Each has a row of its own naming the page its `test-bm.json`
-entry opens, the steps that entry takes to bring the readout up, the seat it
-asks for and the cap its file asks for, and the four readings above are made of
-each - with two differences that the first six never needed:
+`captions.html`. Each has a row naming the page its `test-bm.json` entry opens,
+the steps that entry takes to bring the readout up, the seat it asks for and the
+cap its file asks for, and the four readings above are made of each - with two
+differences that the first six never needed. Seven rows read the six: element
+bounds has one for each of its note's two seats, as below.
 
 - **The seat comes from the row rather than from the top right.** Three of
   these six fix themselves 12 pixels from the *bottom* right, and the gallery
@@ -1200,6 +1201,36 @@ the very top of the window and inside the hint's band, where half the figure was
 painted over. `document.elementFromPoint` cannot see any of this, the whole pick
 being `pointer-events: none`, so the reading takes the label's glyph runs from
 `Range.getClientRects` and holds them against the hint's box.
+
+The element bounds bookmarklet is read through **two rows rather than one**,
+because the note it leaves when the pick ends has two seats and a row holds
+one. Both open `article.html` and both are read at 648 by 648; what differs is
+the element each picks, and that is what decides where the note goes:
+
+- `header.page h1`, which runs 32 to 616 at a top of 24, **moves the note to
+  the bottom right corner**. Until 12.18.2026 the note took the top right
+  corner whatever it was naming, and there it covered 54 per cent of that
+  heading - a viewer read the first four words and the rest was behind the
+  sentence about it.
+- `footer.page`, once the page has scrolled to it, **leaves the note in the top
+  right corner**, which is clear of it. The bottom right corner is not: it runs
+  276,582 to 636,636 and the footer runs 0,593 to 648,648.
+
+Each row also holds the note's own box against the box of the element it names,
+so a note standing over its subject fails whichever corner it is in. The second
+row is what makes the pair worth having: a note that moved for every pick
+rather than for the picks that need it passes the first row and fails the
+second one twice over, on the seat and on the overlap, where one reading of the
+heading alone would have called it fixed.
+
+The label is read **three times in the first row's visit**: once as glyph runs
+against the hint, as above, and twice more as a seat. `main h2` and the footer's
+own link are hovered before the click the row already makes, and each is
+asserted to carry its label exactly 24 pixels above itself. That seat is the one
+the label keeps for every element clear of the hint, and the glyph-run reading
+exercises the single element whose seat moves, so without these two a change
+that put every label below its element, or dropped them all beneath the hint,
+would have passed while moving the label on every page.
 
 ### `test:gallery`
 

@@ -212,29 +212,62 @@ var SHORT_NOTES = [
 // test-bm.json entry opens, the steps that entry takes to bring it up, the seat it asks for, and
 // the cap its file asks for. The seat is read from the row rather than fixed at the top right,
 // because three of these seat themselves from the bottom and one is a dialog inset to all four
-// edges at once, so a single seat for all of them would read nothing about any of them.
+// edges at once, so a single seat for all of them would read nothing about any of them. Seven rows
+// read the six: the element bounds note takes two seats depending on where the element it names
+// sits, and a row holds one seat, so it has a row for each and a `picks` naming the element.
 var PICK_HOST = "#pick--__-unlikely_-_name-__--CaptureElementBounds";
+var PICK_NOTE = "note--__-unlikely_-_name-__--CaptureElementBounds";
+var PICK_SEATS = ["main h2", "footer.page a[href='index.html']"];
+
+// The element bounds pick is the one row here read twice, because the note it leaves has two
+// answers and a row holds one seat. bring() hovers whatever seats it is given and hands their
+// readings back, then hovers and clicks the element the row is for, so the label before the click
+// and the note after it come out of one visit.
+function bringElementBounds(pick, seats) {
+ return async function (page) {
+  await page.waitForSelector(PICK_HOST + " [data-role='hint']", { timeout: 10000 });
+  var read = [];
+  for (var i = 0; i < seats.length; i++) {
+   await page.hover(seats[i]);
+   // The label is seated on the mousemove, so one frame after the hover is enough; the readings
+   // below say so loudly if one was taken before the label was drawn at all.
+   await page.waitForTimeout(200);
+   read.push(await page.evaluate(readPickSeat, { host: PICK_HOST, at: seats[i] }));
+  }
+  await page.hover(pick);
+  await page.waitForTimeout(200);
+  var picked = await page.evaluate(readPickLabel, PICK_HOST);
+  var subject = await page.evaluate(readPickSeat, { host: PICK_HOST, at: pick });
+  await page.click(pick);
+  await page.waitForSelector("#" + PICK_NOTE + "[data-result='copied']", { timeout: 10000 });
+  return { pick: picked, subject: subject.element, seats: read };
+ };
+}
+
 var SHORT_ELSEWHERE = [
  // The pick is read before the click as well as the note after it. The hint this bookmarklet draws
  // in the top left painted over the label naming the hovered element's size until 12.17.2026, and
  // that figure is the whole subject of a short of it, so bring() hands the pick back and the last
- // reading in this file holds the label's glyphs against the hint's box.
- { file: "media_Capture_ElementBounds.js", page: "article.html",
-   id: "note--__-unlikely_-_name-__--CaptureElementBounds", cap: 360,
-   seat: { top: SHORT_INSET, right: SHORT_INSET },
+ // readings in this file hold the label's glyphs against the hint's box and the label's seat
+ // against two more elements. The note takes the bottom right for this pick: the heading it names
+ // is at the top of the page, and the top right corner it starts in covers 54% of that heading.
+ { file: "media_Capture_ElementBounds.js", page: "article.html", picks: "header.page h1",
+   id: PICK_NOTE, cap: 360,
+   seat: { bottom: SHORT_INSET, right: SHORT_INSET },
    says: /^Copied the bounds of h1, 584 \u00d7 44\.8 at 32, 24 on the page, device pixel ratio 1\.$/,
-   bring: async function (page) {
-    await page.waitForSelector(PICK_HOST + " [data-role='hint']", { timeout: 10000 });
-    await page.hover("header.page h1");
-    // The label is seated on the mousemove, so one frame after the hover is enough; the reading
-    // below says so loudly if it was taken before the label was drawn at all.
-    await page.waitForTimeout(200);
-    var picked = await page.evaluate(readPickLabel, PICK_HOST);
-    await page.click("header.page h1");
-    await page.waitForSelector(
-     "#note--__-unlikely_-_name-__--CaptureElementBounds[data-result='copied']", { timeout: 10000 });
-    return picked;
-   } },
+   bring: bringElementBounds("header.page h1", PICK_SEATS) },
+ // The same note for an element at the bottom of the page, which is the reading a note that moved
+ // for every pick rather than for the picks that need it fails twice over: the footer runs 0,592.84
+ // to 648,648.23 once the page has scrolled to it, so the bottom right corner at 276,582.31 to
+ // 636,636 stands over 43px of it, and the seat read above is the top right one it keeps. The
+ // scroll is the browser's, so the sentence's page y stays unpinned; the element and its size,
+ // which are what the sentence is about, are pinned.
+ { file: "media_Capture_ElementBounds.js", page: "article.html",
+   picks: "footer.page",
+   id: PICK_NOTE, cap: 360,
+   seat: { top: SHORT_INSET, right: SHORT_INSET },
+   says: /^Copied the bounds of footer\.page, 648 \u00d7 55\.39 at 0, [\d.]+ on the page, device pixel ratio 1\.$/,
+   bring: bringElementBounds("footer.page", []) },
  // 1080 x 1920 is the one size on the panel that cannot fit a 648px frame, so the sentence is the
  // one a viewer of a short would read: the shape kept and the window asked for.
  { file: "media_Capture_RecordingFrame.js", page: "scroll.html",
@@ -1118,6 +1151,27 @@ function readPickLabel(host) {
   viewport: { width: window.innerWidth, height: window.innerHeight } };
 }
 
+// One hovered element and the label drawn for it, boxed together. readPickLabel above reads the
+// label's glyphs against the hint, which is the one element whose seat moves; this reads where the
+// label sits beside the element it is naming, which is the seat every other element keeps - 24px
+// above the element - and which nothing in this file held until 12.18.2026.
+function readPickSeat(args) {
+ function to2(n) { return Math.round(n * 100) / 100; }
+ function boxOf(el) {
+  var r = el.getBoundingClientRect();
+  return { left: to2(r.left), top: to2(r.top), right: to2(r.right), bottom: to2(r.bottom),
+   width: to2(r.width), height: to2(r.height) };
+ }
+ var label = document.querySelector(args.host + " [data-role='label']");
+ var el = document.querySelector(args.at);
+ if (!label || !el) {
+  return { at: args.at, found: false, label: !!label, element: !!el };
+ }
+ return { at: args.at, found: true, label: boxOf(label), element: boxOf(el),
+  says: (label.textContent || "").replace(/\s+/g, " ").trim(),
+  viewport: { width: window.innerWidth, height: window.innerHeight } };
+}
+
 // ---- the pass that fills the report ----
 
 // One browser, one pass, every page at every viewport. The launch is the slow part, so the
@@ -1888,10 +1942,11 @@ async function shortNotes() {
 
 // ---- the pass that reads the media readouts away from footage.html ----
 
-// shortNotes() above opens one page six times. This one opens four pages six times, because each
+// shortNotes() above opens one page six times. This one opens four pages seven times, because each
 // row names the page its own test-bm.json entry opens, and brings the readout up the way that entry
 // does. One context per row, as above, so a bookmarklet that leaves state behind cannot be read
-// through the next one's reading.
+// through the next one's reading, and so the element bounds note's two rows cannot read each
+// other's pick.
 async function shortElsewhere() {
  var browser = await playwright.chromium.launch();
  var out = { notes: [] };
@@ -1924,7 +1979,9 @@ async function shortElsewhere() {
     appeared = false;
     why = why || String(err && err.message || err).split("\n")[0];
    }
-   out.notes.push({ which: one.file, on: one.page, id: one.id, cap: one.cap, seat: one.seat,
+   out.notes.push({ which: one.file + (one.picks ? " picking " + one.picks : ""),
+    picks: one.picks || null,
+    on: one.page, id: one.id, cap: one.cap, seat: one.seat,
     says: one.says, outside: one.outside || [], scrolls: one.scrolls === true,
     appeared: appeared, why: why, before: before, brought: brought,
     seen: await page.evaluate(readShortNote, { id: one.id }) });
@@ -3258,11 +3315,8 @@ test("only the media readouts the table says hold more than they show do", funct
 // this, the whole pick being pointer-events: none, so the glyph runs are read against the hint's
 // box instead.
 test("the element bounds label never paints under the bookmarklet's own hint", function () {
- var one = elsewhere.notes.filter(function (x) {
-  return x.which === "media_Capture_ElementBounds.js";
- })[0];
- assert.ok(one, "media_Capture_ElementBounds.js was not read away from " + SHORT_PAGE);
- var pick = one.brought;
+ var one = pickRows()[0];
+ var pick = one.brought && one.brought.pick;
  assert.ok(pick && pick.found, "the pick's hint and label were not both on the page to read: "
   + JSON.stringify(pick));
  assert.match(pick.says, /584 . 44\.8/,
@@ -3272,4 +3326,73 @@ test("the element bounds label never paints under the bookmarklet's own hint", f
  assert.deepStrictEqual(under, [], "the label's text paints inside the hint's box, which is "
   + box(pick.hint) + ", and the label is " + box(pick.label) + ": "
   + JSON.stringify(under, null, 1));
+});
+
+// The two rows the element bounds note is read through, in the order the table lists them: the
+// heading at the top of article.html first, then the footer link at the bottom.
+function pickRows() {
+ var rows = elsewhere.notes.filter(function (x) { return x.picks; });
+ assert.strictEqual(rows.length, 2, "both element bounds picks should be read away from "
+  + SHORT_PAGE + ", " + rows.length + " were: "
+  + JSON.stringify(elsewhere.notes.map(function (x) { return x.which; })));
+ return rows;
+}
+
+// The note the pick leaves names one element and its size, and until 12.18.2026 it took the top
+// right corner whatever element that was. Read on article.html at 648x648, the frame test-bm.js
+// --short records in, header.page h1 runs 32 to 616 at top 24 and the note covered 54% of it: a
+// viewer of a short read "Field notes on the" and the rest of the heading was behind the sentence
+// naming it. Both rows are read here, because a note that moved for every pick rather than for the
+// picks that need it would stand over the footer instead, and a reading of the heading alone
+// cannot tell the two apart.
+test("the element bounds note never stands over the element it names", function () {
+ var out = [];
+ pickRows().forEach(function (one) {
+  if (!one.seen.found) { return; }
+  var subject = one.brought && one.brought.subject;
+  if (!subject) {
+   out.push(one.which + ": the element the note names was never measured, so there is nothing to "
+    + "read the note against: " + JSON.stringify(one.brought));
+   return;
+  }
+  var met = overlap(one.seen.box, subject);
+  if (met) {
+   out.push(one.which + ": the note is " + box(one.seen.box) + " and the element it names is "
+    + box(subject) + ", so the note stands over " + met.w + " by " + met.h
+    + " pixels of the one thing its sentence is about");
+  }
+ });
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+});
+
+// seatLabelCaptureElementBounds has three answers - 24px above the element, below the element, and
+// below the hint - and the reading above exercises one of them, header.page h1, which is the
+// element that takes the second. A change that moved every label below its element, or dropped them
+// all beneath the hint, passes that reading while moving the label for every other element on every
+// page. These are the two seats the hint fix had to leave alone, identical at 648x648, 880x720 and
+// 1280x720: main h2 at top 167.39 takes a label at 143.39, and the footer link at 610.84 takes one
+// at 586.84, each exactly 24 above its element.
+test("the element bounds label keeps its seat 24px above an element clear of the hint", function () {
+ var seats = pickRows()[0].brought.seats;
+ assert.strictEqual(seats.length, PICK_SEATS.length, "both seats should be read, "
+  + seats.length + " were: " + JSON.stringify(seats));
+ var out = [];
+ seats.forEach(function (seat) {
+  if (!seat.found) {
+   out.push(seat.at + ": the label and the element were not both on the page to read: "
+    + JSON.stringify(seat));
+   return;
+  }
+  if (!/\u00d7/.test(seat.says)) {
+   out.push(seat.at + ": the label names no size, so this reading is vacuous. It reads "
+    + JSON.stringify(seat.says));
+  }
+  var want = seat.element.top - 24;
+  if (Math.abs(seat.label.top - want) > TOUCH) {
+   out.push(seat.at + ": the label's top is " + seat.label.top + ", and the element's top less 24 "
+    + "is " + want + ". The label is " + box(seat.label) + " and the element is "
+    + box(seat.element));
+  }
+ });
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
 });
