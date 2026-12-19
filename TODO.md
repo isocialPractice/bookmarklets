@@ -49,42 +49,92 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `media_Video_FrameStep.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+- [ ] `media_Video_GrabFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
   - From: X Posts
 
-- [ ] `dom_Clutter_ReaderView.js` - keep only the main content in a readable
-  column, chosen by text density rather than a site's class names
-  - From: New Bookmarklets - DOM
+- [ ] `wrap-install-table`: Let the first table sit beside the install page's opening paragraphs, and leave both at full width once the reader has scrolled past them
+  - **Issue**: On `install.html` the `.intro` section is capped at `max-width: 70ch` and the first `.rows` box that follows it is a full width block, so above roughly 1000px the band to the right of the opening paragraphs, the status list and the gallery link is empty for the whole height of the intro while the DOM bookmarklets table waits below it. Both rules are written by `make-install-page.js`, `.intro` at its line 334 and `.rows` at its line 350, and the page is generated, so the committed `install.html` and the generator have to say the same thing: `test/install.test.js` reads that the committed page is what the generator writes now.
+  - **Goal**: At a width wide enough to hold both, the first `.rows` box wraps up beside the intro and fills that band, and the two sit side by side only while the reader is at the top of the page. Once the intro has been scrolled out of the viewport the intro and that table each go to the page's full width, and they stay at full width for the rest of the visit: returning to the top does not put them back side by side. Every other `.rows` box on the page is unchanged, the under 760px block layout is unchanged, and the side by side state is never entered below the width at which both the intro's measure and the table's five columns still read. The generator is what changes; `install.html` is regenerated from it in the same run.
+  - **Repro**: Open `install.html` at 1280px and look at the band to the right of the opening paragraphs, then scroll past the DOM bookmarklets heading and back to the top.
+  - **Done when**: `test/install.test.js` reads the intro's box and the first table's box at a wide viewport in three states, at the top of the page, scrolled past the intro, and scrolled back to the top, and `npm test` passes with the committed page matching what `make-install-page.js` writes.
+  - **Evidence**: `.user-feedback/img/wrap-install-table.png` (local only; the install page at a wide width, the opening paragraphs and status list in the left measure with the band beside them empty down to the DOM bookmarklets heading), and `.user-feedback/gif/wrap-install-table.gif` (local only; 180 frames headed GOAL, showing the wanted layout rather than the one there now: the DOM bookmarklets table narrowed into the band beside the opening paragraphs, with every later section full width, and then the same page after the intro has been scrolled past, both of them full width)
+  - From: Improve GitHub Pages Site
 
-- [ ] Give the practice pages a form whose fields reach the top right corner,
-  so the three corners `dom_Form_SaveFormDraft.js` never takes are read
-  - **Issue**: The panel offers itself four corners in order - top right,
-    bottom right, top left, bottom left - and takes the first clear of every
-    field on the screen. On `form.html` it takes the top right one in all
-    twenty-four readings of 12.12.2026, at 1280px, 880px and 400px, at rest,
-    after each of its three controls, and at four offsets down the page. The
-    page cannot do otherwise: its fields are capped at 360px at the left of a
-    760px column, so no corner on the right can hold one at the desktop
-    widths, and at 400px the panel is wider than the column, so the four
-    corners are clear of the fields together or blocked together. The three
-    later corners, and `seatFormSaveFormDraft` writing `auto` into the two
-    sides a corner does not hold, are reached by no test in the repository.
-  - **Goal**: A form on a practice page whose layout puts a field under the
-    top right corner at a width the suite already reads - a second column, or
-    a field that is not capped at 360px - so the panel has to pass over its
-    first corner and take a later one. The reading in `test/pages.test.js`
-    then asserts what it already computes: that the corner taken is the first
-    of the four clear of every field, with a later corner actually taken in at
-    least one reading. Whether that is a new fixture page or a wide field
-    added to `form.html` is the open question, and the second is cheaper only
-    if it leaves every `test-bm.json` entry on that page reading what it reads
-    now: `dom_Form_SaveFormDraft`, `dom_Form_AllowPaste` and the pages' own
-    readings of the form all pin sentences that a new field changes.
-  - From: Test Harness
+- [ ] Keep `install.html` in step with the bookmarklet files it offers, so a
+  stale drag link cannot reach the site
+  - **Issue**: The page is generated, and nothing regenerates it when a file
+    under `JSFormatted/` changes. On 12.09.2026 the last commit of the run,
+    `ac984ee`, changed `media_Audio_SimpleProfanityFilter.js` by a line and the
+    page was not written again, so its drag link offered the older file until
+    12.10.2026 and anyone who dragged it in between installed code the repository
+    had already replaced. `test:install` says so, and it did: it is the stage
+    that failed on 12.10.2026 and the reason the page was rewritten. But it
+    only says so on the next full suite run, which is after the commit and
+    after the push, and the commit a review agent makes at the end of a turn is
+    exactly where this falls through.
+  - **Goal**: Make it impossible to commit a bookmarklet without the page that
+    offers it. The cheapest shape is a check the commit itself runs - the page
+    rewritten and compared, failing when it differs - rather than a step a
+    person or an agent has to remember; the gist carries the same exposure and
+    `._bookmarklet.js gists --check` already answers for it, so whatever is
+    written should answer for both in one call. Nothing about
+    `make-install-page.js` or the page's own layout changes.
+  - From: Improve GitHub Pages Site
 
 ### Create and Deploy GitHub Pages Override
 
 - No site
+
+### UI/UX Override - the reader view's panel and the form's pair of fields
+
+#### Resolve Issues
+
+- [ ] Field Row Breakpoint 1 - the pair of fields collapses at 560px, where it
+  is meant to be two columns still
+  - **Issue**: `.field_row` in `test/fixtures/pages/fixture.css` holds its one
+    column rule in `@media (max-width: 560px)`, and `max-width` matches the
+    width it names, so 560px is already the collapsed state. Read at 1280px,
+    880px, 560px, 559px and 400px in both colour schemes: `grid-template-columns`
+    is `340px 340px` at 1280px and 880px and a single `496px` at 560px, so the
+    two cells stack one pixel before they should. The rule's own comment says
+    "One column again below 560px", which is the same reading as the one this
+    run was asked to verify - two columns at 560px, one at 559px - so the query
+    is what disagrees with both, and neither side of the line reads badly: at
+    560px two cells would be 240px each and the longest value on either, an
+    email address at 16px, measures about 150px.
+  - **Goal**: Collapse below 560px rather than at it, `@media (max-width: 559px)`
+    or `@media (width < 560px)`, and leave the rule's comment as it reads. Then
+    pin the boundary where it was read: `test/pages.test.js` already walks
+    `form.html` at three widths, and 560px and 559px either side of the line is
+    the pair that says the breakpoint has not moved.
+  - From: Test Harness
+
+#### Found Issues
+
+- [ ] Nothing in the suite reads where the reader view's panel paints
+  - **Issue**: the `dom_Clutter_ReaderView` entry in `test-bm.json` counts what
+    the bookmarklet did to `sidebar.html` and reads the panel's own words, and
+    nothing asks where the panel sits or what it covers. Every reading this run
+    took passed, at 1280x720, 880x720, 400x720 and 648x648 on `sidebar.html` and
+    `article.html`, so what is missing is the regression rather than a fix: all
+    five lines and all three buttons inside the panel's own 352x164 border box,
+    including a third line at its 44 character cap; each button answering at its
+    own centre through the shadow root; a point inside the box over the column
+    answering as the page's own element rather than the panel; a real click
+    through the box following the link under it; the column at `24px 20px`,
+    18px and 1.65 with no glyph run off the window and no sideways scroll; Undo
+    leaving no inline property behind; and a second run taking the panel away
+    and leaving the column.
+  - **Goal**: A row for it in `SEATED_PANELS` in `test/pages.test.js`, which is
+    where the same readings are already taken for two other panels. It does not
+    go in as it stands: that pass asserts each panel covers at least one control
+    of its page in some reading, and this read hides the footer link the other
+    two are read against - `sidebar.html` is left with no link at all, and on
+    `article.html` neither of the pass's two stops puts one of the four prose
+    links under the panel. The row needs a stop of its own that scrolls a link's
+    centre into the panel's band, which is how this run reached one at 400px and
+    at 648px on `article.html`.
+  - From: UI/UX Override - the reader view's panel and the form's pair of fields
 
 ## Test Harness
 
@@ -100,7 +150,7 @@ Every item that built this section is finished and archived in `## Complete`,
 the last of them on 11.23.2026. What they built is `test-bm.js` with its
 `test-bm.json` schema, `docs/testing.md`, and the first three of the five
 `node --test` files `npm test` runs ahead of the bookmarklets:
-`test/harness.test.js` (151), `test/pages.test.js` (55),
+`test/harness.test.js` (151), `test/pages.test.js` (57),
 `test/gallery.test.js` (46), `test/install.test.js` (23) and
 `test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
 and is the unattended run's second command rather than an `npm test` stage,
@@ -201,7 +251,19 @@ element when its seat would meet the hint, the way it already dropped below one
 at the very top of the window, and the reading takes its glyph runs from
 `Range.getClientRects` and holds them against the hint's box, because the whole
 pick is `pointer-events: none` and `elementFromPoint` cannot see it. They cost
-the stage an eighth browser launch and six contexts, 43.4 seconds to 48.4.
+the stage an eighth browser launch and six contexts, 43.4 seconds to 48.4. The
+fifty-sixth and fifty-seventh are 12.18.2026's, both of the element bounds
+note: the seat it takes for an element at the bottom of the page beside the one
+at the top, and the 24 pixels its label keeps above an element clear of the
+hint. The item this section held for the draft panel's three unreached corners
+was finished on 12.19.2026, and it added no reading of its own. The practice
+form's name and email fields now sit side by side with the second uncapped, so
+at 880 pixels the panel's first corner is covered and its second is taken, and
+the reading that already computed the four corners asserts for the first time
+that a corner after the first is the one taken somewhere. Until then that
+assertion could not have been written: the panel took its first corner in all
+twenty-four readings, so a panel that tried its corners in any other order, or
+in none, passed everything here.
 
 ## Test Configurations
 
@@ -367,7 +429,12 @@ adds a second site. Pages publishes what is committed to `main`, so a page
 committed here is a page on the site, and `npm run test:site` is what reads the
 site as it is served. `install-deprecated-link` was queued into `## Current`
 on 12.06.2026; the two example items stay here, since each needs an answer saved
-from a signed-in site and no run signs in.
+from a signed-in site and no run signs in. The two items that do not need one -
+`wrap-install-table`, which the feedback inbox brought in on 12.10.2026, and the
+check that keeps the generated page in step with the files it offers - were
+queued into `## Current` on 12.19.2026, both at once because both are about the
+same generated page and the second is best written once the first has changed
+what the generator writes.
 
 - [ ] Add examples from the other two bookmarklets that save an answer as a
   bookmark: `ChatGPT - Bookmark a specific response` and
@@ -395,31 +462,6 @@ from a signed-in site and no run signs in.
     the file. The five existing pages predate that script and needed no
     escaping; a page saved from the bookmarklet as it stands does, or the
     wrapper closes early and the page writes nothing.
-- [ ] `wrap-install-table`: Let the first table sit beside the install page's opening paragraphs, and leave both at full width once the reader has scrolled past them
-  - **Issue**: On `install.html` the `.intro` section is capped at `max-width: 70ch` and the first `.rows` box that follows it is a full width block, so above roughly 1000px the band to the right of the opening paragraphs, the status list and the gallery link is empty for the whole height of the intro while the DOM bookmarklets table waits below it. Both rules are written by `make-install-page.js`, `.intro` at its line 334 and `.rows` at its line 350, and the page is generated, so the committed `install.html` and the generator have to say the same thing: `test/install.test.js` reads that the committed page is what the generator writes now.
-  - **Goal**: At a width wide enough to hold both, the first `.rows` box wraps up beside the intro and fills that band, and the two sit side by side only while the reader is at the top of the page. Once the intro has been scrolled out of the viewport the intro and that table each go to the page's full width, and they stay at full width for the rest of the visit: returning to the top does not put them back side by side. Every other `.rows` box on the page is unchanged, the under 760px block layout is unchanged, and the side by side state is never entered below the width at which both the intro's measure and the table's five columns still read. The generator is what changes; `install.html` is regenerated from it in the same run.
-  - **Repro**: Open `install.html` at 1280px and look at the band to the right of the opening paragraphs, then scroll past the DOM bookmarklets heading and back to the top.
-  - **Done when**: `test/install.test.js` reads the intro's box and the first table's box at a wide viewport in three states, at the top of the page, scrolled past the intro, and scrolled back to the top, and `npm test` passes with the committed page matching what `make-install-page.js` writes.
-  - **Evidence**: `.user-feedback/img/wrap-install-table.png` (local only; the install page at a wide width, the opening paragraphs and status list in the left measure with the band beside them empty down to the DOM bookmarklets heading), and `.user-feedback/gif/wrap-install-table.gif` (local only; 180 frames headed GOAL, showing the wanted layout rather than the one there now: the DOM bookmarklets table narrowed into the band beside the opening paragraphs, with every later section full width, and then the same page after the intro has been scrolled past, both of them full width)
-- [ ] Keep `install.html` in step with the bookmarklet files it offers, so a
-  stale drag link cannot reach the site
-  - **Issue**: The page is generated, and nothing regenerates it when a file
-    under `JSFormatted/` changes. On 12.09.2026 the last commit of the run,
-    `ac984ee`, changed `media_Audio_SimpleProfanityFilter.js` by a line and the
-    page was not written again, so its drag link offered the older file until
-    12.10.2026 and anyone who dragged it in between installed code the repository
-    had already replaced. `test:install` says so, and it did: it is the stage
-    that failed on 12.10.2026 and the reason the page was rewritten. But it
-    only says so on the next full suite run, which is after the commit and
-    after the push, and the commit a review agent makes at the end of a turn is
-    exactly where this falls through.
-  - **Goal**: Make it impossible to commit a bookmarklet without the page that
-    offers it. The cheapest shape is a check the commit itself runs - the page
-    rewritten and compared, failing when it differs - rather than a step a
-    person or an agent has to remember; the gist carries the same exposure and
-    `._bookmarklet.js gists --check` already answers for it, so whatever is
-    written should answer for both in one call. Nothing about
-    `make-install-page.js` or the page's own layout changes.
 
 ## Short Videos
 
@@ -585,7 +627,6 @@ the bookmarklet has a demo.
   - **Evidence**: `.user-feedback/img/update-short-chatgpt-paste-ready.png` (local only; the answer
     toolbar with the page's copy button struck through and the inserted
     Bookmarklet button marked as the one to use)
-- [ ] `media_Svg_ExportSvgs.js`: make and post its short, `Short - Svg - Export Svgs`, and its GIF, then put the video block in place of its README entry's comment
 - [ ] `dom_Clipboard_CopyTableAsCsv.js`: make and post its short, `Short - Clipboard - Copy Table As CSV`, and its GIF, then put the video block in place of its README entry's comment
   - 12.07.2026: the bookmarklet was built, gisted and documented in its own
     item this run, and its short could not be made in the same run because
@@ -623,6 +664,16 @@ the bookmarklet has a demo.
     the clipboard and the right click, which is what the short has to show, and
     the recording needs no mask beyond that page's `Try these on this page`
     block.
+- [ ] `dom_Clutter_ReaderView.js`: make and post its short, `Short - Clutter - Reader View`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.19.2026: the bookmarklet was built, gisted and documented in its own item
+    this run, and its short could not be made in the same run because
+    `## Create and Post Short` in the constants allows one short a run and this
+    run's was the first open Media item above. Its page is
+    `test/fixtures/pages/sidebar.html`, this repository's own, so nothing real
+    is on screen. Its `Try these on this page` block names three other
+    bookmarklets and sits inside the article the bookmarklet keeps, so unlike
+    the pages above it the block is still on screen in the column once the
+    bookmarklet has run, and is what the recording has to mask.
 
 ## X Posts
 
@@ -642,10 +693,10 @@ The `media_Video_ForcePictureInPicture.js` item was queued into `## Current` on
 12.09.2026 and posted on 12.12.2026, and the `media_Video_LoopSection.js` item
 was queued on 12.12.2026 and posted on 12.13.2026, the same run its short went
 up, so the pair for that bookmarklet closed together. The
-`media_Video_FrameStep.js` item was queued on 12.13.2026, which is the one this
-section can give at a time.
+`media_Video_FrameStep.js` item was queued on 12.13.2026 and posted on
+12.19.2026, and the `media_Video_GrabFrame.js` item was queued that same run,
+which is the one this section can give at a time.
 
-- [ ] `media_Video_GrabFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Capture_ElementBounds.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Capture_RecordingFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Audio_ListMediaSources.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
@@ -721,7 +772,15 @@ clutter run being half over is what freed `dom_Clutter_ReaderView.js`, queued
 into `## Current` on 12.13.2026 as this section's one item that turn: it reads a
 page the way the un-fix one does, by what the page computes rather than by what
 a site calls its parts, so the pair is worked while that reading is the recent
-one.
+one. It was finished on 12.19.2026, and its page is `sidebar.html` rather than
+`article.html`: the article there has furniture on three sides of it, so a
+reading of what the bookmarklet hides is a reading of a navigation column as
+well as of a header and a footer, and the navigation is what the scoring is
+written for, being nearly all link text and therefore nearly no prose. The
+short that would have closed the item is the one thing it did not do, and it is
+queued under `## Short Videos` with the reason, as the opening paragraph of this
+file covers. This section's remaining four items are the ones listed below plus
+the flash card item the feedback inbox brought in on 12.19.2026.
 
 - [ ] `dom_Search_FindAndReplaceText.js` - find and replace in text nodes only,
   with a regular-expression option and undo; for mock-ups and screenshots
@@ -733,6 +792,42 @@ one.
   and reapplied the next time the bookmarklet runs on that page
 - [ ] `dom_Text_WordCount.js` - words, characters and reading time for the
   selection, or for the main content when nothing is selected
+- [ ] `dom_Create_TermDefinitionFlashCards`: Pick term and definition pairs off a page and copy out a flash card bookmarklet built from them
+  - **Issue**: Nothing in `JSFormatted/` reads a page for term and definition
+    pairs. `dom_Clipboard_CopyTableAsCsv.js` and
+    `dom_Clipboard_CopyTableAsMarkdown.js` copy a whole table as it stands,
+    `dom_Inspect_CopyElementSelector.js` copies one selector, and
+    `dom_Clutter_ClickToHide.js` is the only hover and click picker here, which
+    hides what it picks rather than reading it. A reader studying a glossary, a
+    definition list or a page of concept cards has to retype the pairs
+    somewhere else before anything can quiz them on it.
+  - **Goal**: A new `JSFormatted/dom_Create_TermDefinitionFlashCards.js`,
+    started from `templates/newType_TheFocus_WhatItDoes-JSFormatted.js`, that
+    turns on a pick mode with a panel of its own, outlining a candidate under
+    the pointer the way `dom_Clutter_ClickToHide.js` does, and collects term
+    and definition pairs three ways: a list whose items open with a bold term
+    and carry the definition after it, one item per pick; a card element
+    holding a heading over its text, one card per pick; and a two column table,
+    whose whole body becomes the set in a single pick. The panel counts what
+    has been taken, lets the last pick be dropped, and carries a done control.
+    Done writes to the clipboard, through the `navigator.clipboard.writeText`
+    and `document.execCommand("copy")` fallback pair the `dom_Clipboard_*`
+    files already share, a second bookmarklet whose source carries the pairs as
+    a data literal and builds a study view from them with
+    `document.createElement` and `textContent`, styled through the CSSOM: no
+    `eval`, no `new Function` and nothing fetched, so what it writes keeps the
+    same rule as the file that wrote it. Which side of a pick is the term and
+    which is the definition is a setting on the panel, so a table whose terms
+    sit in the right column still reads correctly, and that setting rides into
+    the generated bookmarklet so its cards open the way they were picked.
+  - **Done when**: `node test-bm.js dom_Create_TermDefinitionFlashCards`
+    passes against a `test-bm.json` entry that picks each of the three shapes
+    on a practice page and reads back what was copied, with the copied text
+    opening as a bookmarklet that shows the pairs it was built from.
+  - **Evidence**: three screenshots of the page shapes a pick has to read.
+    - `.user-feedback/img/dom_Create_TermDefinitionFlashCards.png` (local only; a list whose items each open with a bold term, then a hyphen and a sentence of definition, which is the one item per pick list shape)
+    - `.user-feedback/img/dom_Create_TermDefinitionFlashCards-select-html-cards.png` (local only; four bordered cards, each a heading over a sentence and an example line, which is the one card per pick shape)
+    - `.user-feedback/img/dom_Create_TermDefinitionFlashCards-select-table.png` (local only; a two column table headed Concept and Description, which is the whole table in one pick shape)
 
 ## New Bookmarklets - Navigation
 
@@ -4031,6 +4126,68 @@ roadmap section each one came from.
       another bookmarklet, and no login screen appears.
       `check-still.mjs` prints `STILL=none` for the recording, the render and
       the GIF, and the GIF is 58 frames at 10 fps.
+  - From: Short Videos
+- [x] `media_Video_FrameStep.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+  - From: X Posts
+- [x] `dom_Clutter_ReaderView.js` - keep only the main content in a readable
+  column, chosen by text density rather than a site's class names
+  - From: New Bookmarklets - DOM
+- [x] **Field Row Breakpoint**: Give the practice pages a form whose fields reach the top right corner,
+  so the three corners `dom_Form_SaveFormDraft.js` never takes are read
+  - **Issue**: The panel offers itself four corners in order - top right,
+    bottom right, top left, bottom left - and takes the first clear of every
+    field on the screen. On `form.html` it takes the top right one in all
+    twenty-four readings of 12.12.2026, at 1280px, 880px and 400px, at rest,
+    after each of its three controls, and at four offsets down the page. The
+    page cannot do otherwise: its fields are capped at 360px at the left of a
+    760px column, so no corner on the right can hold one at the desktop
+    widths, and at 400px the panel is wider than the column, so the four
+    corners are clear of the fields together or blocked together. The three
+    later corners, and `seatFormSaveFormDraft` writing `auto` into the two
+    sides a corner does not hold, are reached by no test in the repository.
+  - **Goal**: A form on a practice page whose layout puts a field under the
+    top right corner at a width the suite already reads - a second column, or
+    a field that is not capped at 360px - so the panel has to pass over its
+    first corner and take a later one. The reading in `test/pages.test.js`
+    then asserts what it already computes: that the corner taken is the first
+    of the four clear of every field, with a later corner actually taken in at
+    least one reading. Whether that is a new fixture page or a wide field
+    added to `form.html` is the open question, and the second is cheaper only
+    if it leaves every `test-bm.json` entry on that page reading what it reads
+    now: `dom_Form_SaveFormDraft`, `dom_Form_AllowPaste` and the pages' own
+    readings of the form all pin sentences that a new field changes.
+  - From: Test Harness
+- [x] `media_Svg_ExportSvgs.js`: make and post its short, `Short - Svg - Export Svgs`, and its GIF, then put the video block in place of its README entry's comment
+  - Posted 12.19.2026: [Short - Svg - Export Svgs](https://www.youtube.com/shorts/Nb2u9jKh_DU),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in
+    place of the comment. It runs 6.5 seconds, so it is one video. Its GIF is
+    posted to Giphy with the short as its source, and is in the `Bookmarklets`
+    collection.
+    - The recording is `node test-bm.js --short` from a scratch config under
+      `.tmp\`, which detaches the `Try these on this page` block before the run
+      and checks it gone after it, so the tracked entry is unchanged. That block
+      is the only text on the page naming another bookmarklet; the rest of its
+      prose says what the page holds and names none. Its page is this
+      repository's own `test/fixtures/pages/images.html`, so nothing real is on
+      screen. Timed `wait` steps hold each state, because the entry itself runs
+      in a second and a half.
+    - It shows the panel listing `3 SVG drawings on this page`, each with its
+      preview, its size and its character count, the bus copied with `Copied.`
+      under it, the map pin copied with the note that one part was brought from
+      elsewhere on the page, the pin saved as `a-map-pin.svg`, and Escape
+      putting the panel away.
+    - The contact sheets of the recording and the render were read frame by
+      frame: the panel is the subject of every frame, nothing in view names
+      another bookmarklet, and no login screen appears. The stamp border passes
+      over the panel's first row for part of the clip, as it does on the list
+      media sources short posted the day before, and the heading, the three
+      names and every control stay readable under it. `check-still.mjs` prints
+      `STILL=none` for the recording, the render and the GIF, and the GIF is 65
+      frames at 10 fps.
+    - After Effects 2027 answered the probe on the first try and rendered the
+      work area at the recording's own 6.5 seconds with no stretch. No
+      `Waiting on the maintainer:` line stood on any item in this section, so
+      the attempts were not stopped.
   - From: Short Videos
 
 </details>
