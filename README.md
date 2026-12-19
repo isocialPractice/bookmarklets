@@ -26,6 +26,7 @@
   - [Clipboard - Log Make Md Link List](#clipboard-make-md-link-list) - ready to use
   - [Clipboard - Quote Selection With Source](#clipboard---quote-selection-with-source) - ready to use
   - [Clutter - Click To Hide](#clutter---click-to-hide) - ready to use
+  - [Clutter - Reader View](#clutter---reader-view) - ready to use
   - [Clutter - Remove Sticky Elements](#clutter---remove-sticky-elements) - ready to use
   - [Edit - Toggle Design Mode](#edit---toggle-design-mode) - ready to use
   - [Form - Allow Paste](#form---allow-paste) - ready to use
@@ -289,6 +290,22 @@ Copy/paste: open [dom_Clutter_ClickToHide.js](https://raw.githubusercontent.com/
 Gist page for [dom_Clutter_ClickToHide.js](https://gist.github.com/jhauga/95d74982e82a5a825bc3ccd65542a835)
 
 <!-- PASTE VIDEO HERE -->
+
+</dd></dl></dd></dl>
+
+Clutter - Reader View:
+----
+<dl><dd><dl><dd>
+
+Keep only the page's own article and read it in a readable column, the article found by which block holds the most text that is not link labels rather than by what a site calls its parts, so a page with no class names worth trusting still reads. The navigation, the header and the footer go out of the way, Wider gives the column more room, Undo puts the page back exactly as it was, and Esc puts the panel away and leaves the column to read <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Clutter_ReaderView.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Clutter_ReaderView.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [dom_Clutter_ReaderView.js](https://gist.github.com/jhauga/3006c2b57ab7fc4441f3602b55b0202f)
 
 </dd></dl></dd></dl>
 
@@ -1533,7 +1550,10 @@ List every SVG drawing written into the page with a preview, to copy or download
 
 Copy/paste: open [media_Svg_ExportSvgs.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/media_Svg_ExportSvgs.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Svg - Export Svgs](https://www.youtube.com/shorts/Nb2u9jKh_DU)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Svg - Export Svgs](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [media_Svg_ExportSvgs.js](https://gist.github.com/jhauga/65a8943871f2e851484896c039e49127)
 

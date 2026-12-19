@@ -732,11 +732,14 @@ function readBlockBoxes() {
 // host carries none of its own.
 //
 // Three things are read that the clipboard readings above had no use for. The four corners are
-// computed as the panel computes them, because the corner it took says nothing on its own: at the
-// desktop widths the fields are capped at 360px at the left of the column and no corner on the
-// right can hold one, and at a phone width the panel is wider than the window less its two
-// margins, so every corner overlaps the column the fields are in and a clear corner is a matter of
-// height alone. The labels are measured as glyph runs beside the field boxes, since the question a
+// computed as the panel computes them, because the corner it took says nothing on its own: most of
+// the page's fields are capped at 360px at the left of the column and no corner on the right can
+// hold one of those, and at a phone width the panel is wider than the window less its two margins,
+// so every corner overlaps the column the fields are in and a clear corner is a matter of height
+// alone. The pair at the top of the form is what makes the choice readable at all: those two sit
+// side by side and the second is not capped, so it reaches the right edge of the column, and at
+// 880px it is under the corner the panel starts in while the form's first fields are at the top of
+// the window. The labels are measured as glyph runs beside the field boxes, since the question a
 // field answers is read while the field is being answered. And the panel's own lines are measured
 // one by one, because a panel inside the window can still be a panel whose last line is not.
 function readFormPanel(hostId) {
@@ -2493,13 +2496,21 @@ test("Escape gives every code block back the padding its button's band was added
 
 // dom_Form_SaveFormDraft offers itself four corners and takes the first clear of every field on the
 // screen, and where none is clear it stays where it is, since moving it would only put it on
-// another field. Both halves are read here, and both have to happen or the reading says nothing:
-// on this page the open corners are all open or all shut, because the fields sit at the left of the
-// column at the desktop widths and the panel is wider than the whole column at the phone width.
+// another field. Three things are read here, and all three have to happen or the reading says
+// nothing. The panel has to take the first open corner; it has to stay put when none is open, which
+// is every reading at the phone width, where it is wider than the whole column the fields are in;
+// and a corner after the first has to be the one taken somewhere, which is what says the order is
+// an order rather than a list whose first entry is always the answer. Until 12.19.2026 the third
+// could not happen: every field was capped at 360px at the left of a 760px column, so the open
+// corners on this page were all open or all shut and the first of them was the top right one in all
+// twenty-four readings. The pair of fields at the top of the form now sits side by side with the
+// second uncapped, so at 880px, with the form's first fields at the top of the window, the top
+// right corner is covered and the bottom right one is taken.
 test("the draft panel takes the first of its four corners that is clear of every field", function () {
  assert.strictEqual(panels.draft.length, VIEWPORTS.length,
   "the draft panel reading should cover every viewport, it covered " + panels.draft.length);
  var tookAnOpenOne = 0;
+ var tookALaterOne = [];
  var stayed = 0;
  panels.draft.forEach(function (round) {
   round.rounds.forEach(function (one, n) {
@@ -2515,6 +2526,9 @@ test("the draft panel takes the first of its four corners that is clear of every
      + "corner clear of every field is the " + open[0].corner + " one, the panel took the "
      + seen.corner + ". Clear: " + JSON.stringify(open.map(function (c) { return c.corner; })));
     tookAnOpenOne++;
+    if (seen.corner !== seen.corners[0].corner) {
+     tookALaterOne.push(round.at + ", " + one.when + ": " + seen.corner);
+    }
    } else {
     var before = n > 0 ? round.rounds[n - 1].seen.corner : seen.corner;
     assert.strictEqual(seen.corner, before, round.at + ", " + one.when + ": a field is in the way "
@@ -2528,6 +2542,11 @@ test("the draft panel takes the first of its four corners that is clear of every
   + "the choice the panel makes");
  assert.ok(stayed > 0, "every reading found a corner clear of the fields, so nothing here read the "
   + "panel staying where it is when none of them is");
+ assert.ok(tookALaterOne.length > 0, "every reading that had an open corner took the first corner "
+  + "the panel offers itself, so nothing here read the order being an order: a panel that tried "
+  + "its four corners in any other order, or in none, would pass this test. A field has to be "
+  + "under the " + panels.draft[0].rounds[0].seen.corners[0].corner + " corner in at least one "
+  + "reading for the choice to be readable");
 });
 
 // The corners are what the panel has instead of a place of its own, so the thing to assert of them

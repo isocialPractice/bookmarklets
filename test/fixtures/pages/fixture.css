@@ -189,6 +189,19 @@ p code { padding: 1px 4px; border-radius: 4px; background: var(--tint); }
 }
 .code_bar button.code_copy { margin: 0; padding: 2px 10px; font-size: 13px; }
 
+/* The pair of fields at the top of form.html's form, side by side. Every other field on that page
+   is capped at 360px at the left of a 760px column, so no corner on the right of the window can
+   ever hold one, and a panel that offers itself four corners in turn took its first one in all
+   twenty-four readings of 12.12.2026. The field in the second cell is not capped, so it reaches
+   the right edge of the column, and at the middle width the suite reads it sits under the corner
+   that panel starts in. One column again below 560px, where two cells would be narrower than the
+   text they hold. */
+.field_row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: end; }
+.field_row input { max-width: none; }
+@media (max-width: 560px) {
+ .field_row { grid-template-columns: 1fr; }
+}
+
 /* A line under a field, saying something about what the field holds, on form.html. It is in the
    flow rather than fixed over the page: a readout that floats is what .readout is for, and the
    one page that has one insets its text to make room. */
