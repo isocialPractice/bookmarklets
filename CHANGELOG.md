@@ -6,6 +6,69 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.19.2026]
+
+### Added
+
+- `JSFormatted/dom_Clutter_ReaderView.js`: a new DOM bookmarklet that keeps
+  only the page's own article and lays it out as a readable column. The article
+  is found by what the page computes rather than by what the site calls its
+  parts: each block is scored by how much of its text is prose rather than the
+  labels of its links, and the walk starts at the body and steps into the child
+  holding most of that prose for as long as a child still holds three quarters
+  of it, so a wrapper is passed over for what it wraps and a navigation column,
+  which is nearly all link text, scores near nothing however long it is. The
+  article's siblings are hidden level by level up to the body, the ancestors
+  between the two are given the page's width back so a layout column cannot
+  hold the article where the site put it, and the column itself is capped at
+  680 pixels and centred. The panel counts what is hidden, read off the undo
+  steps still standing rather than kept as a running total, so Undo lowers it
+  and a second read does not add to a number the first read's hiding no longer
+  holds. It names what is being read, and carries Undo, which puts every
+  property back at the value and the priority the page had it at, and Wider,
+  which adds 80 pixels to the column a press. A second run puts the panel away
+  and leaves the column to read.
+- `test-bm.json`: an entry for `dom_Clutter_ReaderView` on `sidebar.html`,
+  which is the practice page that has furniture on three sides of its article.
+  It reads the navigation, the header and the footer hidden, the column at its
+  width, the panel's three lines, Wider stepping the column to 760 pixels, both
+  undo steps putting the page back and the count down to nothing with it,
+  Escape taking the panel away, the run after it hiding the same three rather
+  than reporting six, and the run after that toggling the panel off.
+- `test/pages.test.js`: a third reading of the draft panel's four corners. The
+  suite already read that the panel takes the first corner clear of every field
+  and that it stays put when none of them is; it now also reads that a corner
+  after the first is the one taken somewhere, which is what says the order the
+  panel offers them in is an order rather than a list whose first entry is
+  always the answer. A panel that tried its corners in any other order, or in
+  none, passed the two readings that were there before.
+
+### Changed
+
+- The X post announcing `media_Video_FrameStep.js` went out, which closes the
+  pair for that bookmarklet.
+- The short for `media_Svg_ExportSvgs.js` is posted, and its README entry links
+  it in place of the `<!-- PASTE VIDEO HERE -->` comment. It runs 6.5 seconds,
+  so it is one video, and its GIF is on Giphy with the short as its source and
+  in the `Bookmarklets` collection.
+- `test/fixtures/pages/form.html` lays its name and email fields side by side
+  in a `.field_row`, and neither of the two carries the 360 pixel cap every
+  other field on the page does, so each fills its half of the column and the
+  email reaches its right edge. Every field on that page was capped at the left
+  of a 760 pixel column, so no corner on the right of the window could ever
+  hold one and `dom_Form_SaveFormDraft` took its first corner in all
+  twenty-four readings the suite makes: the three corners it offers after that,
+  and the `auto` it writes into the two sides a corner does not hold, were
+  reached by nothing in the repository. The row collapses to one column below
+  560 pixels, where two cells would be narrower than the text they hold. No
+  field was added or removed and no value changed, so every entry and reading
+  that counts this page's fields or quotes its sentences reads what it read
+  before.
+- `README.md` carries the entry for `dom_Clutter_ReaderView.js`, linking its
+  gist, and `install.html` is rebuilt from it: 76 bookmarklets rather than 75.
+- `docs/testing.md` says what the practice form's side by side pair is for, and
+  which reading could not be taken until it was there.
+
 ## [12.18.2026]
 
 ### Fixed

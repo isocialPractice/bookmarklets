@@ -560,7 +560,17 @@ whose whole content is one link as a Markdown link.
 number, a checkbox, a pair of radios and a textarea, and, since 12.12.2026,
 four fields a saved draft has to leave out - a hidden field at the top where a
 site puts one, a password, a card number marked `autocomplete="cc-number"` and
-a code marked `autocomplete="one-time-code"`. No expectation can read an
+a code marked `autocomplete="one-time-code"`. Since 12.19.2026 the first two
+fields on the page, the name and the email, sit side by side in a `.field_row`,
+and neither of the two carries the 360px cap every other field on the page
+does, so each fills its half of the column and the email reaches its right
+edge. That is the page's answer to a reading that could not be taken before it:
+`dom_Form_SaveFormDraft` offers itself four corners in turn and takes the first
+clear of every field, and with every field capped at the left of a 760px column
+the first of them was clear in all twenty-four readings, so the order was never
+read as an order. With the pair side by side, at 880px and with the form's
+first fields at the top of the window, the top right corner is covered and the
+panel takes the bottom right one. No expectation can read an
 input's value, so the page says what one holds in the DOM instead:
 `#comment_count` gives the length of the note on every `input` event, which is
 how an entry sees both that a value came back and that whatever put it back
