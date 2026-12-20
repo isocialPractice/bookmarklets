@@ -113,6 +113,24 @@ var FORM_PANELS = {
 // fails there as well as here.
 var PASTE_CLEARED = "Cleared 2 inline handler(s), freed 1 element(s) to select";
 
+// The pair of fields at the top of the practice form, and the two widths that say where it stops
+// being a pair. fixture.css lays .field_row out in two columns and gives it one below its own
+// breakpoint, and a max-width query matches the width it names, so the width in the query is
+// already the collapsed state: the only reading that separates "collapses at 560px" from
+// "collapses below 560px" is a pair of widths a pixel apart. The three widths everything else here
+// is read at are 1280px, 880px and 400px, and none of them is near the line, which is how the rule
+// stood a pixel from what its own comment said for as long as it has been in the file.
+var FIELD_ROW = ".field_row";
+var FIELD_ROW_WIDTHS = [
+ { width: 560, height: 720, cells: 2 },
+ { width: 559, height: 720, cells: 1 }
+];
+// The room a cell has to leave over once its longest value is laid in. The value that decides it
+// is the email address, which measures about 170px at 16px against the 222px a 240px cell gives
+// its field, so the pair clears this by a wide margin and a redesign that narrowed the column or
+// grew the text would be read here rather than in a reader's clipped address.
+var FIELD_ROW_SPARE = 20;
+
 // The contrast the panels' own words owe the face they are painted on (WCAG 1.4.3 at this size),
 // and the contrast the one-pixel border that is the whole of a panel's outline owes the page
 // behind it (1.4.11). Both figures are the ones test/gallery.test.js and test/install.test.js
@@ -122,19 +140,32 @@ var PANEL_TEXT_CONTRAST = 4.5;
 var PANEL_EDGE_CONTRAST = 3;
 var PANEL_SCHEMES = ["light", "dark"];
 
-// The two panels of 12.13.2026, and the pages each is run on. Everything above measures a panel
-// against the page's own furniture and its text; these two are measured against the page's
+// The panels of 12.13.2026, and the reader view added to them on 12.20.2026, with the page each is
+// run on. Everything above measures a panel
+// against the page's own furniture and its text; these are measured against the page's
 // controls, which nothing here asked about. That is how a badge seated on the one link
 // article.html carries passed test-bm.json, npm test and the panel readings above together while
 // taking the click a reader aimed at that link. The buttons are named because a panel's own
 // controls have to answer at their own centres once its box has stopped answering at all.
+//
+// `bring` is the third stop a row can ask for, and the reader view is why it exists. The two stops
+// below - at rest, and at the end of the page - put a control under the other two panels because
+// both of their pages keep a link at the end of the document. dom_Clutter_ReaderView hides
+// everything beside the article it found, so on sidebar.html it leaves no link at all, and on
+// article.html the four prose links it keeps sit in the column rather than at the end of the page:
+// at every one of the three widths both stops cover nothing, which would leave the reading below
+// asserting that nothing threw. A row asking for `bring` gets a stop that scrolls a control's own
+// centre into the panel's band, and that is where this panel's covered readings come from.
 var SEATED_PANELS = [
  { file: "dom_Edit_ToggleDesignMode.js", page: "article.html",
    host: "editToggleDesignMode--__-unlikely_-_name-__--editToggleDesignMode",
    buttons: ["Done"] },
  { file: "dom_Clutter_RemoveStickyElements.js", page: "sticky.html",
    host: "clutterRemoveStickyElements--__-unlikely_-_name-__--clutterRemoveStickyElements",
-   buttons: ["Undo", "Again", "Done"] }
+   buttons: ["Undo", "Again", "Done"] },
+ { file: "dom_Clutter_ReaderView.js", page: "article.html",
+   host: "clutterReaderView--__-unlikely_-_name-__--clutterReaderView",
+   buttons: ["Undo", "Wider", "Done"], bring: "a[href]" }
 ];
 
 // Each page's own controls, as a reader meets them: the links in the prose, the one link in the
@@ -955,6 +986,47 @@ function readSeatedPanel(asked) {
  return out;
 }
 
+// The third stop a SEATED_PANELS row can ask for: scroll the page until a control of its own
+// paints with its centre inside the panel's band. The panel is fixed, so scrolling moves the page
+// under it and leaves the panel where it is, and a control is brought by the scroll that puts its
+// centre on the panel's own centre line. Only a control whose centre already overlaps the panel
+// sideways can be brought, because a document scroll moves nothing sideways, and only a scroll the
+// document can actually reach counts - a target clamped at either end is reported rather than
+// claimed, so a page that grew or shrank reads as a stop that found nothing instead of passing
+// quietly.
+function scrollControlUnderPanel(asked) {
+ var host = document.getElementById(asked.host);
+ var panel = host && host.shadowRoot ? host.shadowRoot.firstElementChild : null;
+ if (!panel) { return { brought: null, why: "the panel is not there" }; }
+ var pr = panel.getBoundingClientRect();
+ var middle = (pr.top + pr.bottom) / 2;
+ var most = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+ var best = null;
+ Array.prototype.forEach.call(document.querySelectorAll(asked.bring), function (el) {
+  if (host && host.contains(el)) { return; }
+  var rects = el.getClientRects();
+  for (var i = 0; i < rects.length; i++) {
+   var r = rects[i];
+   if (r.width <= 0 || r.height <= 0) { continue; }
+   var cx = (r.left + r.right) / 2;
+   if (cx <= pr.left + 1 || cx >= pr.right - 1) { continue; }
+   var to = Math.round(window.scrollY + (r.top + r.bottom) / 2 - middle);
+   if (to < 0 || to > most) { continue; }
+   if (!best || Math.abs(to - window.scrollY) < Math.abs(best.to - window.scrollY)) {
+    best = { to: to, what: el.tagName.toLowerCase() + (el.id ? "#" + el.id : ""),
+     text: (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40) };
+   }
+  }
+ });
+ if (!best) {
+  return { brought: null,
+   why: "no " + asked.bring + " of the page overlaps the panel's " + Math.round(pr.left) + ".."
+    + Math.round(pr.right) + " sideways at a scroll this document can reach" };
+ }
+ window.scrollTo(0, best.to);
+ return { brought: best, why: null };
+}
+
 // A panel's own border box, and the centre of each button inside its shadow root. readSeatedPanel
 // above reads the same geometry and hit-tests it; this one is read because a click needs a point
 // rather than a rectangle, and because a button inside a shadow root has to be found through that
@@ -1499,6 +1571,64 @@ async function formPanels() {
  return out;
 }
 
+// ---- the pass that reads the practice form's pair of fields either side of its breakpoint ----
+
+// One context per width rather than a resize of a live page: a media query is answered at layout,
+// and a page resized after load is a second question nothing here is asking. The computed
+// grid-template-columns is read as used pixels rather than as the 1fr the stylesheet asks for, so
+// what is counted is the tracks, and where the two cells paint is read beside it - a rule that
+// stopped applying and a grid that laid its cells out some other way are not the same answer.
+async function fieldRow() {
+ var browser = await playwright.chromium.launch();
+ var out = { rows: [] };
+ try {
+  for (var i = 0; i < FIELD_ROW_WIDTHS.length; i++) {
+   var want = FIELD_ROW_WIDTHS[i];
+   var ctx = await browser.newContext({ viewport: { width: want.width, height: want.height } });
+   var page = await ctx.newPage();
+   await serveFixtures(page);
+   await page.goto(origin + "/" + FORM_PAGE, { waitUntil: "load" });
+   out.rows.push({ at: FORM_PAGE + " @" + want.width + "px", width: want.width,
+    cells: want.cells,
+    seen: await page.evaluate(function (selector) {
+     var el = document.querySelector(selector);
+     if (!el) { return null; }
+     var now = window.getComputedStyle(el);
+     var columns = (now.gridTemplateColumns || "").trim();
+     // What each label and value measures in its own font, beside the room its cell gives it. A
+     // scrollWidth past a clientWidth says a value is clipped now; the room left over is what
+     // answers whether two cells of 240px are too narrow after all, which is the reading the
+     // column count above cannot take.
+     var ruler = document.createElement("canvas").getContext("2d");
+     function readText(kid) {
+      if (!kid) { return null; }
+      var css = window.getComputedStyle(kid);
+      var text = (kid.value || kid.textContent || "").trim();
+      ruler.font = css.fontStyle + " " + css.fontWeight + " " + css.fontSize + " "
+       + css.fontFamily;
+      return { text: text, needs: Math.ceil(ruler.measureText(text).width),
+       room: kid.clientWidth, scrollWidth: kid.scrollWidth,
+       height: Math.round(kid.getBoundingClientRect().height),
+       line: Math.round(parseFloat(css.lineHeight) || parseFloat(css.fontSize) * 1.2) };
+     }
+     return { columns: columns,
+      tracks: columns ? columns.split(/\s+/).filter(Boolean).length : 0,
+      width: Math.round(el.getBoundingClientRect().width),
+      kids: Array.prototype.map.call(el.children, function (kid) {
+       var r = kid.getBoundingClientRect();
+       return { top: Math.round(r.top), left: Math.round(r.left),
+        width: Math.round(r.width), label: readText(kid.querySelector("label")),
+        field: readText(kid.querySelector("input")) };
+      }) };
+    }, FIELD_ROW) });
+   await ctx.close();
+  }
+ } finally {
+  await browser.close();
+ }
+ return out;
+}
+
 // ---- the pass that runs the two seated panels ----
 
 // The fifth pass, one launch of its own for the reason the other four are. Each panel is read
@@ -1530,8 +1660,92 @@ async function seatedPanels() {
     await page.waitForTimeout(200);
     rounds.push({ when: "scrolled to the end of the page",
      seen: await page.evaluate(readSeatedPanel, asked) });
+    // And the stop a row asks for, for a panel whose own read leaves no control where the two
+    // stops above look. What the scroll found is carried with the reading, so a stop that
+    // brought nothing says what it could not find rather than reading as a stop nobody took.
+    var brought = null;
+    if (one.bring) {
+     brought = await page.evaluate(scrollControlUnderPanel,
+      { host: one.host, bring: one.bring });
+     await page.waitForTimeout(200);
+     rounds.push({ when: "scrolled until a " + one.bring + " sits in the panel's band",
+      brought: brought, seen: await page.evaluate(readSeatedPanel, asked) });
+    }
     out.panels.push({ at: one.page + " @" + viewport.width + "px", which: one.file,
-     buttons: one.buttons, rounds: rounds });
+     buttons: one.buttons, bring: one.bring || null, brought: brought, rounds: rounds });
+    await ctx.close();
+   }
+  }
+ } finally {
+  await browser.close();
+ }
+ return out;
+}
+
+// ---- the pass that presses the reader view's own three buttons ----
+
+// The readings above say the reader view's buttons answer at their own centres. None of them says
+// what answering does: the behavioural reading of a panel's own controls exists for sticky.html's
+// three and for the design mode badge's one, and the reader view was seated beside them on
+// 12.20.2026 with its three read for geometry alone. So a Wider that stopped stepping, an Undo
+// that left the page as the read made it, or a Done that took the column away with the panel would
+// pass everything above.
+//
+// Each press is made on a page of its own, because the three do not commute - Undo after Wider
+// takes back the step rather than the read - and the page's own values are read before the
+// bookmarklet runs, so "puts the page back" is read against what the page actually held rather
+// than against a figure written here. The column is found by the inline line-height the read
+// writes, rather than by assuming which element this page's article is.
+var READER_FILE = "dom_Clutter_ReaderView.js";
+var READER_COLUMN = { maxWidth: "680px", fontSize: "18px", padding: "24px 20px 24px 20px" };
+var READER_WIDER = "760px";
+
+function readReadColumn(hostId) {
+ var column = null;
+ Array.prototype.forEach.call(document.querySelectorAll("body *"), function (el) {
+  if (!column && el.style.getPropertyValue("line-height") === "1.65"
+   && el.style.getPropertyValue("max-width")) { column = el; }
+ });
+ var now = window.getComputedStyle(column || document.querySelector("main") || document.body);
+ return { is: column ? column.tagName.toLowerCase() : null,
+  maxWidth: now.maxWidth, fontSize: now.fontSize,
+  padding: now.paddingTop + " " + now.paddingRight + " " + now.paddingBottom + " "
+   + now.paddingLeft,
+  hidden: Array.prototype.filter.call(document.querySelectorAll("body *"), function (el) {
+   return el.style.getPropertyValue("display") === "none";
+  }).length,
+  hosts: Array.prototype.filter.call(document.querySelectorAll("[id]"), function (el) {
+   return el.id === hostId;
+  }).length };
+}
+
+async function readerButtons() {
+ var browser = await playwright.chromium.launch();
+ var row = SEATED_PANELS.filter(function (one) { return one.file === READER_FILE; })[0];
+ var out = { presses: [], buttons: row ? row.buttons : [] };
+ try {
+  for (var v = 0; v < VIEWPORTS.length; v++) {
+   for (var b = 0; b < out.buttons.length; b++) {
+    var label = out.buttons[b];
+    var ctx = await browser.newContext({ viewport: VIEWPORTS[v] });
+    var page = await ctx.newPage();
+    await serveFixtures(page);
+    await page.goto(origin + "/" + row.page, { waitUntil: "load" });
+    var itself = await page.evaluate(readReadColumn, row.host);
+    await page.evaluate(pasteable(row.file));
+    await page.waitForTimeout(150);
+    var before = await page.evaluate(readReadColumn, row.host);
+    var seat = await page.evaluate(readPanelBox, row.host);
+    var at = seat ? seat.buttons[label] : null;
+    if (at) {
+     await page.mouse.click(at.x, at.y);
+     await page.waitForTimeout(200);
+    }
+    var seated = await page.evaluate(readPanelBox, row.host);
+    out.presses.push({ at: row.page + " @" + VIEWPORTS[v].width + "px", which: label,
+     where: at || null, itself: itself, before: before,
+     after: await page.evaluate(readReadColumn, row.host),
+     says: seated ? seated.says : null });
     await ctx.close();
    }
   }
@@ -2004,6 +2218,8 @@ var seated = null;
 var clicked = null;
 var shorts = null;
 var elsewhere = null;
+var fields = null;
+var pressed = null;
 
 function eachPage(run) {
  Object.keys(report.pages).forEach(function (at) { run(at, report.pages[at]); });
@@ -2024,6 +2240,8 @@ test.before(async function () {
  clicked = await realClicks();
  shorts = await shortNotes();
  elsewhere = await shortElsewhere();
+ fields = await fieldRow();
+ pressed = await readerButtons();
 }, { timeout: 1200000 });
 
 // ----------------------------------------------------------------------------------------------- //
@@ -2742,7 +2960,85 @@ test("neither form panel's colours change with the scheme, because neither reads
 });
 
 // ----------------------------------------------------------------------------------------------- //
-// The two panels seated in a corner, on the pages they are run on
+// The practice form's pair of fields, either side of its own breakpoint
+// ----------------------------------------------------------------------------------------------- //
+
+// A breakpoint is only read where it is, and the three widths everything above is read at are
+// nowhere near this one. The rule's own comment says one column again below 560px; a max-width
+// query matches the width it names, so until 12.20.2026 the pair collapsed at 560px instead - two
+// cells of 240px each given up at a width where the longest value either holds, an email address at
+// 16px, measures about 150px. The pair of widths is the whole of the reading: 560px says the
+// breakpoint has not come up, 559px says it has not gone down.
+test("the practice form's pair of fields is two columns at 560px and one column below it",
+ function () {
+  assert.strictEqual(fields.rows.length, FIELD_ROW_WIDTHS.length,
+   FIELD_ROW + " should be read at every width either side of its breakpoint, it was read at "
+   + fields.rows.length);
+  fields.rows.forEach(function (one) {
+   var seen = one.seen;
+   assert.ok(seen, one.at + ": " + FIELD_ROW + " is not on the page, so this reading is vacuous");
+   assert.strictEqual(seen.kids.length, 2,
+    one.at + ": " + FIELD_ROW + " holds " + seen.kids.length + " cell(s), so a column count reads "
+    + "nothing about where its fields sit");
+   assert.strictEqual(seen.tracks, one.cells,
+    one.at + ": " + FIELD_ROW + " computes grid-template-columns as "
+    + JSON.stringify(seen.columns) + ", which is " + seen.tracks + " column(s) rather than "
+    + one.cells + ". The row paints " + seen.width + "px wide");
+   // And where the cells land, because a rule that still says two columns can still stack them.
+   if (one.cells === 2) {
+    assert.strictEqual(seen.kids[0].top, seen.kids[1].top,
+     one.at + ": the two cells are meant to sit side by side and their tops are "
+     + seen.kids[0].top + " and " + seen.kids[1].top);
+    assert.ok(seen.kids[1].left > seen.kids[0].left,
+     one.at + ": the second cell starts at " + seen.kids[1].left + ", not to the right of the "
+     + "first at " + seen.kids[0].left);
+   } else {
+    assert.ok(seen.kids[1].top > seen.kids[0].top,
+     one.at + ": the two cells are meant to be stacked and their tops are " + seen.kids[0].top
+     + " and " + seen.kids[1].top);
+    assert.strictEqual(seen.kids[0].left, seen.kids[1].left,
+     one.at + ": the stacked cells start at " + seen.kids[0].left + " and " + seen.kids[1].left);
+   }
+  });
+ });
+
+// The other half of the same question. The reading above says which width lays the pair out in two
+// columns; this one says whether two columns is a width the pair's own text fits in, which is the
+// reason the breakpoint is where it is. Both cells are read at both widths: a label or a value that
+// needs more room than its cell gives it is clipped, a label that wrapped has gone to a second line
+// the layout did not allow for, and a cell that fits its value with nothing to spare is the reading
+// that would say 240px is too narrow after all.
+test("neither field in the pair is clipped, and the 560px cells have room to spare", function () {
+ var tight = [];
+ fields.rows.forEach(function (one) {
+  assert.ok(one.seen, one.at + ": " + FIELD_ROW + " is not on the page");
+  one.seen.kids.forEach(function (kid, i) {
+   var where = one.at + ", cell " + (i + 1);
+   assert.ok(kid.label && kid.field, where + ": the cell holds no label or no field");
+   [["label", kid.label], ["value", kid.field]].forEach(function (pair) {
+    if (pair[1].scrollWidth > pair[1].room + 1) {
+     tight.push(where + ": the " + pair[0] + " " + JSON.stringify(pair[1].text) + " needs "
+      + pair[1].scrollWidth + "px of room and is given " + pair[1].room);
+    }
+   });
+   if (kid.label.height > kid.label.line * 1.5) {
+    tight.push(where + ": the label " + JSON.stringify(kid.label.text) + " is "
+     + kid.label.height + "px tall against a line of " + kid.label.line + ", so it wrapped");
+   }
+   if (one.cells !== 2) { return; }
+   var spare = kid.field.room - kid.field.needs;
+   if (spare < FIELD_ROW_SPARE) {
+    tight.push(where + ": " + JSON.stringify(kid.field.text) + " measures " + kid.field.needs
+     + "px in a field given " + kid.field.room + "px, " + spare + "px to spare, and a cell is "
+     + kid.width + "px wide");
+   }
+  });
+ });
+ assert.deepStrictEqual(tight, [], tight.join("\n"));
+});
+
+// ----------------------------------------------------------------------------------------------- //
+// The panels seated in a corner, on the pages they are run on
 // ----------------------------------------------------------------------------------------------- //
 
 // The reading the 12.13.2026 review had to take by hand, and the one that separates a panel which
@@ -2754,7 +3050,7 @@ test("neither form panel's colours change with the scheme, because neither reads
 // It is asked of the readings where the panel covers something, because that is the only case it
 // has anything to say about, and the count of those is asserted per bookmarklet: a fixture edited
 // until no panel covers any control would leave this passing while reading nothing.
-test("neither seated panel takes a click aimed at a control of the page under it", function () {
+test("no seated panel takes a click aimed at a control of the page under it", function () {
  assert.strictEqual(seated.panels.length, SEATED_PANELS.length * VIEWPORTS.length,
   "the seated panel reading should cover every panel at every viewport, it covered "
   + seated.panels.length);
@@ -2784,11 +3080,64 @@ test("neither seated panel takes a click aimed at a control of the page under it
  assert.deepStrictEqual(taken, [], JSON.stringify(taken, null, 1));
 });
 
+// The stop a row asks for, read rather than assumed. The reading above is asked of the readings
+// where the panel covers something, so a row whose panel covers nothing anywhere would leave it
+// asserting that nothing threw - and at rest and at the end of the page the reader view covers
+// nothing at any of the three widths, which is the state this row was added to end.
+//
+// The band is the panel's own left and right edges, and a document scroll moves nothing sideways,
+// so a width where nothing of the page overlaps that band is a width where no stop could ever help
+// rather than a stop nobody took. article.html at 1280px is that width: the reader view leaves the
+// article as a 680px column with margin: 0 auto, which puts its right edge at 980 while the panel
+// starts at 916, and no link in the column has a line box whose centre is in the 64px between them.
+// At 880px the same column reaches 780 against a panel starting at 538, and the stop brings a link
+// there; at 400px the column is the width of the window and the stop brings one of four.
+// So the two facts are read against each other - where a control could be brought it was brought
+// and the panel covers one, and where none could the panel covers none at any of the stops - and
+// the row as a whole has to reach a covered control at one width, or it reads what it replaced.
+test("the stop each seated row asks for puts a control of its page in the panel's band",
+ function () {
+  var asking = SEATED_PANELS.filter(function (one) { return one.bring; });
+  var took = seated.panels.filter(function (round) { return round.bring; });
+  assert.strictEqual(took.length, asking.length * VIEWPORTS.length,
+   "every row asking for a stop should take one at every viewport, " + took.length + " of "
+   + (asking.length * VIEWPORTS.length) + " did");
+  var reached = [];
+  took.forEach(function (round) {
+   var stop = round.rounds[round.rounds.length - 1];
+   assert.ok(stop.seen.panel,
+    round.at + ", " + round.which + ": the panel is not there after the stop");
+   assert.ok(round.brought,
+    round.at + ", " + round.which + ": no stop was taken");
+   var brought = round.brought.brought;
+   if (brought) {
+    var covered = stop.seen.controls.filter(function (control) { return control.covered; });
+    assert.ok(covered.length > 0, round.at + ", " + round.which + ": the stop scrolled "
+     + JSON.stringify(brought.what) + " " + JSON.stringify(brought.text) + " to " + brought.to
+     + " and the panel at " + box(stop.seen.panel) + " covers no control of the page, so this "
+     + "row reads nothing the two stops above it do not");
+    reached.push(round.at);
+    return;
+   }
+   var anywhere = [];
+   round.rounds.forEach(function (one) {
+    one.seen.controls.forEach(function (control) {
+     if (control.covered) { anywhere.push(one.when + ": " + control.where); }
+    });
+   });
+   assert.deepStrictEqual(anywhere, [], round.at + ", " + round.which + ": the stop reports "
+    + JSON.stringify(round.brought.why) + ", and the panel covers " + anywhere.join(", ")
+    + " all the same, so one of the two readings is wrong");
+  });
+  assert.ok(reached.length > 0, "no width brought a control into any asking panel's band, so the "
+   + "readings above are back where they were before the row was added");
+ });
+
 // A panel inside the window can still paint a line past its own edge, which is a line painted on
 // the page rather than on the face it was written for. The form panels above are read against the
 // window; these are read against the panel's own border box, which is the stricter of the two and
 // the one a reader sees.
-test("every line and button of both seated panels fits the panel's own box", function () {
+test("every line and button of every seated panel fits the panel's own box", function () {
  var out = [];
  seated.panels.forEach(function (round) {
   round.rounds.forEach(function (one) {
@@ -2823,8 +3172,58 @@ test("each seated panel's own buttons answer at their own centres", function () 
  });
 });
 
+// And what answering does, for the three the reading above only hit-tests. Wider steps the column,
+// Undo lowers the count and hands the page back the values it had, and Done takes the panel away
+// and leaves the column a reader asked for - which is the one of the three that is a choice rather
+// than a reversal, so a Done that cleaned up after itself would be the defect.
+test("the reader view's Undo, Wider and Done each do their own job at their own centre",
+ function () {
+  assert.strictEqual(pressed.presses.length, pressed.buttons.length * VIEWPORTS.length,
+   "every button should be pressed at every viewport, " + pressed.presses.length + " of "
+   + (pressed.buttons.length * VIEWPORTS.length) + " were");
+  pressed.presses.forEach(function (one) {
+   var where = one.at + ", " + one.which;
+   assert.ok(one.where, where + ": the button was never found to press");
+   assert.ok(one.before.is, where + ": the run left no column of its own to read");
+   assert.deepStrictEqual({ maxWidth: one.before.maxWidth, fontSize: one.before.fontSize,
+    padding: one.before.padding }, READER_COLUMN,
+    where + ": the read left the column at " + JSON.stringify(one.before.maxWidth) + "/"
+    + one.before.fontSize + "/" + one.before.padding);
+   assert.ok(one.before.hidden > 0, where + ": the read hid nothing, so no press reads anything");
+
+   if (one.which === "Wider") {
+    assert.strictEqual(one.after.maxWidth, READER_WIDER, where + ": the column is "
+     + one.after.maxWidth + " rather than " + READER_WIDER);
+    assert.ok(one.says && one.says.indexOf("The column is " + READER_WIDER + " wide") >= 0,
+     where + ": the panel says " + JSON.stringify(one.says));
+   } else if (one.which === "Undo") {
+    assert.strictEqual(one.after.hidden, 0, where + ": " + one.after.hidden
+     + " block(s) are still hidden");
+    assert.strictEqual(one.after.is, null, where + ": the read's own column is still on the page");
+    assert.deepStrictEqual({ maxWidth: one.after.maxWidth, fontSize: one.after.fontSize,
+     padding: one.after.padding }, { maxWidth: one.itself.maxWidth,
+      fontSize: one.itself.fontSize, padding: one.itself.padding },
+     where + ": the article is at " + JSON.stringify(one.after.maxWidth) + "/"
+     + one.after.fontSize + "/" + one.after.padding + " against the page's own "
+     + one.itself.maxWidth + "/" + one.itself.fontSize + "/" + one.itself.padding);
+    assert.ok(one.says && one.says.indexOf("Hidden: 0") >= 0, where + ": the panel says "
+     + JSON.stringify(one.says));
+    assert.strictEqual(one.after.hosts, 1, where + ": Undo took the panel away");
+   } else {
+    assert.strictEqual(one.after.hosts, 0, where + ": " + one.after.hosts
+     + " panel host(s) are still on the page");
+    assert.strictEqual(one.says, null, where + ": the panel is still painted");
+    assert.ok(one.after.is, where + ": Done took the column away with the panel");
+    assert.deepStrictEqual({ maxWidth: one.after.maxWidth, fontSize: one.after.fontSize,
+     padding: one.after.padding }, READER_COLUMN,
+     where + ": Done left the column at " + JSON.stringify(one.after.maxWidth) + "/"
+     + one.after.fontSize + "/" + one.after.padding);
+   }
+  });
+ });
+
 // ----------------------------------------------------------------------------------------------- //
-// The two seated panels, under a real mouse
+// The seated panels, under a real mouse
 // ----------------------------------------------------------------------------------------------- //
 
 // The reading above asks which element would answer a point. These press the mouse at the same
@@ -3012,9 +3411,9 @@ test("a real click on sticky.html's footer bar link reaches the index at both wi
 // What pointer-events: none costs, read rather than assumed. Both panels already carried
 // user-select: none and neither was ever draggable, so a real drag across a panel's heading takes
 // nothing of the panel either way - which is what says the change took nothing away.
-test("neither seated panel's own words are taken by a real drag across its heading", function () {
+test("no seated panel's own words are taken by a real drag across its heading", function () {
  assert.strictEqual(clicked.drags.length, SEATED_PANELS.length,
-  "both panels should be dragged across, " + clicked.drags.length + " were");
+  "every seated panel should be dragged across, " + clicked.drags.length + " were");
  clicked.drags.forEach(function (one) {
   assert.ok(one.picked, one.which + ": the panel is not there to drag across");
   assert.strictEqual(one.picked.stillThere, true, one.which + ": the drag removed the panel");
@@ -3032,7 +3431,7 @@ test("neither seated panel's own words are taken by a real drag across its headi
 // exits now run from a button inside a box that takes no pointer events.
 test("a second run of each seated bookmarklet still toggles what the first run added", function () {
  assert.strictEqual(clicked.toggles.length, SEATED_PANELS.length,
-  "both panels should be run four times, " + clicked.toggles.length + " were");
+  "every seated panel should be run four times, " + clicked.toggles.length + " were");
  clicked.toggles.forEach(function (one) {
   assert.deepStrictEqual(one.counts, [1, 0, 1, 0],
    one.which + ": four runs left " + JSON.stringify(one.counts)
