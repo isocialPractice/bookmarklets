@@ -198,7 +198,7 @@ p code { padding: 1px 4px; border-radius: 4px; background: var(--tint); }
    text they hold. */
 .field_row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: end; }
 .field_row input { max-width: none; }
-@media (max-width: 560px) {
+@media (max-width: 559px) {
  .field_row { grid-template-columns: 1fr; }
 }
 
