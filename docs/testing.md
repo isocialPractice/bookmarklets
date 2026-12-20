@@ -1079,6 +1079,17 @@ that:
   index lists carries the `Try these on this page` box the index promises it does;
 - the pages' own scrolling boxes, captions, readouts and keyboard stops behave
   at each width;
+- the practice form's pair of fields is still a pair where it is meant to be
+  one. A breakpoint is only read at the width it is set to, and the three widths
+  above are 1280, 880 and 400, so a pass of its own loads `form.html` at **560
+  and 559 pixels wide**, one context each, and reads `.field_row` either side of
+  the line: two grid tracks with its cells side by side at 560, one track with
+  them stacked at 559. A `max-width` query matches the width it names, so until
+  12.20.2026 the rule read `max-width: 560px` and the pair collapsed *at* 560
+  rather than below it - a pixel from what the rule's own comment said, and two
+  cells of 240 pixels given up at a width where the longest value either holds
+  measures about 170. Both the computed tracks and where the cells paint are
+  read, because a rule that still says two columns can still stack them;
 - a bookmarklet's own overlay stays off the text it is working on. Everything
   above reads the pages as they are served, and a panel or a button a
   bookmarklet adds exists only once a reader has run one, so a later pass runs
@@ -1092,10 +1103,11 @@ that:
 - a panel seated in a corner leaves the page's own controls reachable. The
   reading above asks where a panel paints; this one asks what it takes, which
   is a different question. A further pass runs `dom_Edit_ToggleDesignMode` on the
-  article page and `dom_Clutter_RemoveStickyElements` on the pinned-bars page,
+  article page, `dom_Clutter_RemoveStickyElements` on the pinned-bars page and,
+  since 12.20.2026, `dom_Clutter_ReaderView` on the article page,
   at the same three widths, each at rest and again at the end of the page,
-  where both panels and both footer links are on screen together, and checks
-  three things: every control the panel's box covers is still the element
+  where the first two panels and both footer links are on screen together, and
+  checks three things: every control the panel's box covers is still the element
   `elementFromPoint` answers at the centre of each rectangle it paints, every
   line of the panel fits the panel's own border box rather than only the
   window, and each of the panel's own buttons answers at its own centre. The
@@ -1105,9 +1117,26 @@ that:
   found by hand in a UI/UX review and fixed before the reading existed, and the
   second was found by the reading on the day it was written. A panel that
   merely covers a link and one that swallows its click look the same to every
-  other check here;
-- and the same two panels under a real mouse, which is the one thing the
-  reading above cannot make. `document.elementFromPoint` says which element
+  other check here. A row may also ask for a **third stop**, and the reader view
+  is why: it hides everything beside the article it found, so it leaves the
+  pinned-bars page's and the article page's footer links off the page
+  altogether, and at rest and at the end of the page it covers nothing at any
+  of the three widths. A row asking for one gets a stop that scrolls a control
+  of its own page until that control's centre is inside the panel's band, and
+  the stop is held to having found one: where a control could be brought it was
+  brought and the panel covers one, where none could the panel is held to
+  covering none at any stop, and the row as a whole has to reach a covered
+  control at one width or it reads nothing the two stops above it do not. A
+  document scroll moves nothing sideways, so the band's own left and right
+  edges are what decide: at 1280 pixels the reader view leaves a 680 pixel
+  column centred, whose right edge stops at 980 against a panel starting at
+  916, and no link in the column has a line box centred in the 64 pixels
+  between them - which is a fact about the page under the panel rather than a
+  stop nobody took, and is read as one;
+- and the panels under a real mouse, which is the one thing the
+  reading above cannot make. The clicks are the two panels of 12.13.2026; the
+  drag and the toggle are taken for every seated row, the reader view's
+  included. `document.elementFromPoint` says which element
   *would* answer a point, and on the article page that is the footer link
   whether a click there puts the caret in the link or in the page's heading, so
   the hit test cannot tell a click a panel handed back from one it took. A last
@@ -1117,7 +1146,7 @@ that:
   count line, the badge's `Done` and the `Esc` key each leave design mode off
   with the typed words kept, the pinned-bars page's notice is dismissed by its
   own button under the panel, that panel's three buttons each answer, its footer
-  bar's link reaches the index, a drag across either panel's heading takes
+  bar's link reaches the index, a drag across each panel's heading takes
   nothing of the panel, and four runs of each leave the page with no panel on
   it. Two baselines are what make the caret a reading rather than an assumption:
   the same click on the article page as it is served follows the link, and the

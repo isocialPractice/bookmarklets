@@ -6,6 +6,51 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.20.2026]
+
+### Added
+
+- `test/pages.test.js`: a row for `dom_Clutter_ReaderView` in `SEATED_PANELS`,
+  so the suite now reads where the reader view's panel paints and what it takes.
+  Until now its entry counted what the bookmarklet did to `sidebar.html` and
+  read the panel's own words, and nothing asked where the panel sat: its five
+  lines and three buttons are now held to the panel's own border box, each
+  button to answering at its own centre through the shadow root, every control
+  the box covers to still being the element the page answers at that control's
+  centre, a drag across its heading to taking nothing of the panel, and four
+  runs to leaving the page with no panel on it.
+- `test/pages.test.js`: a third stop a seated row can ask for, and the reading
+  that holds it to its job. The two stops the pass already took - at rest, and
+  at the end of the page - put a control under the other two panels because
+  both of their pages keep a link at the end of the document, and the reader
+  view hides everything beside the article it found: on `sidebar.html` it leaves
+  no link at all, and on `article.html` the four prose links it keeps are in the
+  column, so at every one of the three widths both stops cover nothing. The new
+  stop scrolls a control of the page until its own centre is inside the panel's
+  band, and where a control could be brought it is read as covered; where none
+  could, the panel is held to covering none at any stop, which is a fact about
+  the page under the panel rather than a stop nobody took. A document scroll
+  moves nothing sideways, and at 1280 pixels the 680 pixel column the reader
+  view leaves stops at 980 against a panel starting at 916, so that width is the
+  one with nothing to bring; the stop brings a link at 880 and one of four at
+  400.
+- `test/pages.test.js`: a reading of the practice form's pair of fields either
+  side of its own breakpoint, at 560 and 559 pixels wide, one context each. Both
+  the computed grid tracks and where the two cells paint are read, because a
+  rule that still says two columns can still stack them.
+
+### Fixed
+
+- `test/fixtures/pages/fixture.css`: the practice form's pair of fields
+  collapsed to one column a pixel early. `.field_row` held its one-column rule
+  in `@media (max-width: 560px)`, and a `max-width` query matches the width it
+  names, so 560 pixels was already the collapsed state while the rule's own
+  comment said one column again *below* 560. Neither side of the line reads
+  badly - at 560 the two cells would be 240 pixels each and the longest value
+  either holds, an email address at 16 pixels, measures about 170 - so the query
+  was what disagreed with the comment and with the layout both widths can carry.
+  The rule now reads `@media (max-width: 559px)`.
+
 ## [12.19.2026]
 
 ### Added

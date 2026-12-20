@@ -2049,8 +2049,8 @@ async function realClicks() {
    await esc.ctx.close();
   }
 
-  // What pointer-events: none costs, read rather than assumed. Neither panel was draggable and
-  // both already carried user-select: none, so a real drag across a panel's own heading should
+  // What pointer-events: none costs, read rather than assumed. No seated panel was draggable and
+  // each already carried user-select: none, so a real drag across a panel's own heading should
   // leave the panel where it is with its words out of the selection, as it did before.
   for (var d = 0; d < SEATED_PANELS.length; d++) {
    var one = SEATED_PANELS[d];
@@ -2967,7 +2967,7 @@ test("neither form panel's colours change with the scheme, because neither reads
 // nowhere near this one. The rule's own comment says one column again below 560px; a max-width
 // query matches the width it names, so until 12.20.2026 the pair collapsed at 560px instead - two
 // cells of 240px each given up at a width where the longest value either holds, an email address at
-// 16px, measures about 150px. The pair of widths is the whole of the reading: 560px says the
+// 16px, measures about 170px. The pair of widths is the whole of the reading: 560px says the
 // breakpoint has not come up, 559px says it has not gone down.
 test("the practice form's pair of fields is two columns at 560px and one column below it",
  function () {
@@ -3090,7 +3090,7 @@ test("no seated panel takes a click aimed at a control of the page under it", fu
 // rather than a stop nobody took. article.html at 1280px is that width: the reader view leaves the
 // article as a 680px column with margin: 0 auto, which puts its right edge at 980 while the panel
 // starts at 916, and no link in the column has a line box whose centre is in the 64px between them.
-// At 880px the same column reaches 780 against a panel starting at 538, and the stop brings a link
+// At 880px the same column reaches 780 against a panel starting at 516, and the stop brings a link
 // there; at 400px the column is the width of the window and the stop brings one of four.
 // So the two facts are read against each other - where a control could be brought it was brought
 // and the panel covers one, and where none could the panel covers none at any of the stops - and
@@ -3408,9 +3408,9 @@ test("a real click on sticky.html's footer bar link reaches the index at both wi
  });
 });
 
-// What pointer-events: none costs, read rather than assumed. Both panels already carried
-// user-select: none and neither was ever draggable, so a real drag across a panel's heading takes
-// nothing of the panel either way - which is what says the change took nothing away.
+// What pointer-events: none costs, read rather than assumed. Every seated panel already carried
+// user-select: none and none of them was ever draggable, so a real drag across a panel's heading
+// takes nothing of the panel either way - which is what says the change took nothing away.
 test("no seated panel's own words are taken by a real drag across its heading", function () {
  assert.strictEqual(clicked.drags.length, SEATED_PANELS.length,
   "every seated panel should be dragged across, " + clicked.drags.length + " were");

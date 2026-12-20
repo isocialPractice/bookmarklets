@@ -85,57 +85,6 @@ from an item nobody got to.
 
 - No site
 
-### UI/UX Override - the reader view's panel and the form's pair of fields
-
-#### Resolve Issues
-
-- [ ] Field Row Breakpoint 1 - the pair of fields collapses at 560px, where it
-  is meant to be two columns still
-  - **Issue**: `.field_row` in `test/fixtures/pages/fixture.css` holds its one
-    column rule in `@media (max-width: 560px)`, and `max-width` matches the
-    width it names, so 560px is already the collapsed state. Read at 1280px,
-    880px, 560px, 559px and 400px in both colour schemes: `grid-template-columns`
-    is `340px 340px` at 1280px and 880px and a single `496px` at 560px, so the
-    two cells stack one pixel before they should. The rule's own comment says
-    "One column again below 560px", which is the same reading as the one this
-    run was asked to verify - two columns at 560px, one at 559px - so the query
-    is what disagrees with both, and neither side of the line reads badly: at
-    560px two cells would be 240px each and the longest value on either, an
-    email address at 16px, measures about 150px.
-  - **Goal**: Collapse below 560px rather than at it, `@media (max-width: 559px)`
-    or `@media (width < 560px)`, and leave the rule's comment as it reads. Then
-    pin the boundary where it was read: `test/pages.test.js` already walks
-    `form.html` at three widths, and 560px and 559px either side of the line is
-    the pair that says the breakpoint has not moved.
-  - From: Test Harness
-
-#### Found Issues
-
-- [ ] Nothing in the suite reads where the reader view's panel paints
-  - **Issue**: the `dom_Clutter_ReaderView` entry in `test-bm.json` counts what
-    the bookmarklet did to `sidebar.html` and reads the panel's own words, and
-    nothing asks where the panel sits or what it covers. Every reading this run
-    took passed, at 1280x720, 880x720, 400x720 and 648x648 on `sidebar.html` and
-    `article.html`, so what is missing is the regression rather than a fix: all
-    five lines and all three buttons inside the panel's own 352x164 border box,
-    including a third line at its 44 character cap; each button answering at its
-    own centre through the shadow root; a point inside the box over the column
-    answering as the page's own element rather than the panel; a real click
-    through the box following the link under it; the column at `24px 20px`,
-    18px and 1.65 with no glyph run off the window and no sideways scroll; Undo
-    leaving no inline property behind; and a second run taking the panel away
-    and leaving the column.
-  - **Goal**: A row for it in `SEATED_PANELS` in `test/pages.test.js`, which is
-    where the same readings are already taken for two other panels. It does not
-    go in as it stands: that pass asserts each panel covers at least one control
-    of its page in some reading, and this read hides the footer link the other
-    two are read against - `sidebar.html` is left with no link at all, and on
-    `article.html` neither of the pass's two stops puts one of the four prose
-    links under the panel. The row needs a stop of its own that scrolls a link's
-    centre into the panel's band, which is how this run reached one at 400px and
-    at 648px on `article.html`.
-  - From: UI/UX Override - the reader view's panel and the form's pair of fields
-
 ## Test Harness
 
 A script that answers one question for any bookmarklet: does it still work on
@@ -150,7 +99,7 @@ Every item that built this section is finished and archived in `## Complete`,
 the last of them on 11.23.2026. What they built is `test-bm.js` with its
 `test-bm.json` schema, `docs/testing.md`, and the first three of the five
 `node --test` files `npm test` runs ahead of the bookmarklets:
-`test/harness.test.js` (151), `test/pages.test.js` (57),
+`test/harness.test.js` (151), `test/pages.test.js` (61),
 `test/gallery.test.js` (46), `test/install.test.js` (23) and
 `test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
 and is the unattended run's second command rather than an `npm test` stage,
@@ -515,6 +464,29 @@ the bookmarklet has a demo.
   `dom_`, `nav_`, `style_` and `window_`
   - For each: the recording, the short script, the posts the run's constants
     describe, then the video block in place of the entry's comment.
+  - 12.20.2026: this run's owed short was
+    `dom_Clipboard_CopyTableAsMarkdown`, the first of this item's bookmarklets
+    without a short in the README's order and without an item of its own below,
+    and the render could not run. The recording is made and kept:
+    `node test-bm.js dom_Clipboard_CopyTableAsMarkdown --short` from a masked
+    scratch config, 9.62s at 10 fps, the `Try these on this page` block detached
+    before the run and read back as gone after it, `check-still.mjs` reading
+    `STILL=none longest=1.5`, and an eight frame contact sheet showing the panel
+    and nothing naming another bookmarklet. It is at
+    `.videos/support/source-gifs/dom_Clipboard_CopyTableAsMarkdown.gif`, so the
+    next run reuses it rather than recording again.
+    - **The step that could not run**: After Effects answered neither probe.
+      `AfterFX.exe` started from the project and stood in `tasklist` ten seconds
+      later as session `Services`, which is a session with no desktop; the
+      `-s` probe that writes `app.project.file` wrote nothing in three minutes,
+      and the `-s` quit that follows it wrote nothing in thirty seconds. It is
+      still running and was not killed, as the skill says. Nothing was rendered
+      and nothing was posted: no MP4, no GIF, no upload, and the README entry
+      keeps its `<!-- PASTE VIDEO HERE -->` comment. The project file's hash is
+      the one it had before the run, `4d10b9ae`, and the dated backup of it is
+      in `.videos/support/backups/`.
+    - The YouTube sign-in was checked first and was not the cause:
+      `cross-os-social video check` read `usable`.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
@@ -4189,5 +4161,71 @@ roadmap section each one came from.
       `Waiting on the maintainer:` line stood on any item in this section, so
       the attempts were not stopped.
   - From: Short Videos
+- [x] Field Row Breakpoint 1 - the pair of fields collapses at 560px, where it
+  is meant to be two columns still
+  - **Issue**: `.field_row` in `test/fixtures/pages/fixture.css` holds its one
+    column rule in `@media (max-width: 560px)`, and `max-width` matches the
+    width it names, so 560px is already the collapsed state. Read at 1280px,
+    880px, 560px, 559px and 400px in both colour schemes: `grid-template-columns`
+    is `340px 340px` at 1280px and 880px and a single `496px` at 560px, so the
+    two cells stack one pixel before they should. The rule's own comment says
+    "One column again below 560px", which is the same reading as the one this
+    run was asked to verify - two columns at 560px, one at 559px - so the query
+    is what disagrees with both, and neither side of the line reads badly: at
+    560px two cells would be 240px each and the longest value on either, an
+    email address at 16px, measures about 150px.
+  - **Goal**: Collapse below 560px rather than at it, `@media (max-width: 559px)`
+    or `@media (width < 560px)`, and leave the rule's comment as it reads. Then
+    pin the boundary where it was read: `test/pages.test.js` already walks
+    `form.html` at three widths, and 560px and 559px either side of the line is
+    the pair that says the breakpoint has not moved.
+  - Done 12.20.2026: `.field_row`'s query in `test/fixtures/pages/fixture.css`
+    reads `@media (max-width: 559px)`, and the rule's comment is as it was.
+    `test/pages.test.js` carries a pass of its own for it, one context per
+    width, reading the computed `grid-template-columns` and where the two cells
+    paint at 560px and at 559px: two tracks side by side at 560px, one track
+    stacked at 559px. `npm run test:pages`, the four other `node --test` stages
+    and `node test-bm.js` for both `form.html` entries pass.
+  - From: Test Harness
+- [x] Nothing in the suite reads where the reader view's panel paints
+  - **Issue**: the `dom_Clutter_ReaderView` entry in `test-bm.json` counts what
+    the bookmarklet did to `sidebar.html` and reads the panel's own words, and
+    nothing asks where the panel sits or what it covers. Every reading this run
+    took passed, at 1280x720, 880x720, 400x720 and 648x648 on `sidebar.html` and
+    `article.html`, so what is missing is the regression rather than a fix: all
+    five lines and all three buttons inside the panel's own 352x164 border box,
+    including a third line at its 44 character cap; each button answering at its
+    own centre through the shadow root; a point inside the box over the column
+    answering as the page's own element rather than the panel; a real click
+    through the box following the link under it; the column at `24px 20px`,
+    18px and 1.65 with no glyph run off the window and no sideways scroll; Undo
+    leaving no inline property behind; and a second run taking the panel away
+    and leaving the column.
+  - **Goal**: A row for it in `SEATED_PANELS` in `test/pages.test.js`, which is
+    where the same readings are already taken for two other panels. It does not
+    go in as it stands: that pass asserts each panel covers at least one control
+    of its page in some reading, and this read hides the footer link the other
+    two are read against - `sidebar.html` is left with no link at all, and on
+    `article.html` neither of the pass's two stops puts one of the four prose
+    links under the panel. The row needs a stop of its own that scrolls a link's
+    centre into the panel's band, which is how this run reached one at 400px and
+    at 648px on `article.html`.
+  - Done 12.20.2026: the row is in `SEATED_PANELS`, with
+    `buttons: ["Undo", "Wider", "Done"]` and a `bring` of `a[href]`, and
+    `seatedPanels()` takes a third stop for a row that asks for one, scrolling a
+    control of the page until its own centre is inside the panel's band. The
+    stop is read rather than assumed, by a test of its own: where a control
+    could be brought the panel is held to covering one, where none could the
+    panel is held to covering none at any stop, and the row as a whole has to
+    reach a covered control at one width. It was needed as the Goal said - at
+    rest and at the end of the page the panel covers nothing at any of the three
+    widths, so the row would have failed the pass's own
+    `covered no control of its page in any reading` guard. The stop brings
+    `patronage log` at 880px and `network handbook` at 400px; at 1280px the
+    680px column stops at 980 against a panel starting at 916 and nothing can be
+    brought, which the reading states instead of passing over. `npm run
+    test:pages` reads 59 tests, 59 passing, and the four other `node --test`
+    stages and `node test-bm.js dom_Clutter_ReaderView` pass with it.
+  - From: UI/UX Override - the reader view's panel and the form's pair of fields
 
 </details>
