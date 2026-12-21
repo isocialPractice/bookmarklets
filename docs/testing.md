@@ -108,6 +108,59 @@ its page and what its entry adds, or its reason. The last line counts the
 bookmarklets, the configured, the scheduled, the signed-in, the everyday, the
 deprecated and the by-hand ones. No browser is opened.
 
+## Before a commit
+
+The suite reads one thing it cannot read in time: whether `install.html` is
+what `make-install-page.js` writes now. The page is generated and committed,
+because GitHub Pages runs no build for this repository, so nothing rewrites it
+when a file under `JSFormatted/` changes - and the suite runs before a change
+is finished, while the page is written at the end. The reading therefore lands
+on the next full run, which is after the commit and after the push.
+
+`check-commit.js` is that reading taken where a stale page can still be
+stopped, and it answers for the bookmarklet's gist in the same call, which
+carries the same exposure: `gitHubTask` uploads the gist from the working copy
+as it commits, and prints `Gist uploaded:` whether or not the upload worked.
+
+```sh
+npm run hooks        # once per clone: point core.hooksPath at hooks/
+npm run check-commit # ask the same two questions of the files on disk
+```
+
+`npm run hooks` points `core.hooksPath` at `hooks/` and makes `hooks/pre-commit`
+executable, which runs the check on every commit. It does the second because a
+repository maintained from Windows usually has `core.filemode` set to `false`,
+so git records the hook as a plain file whatever the bit on disk says: Windows
+runs a hook through `sh` either way, and a POSIX clone would not run it at all.
+
+A clone with no hook installed commits as it always did, so the check is a guard
+rather than a dependency - `test/install.test.js` reads the judging itself,
+which is what runs in every clone.
+
+It reads the page when the commit carries one of the files the page is written
+from: `README.md`, a file under `JSFormatted/`, the page itself, or
+`make-install-page.js`. The generator is one of them because it writes every
+row, so a commit that changes its sheet or its markup without running it leaves
+the page stale with nothing else in the commit to catch it by.
+
+| What it reads | What it does |
+| --- | --- |
+| A bookmarklet the generator objects to - no README entry, or a join that does not parse | Stops the commit, naming each one. |
+| `install.html` against what the generator writes now | Stops the commit, naming the command that fixes it. |
+| `install.html` right on disk and stale in the commit | Stops the commit: what the site serves is what was committed. |
+| A bookmarklet changed with no `install.html` in the commit | Stops the commit. |
+| The gist of each staged bookmarklet | Stops the commit on `DIFF`, `MISSING` or `DUPLICATE`. |
+| A gist check that could not run at all | Says so, and stops nothing. |
+
+The last row is the difference between the two halves. The page is local and
+deterministic, so it is enforced. The gist is read by `._bookmarklet.js`, a
+local helper that is in no clone, and the check it runs needs `__BF__` and the
+network - so a check that reached no verdict is reported and passes. A hook
+that blocked every commit made offline would be taken straight back off.
+
+Nothing the check stops is about the code being wrong. It is about the copy a
+reader gets not being the code.
+
 ## Flags
 
 | Flag | What it does |

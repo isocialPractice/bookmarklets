@@ -6,6 +6,61 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.21.2026]
+
+### Added
+
+- `install.html`: at a wide width the opening paragraphs and the first
+  bookmarklet table sit side by side, so the band to the right of the intro
+  carries the table instead of being empty for the whole height of it. The
+  threshold is 1360px, which is the sum of what the two need to both still read:
+  the body's padding, the intro's margins and its 70ch cap, the table box's
+  margins, and 656px for the table itself - the narrowest width at which no file
+  name in it is painted on three lines. Below the threshold, and after the
+  unwrap, the page is laid out exactly as it was.
+- `install.html`: the pair unwraps for good the first time the intro is scrolled
+  out of the viewport, and scrolling back to the top does not put it back. A
+  reader who has gone past the intro is reading the tables, and a table narrowed
+  to leave room for paragraphs that are no longer on screen is paying for
+  nothing. It is the one thing this page scripts, and the whole of it is a class
+  name; a browser with no script keeps the pair, which is a layout rather than a
+  failure.
+- `check-commit.js` and `hooks/pre-commit`: a check the commit itself runs,
+  answering in one call for the two copies of a bookmarklet that go out of step
+  with its file - `install.html`, which carries the link a reader drags onto the
+  bookmarks bar, and the gist, which is uploaded from the working copy as the
+  commit is made and reported as uploaded either way. The page half is local and
+  deterministic and stops the commit, naming the command that fixes it, as does a
+  bookmarklet the generator objects to - one with no README entry, or one whose
+  join does not parse, either of which gets a row the page cannot offer properly.
+  It reads the page whenever the commit carries one of the files the page is
+  written from - `README.md`, a file under `JSFormatted/`, the page itself, or
+  `make-install-page.js`, which writes every row and so can leave the page stale
+  with nothing else in the commit for anything to catch it by.
+  The gist half reads the verdict line of `._bookmarklet.js gists --check` rather
+  than its exit code, so a gist that differs stops the commit and a check that
+  could not run at all is said plainly and stops nothing. `npm run hooks`
+  installs it, `npm run check-commit` asks the same questions of the files on
+  disk, and `docs/testing.md` covers it under "Before a commit".
+- `test/install.test.js`: four readings. The intro's box and the first table's
+  box in the three states the pair has - at the top of a wide page, scrolled
+  past the intro, and scrolled back to the top - with the narrowed table held to
+  its 656px floor and to putting no name on three lines; that nothing pairs at
+  any of the three states below the threshold; that the commit check refuses a
+  stale page, a page right on disk and stale in the commit, and a bookmarklet
+  committed with no page, while letting a gist check that reached no verdict
+  pass; and that the hook and the two npm scripts that run it are in the tree.
+
+### Changed
+
+- `test/install.test.js`: the sweep's own page is unwrapped before any of its
+  readings, so every figure it takes is of a table at the page's full width. The
+  sweep runs from 761px to 1280px, all of it below the pair's threshold, so
+  nothing there moves; the two readings either side of 1713px are above it, and
+  with the pair standing the first table box is 1010px at that width. Those
+  readings are about the first column's share and the break within a table, and
+  the page's full width is the state they describe.
+
 ## [12.20.2026]
 
 ### Added

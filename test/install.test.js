@@ -32,6 +32,7 @@ var vm = require("node:vm");
 var playwright = require("playwright");
 
 var maker = require("../make-install-page.js");
+var commitCheck = require("../check-commit.js");
 
 var root = path.resolve(__dirname, "..");
 var jsDir = path.join(root, "JSFormatted");
@@ -85,6 +86,19 @@ var NO_THREE = 938;
 var SWEEP_FROM = 761;
 var SWEEP_TO = 1280;
 var SWEEP_STEP = 1;
+
+// The pair: the intro and the first table side by side, which is what fills the band to the right
+// of the opening paragraphs at a wide width. PAIR_AT is the threshold the sheet is written with and
+// PAIR_FLOOR the width it holds the first table box at, both read off make-install-page.js, where
+// the arithmetic that makes 1360 the sum of 656 and everything beside it is set out. PAIR_WIDE is a
+// viewport above the threshold with room to spare, so the reading is of the pair rather than of the
+// pair at its own edge, and PAIR_UNDER is a viewport below it, where none of the three states may
+// pair at all. PAIR_UNDER is WIDE because the rest of this file already reads that width: a pairing
+// that reached it would be read twice over.
+var PAIR_AT = 1360;
+var PAIR_FLOOR = 656;
+var PAIR_WIDE = 1440;
+var PAIR_UNDER = WIDE.width;
 
 // How far the description column may fall, and how far the tallest description may rise, from one
 // swept width to the next. Both read 0.00% on the page as it stands, so the slack is for font
@@ -697,6 +711,73 @@ async function readWithdrawnLinks(browser, file) {
  return found;
 }
 
+// The intro's box and the first table's box, which is the whole of what the pair is. Read as boxes
+// rather than as a class name: what is in question is whether the table fills the band beside the
+// paragraphs, and a class says the sheet was asked rather than that it answered.
+//
+// The last two readings are what says the pair cost nothing elsewhere. `rest` is every other table
+// box on the page, which pairs or unwraps alike because neither state reaches them, and `three` is
+// a file name painted on three or more lines in the first table - the state the first column's
+// share exists to end, and the one the threshold was measured to keep out of the narrowed box. A
+// name on two lines is not read for here: that is the price of the break at every width below the
+// 1713px the longest name goes whole at, and the pair pays it in the same coin the page already
+// does.
+function readPair() {
+ function box(el) {
+  var b = el.getBoundingClientRect();
+  return { left: Math.round(b.left), right: Math.round(b.right), width: Math.round(b.width) };
+ }
+ function linesOf(el) {
+  var range = document.createRange();
+  range.selectNodeContents(el);
+  return Array.prototype.slice.call(range.getClientRects()).filter(function (r) {
+   return r.width > 0 && r.height > 0;
+  }).length;
+ }
+ var pair = document.querySelector(".top");
+ var intro = document.querySelector(".top > .intro");
+ var first = document.querySelector(".topRows .rows");
+ var boxes = Array.prototype.slice.call(document.querySelectorAll(".rows"));
+ return {
+  classed: pair ? String(pair.className) : null,
+  intro: intro ? box(intro) : null,
+  first: first ? box(first) : null,
+  rest: boxes.slice(1).map(function (b) { return Math.round(b.getBoundingClientRect().width); }),
+  three: first ? Array.prototype.slice.call(first.querySelectorAll("code.file"))
+   .filter(function (code) { return linesOf(code) > 2; }).length : 0,
+  outOfView: boxes.reduce(function (worst, b) {
+   return Math.max(worst, b.scrollWidth - b.clientWidth);
+  }, 0),
+  sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth
+ };
+}
+
+// The three states of one page, in the order a reader meets them. The scroll is past the intro's
+// own bottom rather than by a screen, because what unwraps the pair is the intro leaving the
+// viewport and nothing else, and the wait is for the observer's callback, which is a task of its
+// own rather than part of the scroll.
+async function readPairStates(browser, width) {
+ var context = await browser.newContext({ viewport: { width: width, height: 900 } });
+ var page = await context.newPage();
+ try {
+  await serveRoot(page);
+  await page.goto(origin + "/install.html", { waitUntil: "load" });
+  var top = await page.evaluate(readPair);
+  await page.evaluate(function () {
+   var intro = document.querySelector(".top > .intro");
+   window.scrollTo(0, Math.round(intro.getBoundingClientRect().bottom + window.scrollY) + 50);
+  });
+  await page.waitForTimeout(300);
+  var past = await page.evaluate(readPair);
+  await page.evaluate(function () { window.scrollTo(0, 0); });
+  await page.waitForTimeout(300);
+  var back = await page.evaluate(readPair);
+  return { width: width, top: top, past: past, back: back };
+ } finally {
+  await context.close();
+ }
+}
+
 // Percent escapes decoded the way a browser decodes a javascript: URL, as test-bm.js and
 // paste-ready.test.js do it.
 function percentDecode(text) {
@@ -717,7 +798,7 @@ function percentDecode(text) {
 // Tests
 // ----------------------------------------------------------------------------------------------- //
 
-var wide, tight, narrow, noise, clicked, sweep, fit, control, schemes, withdrawn;
+var wide, tight, narrow, noise, clicked, sweep, fit, control, schemes, withdrawn, paired, unpaired;
 
 test.before(async function () {
  var browser = await playwright.chromium.launch();
@@ -728,6 +809,16 @@ test.before(async function () {
   var at = await bound.newPage();
   await serveRoot(at);
   await at.goto(origin + "/install.html", { waitUntil: "load" });
+  // Every reading taken on this page is of the tables at the page's own full width, so the pair is
+  // unwrapped before any of them. That is the state the page settles into the first time a reader
+  // scrolls past the intro and never leaves, and it is the only state in which a reading of a table
+  // is a reading of the share and the break rather than of the band the first table is narrowed
+  // into at the top of a wide viewport. The sweep itself is 761px to 1280px, all of it below the
+  // 1360px threshold, so the class changes nothing there; the two readings either side of 1713px
+  // are above it, and with the pair standing the first table box is 1010px at that width and six of
+  // its names are painted on two lines. The pair's own reading is readPairStates below, which is
+  // where the narrowed box is held to its floor.
+  await at.evaluate(function () { document.querySelector(".top").classList.add("unwrapped"); });
   // The sweep: every SWEEP_STEPth width across the range the table is a table, and the widest of
   // them whether or not the step lands on it. What is read for is a width that is worse than a
   // narrower one, and a reading taken at four named widths cannot see one between them - which is
@@ -809,6 +900,11 @@ test.before(async function () {
    return row.statusKind === "deprecated" && row.noDragLinks.length > 0;
   })[0];
   withdrawn = offers ? await readWithdrawnLinks(browser, offers.file) : null;
+  // The pair, above its threshold and below it. Two pages rather than one resized across the
+  // threshold, because the unwrap is a latch: a page that had already been scrolled past its intro
+  // would answer for the state it was left in rather than for the width it was asked about.
+  paired = await readPairStates(browser, PAIR_WIDE);
+  unpaired = await readPairStates(browser, PAIR_UNDER);
  } finally {
   await browser.close();
  }
@@ -824,6 +920,109 @@ test("the committed install.html is what make-install-page.js writes now", funct
   + "regenerates it.");
  assert.ok(held === built.text, "install.html differs from what the generator writes, at the same "
   + "length. Run npm run install-page.");
+});
+
+// The commit's own reading of the same page. The test above is the one that matters most in this
+// file and it is also the one that cannot be in time: the suite runs before a run's work is
+// finished, the page is written at the end of it, and the reading therefore lands on the next full
+// run - which is after the commit and after the push. On 12.09.2026 a run's last commit changed a
+// bookmarklet by a line, the page was not written again, and the drag link offered the older file
+// for a day. check-commit.js is that reading taken at the commit, where a stale page can still be
+// stopped, and hooks/pre-commit is what runs it.
+//
+// What is read here is the judging rather than the hook, because a hook is installed per clone and
+// this suite runs in every one. Each case is the verdict over a reading handed in, so a page that is
+// not what the generator writes, a page that is right on disk and stale in the commit, and a page
+// nobody staged at all are three different answers rather than one.
+test("the commit check refuses a page that is not the code being committed", function () {
+ var built = "<!doctype html>the page as the generator writes it";
+ var stale = "<!doctype html>an older page";
+ var touched = ["JSFormatted/dom_Clutter_ClickToHide.js"];
+ var base = { touched: touched, built: built, partly: [], bookmarklets: 76 };
+
+ function judge(over) {
+  return commitCheck.judgePage(Object.assign({}, base, over));
+ }
+
+ assert.strictEqual(judge({ committing: built, worktree: built }).ok, true,
+  "a commit whose page is what the generator writes should pass: " + JSON.stringify(
+   judge({ committing: built, worktree: built }).said));
+ assert.strictEqual(judge({ committing: stale, worktree: stale }).ok, false,
+  "a commit carrying a page that is not what the generator writes should be stopped, which is the "
+  + "12.09.2026 commit this check was written for");
+ assert.strictEqual(judge({ committing: stale, worktree: built }).ok, false,
+  "a page that is right on disk and stale in the commit should be stopped: what the site serves is "
+  + "what was committed, not what the tree holds");
+ assert.strictEqual(judge({ committing: null, worktree: built }).ok, false,
+  "a commit that changes a bookmarklet and carries no install.html at all should be stopped");
+ var none = commitCheck.judgePage(Object.assign({}, base, { touched: [], committing: stale,
+  worktree: stale }));
+ assert.strictEqual(none.ok, true, "a commit that touches nothing the page is written from should "
+  + "pass whatever the page says, since nothing in it changed the page");
+ // Which staged files make the page a question, read off the filter rather than handed in. The
+ // generator is one of them: it writes every row, so a commit that changes its sheet or its markup
+ // and does not run it leaves the same stale page a changed bookmarklet does, with nothing under
+ // JSFormatted/ touched for the suite or anything else to catch it by.
+ ["README.md", "install.html", "make-install-page.js",
+  "JSFormatted/dom_Clutter_ClickToHide.js"].forEach(function (file) {
+   assert.ok(commitCheck.readPage([file], true).touched.indexOf(file) >= 0, file + " does not make "
+    + "install.html a question, so a commit that carries it alone is not read against the page");
+  });
+
+ var objected = commitCheck.judgePage(Object.assign({}, base, { committing: built,
+  worktree: built, problems: ["dom_Example_Thing: no README entry links its raw file"] }));
+ assert.strictEqual(objected.ok, false, "a bookmarklet the generator cannot offer properly should "
+  + "stop the commit even when the page itself matches, since the row it writes has no title and "
+  + "no description to carry");
+ assert.ok(objected.said.join(" ").indexOf("no README entry") >= 0, "it should say what the "
+  + "generator objected to: " + objected.said.join(" "));
+
+ // The same call answers for the gist, which carries the same exposure: gitHubTask uploads it from
+ // the working copy as it commits and says "Gist uploaded:" whether or not the upload worked.
+ var named = ["dom_Clutter_ClickToHide"];
+ assert.strictEqual(commitCheck.judgeGists({ names: named, ran: true, output: "",
+  counts: { OK: 1, DIFF: 0, MISSING: 0, DUPLICATE: 0 } }).ok, true,
+  "a gist that matches its file should pass");
+ assert.strictEqual(commitCheck.judgeGists({ names: named, ran: true,
+  output: "DIFF content      dom_Clutter_ClickToHide.js",
+  counts: { OK: 0, DIFF: 1, MISSING: 0, DUPLICATE: 0 } }).ok, false,
+  "a gist that differs from its file should stop the commit");
+ assert.strictEqual(commitCheck.judgeGists({ names: named, ran: true, output: "",
+  counts: { OK: 0, DIFF: 0, MISSING: 1, DUPLICATE: 0 } }).ok, false,
+  "a bookmarklet with no gist at all should stop the commit");
+ // A check that could not run is not a verdict. ._bookmarklet.js is the maintainer's own helper and
+ // is in no clone, and the check it runs needs __BF__ and the network, so a hook that stopped every
+ // commit made offline would be taken straight back off.
+ assert.strictEqual(commitCheck.judgeGists({ names: named, ran: false, counts: null, output: "",
+  why: "__BF__ is not set" }).ok, true,
+  "a gist check that could not run should say so and stop nothing");
+ var could = commitCheck.judgeGists({ names: named, ran: false, counts: null, output: "",
+  why: "__BF__ is not set" });
+ assert.ok(could.said.join(" ").indexOf("__BF__ is not set") >= 0,
+  "it should say why it could not read the gist, not only that it did not: " + could.said.join(" "));
+
+ // The verdict line is what tells a check that ran from one that stopped before it compared
+ // anything, so it is read off the helper's own output rather than off an exit code.
+ assert.ok(commitCheck.gistVerdict.test("gists: 75 OK, 1 DIFF, 0 MISSING, 0 DUPLICATE"),
+  "the verdict line ._bookmarklet.js gists --check prints should be the one this reads");
+ assert.ok(!commitCheck.gistVerdict.test("__BF__ is not set; it must point to the Batch Files "
+  + "folder that holds gitHubTask"),
+  "a helper that stopped before comparing anything prints no verdict line");
+});
+
+test("the hook that runs the commit check is in the tree and runs it", function () {
+ var hook = path.join(root, "hooks", "pre-commit");
+ assert.ok(fs.existsSync(hook), "hooks/pre-commit is not in the tree, so npm run hooks has nothing "
+  + "to point core.hooksPath at and no commit is checked");
+ var text = fs.readFileSync(hook, "utf8");
+ assert.ok(/check-commit\.js/.test(text), "hooks/pre-commit does not run check-commit.js, so the "
+  + "page and the gist are not read at the commit");
+ var manifest = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+ assert.ok(/core\.hooksPath\s+hooks/.test(manifest.scripts.hooks || ""), "npm run hooks should "
+  + "point core.hooksPath at the hooks folder, it reads: " + manifest.scripts.hooks);
+ assert.ok(/check-commit\.js/.test(manifest.scripts["check-commit"] || ""), "npm run check-commit "
+  + "should run the same check against the working tree, it reads: "
+  + manifest.scripts["check-commit"]);
 });
 
 test("the page opens quietly, with nothing of its own to log and nothing failing to load",
@@ -1201,6 +1400,89 @@ test("no table has anything to scroll, which is why no box on the page is a keyb
      + trio[1].laidOut.stops + " element(s) with a tabindex, and nothing on it needs one");
    });
  });
+
+// The pair, in the three states a reader meets it in. Until 12.21.2026 the intro was capped at 70ch
+// and the first table below it was a full width block, so from about a thousand pixels up the band
+// to the right of the opening paragraphs was empty for the whole height of the intro while the
+// first table waited underneath it. The three states are one page: at the top of it the two sit side
+// by side, once the intro has gone off screen they are both at the page's full width, and the third
+// reading is the same page scrolled back to the top, where the unwrap has to hold. It is a latch
+// rather than a scroll position - a reader who has read past the intro is reading the tables, and
+// putting them back into a narrowed layout on the way up is the page changing under them.
+//
+// What is read of the narrowed box is its floor. The threshold is the sum of the intro's measure
+// and that floor and the margins between them, so at any width the pair is entered at, the first
+// table has at least PAIR_FLOOR to itself - and a table box narrower than that puts a file name on
+// three lines, which is the first column crushed rather than broken.
+test("the intro and the first table pair up at the top of a wide page, and unwrap for good once "
+ + "the intro is scrolled past", function () {
+  assert.ok(paired, "the pair was not read at " + PAIR_WIDE + "px");
+  var top = paired.top, past = paired.past, back = paired.back;
+  [["at the top", top], ["scrolled past the intro", past], ["back at the top", back]]
+   .forEach(function (pair) {
+    assert.ok(pair[1].intro && pair[1].first, "at " + PAIR_WIDE + "px " + pair[0] + " the page has "
+     + "no .top > .intro and .topRows .rows to read, so make-install-page.js is not writing the "
+     + "wrapper the sheet pairs");
+    assert.strictEqual(pair[1].outOfView, 0, "at " + PAIR_WIDE + "px " + pair[0] + " a table box "
+     + "holds " + pair[1].outOfView + "px out of view, and nothing on this page is a keyboard stop");
+    assert.strictEqual(pair[1].sideways, 0, "at " + PAIR_WIDE + "px " + pair[0] + " the page "
+     + "scrolls sideways by " + pair[1].sideways + "px");
+   });
+
+  // At the top: beside the intro, not under it, and holding its floor.
+  assert.ok(top.first.left >= top.intro.right, "at " + PAIR_WIDE + "px, at the top of the page, the "
+   + "first table box starts at " + top.first.left + "px and the intro ends at " + top.intro.right
+   + "px, so the table is not beside the intro. That band is the whole point of the pair: the "
+   + "sheet's media query is written for " + PAIR_AT + "px and this viewport is above it.");
+  assert.ok(top.first.width >= PAIR_FLOOR, "at " + PAIR_WIDE + "px the first table box is given "
+   + top.first.width + "px beside the intro, under the " + PAIR_FLOOR + "px floor it is written "
+   + "with in make-install-page.js. Below that floor a file name in it is painted on three lines, "
+   + "which is the first column crushed; raise the threshold rather than the floor.");
+  assert.strictEqual(top.three, 0, "at " + PAIR_WIDE + "px " + top.three + " file name(s) in the "
+   + "narrowed first table are painted on three or more lines, in a box of " + top.first.width
+   + "px. The floor is measured so that none is, so either the box is under it or the dom table "
+   + "has a longer name than the " + PAIR_FLOOR + "px was measured against.");
+
+  // Scrolled past, and still past on the way back: both at the page's own full width, which is the
+  // width every other table box on the page is at in all three states.
+  [["scrolled past the intro", past], ["back at the top", back]].forEach(function (pair) {
+   assert.ok(pair[1].rest.length > 0, "at " + PAIR_WIDE + "px " + pair[0] + " no table box besides "
+    + "the first was read, so there is nothing to read the full width off");
+   var full = pair[1].rest[0];
+   assert.strictEqual(pair[1].first.width, full, "at " + PAIR_WIDE + "px " + pair[0] + " the first "
+    + "table box is " + pair[1].first.width + "px against the " + full + "px every other table box "
+    + "on the page is. Once the intro is off screen both it and the first table go to the page's "
+    + "full width and stay there for the rest of the visit.");
+   assert.strictEqual(pair[1].first.left, pair[1].intro.left, "at " + PAIR_WIDE + "px " + pair[0]
+    + " the first table box starts at " + pair[1].first.left + "px and the intro at "
+    + pair[1].intro.left + "px, so they are still not in one column");
+  });
+  assert.deepStrictEqual(back, past, "at " + PAIR_WIDE + "px scrolling back to the top put the page "
+   + "into a different layout from the one it was left in. The unwrap is a latch: the observer "
+   + "disconnects the first time the intro is off screen, so nothing puts the pair back.");
+
+  // Every other table box pairs and unwraps alike, because neither state reaches them.
+  assert.deepStrictEqual(top.rest, past.rest, "at " + PAIR_WIDE + "px the table boxes after the "
+   + "first are " + top.rest.join(", ") + "px at the top of the page and " + past.rest.join(", ")
+   + "px once the intro is scrolled past. The pair is the intro and the first table and nothing "
+   + "else on the page.");
+ });
+
+test("below the width that holds both, nothing pairs in any of the three states", function () {
+ assert.ok(unpaired, "the pair was not read at " + PAIR_UNDER + "px");
+ assert.ok(PAIR_UNDER < PAIR_AT, "PAIR_UNDER is " + PAIR_UNDER + "px and the sheet's threshold is "
+  + PAIR_AT + "px, so this reads a width the page does pair at");
+ [["at the top", unpaired.top], ["scrolled past the intro", unpaired.past],
+  ["back at the top", unpaired.back]].forEach(function (pair) {
+   assert.strictEqual(pair[1].first.left, pair[1].intro.left, "at " + PAIR_UNDER + "px " + pair[0]
+    + " the first table box starts at " + pair[1].first.left + "px and the intro at "
+    + pair[1].intro.left + "px. Below " + PAIR_AT + "px the two stack, as they did before the pair "
+    + "was added and as every other section on the page still does.");
+   assert.strictEqual(pair[1].first.width, pair[1].rest[0], "at " + PAIR_UNDER + "px " + pair[0]
+    + " the first table box is " + pair[1].first.width + "px against the " + pair[1].rest[0]
+    + "px the next one is");
+  });
+});
 
 // The break, and what it costs. overflow-wrap: anywhere is the one value that lowers the minimum
 // width a box reports, which is what holds a 57 character file name inside a narrow viewport - and

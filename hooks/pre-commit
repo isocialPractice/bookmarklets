@@ -1,0 +1,15 @@
+#!/bin/sh
+# Stop a commit that would leave the copy a reader gets behind the code: install.html, which carries
+# the link a reader drags onto the bookmarks bar, and the bookmarklet's gist, which gitHubTask
+# uploads from the working copy as it commits and reports as uploaded either way.
+#
+# Installed by npm run hooks, which points core.hooksPath at this folder and makes this file
+# executable. It does the second because core.filemode is false on the machine this repository is
+# maintained from, so git records 100644 here whatever the bit on disk says: Windows runs a hook
+# through sh either way, and a POSIX clone would not run it at all. A clone with no hook installed
+# commits as it always did, so this is a guard rather than a dependency - and that is why
+# test/install.test.js reads the check as well, where every clone runs it.
+#
+# check-commit.js says what it read and why it stopped. Nothing here is about the code being wrong.
+root=$(git rev-parse --show-toplevel) || exit 1
+exec node "$root/check-commit.js"

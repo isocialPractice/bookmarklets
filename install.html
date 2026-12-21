@@ -36,6 +36,44 @@ a:focus-visible {
 .intro li {
  line-height: 1.5;
 }
+/* The intro is capped at 70ch and the table below it is a full width block, so above roughly a
+   thousand pixels the band to the right of the opening paragraphs was empty for the whole height
+   of the intro while the first table waited underneath it. From 1360px up the two sit side by
+   side instead and the table fills that band.
+   1360px is the sum of what the two need to both still read: the body's own 20px of padding each
+   side, the intro's 10px margins and its 70ch cap - 623px at this page's own font, where 1ch is
+   8.90625px - the first table box's 10px margins, and 656px for the table itself. 656px is the
+   narrowest that box reads at: it stops holding a column out of view at 571px, but a file name is
+   painted on three lines until 656px, and a name in three pieces is the first column crushed,
+   which is the state its share exists to end. Both figures are about the dom table's own longest
+   name, dom_Clipboard_QuoteSelectionWithSource.js at 41 characters, so re-measure the threshold
+   when a longer dom_ name is added. The page's longest name overall is in the Site Specific
+   table, which is never the one beside the intro.
+   min-width holds the table at its 656px and the intro takes what is left, so a reader whose font
+   makes 1ch wider than this page measured pays for it in the intro's measure, which is a cap and
+   not a floor, rather than in the column the threshold was written for.
+   The pair is for a reader at the top of the page. Once the intro has been scrolled out of the
+   viewport the script at the foot of the page unwraps them, and nothing puts them back: a reader
+   who has gone past the intro is reading the tables, and a table narrowed to leave room for
+   paragraphs that are no longer on screen is paying for nothing. Without that script the pair
+   simply stays, which reads as it does at the top. test/install.test.js reads both boxes in the
+   three states that describes, at a viewport above the threshold and at 1280px below it. */
+@media (min-width: 1360px) {
+ .top {
+  display: flex;
+  align-items: flex-start;
+ }
+ .top > .intro {
+  flex: 0 1 auto;
+ }
+ .top > .topRows {
+  flex: 1 1 656px;
+  min-width: 656px;
+ }
+ .top.unwrapped {
+  display: block;
+ }
+}
 /* Under 760px the rows are laid out as blocks, each cell labelled from the column it came from,
    which is what makes a five column table readable on a phone. Above it the table fits at every
    width from 761px up, so nothing here scrolls and nothing here is a keyboard stop: a box with
@@ -260,6 +298,11 @@ code.file {
 <h1>Install a Bookmarklet</h1>
 <hr>
 
+<!-- The intro and the first table are wrapped together so the sheet can sit them side by side at
+     a wide width. Everything in here is a plain block below the threshold and after the unwrap,
+     which is how the page read before the pair was added. -->
+<div class="top">
+
 <section class="intro">
  <p>Drag a link in the <strong>Drag to install</strong> column onto the bookmarks bar, and that
   bookmarklet is installed under the name on the link. It holds the same code the
@@ -285,6 +328,7 @@ code.file {
   try the ones that work on any page on.</p>
 </section>
 
+<div class="topRows">
 <h2 id="dom">DOM bookmarklets</h2>
 <div class="rows">
 <table>
@@ -421,6 +465,9 @@ code.file {
  </tr>
  </tbody>
 </table>
+</div>
+</div>
+
 </div>
 
 <h2 id="navigation">Navigation bookmarklets</h2>
@@ -888,6 +935,26 @@ code.file {
  </tbody>
 </table>
 </div>
+
+<script>
+/* The one thing this page scripts, and the whole of it is a class name: the widths are the
+   sheet's. The observer fires once with the intro on screen, which is the state the pair is for,
+   and the first time the intro is off screen it adds the class and disconnects - so a reader who
+   scrolls back to the top is not put back into a layout they have already read past. Below the
+   sheet's threshold the class changes nothing, and a browser with no IntersectionObserver, or no
+   script at all, keeps the pair, which is a layout and not a failure. */
+(function () {
+ var pair = document.querySelector(".top");
+ var intro = pair && pair.querySelector(".intro");
+ if (!pair || !intro || !window.IntersectionObserver) { return; }
+ var watch = new IntersectionObserver(function (seen) {
+  if (seen.some(function (one) { return one.isIntersecting; })) { return; }
+  pair.classList.add("unwrapped");
+  watch.disconnect();
+ });
+ watch.observe(intro);
+}());
+</script>
 
 </body>
 </html>

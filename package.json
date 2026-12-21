@@ -14,6 +14,8 @@
     "test:scheduled": "node test-bm.js --scheduled",
     "test:site": "node --test test/site.test.js",
     "install-page": "node make-install-page.js",
+    "check-commit": "node check-commit.js --worktree",
+    "hooks": "git config core.hooksPath hooks && node -e \"require('fs').chmodSync('hooks/pre-commit', 493)\"",
     "shorts": "node test-bm.js --all --short"
   },
   "devDependencies": {
