@@ -559,14 +559,6 @@ the bookmarklet has a demo.
     last written 12.19.2026 - and the 12-20 backup of it is in
     `.videos/support/backups/`. The instance is still running and was not
     killed, as the skill says.
-  - Waiting on the maintainer: After Effects answers no `-s` probe on this
-    machine. Started from the project it stands in `tasklist` as session
-    `Services`, which has no desktop, and the probe that writes
-    `app.project.file` wrote nothing in three minutes on 12.20.2026 and again on
-    12.21.2026. The usual causes are a sign-in or licence prompt, or a project
-    last saved by an older version, each of which 2027 asks about in a modal that
-    a session with no desktop cannot answer. No run makes a short while this line
-    stands; remove it once After Effects answers a probe.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
