@@ -49,41 +49,97 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `media_Video_GrabFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+- [ ] `media_Capture_ElementBounds.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
   - From: X Posts
 
-- [ ] `wrap-install-table`: Let the first table sit beside the install page's opening paragraphs, and leave both at full width once the reader has scrolled past them
-  - **Issue**: On `install.html` the `.intro` section is capped at `max-width: 70ch` and the first `.rows` box that follows it is a full width block, so above roughly 1000px the band to the right of the opening paragraphs, the status list and the gallery link is empty for the whole height of the intro while the DOM bookmarklets table waits below it. Both rules are written by `make-install-page.js`, `.intro` at its line 334 and `.rows` at its line 350, and the page is generated, so the committed `install.html` and the generator have to say the same thing: `test/install.test.js` reads that the committed page is what the generator writes now.
-  - **Goal**: At a width wide enough to hold both, the first `.rows` box wraps up beside the intro and fills that band, and the two sit side by side only while the reader is at the top of the page. Once the intro has been scrolled out of the viewport the intro and that table each go to the page's full width, and they stay at full width for the rest of the visit: returning to the top does not put them back side by side. Every other `.rows` box on the page is unchanged, the under 760px block layout is unchanged, and the side by side state is never entered below the width at which both the intro's measure and the table's five columns still read. The generator is what changes; `install.html` is regenerated from it in the same run.
-  - **Repro**: Open `install.html` at 1280px and look at the band to the right of the opening paragraphs, then scroll past the DOM bookmarklets heading and back to the top.
-  - **Done when**: `test/install.test.js` reads the intro's box and the first table's box at a wide viewport in three states, at the top of the page, scrolled past the intro, and scrolled back to the top, and `npm test` passes with the committed page matching what `make-install-page.js` writes.
-  - **Evidence**: `.user-feedback/img/wrap-install-table.png` (local only; the install page at a wide width, the opening paragraphs and status list in the left measure with the band beside them empty down to the DOM bookmarklets heading), and `.user-feedback/gif/wrap-install-table.gif` (local only; 180 frames headed GOAL, showing the wanted layout rather than the one there now: the DOM bookmarklets table narrowed into the band beside the opening paragraphs, with every later section full width, and then the same page after the intro has been scrolled past, both of them full width)
-  - From: Improve GitHub Pages Site
-
-- [ ] Keep `install.html` in step with the bookmarklet files it offers, so a
-  stale drag link cannot reach the site
-  - **Issue**: The page is generated, and nothing regenerates it when a file
-    under `JSFormatted/` changes. On 12.09.2026 the last commit of the run,
-    `ac984ee`, changed `media_Audio_SimpleProfanityFilter.js` by a line and the
-    page was not written again, so its drag link offered the older file until
-    12.10.2026 and anyone who dragged it in between installed code the repository
-    had already replaced. `test:install` says so, and it did: it is the stage
-    that failed on 12.10.2026 and the reason the page was rewritten. But it
-    only says so on the next full suite run, which is after the commit and
-    after the push, and the commit a review agent makes at the end of a turn is
-    exactly where this falls through.
-  - **Goal**: Make it impossible to commit a bookmarklet without the page that
-    offers it. The cheapest shape is a check the commit itself runs - the page
-    rewritten and compared, failing when it differs - rather than a step a
-    person or an agent has to remember; the gist carries the same exposure and
-    `._bookmarklet.js gists --check` already answers for it, so whatever is
-    written should answer for both in one call. Nothing about
-    `make-install-page.js` or the page's own layout changes.
-  - From: Improve GitHub Pages Site
+- [ ] `dom_Create_TermDefinitionFlashCards`: Pick term and definition pairs off a page and copy out a flash card bookmarklet built from them
+  - **Issue**: Nothing in `JSFormatted/` reads a page for term and definition
+    pairs. `dom_Clipboard_CopyTableAsCsv.js` and
+    `dom_Clipboard_CopyTableAsMarkdown.js` copy a whole table as it stands,
+    `dom_Inspect_CopyElementSelector.js` copies one selector, and
+    `dom_Clutter_ClickToHide.js` is the only hover and click picker here, which
+    hides what it picks rather than reading it. A reader studying a glossary, a
+    definition list or a page of concept cards has to retype the pairs
+    somewhere else before anything can quiz them on it.
+  - **Goal**: A new `JSFormatted/dom_Create_TermDefinitionFlashCards.js`,
+    started from `templates/newType_TheFocus_WhatItDoes-JSFormatted.js`, that
+    turns on a pick mode with a panel of its own, outlining a candidate under
+    the pointer the way `dom_Clutter_ClickToHide.js` does, and collects term
+    and definition pairs three ways: a list whose items open with a bold term
+    and carry the definition after it, one item per pick; a card element
+    holding a heading over its text, one card per pick; and a two column table,
+    whose whole body becomes the set in a single pick. The panel counts what
+    has been taken, lets the last pick be dropped, and carries a done control.
+    Done writes to the clipboard, through the `navigator.clipboard.writeText`
+    and `document.execCommand("copy")` fallback pair the `dom_Clipboard_*`
+    files already share, a second bookmarklet whose source carries the pairs as
+    a data literal and builds a study view from them with
+    `document.createElement` and `textContent`, styled through the CSSOM: no
+    `eval`, no `new Function` and nothing fetched, so what it writes keeps the
+    same rule as the file that wrote it. Which side of a pick is the term and
+    which is the definition is a setting on the panel, so a table whose terms
+    sit in the right column still reads correctly, and that setting rides into
+    the generated bookmarklet so its cards open the way they were picked.
+  - **Done when**: `node test-bm.js dom_Create_TermDefinitionFlashCards`
+    passes against a `test-bm.json` entry that picks each of the three shapes
+    on a practice page and reads back what was copied, with the copied text
+    opening as a bookmarklet that shows the pairs it was built from.
+  - **Evidence**: three screenshots of the page shapes a pick has to read.
+    - `.user-feedback/img/dom_Create_TermDefinitionFlashCards.png` (local only; a list whose items each open with a bold term, then a hyphen and a sentence of definition, which is the one item per pick list shape)
+    - `.user-feedback/img/dom_Create_TermDefinitionFlashCards-select-html-cards.png` (local only; four bordered cards, each a heading over a sentence and an example line, which is the one card per pick shape)
+    - `.user-feedback/img/dom_Create_TermDefinitionFlashCards-select-table.png` (local only; a two column table headed Concept and Description, which is the whole table in one pick shape)
+  - From: New Bookmarklets - DOM
 
 ### Create and Deploy GitHub Pages Override
 
 - No site
+
+### UI/UX Override - the install page's paired intro and first table
+
+#### Found Issues
+
+- [ ] The install page pairs the intro and the first table at a width where the narrowed table pays more than the band it fills is worth
+  - **Issue**: The pair itself works and is the layout `wrap-install-table`
+    asked for. Read at 1440px: the first table sits beside the intro in a 737px
+    box and fills the band, all five columns are there, no file name is painted
+    on three lines, nothing is held out of view and the page never scrolls
+    sideways; scrolling past the intro takes both to the page's own 1380px, and
+    scrolling back to the top leaves them there. What the narrowed box costs
+    falls on the cells a reader acts on rather than on the prose. At 1440px the
+    More cell breaks the `raw file` link across two lines in all 18 rows, the
+    drag link's label wraps to four or five lines inside its box, and the
+    description column runs 4 to 9 lines against 1 to 3 at full width. At the
+    1360px threshold itself the box is 657px, which clears the 656px floor: no
+    name is on three lines, but all 18 are broken in two, a description reaches
+    12 lines, and the first table stands 4217px tall against 1691px unwrapped.
+    The band the pair fills is 737x552px, and below the intro's own bottom the
+    table then runs on for another 2669px with the intro's 623px column empty
+    beside it - four times the area of the band the change was made to fill,
+    and the reader scrolls through it rather than past it. Swept at the top of
+    the page, no More cell is split from a 1680px viewport up (a 977px box, 6
+    of 18 names still broken), and the narrowed table first reads as the full
+    width one does at 1920px (a 1217px box: no name broken, no cell split,
+    descriptions at a mean of 2.5 lines against 2.33). One more consequence of
+    the same gap: the paired table being 3221px tall and the unwrapped one
+    1691px, the unwrap sets the reader back about two rows - scrolling from
+    600px to 700px at 1440px moves the row at the top of the viewport from the
+    third to the first.
+  - **Goal**: Raise the 1360px threshold in `make-install-page.js` to 1680px,
+    the lowest width at which no link in the narrowed table is broken across
+    lines, so the pair is entered only where the five columns still read, which
+    is the condition `wrap-install-table` set for it. 1920px is the width at
+    which the narrowed table reads as the full width one does, if the stricter
+    reading is wanted. Keep the pair, the floor and the latch exactly as they
+    are - the threshold is the only number that moves - and re-state the
+    arithmetic in the comment above the media query, which derives 1360 from
+    the 656px floor and will no longer be what the sheet says. Then add to
+    `test/install.test.js`, beside the pair's three states, a reading that the
+    narrowed first table costs the acted-on cells nothing: at the paired width,
+    no link in the More cell is painted on more than one line. A file name on
+    two lines is not the bar, since six of them still are at 1680px; a link
+    broken across lines is. That assertion fails at 1360px and passes at
+    1680px, which is what makes it worth having.
+  - From: UI/UX Override - the install page's paired intro and first table
 
 ## Test Harness
 
@@ -383,7 +439,9 @@ from a signed-in site and no run signs in. The two items that do not need one -
 check that keeps the generated page in step with the files it offers - were
 queued into `## Current` on 12.19.2026, both at once because both are about the
 same generated page and the second is best written once the first has changed
-what the generator writes.
+what the generator writes. Both were finished on 12.21.2026, so what is left
+here is the two example items, which stay until the maintainer saves an answer
+from each signed-in site.
 
 - [ ] Add examples from the other two bookmarklets that save an answer as a
   bookmark: `ChatGPT - Bookmark a specific response` and
@@ -487,6 +545,28 @@ the bookmarklet has a demo.
       in `.videos/support/backups/`.
     - The YouTube sign-in was checked first and was not the cause:
       `cross-os-social video check` read `usable`.
+  - 12.21.2026: this run's owed short was the same one, the recording reused
+    rather than shot again, and the render could not run for the same reason.
+    The YouTube sign-in was checked first and read `usable` again, so it is not
+    the cause. The instance yesterday's run started was still in `tasklist` as
+    session `Services`, a session with no desktop, having run since 12.20.2026
+    08:12; this run sent the `-s` probe that writes `app.project.file` to that
+    instance and nothing was written in three minutes. This run has no
+    `SESSIONNAME` either, which is a scheduled task with no interactive desktop.
+    Nothing was rendered and nothing was posted: no MP4, no GIF, no upload, and
+    the README entry keeps its `<!-- PASTE VIDEO HERE -->` comment. The project
+    file is untouched - MD5 head `4d10b9ae`, the figure the line above records,
+    last written 12.19.2026 - and the 12-20 backup of it is in
+    `.videos/support/backups/`. The instance is still running and was not
+    killed, as the skill says.
+  - Waiting on the maintainer: After Effects answers no `-s` probe on this
+    machine. Started from the project it stands in `tasklist` as session
+    `Services`, which has no desktop, and the probe that writes
+    `app.project.file` wrote nothing in three minutes on 12.20.2026 and again on
+    12.21.2026. The usual causes are a sign-in or licence prompt, or a project
+    last saved by an older version, each of which 2027 asks about in a modal that
+    a session with no desktop cannot answer. No run makes a short while this line
+    stands; remove it once After Effects answers a probe.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
@@ -667,9 +747,10 @@ was queued on 12.12.2026 and posted on 12.13.2026, the same run its short went
 up, so the pair for that bookmarklet closed together. The
 `media_Video_FrameStep.js` item was queued on 12.13.2026 and posted on
 12.19.2026, and the `media_Video_GrabFrame.js` item was queued that same run,
-which is the one this section can give at a time.
+which is the one this section can give at a time, and posted on 12.21.2026. The
+`media_Capture_ElementBounds.js` item was queued into `## Current` that same
+run, which is again the one this section can give at a time.
 
-- [ ] `media_Capture_ElementBounds.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Capture_RecordingFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Audio_ListMediaSources.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Svg_ExportSvgs.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
@@ -751,8 +832,14 @@ well as of a header and a footer, and the navigation is what the scoring is
 written for, being nearly all link text and therefore nearly no prose. The
 short that would have closed the item is the one thing it did not do, and it is
 queued under `## Short Videos` with the reason, as the opening paragraph of this
-file covers. This section's remaining four items are the ones listed below plus
-the flash card item the feedback inbox brought in on 12.19.2026.
+file covers. This section's remaining five items were the four listed below plus
+the flash card item the feedback inbox brought in on 12.19.2026, and that flash
+card item was queued into `## Current` on 12.21.2026 as this section's one item
+that turn. It went first of the five because it is the only one that arrives
+with the page shapes it has to read already settled and a done-when already
+written, and because the picker it asks for brings a practice page of its own
+rather than sharing one with an item beside it, so nothing is gained by holding
+it for a pair. The four below stay.
 
 - [ ] `dom_Search_FindAndReplaceText.js` - find and replace in text nodes only,
   with a regular-expression option and undo; for mock-ups and screenshots
@@ -764,42 +851,6 @@ the flash card item the feedback inbox brought in on 12.19.2026.
   and reapplied the next time the bookmarklet runs on that page
 - [ ] `dom_Text_WordCount.js` - words, characters and reading time for the
   selection, or for the main content when nothing is selected
-- [ ] `dom_Create_TermDefinitionFlashCards`: Pick term and definition pairs off a page and copy out a flash card bookmarklet built from them
-  - **Issue**: Nothing in `JSFormatted/` reads a page for term and definition
-    pairs. `dom_Clipboard_CopyTableAsCsv.js` and
-    `dom_Clipboard_CopyTableAsMarkdown.js` copy a whole table as it stands,
-    `dom_Inspect_CopyElementSelector.js` copies one selector, and
-    `dom_Clutter_ClickToHide.js` is the only hover and click picker here, which
-    hides what it picks rather than reading it. A reader studying a glossary, a
-    definition list or a page of concept cards has to retype the pairs
-    somewhere else before anything can quiz them on it.
-  - **Goal**: A new `JSFormatted/dom_Create_TermDefinitionFlashCards.js`,
-    started from `templates/newType_TheFocus_WhatItDoes-JSFormatted.js`, that
-    turns on a pick mode with a panel of its own, outlining a candidate under
-    the pointer the way `dom_Clutter_ClickToHide.js` does, and collects term
-    and definition pairs three ways: a list whose items open with a bold term
-    and carry the definition after it, one item per pick; a card element
-    holding a heading over its text, one card per pick; and a two column table,
-    whose whole body becomes the set in a single pick. The panel counts what
-    has been taken, lets the last pick be dropped, and carries a done control.
-    Done writes to the clipboard, through the `navigator.clipboard.writeText`
-    and `document.execCommand("copy")` fallback pair the `dom_Clipboard_*`
-    files already share, a second bookmarklet whose source carries the pairs as
-    a data literal and builds a study view from them with
-    `document.createElement` and `textContent`, styled through the CSSOM: no
-    `eval`, no `new Function` and nothing fetched, so what it writes keeps the
-    same rule as the file that wrote it. Which side of a pick is the term and
-    which is the definition is a setting on the panel, so a table whose terms
-    sit in the right column still reads correctly, and that setting rides into
-    the generated bookmarklet so its cards open the way they were picked.
-  - **Done when**: `node test-bm.js dom_Create_TermDefinitionFlashCards`
-    passes against a `test-bm.json` entry that picks each of the three shapes
-    on a practice page and reads back what was copied, with the copied text
-    opening as a bookmarklet that shows the pairs it was built from.
-  - **Evidence**: three screenshots of the page shapes a pick has to read.
-    - `.user-feedback/img/dom_Create_TermDefinitionFlashCards.png` (local only; a list whose items each open with a bold term, then a hyphen and a sentence of definition, which is the one item per pick list shape)
-    - `.user-feedback/img/dom_Create_TermDefinitionFlashCards-select-html-cards.png` (local only; four bordered cards, each a heading over a sentence and an example line, which is the one card per pick shape)
-    - `.user-feedback/img/dom_Create_TermDefinitionFlashCards-select-table.png` (local only; a two column table headed Concept and Description, which is the whole table in one pick shape)
 
 ## New Bookmarklets - Navigation
 
@@ -4227,5 +4278,78 @@ roadmap section each one came from.
     test:pages` reads 59 tests, 59 passing, and the four other `node --test`
     stages and `node test-bm.js dom_Clutter_ReaderView` pass with it.
   - From: UI/UX Override - the reader view's panel and the form's pair of fields
+- [x] `media_Video_GrabFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+  - 12.21.2026: posted on the `everyday` route, and the draft's receipt for x
+    carries the link, which is what the item is done on rather than the exit
+    code. The recipe was checked against the constants first and `drift.differs`
+    read `false`, so nothing was copied over; the draft's two slots were filled
+    with the README heading of its entry and its gist id from
+    `.gists/gistList.json`, and `check` read `ready` with no violations before
+    the publish.
+  - From: X Posts
+- [x] `wrap-install-table`: Let the first table sit beside the install page's opening paragraphs, and leave both at full width once the reader has scrolled past them
+  - **Issue**: On `install.html` the `.intro` section is capped at `max-width: 70ch` and the first `.rows` box that follows it is a full width block, so above roughly 1000px the band to the right of the opening paragraphs, the status list and the gallery link is empty for the whole height of the intro while the DOM bookmarklets table waits below it. Both rules are written by `make-install-page.js`, `.intro` at its line 334 and `.rows` at its line 350, and the page is generated, so the committed `install.html` and the generator have to say the same thing: `test/install.test.js` reads that the committed page is what the generator writes now.
+  - **Goal**: At a width wide enough to hold both, the first `.rows` box wraps up beside the intro and fills that band, and the two sit side by side only while the reader is at the top of the page. Once the intro has been scrolled out of the viewport the intro and that table each go to the page's full width, and they stay at full width for the rest of the visit: returning to the top does not put them back side by side. Every other `.rows` box on the page is unchanged, the under 760px block layout is unchanged, and the side by side state is never entered below the width at which both the intro's measure and the table's five columns still read. The generator is what changes; `install.html` is regenerated from it in the same run.
+  - **Repro**: Open `install.html` at 1280px and look at the band to the right of the opening paragraphs, then scroll past the DOM bookmarklets heading and back to the top.
+  - **Done when**: `test/install.test.js` reads the intro's box and the first table's box at a wide viewport in three states, at the top of the page, scrolled past the intro, and scrolled back to the top, and `npm test` passes with the committed page matching what `make-install-page.js` writes.
+  - **Evidence**: `.user-feedback/img/wrap-install-table.png` (local only; the install page at a wide width, the opening paragraphs and status list in the left measure with the band beside them empty down to the DOM bookmarklets heading), and `.user-feedback/gif/wrap-install-table.gif` (local only; 180 frames headed GOAL, showing the wanted layout rather than the one there now: the DOM bookmarklets table narrowed into the band beside the opening paragraphs, with every later section full width, and then the same page after the intro has been scrolled past, both of them full width)
+  - 12.21.2026: `make-install-page.js` wraps the intro and the first table in one
+    `.top` box with the table in a `.topRows` box inside it, and from 1360px up
+    the sheet lays the two out side by side. 1360px is the sum of what both need
+    to still read: the body's 20px of padding each side, the intro's 10px margins
+    and its 70ch cap - 623px at this page's font - the table box's 10px margins,
+    and 656px for the table. 656px is the narrowest the dom table reads at,
+    measured on this page: it stops holding a column out of view at 571px, but a
+    file name is painted on three lines until 656px. `min-width` holds the table
+    at that floor and the intro takes what is left, so a wider `ch` is paid for
+    out of a cap rather than out of the column. The unwrap is a latch: an
+    `IntersectionObserver` on the intro adds a class the first time the intro is
+    off screen and disconnects, so scrolling back to the top does not put the
+    pair back. In the unwrapped state the page's geometry is identical to the
+    page before this change, read at 1440px, 1280px, 761px and 400px.
+    `test/install.test.js` reads the three states at 1440px and reads that
+    nothing pairs at 1280px; the readings taken either side of 1713px are taken
+    unwrapped, since those are about the share and the break within a table at
+    the page's own full width.
+  - From: Improve GitHub Pages Site
+- [x] Keep `install.html` in step with the bookmarklet files it offers, so a
+  stale drag link cannot reach the site
+  - **Issue**: The page is generated, and nothing regenerates it when a file
+    under `JSFormatted/` changes. On 12.09.2026 the last commit of the run,
+    `ac984ee`, changed `media_Audio_SimpleProfanityFilter.js` by a line and the
+    page was not written again, so its drag link offered the older file until
+    12.10.2026 and anyone who dragged it in between installed code the repository
+    had already replaced. `test:install` says so, and it did: it is the stage
+    that failed on 12.10.2026 and the reason the page was rewritten. But it
+    only says so on the next full suite run, which is after the commit and
+    after the push, and the commit a review agent makes at the end of a turn is
+    exactly where this falls through.
+  - **Goal**: Make it impossible to commit a bookmarklet without the page that
+    offers it. The cheapest shape is a check the commit itself runs - the page
+    rewritten and compared, failing when it differs - rather than a step a
+    person or an agent has to remember; the gist carries the same exposure and
+    `._bookmarklet.js gists --check` already answers for it, so whatever is
+    written should answer for both in one call. Nothing about
+    `make-install-page.js` or the page's own layout changes.
+  - 12.21.2026: `check-commit.js` answers for both in one call, and
+    `hooks/pre-commit` runs it on every commit once `npm run hooks` has pointed
+    `core.hooksPath` at the folder. It builds the page with the same
+    `make-install-page.js` the suite uses and compares it with the copy the
+    commit is carrying, so three states are told apart: a page that is not what
+    the generator writes, a page that is right on disk and stale in the commit,
+    and a bookmarklet changed with no page in the commit at all. Each stops the
+    commit with the command that fixes it. The gist half asks
+    `._bookmarklet.js gists --check` about every staged bookmarklet and reads
+    its verdict line rather than its exit code, because that line is what tells a
+    check that compared something from one that stopped before it did: `DIFF`,
+    `MISSING` or `DUPLICATE` stops the commit, and a check that reached no
+    verdict - no helper in the clone, no `__BF__`, no network - is said plainly
+    and stops nothing, since a hook that blocked every commit made offline would
+    be taken straight back off. The judging is split from the reading so
+    `test/install.test.js` reads it in every clone, where no hook is installed;
+    `npm run check-commit` asks the same two questions of the files on disk, and
+    `docs/testing.md` has it under "Before a commit". Nothing in
+    `make-install-page.js` changed for it beyond this run's own layout work.
+  - From: Improve GitHub Pages Site
 
 </details>
