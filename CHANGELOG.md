@@ -6,6 +6,40 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.22.2026]
+
+### Changed
+
+- `install.html`: the width the opening paragraphs and the first bookmarklet
+  table pair up at is 1680px rather than 1360px. 1360 was the sum of the intro's
+  measure and the 656px the first table needs for its file name column, and the
+  name column was the only cell it was measured for. What the sum left out is
+  what the narrowed box costs the cells a reader acts on: at 1440px the More
+  column is 97px and the raw file link in all 18 rows is painted on two lines,
+  the longest description runs to 9 lines against 3 unwrapped, and the table
+  stands 3221px tall against 1691px, so below the intro's own bottom the reader
+  scrolls through the difference with the intro's column empty beside it. At
+  1680px the box is 977px, the longest description is 5 lines and the table is
+  2171px. The 656px floor and the unwrap latch are unchanged; the floor is now a
+  guard under the threshold rather than what it is derived from.
+- `install.html`: a link in a row's More column is held whole rather than broken
+  across lines. The column is four links and three separators packed as one
+  inline run, and the browser broke that run inside a label as readily as
+  between two of them, so "raw file" was painted as "raw" over "file" - the
+  control the row exists to offer, read as two. Which widths it happened at was
+  not monotonic in the column's width, so the threshold above could not answer
+  for it: swept a pixel at a time with the pair entered at 1360px, 17 of the 18
+  rows split from 1379px to 1604px and all 18 of them from 1408px to 1444px,
+  none from 1605px to 1850px, the one row carrying a short link split again
+  from 1851px to 1871px, and the unwrapped table at the page's own full width
+  split 17 of them at 1760px and at 1920px. The labels are now unbreakable and
+  the run is still free to break between them, which is where a break belongs.
+
+### Fixed
+
+- `TODO.md`: the `## Test Harness` section counted `test/install.test.js` at 23
+  readings. It has 27, and had 27 before this entry.
+
 ## [12.21.2026]
 
 ### Added

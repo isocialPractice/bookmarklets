@@ -90,14 +90,18 @@ var SWEEP_STEP = 1;
 // The pair: the intro and the first table side by side, which is what fills the band to the right
 // of the opening paragraphs at a wide width. PAIR_AT is the threshold the sheet is written with and
 // PAIR_FLOOR the width it holds the first table box at, both read off make-install-page.js, where
-// the arithmetic that makes 1360 the sum of 656 and everything beside it is set out. PAIR_WIDE is a
-// viewport above the threshold with room to spare, so the reading is of the pair rather than of the
-// pair at its own edge, and PAIR_UNDER is a viewport below it, where none of the three states may
-// pair at all. PAIR_UNDER is WIDE because the rest of this file already reads that width: a pairing
-// that reached it would be read twice over.
-var PAIR_AT = 1360;
+// what sets each of them is written out. The two are no longer the same measurement: until
+// 12.22.2026 the threshold was the sum of the floor and everything beside it, rounded up to 1360,
+// and the first column was the only cell it was measured for. 1680 is what the cells a reader acts
+// on need instead, and the floor is a guard under it rather than what it is derived from.
+//
+// PAIR_WIDE is a viewport above the threshold with room to spare, so the reading is of the pair
+// rather than of the pair at its own edge, and PAIR_UNDER is a viewport below it, where none of the
+// three states may pair at all. PAIR_UNDER is WIDE because the rest of this file already reads that
+// width: a pairing that reached it would be read twice over.
+var PAIR_AT = 1680;
 var PAIR_FLOOR = 656;
-var PAIR_WIDE = 1440;
+var PAIR_WIDE = 1760;
 var PAIR_UNDER = WIDE.width;
 
 // How far the description column may fall, and how far the tallest description may rise, from one
@@ -715,13 +719,27 @@ async function readWithdrawnLinks(browser, file) {
 // rather than as a class name: what is in question is whether the table fills the band beside the
 // paragraphs, and a class says the sheet was asked rather than that it answered.
 //
-// The last two readings are what says the pair cost nothing elsewhere. `rest` is every other table
-// box on the page, which pairs or unwraps alike because neither state reaches them, and `three` is
-// a file name painted on three or more lines in the first table - the state the first column's
-// share exists to end, and the one the threshold was measured to keep out of the narrowed box. A
-// name on two lines is not read for here: that is the price of the break at every width below the
-// 1713px the longest name goes whole at, and the pair pays it in the same coin the page already
-// does.
+// The last three readings are what says the pair cost nothing elsewhere. `rest` is every other
+// table box on the page, which pairs or unwraps alike because neither state reaches them, and
+// `three` is a file name painted on three or more lines in the first table - the state the first
+// column's share exists to end, and the one the floor was measured to keep out of the narrowed
+// box. A name on two lines is not read for here: that is the price of the break at every width
+// below the 1713px the longest name goes whole at, and the pair pays it in the same coin the page
+// already does.
+//
+// `split` is the reading the 1360px threshold was raised for, and it is about the cells a reader
+// acts on rather than the prose: a link in the More column whose own label is painted on more than
+// one line. A name broken in two is a name still read at a glance; "raw file" broken after "raw"
+// is the control the row exists to offer, charged for the band beside the intro. At the old
+// threshold's own widths the narrowed box put every one of them in two - at 1440px the More column
+// is 97px and all 18 rows split - and swept a pixel at a time the split is there at every paired
+// width from 1379px to 1604px, at none from 1605px to 1850px, and back in the one row carrying a
+// short link from 1851px to 1871px. The links are held unbreakable in the
+// sheet from 12.22.2026, because the packing of a four link run is not monotonic in the column's
+// width and a threshold cannot answer for it. The reading is taken in all three states rather than
+// the narrowed one alone: before the labels were held whole, the unwrapped table at this file's own
+// paired width split 17 of them, so a paired reading on its own would have passed a page that broke
+// a label the moment the intro went off screen.
 function readPair() {
  function box(el) {
   var b = el.getBoundingClientRect();
@@ -745,6 +763,13 @@ function readPair() {
   rest: boxes.slice(1).map(function (b) { return Math.round(b.getBoundingClientRect().width); }),
   three: first ? Array.prototype.slice.call(first.querySelectorAll("code.file"))
    .filter(function (code) { return linesOf(code) > 2; }).length : 0,
+  split: first ? Array.prototype.slice.call(
+   first.querySelectorAll("td[data-label='More'] a")
+  ).filter(function (a) { return linesOf(a) > 1; }).map(function (a) {
+   var row = a.closest("tr");
+   var name = row ? row.querySelector("code.file") : null;
+   return (name ? name.textContent : "?") + " / " + (a.textContent || "").trim();
+  }) : [],
   outOfView: boxes.reduce(function (worst, b) {
    return Math.max(worst, b.scrollWidth - b.clientWidth);
   }, 0),
@@ -814,7 +839,7 @@ test.before(async function () {
   // scrolls past the intro and never leaves, and it is the only state in which a reading of a table
   // is a reading of the share and the break rather than of the band the first table is narrowed
   // into at the top of a wide viewport. The sweep itself is 761px to 1280px, all of it below the
-  // 1360px threshold, so the class changes nothing there; the two readings either side of 1713px
+  // 1680px threshold, so the class changes nothing there; the two readings either side of 1713px
   // are above it, and with the pair standing the first table box is 1010px at that width and six of
   // its names are painted on two lines. The pair's own reading is readPairStates below, which is
   // where the narrowed box is held to its floor.
@@ -1410,10 +1435,14 @@ test("no table has anything to scroll, which is why no box on the page is a keyb
 // rather than a scroll position - a reader who has read past the intro is reading the tables, and
 // putting them back into a narrowed layout on the way up is the page changing under them.
 //
-// What is read of the narrowed box is its floor. The threshold is the sum of the intro's measure
-// and that floor and the margins between them, so at any width the pair is entered at, the first
-// table has at least PAIR_FLOOR to itself - and a table box narrower than that puts a file name on
-// three lines, which is the first column crushed rather than broken.
+// Two things are read of the narrowed box. Its floor: at any width the pair is entered at, the
+// first table has at least PAIR_FLOOR to itself, and a table box narrower than that puts a file
+// name on three lines, which is the first column crushed rather than broken. And what the band
+// costs the cells a reader acts on, which is what raised the threshold from 1360px on 12.22.2026 -
+// no link in the More column is painted on more than one line. The second is the stricter reading
+// of the two, and it is the one the band is answerable to: a reader who came to this page came for
+// those links, and a narrowed table that breaks one of their labels in half has charged the reader
+// for the prose beside it.
 test("the intro and the first table pair up at the top of a wide page, and unwrap for good once "
  + "the intro is scrolled past", function () {
   assert.ok(paired, "the pair was not read at " + PAIR_WIDE + "px");
@@ -1427,6 +1456,12 @@ test("the intro and the first table pair up at the top of a wide page, and unwra
      + "holds " + pair[1].outOfView + "px out of view, and nothing on this page is a keyboard stop");
     assert.strictEqual(pair[1].sideways, 0, "at " + PAIR_WIDE + "px " + pair[0] + " the page "
      + "scrolls sideways by " + pair[1].sideways + "px");
+    assert.deepStrictEqual(pair[1].split, [], "at " + PAIR_WIDE + "px " + pair[0] + " "
+     + pair[1].split.length + " link(s) in the first table's More column are painted on more than "
+     + "one line: " + pair[1].split.join("; ") + ". The column has room for every label whole in a "
+     + "box of " + pair[1].first.width + "px, and the sheet holds each of them unbreakable so that "
+     + "a four link run breaks between labels rather than inside one. A label split in half is the "
+     + "control the row exists to offer, read as two.");
    });
 
   // At the top: beside the intro, not under it, and holding its floor.
