@@ -94,53 +94,6 @@ from an item nobody got to.
 
 - No site
 
-### UI/UX Override - the install page's paired intro and first table
-
-#### Found Issues
-
-- [ ] The install page pairs the intro and the first table at a width where the narrowed table pays more than the band it fills is worth
-  - **Issue**: The pair itself works and is the layout `wrap-install-table`
-    asked for. Read at 1440px: the first table sits beside the intro in a 737px
-    box and fills the band, all five columns are there, no file name is painted
-    on three lines, nothing is held out of view and the page never scrolls
-    sideways; scrolling past the intro takes both to the page's own 1380px, and
-    scrolling back to the top leaves them there. What the narrowed box costs
-    falls on the cells a reader acts on rather than on the prose. At 1440px the
-    More cell breaks the `raw file` link across two lines in all 18 rows, the
-    drag link's label wraps to four or five lines inside its box, and the
-    description column runs 4 to 9 lines against 1 to 3 at full width. At the
-    1360px threshold itself the box is 657px, which clears the 656px floor: no
-    name is on three lines, but all 18 are broken in two, a description reaches
-    12 lines, and the first table stands 4217px tall against 1691px unwrapped.
-    The band the pair fills is 737x552px, and below the intro's own bottom the
-    table then runs on for another 2669px with the intro's 623px column empty
-    beside it - four times the area of the band the change was made to fill,
-    and the reader scrolls through it rather than past it. Swept at the top of
-    the page, no More cell is split from a 1680px viewport up (a 977px box, 6
-    of 18 names still broken), and the narrowed table first reads as the full
-    width one does at 1920px (a 1217px box: no name broken, no cell split,
-    descriptions at a mean of 2.5 lines against 2.33). One more consequence of
-    the same gap: the paired table being 3221px tall and the unwrapped one
-    1691px, the unwrap sets the reader back about two rows - scrolling from
-    600px to 700px at 1440px moves the row at the top of the viewport from the
-    third to the first.
-  - **Goal**: Raise the 1360px threshold in `make-install-page.js` to 1680px,
-    the lowest width at which no link in the narrowed table is broken across
-    lines, so the pair is entered only where the five columns still read, which
-    is the condition `wrap-install-table` set for it. 1920px is the width at
-    which the narrowed table reads as the full width one does, if the stricter
-    reading is wanted. Keep the pair, the floor and the latch exactly as they
-    are - the threshold is the only number that moves - and re-state the
-    arithmetic in the comment above the media query, which derives 1360 from
-    the 656px floor and will no longer be what the sheet says. Then add to
-    `test/install.test.js`, beside the pair's three states, a reading that the
-    narrowed first table costs the acted-on cells nothing: at the paired width,
-    no link in the More cell is painted on more than one line. A file name on
-    two lines is not the bar, since six of them still are at 1680px; a link
-    broken across lines is. That assertion fails at 1360px and passes at
-    1680px, which is what makes it worth having.
-  - From: UI/UX Override - the install page's paired intro and first table
-
 ## Test Harness
 
 A script that answers one question for any bookmarklet: does it still work on
@@ -156,7 +109,7 @@ the last of them on 11.23.2026. What they built is `test-bm.js` with its
 `test-bm.json` schema, `docs/testing.md`, and the first three of the five
 `node --test` files `npm test` runs ahead of the bookmarklets:
 `test/harness.test.js` (151), `test/pages.test.js` (61),
-`test/gallery.test.js` (46), `test/install.test.js` (23) and
+`test/gallery.test.js` (46), `test/install.test.js` (27) and
 `test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
 and is the unattended run's second command rather than an `npm test` stage,
 since it is the one reading here that needs a network and a build. New harness work is queued here when there is
@@ -270,6 +223,30 @@ assertion could not have been written: the panel took its first corner in all
 twenty-four readings, so a panel that tried its corners in any other order, or
 in none, passed everything here.
 
+- [ ] Read the pair in `test/install.test.js` at the threshold's own width, not
+  only above it
+  - **Issue**: `PAIR_AT` is 1680 and `PAIR_WIDE` is 1760, and every reading
+    the pair is answerable to - that the first table box clears `PAIR_FLOOR`,
+    that no file name is painted on three lines, and that no link in the More
+    column is painted on more than one - is taken at `PAIR_WIDE` alone. 1680px
+    is the narrower of the two states, so each of those readings is tightest at
+    the one width the file never opens: the first table box is 977px there
+    against 1057px at 1760px, six of its 18 names are painted on two lines
+    against four, and its longest description runs to five lines against four.
+    `PAIR_AT` itself is read only as `PAIR_UNDER < PAIR_AT`, which says the
+    two constants are in order and nothing about the sheet, so a media query
+    that moved without the constant, or a constant that moved without the
+    sheet, passes every test in the file.
+  - **Goal**: `readPairStates(browser, PAIR_AT)` beside the reading at
+    `PAIR_WIDE`, with the same assertions on the state at the top - beside the
+    intro, at or above `PAIR_FLOOR`, `three` of 0 and `split` of none - and
+    one reading at `PAIR_AT - 1` that the page is laid out as one column
+    there, which is what pins the sheet's own number rather than the constant's
+    order. Both pass on the page as it stands: swept a pixel at a time on
+    12.22.2026, 1679px is the last width laid out as one column and 1680px the
+    first the pair is entered at, and from 1680px to 1960px no More label is
+    painted on more than one line and the page never scrolls sideways.
+
 ## Test Configurations
 
 Entries in `test-bm.json` for the bookmarklets already published. The default
@@ -319,16 +296,26 @@ resolve; a run never works one.
 
 Fixes and changes to bookmarklets already published. The first full test run
 files its failures here. A fix is finished when its posted gist carries it too.
-None of the three items here is queued into `## Current`, and none will be
-until something changes: each names a bookmarklet whose `test-bm.json` entry
-carries `"drive": "everyday"` - `siteSpecific_ChatGPT_NavigateAnswers` for the
-first and `siteSpecific_Google_PasteReadyBookmarkAIResponse` for the two taken
-from the feedback inbox on 12.17.2026 - so an unattended run skips the entry
-rather than judging it, and a fix written here could be neither proved nor
-disproved by the run that wrote it. They are the maintainer's to take, or they
-wait for a fixture each bookmarklet can be driven on signed out. The saved page
-the Google one writes is its own document rather than a site's, so a fixture
-for the colour item is the nearer of the two.
+Three of the four items here are not queued into `## Current`, and none of the
+three will be until something changes: each names a bookmarklet whose
+`test-bm.json` entry carries `"drive": "everyday"` -
+`siteSpecific_ChatGPT_NavigateAnswers` for the first and
+`siteSpecific_Google_PasteReadyBookmarkAIResponse` for the two taken from the
+feedback inbox on 12.17.2026 - so an unattended run skips the entry rather than
+judging it, and a fix written here could be neither proved nor disproved by the
+run that wrote it. They are the maintainer's to take, or they wait for a fixture
+each bookmarklet can be driven on signed out. The saved page the Google one
+writes is its own document rather than a site's, so a fixture for the colour
+item is the nearer of the two.
+
+The fourth, the chip colour item taken from the inbox on 12.22.2026, is an
+ordinary queued item: `siteSpecific_YouTube_ShowShortReleaseDate` is driven by
+the harness on a short of its own, signed out, so a run can both write the fix
+and judge it. What a signed out run cannot see is the theme the item is about -
+YouTube serves the light shell under either colour scheme to a browser that is
+signed out, read on 12.22.2026 - which is why the fix the item asks for sets
+the chip's own two colours rather than branching on a theme nothing anonymous
+can report.
 
 - [ ] Add an `s, s` key sequence to `siteSpecific_ChatGPT_NavigateAnswers.js`
   that returns the page to normal
@@ -393,6 +380,35 @@ for the colour item is the nearer of the two.
     that answer. A results page with an AI overview still bookmarks as it does
     now.
   - **Evidence**: `.user-feedback/gif/siteSpecific_Google_PasteReadyBookmarkAIResponse-mind-ai-mode-and-add-paste-ready-btn-adjacent-to-copy-btn.gif` (local only; an AI Mode conversation, the row of actions under each answer, and the copy control putting plain text into a text editor)
+- [ ] `siteSpecific_YouTube_ShowShortReleaseDate-mind-browser-color-theme`: the date chip is lost against the page when the reader's YouTube is on its dark theme
+  - **Issue**: `JSFormatted/siteSpecific_YouTube_ShowShortReleaseDate.js` styles
+    the chip it inserts with `background = "rgba(0, 0, 0, .095)"` and sets no
+    `color` at all, so the text is whatever the page gives it. That pair is
+    written for the light theme, where a 9.5% black wash reads as a grey chip
+    on white. On the dark theme the page behind it is already near black, so
+    the wash adds nothing a reader can see: the chip has no edge, and the date
+    sits in open page rather than on a control. The file already knows the
+    answer in one place and not the other - the narrow window branch in
+    `addRelDateYoutTubeShortRelease`, which lifts the date above the action
+    bar, sets `background` to `rgba(255, 255, 255, .85)` and `color` to
+    `#0f0f0f` as a pair, and that branch reads correctly in both themes.
+  - **Goal**: The chip reads the same whichever theme the page is in. Set both
+    `background` and `color` in the main styling block, as the narrow window
+    branch sets them, so the chip carries its own contrast instead of
+    inheriting the page's text colour, and drop the re-setting of the pair in
+    that branch once the block does it. Do not branch on
+    `prefers-color-scheme`: YouTube's own theme is a setting of the account
+    rather than of the browser, and a signed out browser is served the light
+    shell under either scheme, so the scheme says nothing about what the
+    reader is looking at. An explicit pair is the whole fix and needs no
+    signal at all.
+  - **Repro**: Turn YouTube's dark theme on, open any short, and run the
+    bookmarklet. The date appears at the top right with no chip behind it.
+  - **Done when**: `node test-bm.js siteSpecific_YouTube_ShowShortReleaseDate`
+    passes against an entry whose steps read the chip's computed
+    `background-color` and `color` back as the pair the file sets, so the chip
+    is no longer taking either from the page.
+  - **Evidence**: `.user-feedback/gif/siteSpecific_YouTube_ShowShortReleaseDate-mind-browser-color-theme.gif` (local only; a short in a browser on the dark theme, the date chip's background indistinguishable from the page behind it)
 
 ### From the Open Issues
 
@@ -559,6 +575,21 @@ the bookmarklet has a demo.
     last written 12.19.2026 - and the 12-20 backup of it is in
     `.videos/support/backups/`. The instance is still running and was not
     killed, as the skill says.
+  - Waiting on the maintainer: the After Effects render. The same step failed
+    on 12.20.2026 and 12.21.2026, which is the two runs in a row that stop the
+    attempts under `## Create and Post Short` in the constants, so 12.22.2026
+    made no attempt and no short, and no run makes one on any item in this
+    section until this line is removed. What a run can say about the step:
+    `AfterFX.exe` started from a scheduled task stands in `tasklist` as session
+    `Services`, a session with no desktop, and answers neither the `-s` probe
+    that writes `app.project.file` nor the `-s` quit after it. This run has no
+    `SESSIONNAME` either, which is the same condition, and the instance the two
+    earlier runs left is gone from `tasklist` as of 12.22.2026, so nothing is
+    holding the project open. The recording the 12.20.2026 run made is kept and
+    is still the one to render:
+    `.videos/support/source-gifs/dom_Clipboard_CopyTableAsMarkdown.gif`. The
+    YouTube sign-in was not the cause on either run and was not re-checked this
+    run, since no short was being made.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
@@ -4343,5 +4374,47 @@ roadmap section each one came from.
     `docs/testing.md` has it under "Before a commit". Nothing in
     `make-install-page.js` changed for it beyond this run's own layout work.
   - From: Improve GitHub Pages Site
+- [x] The install page pairs the intro and the first table at a width where the narrowed table pays more than the band it fills is worth
+  - **Issue**: The pair itself works and is the layout `wrap-install-table`
+    asked for. Read at 1440px: the first table sits beside the intro in a 737px
+    box and fills the band, all five columns are there, no file name is painted
+    on three lines, nothing is held out of view and the page never scrolls
+    sideways; scrolling past the intro takes both to the page's own 1380px, and
+    scrolling back to the top leaves them there. What the narrowed box costs
+    falls on the cells a reader acts on rather than on the prose. At 1440px the
+    More cell breaks the `raw file` link across two lines in all 18 rows, the
+    drag link's label wraps to four or five lines inside its box, and the
+    description column runs 4 to 9 lines against 1 to 3 at full width. At the
+    1360px threshold itself the box is 657px, which clears the 656px floor: no
+    name is on three lines, but all 18 are broken in two, a description reaches
+    12 lines, and the first table stands 4217px tall against 1691px unwrapped.
+    The band the pair fills is 737x552px, and below the intro's own bottom the
+    table then runs on for another 2669px with the intro's 623px column empty
+    beside it - four times the area of the band the change was made to fill,
+    and the reader scrolls through it rather than past it. Swept at the top of
+    the page, no More cell is split from a 1680px viewport up (a 977px box, 6
+    of 18 names still broken), and the narrowed table first reads as the full
+    width one does at 1920px (a 1217px box: no name broken, no cell split,
+    descriptions at a mean of 2.5 lines against 2.33). One more consequence of
+    the same gap: the paired table being 3221px tall and the unwrapped one
+    1691px, the unwrap sets the reader back about two rows - scrolling from
+    600px to 700px at 1440px moves the row at the top of the viewport from the
+    third to the first.
+  - **Goal**: Raise the 1360px threshold in `make-install-page.js` to 1680px,
+    the lowest width at which no link in the narrowed table is broken across
+    lines, so the pair is entered only where the five columns still read, which
+    is the condition `wrap-install-table` set for it. 1920px is the width at
+    which the narrowed table reads as the full width one does, if the stricter
+    reading is wanted. Keep the pair, the floor and the latch exactly as they
+    are - the threshold is the only number that moves - and re-state the
+    arithmetic in the comment above the media query, which derives 1360 from
+    the 656px floor and will no longer be what the sheet says. Then add to
+    `test/install.test.js`, beside the pair's three states, a reading that the
+    narrowed first table costs the acted-on cells nothing: at the paired width,
+    no link in the More cell is painted on more than one line. A file name on
+    two lines is not the bar, since six of them still are at 1680px; a link
+    broken across lines is. That assertion fails at 1360px and passes at
+    1680px, which is what makes it worth having.
+  - From: UI/UX Override - the install page's paired intro and first table
 
 </details>
