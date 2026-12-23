@@ -47,7 +47,7 @@ var types = {
 // the bookmarklet that copies one.
 var PAGES = ["index.html", "article.html", "table.html", "form.html", "sidebar.html",
  "video.html", "footage.html", "captions.html", "images.html", "lazy.html", "scroll.html",
- "snippet.html", "code.html", "sticky.html"];
+ "snippet.html", "code.html", "sticky.html", "glossary.html"];
 
 // A desktop width, a tablet width and a phone width. Two of the three defects above showed at the
 // desktop width and not the phone width, or the other way about. 880px is here for a third reason:

@@ -282,3 +282,17 @@ p code { padding: 1px 4px; border-radius: 4px; background: var(--tint); }
  z-index: 7;
 }
 .cookie_wall p { margin: 0 0 8px; }
+
+/* glossary.html, and the three shapes a term and definition picker reads: a list whose items open
+   with a bold term, a row of cards each holding one heading over its text, and a two column table.
+   None of it is styled for the bookmarklet. These are the shapes a glossary page already comes in,
+   which is the point: the picker has to read a page nobody wrote for it. */
+.glossary_list { padding-left: 20px; }
+.glossary_list li { margin: 8px 0; }
+.concept_cards { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 16px 0; }
+@media (min-width: 560px) {
+ .concept_cards { grid-template-columns: 1fr 1fr; }
+}
+.concept_card { padding: 12px 14px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }
+.concept_card h3 { margin: 0 0 6px; font-size: 16px; }
+.concept_card p { margin: 0; }

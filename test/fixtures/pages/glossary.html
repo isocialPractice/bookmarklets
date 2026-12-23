@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Practice page: a glossary</title>
+ <meta name="description" content="A practice page holding the three shapes a glossary comes in: a list of bold terms, a row of cards, and a two column table.">
+ <link rel="stylesheet" href="fixture.css">
+</head>
+<body>
+ <header class="page">
+  <h1>A glossary of the Springfield bus network</h1>
+  <p>A practice page. Nothing here is real, and nothing leaves your browser.</p>
+ </header>
+
+ <main>
+  <div class="try">
+   <h2>Try these on this page</h2>
+   <ul>
+    <li><strong>Create - term definition flash cards</strong>: click a list item, a card or a two column table, then Done.</li>
+    <li><strong>Clipboard - copy table as CSV</strong>: click either table below.</li>
+    <li><strong>Clutter - click to hide</strong>: click anything you would rather not read.</li>
+    <li><strong>DOM search page</strong>: adds a search box that filters the sections.</li>
+    <li><strong>Capture - element bounds</strong>: click a card to copy where it is and how big, as JSON.</li>
+   </ul>
+  </div>
+
+  <h2 id="list">The terms as a list</h2>
+  <p>The shape a glossary takes most often: one item per term, the term in bold, and the
+   definition after it.</p>
+  <ul class="glossary_list">
+   <li><strong>Headway</strong> - the gap between one bus and the next on the same route, which is
+    what a rider actually waits rather than what a timetable says.</li>
+   <li><strong>Layover</strong> - the time a bus stands at the end of a route before it sets off
+    again, so that a late trip does not make the next one late as well.</li>
+   <li><strong>Deadhead</strong> - a trip run with nobody aboard, usually from the depot out to the
+    first stop of a route or back again at the end of the day.</li>
+   <li><strong>Interlining</strong> - one bus finishing a trip on one route and starting its next
+    trip on another, which saves a vehicle and spends the slack that vehicle was holding.</li>
+   <li><strong>Farebox recovery</strong> - the share of what a service costs that comes back
+    through fares, and the one figure a budget meeting always argues about.</li>
+   <li><strong>Span of service</strong> - the hours between the first departure and the last one,
+    which is the thing riders notice before they notice frequency.</li>
+  </ul>
+
+  <h2 id="cards">The terms as cards</h2>
+  <p>The same shape a documentation site uses: a heading over the text that explains it, laid out
+   in a row.</p>
+  <div class="concept_cards">
+   <div class="concept_card">
+    <h3>Trunk route</h3>
+    <p>The route a network runs most often, down the street most riders are going along anyway.
+     Everything else is planned around it.</p>
+   </div>
+   <div class="concept_card">
+    <h3>Feeder route</h3>
+    <p>A shorter route whose job is to bring riders to a trunk route rather than to carry them the
+     whole way itself.</p>
+   </div>
+   <div class="concept_card">
+    <h3>Clock face timetable</h3>
+    <p>A timetable whose departures fall at the same minutes past every hour, so a rider can
+     remember it without carrying it.</p>
+   </div>
+   <div class="concept_card">
+    <h3>Stop spacing</h3>
+    <p>How far apart the stops on a route are. Close together is a shorter walk and a slower ride,
+     and far apart is the other way about.</p>
+   </div>
+  </div>
+
+  <h2 id="table">The terms as a table</h2>
+  <p>Two columns, the term on the left and what it means on the right.</p>
+  <div class="table_scroll">
+   <table>
+    <caption><span>Operations terms, the term in the left column</span></caption>
+    <thead>
+     <tr><th scope="col">Concept</th><th scope="col">Description</th></tr>
+    </thead>
+    <tbody>
+     <tr><td>Block</td><td>A day of work for one bus, from the depot in the morning to the depot at night.</td></tr>
+     <tr><td>Run</td><td>A day of work for one driver, which is rarely the same thing as a block.</td></tr>
+     <tr><td>Pull out</td><td>The moment a bus leaves the depot to start its block.</td></tr>
+     <tr><td>Pull in</td><td>The moment it comes back, which is the figure the garage plans around.</td></tr>
+     <tr><td>Running time</td><td>How long a trip is allowed to take, as the schedule has it.</td></tr>
+     <tr><td>Recovery time</td><td>The minutes held back at the end of a trip to absorb a late one.</td></tr>
+    </tbody>
+   </table>
+  </div>
+
+  <h2 id="reversed">The same table the other way round</h2>
+  <p>A glossary that reads as a lookup rather than a list: what it means on the left, and the term
+   on the right.</p>
+  <div class="table_scroll">
+   <table>
+    <caption><span>Fare terms, the term in the right column</span></caption>
+    <thead>
+     <tr><th scope="col">Description</th><th scope="col">Concept</th></tr>
+    </thead>
+    <tbody>
+     <tr><td>One ride, paid for when you board, with nothing allowed after it.</td><td>Single</td></tr>
+     <tr><td>A second boarding inside ninety minutes, paid for by the first.</td><td>Transfer</td></tr>
+     <tr><td>A ticket that pays for itself on the third boarding of a day.</td><td>Day pass</td></tr>
+     <tr><td>A fare that is the same wherever you get on and wherever you get off.</td><td>Flat fare</td></tr>
+    </tbody>
+   </table>
+  </div>
+
+  <h2 id="footnotes">Footnotes</h2>
+  <p>Every definition here is invented for the practice page. The names are the usual placeholders:
+   Acme Corp, Northwind Traders, Jane Doe, John Smith. Nothing on this page describes a real
+   network.</p>
+ </main>
+
+ <footer class="page">
+  <a href="index.html">All practice pages</a>
+ </footer>
+
+ <script>
+  /* The same guard table.html carries: a scrolling box is a keyboard stop only while it has
+     something to scroll. At a width where the table fits, the wrapper is neither focusable nor
+     announced as a region, so Tab does not ring a box that cannot move. Read on load and on
+     every resize, because the answer changes with the viewport. */
+  (function () {
+   var wrappers = document.querySelectorAll(".table_scroll");
+   function markScrollable() {
+    Array.prototype.forEach.call(wrappers, function (box) {
+     if (box.scrollWidth > box.clientWidth) {
+      box.setAttribute("role", "region");
+      box.setAttribute("tabindex", "0");
+     } else {
+      box.removeAttribute("role");
+      box.removeAttribute("tabindex");
+     }
+    });
+   }
+   markScrollable();
+   window.addEventListener("resize", markScrollable, { passive: true });
+  })();
+ </script>
+</body>
+</html>

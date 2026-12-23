@@ -203,6 +203,51 @@
   ]
  },
 
+ "dom_Create_TermDefinitionFlashCards": {
+  "url": "fixture:glossary.html",
+  "scheduled": true,
+  "requires": [
+   ".glossary_list li strong",
+   ".concept_card h3",
+   "#table + p + .table_scroll table tbody td",
+   "#reversed + p + .table_scroll table tbody td"
+  ],
+  "permissions": ["clipboard-read", "clipboard-write"],
+  "steps": [
+   { "run": true },
+   { "expect": {"selector":"#createTermDefinitionFlashCards--__-unlikely_-_name-__--createTermDefinitionFlashCards","count":1} },
+   { "click": ".glossary_list li:first-child", "at": {"dx":0,"dy":0} },
+   { "expect": {"selector":"#createTermDefinitionFlashCards--__-unlikely_-_name-__--createTermDefinitionFlashCards [data-term-definition-flash-cards=\"status\"]","text":"Took 1 pair(s) from a list item"} },
+   { "expect": {"selector":"#createTermDefinitionFlashCards--__-unlikely_-_name-__--createTermDefinitionFlashCards [data-term-definition-flash-cards=\"count\"]","text":"Taken: 1 pair(s)"} },
+   { "click": ".concept_card:first-child", "at": {"dx":0,"dy":0} },
+   { "expect": {"selector":"#createTermDefinitionFlashCards--__-unlikely_-_name-__--createTermDefinitionFlashCards [data-term-definition-flash-cards=\"status\"]","text":"Took 1 pair(s) from a card"} },
+   { "expect": {"selector":"#createTermDefinitionFlashCards--__-unlikely_-_name-__--createTermDefinitionFlashCards [data-term-definition-flash-cards=\"count\"]","text":"Taken: 2 pair(s)"} },
+   { "click": "#table + p + .table_scroll table tbody tr:first-child td:first-child", "at": {"dx":0,"dy":0} },
+   { "expect": {"selector":"#createTermDefinitionFlashCards--__-unlikely_-_name-__--createTermDefinitionFlashCards [data-term-definition-flash-cards=\"status\"]","text":"Took 6 pair(s) from a two column table"} },
+   { "expect": {"selector":"#createTermDefinitionFlashCards--__-unlikely_-_name-__--createTermDefinitionFlashCards [data-term-definition-flash-cards=\"count\"]","text":"Taken: 8 pair(s)"} },
+   { "click": "#createTermDefinitionFlashCards--__-unlikely_-_name-__--createTermDefinitionFlashCards button", "withText": "Term: first side" },
+   { "expect": {"selector":"#createTermDefinitionFlashCards--__-unlikely_-_name-__--createTermDefinitionFlashCards [data-term-definition-flash-cards=\"status\"]","text":"The next pick reads its term from the second side"} },
+   { "click": "#reversed + p + .table_scroll table tbody tr:first-child td:first-child", "at": {"dx":0,"dy":0} },
+   { "expect": {"selector":"#createTermDefinitionFlashCards--__-unlikely_-_name-__--createTermDefinitionFlashCards [data-term-definition-flash-cards=\"status\"]","text":"Took 4 pair(s) from a two column table"} },
+   { "expect": {"selector":"#createTermDefinitionFlashCards--__-unlikely_-_name-__--createTermDefinitionFlashCards [data-term-definition-flash-cards=\"count\"]","text":"Taken: 12 pair(s)"} },
+   { "click": "#createTermDefinitionFlashCards--__-unlikely_-_name-__--createTermDefinitionFlashCards button", "withText": "Done" },
+   { "wait": 800 },
+   { "expect": {"clipboard":{"startsWith":"javascript:(function(){var pairsCreateTermDefinitionFlashCardsDeck = [[\"Headway\",\"the gap between one bus and the next on the same route, which is what a rider actually waits rather than what a timetable says.\"],[\"Trunk route\",\"The route a network runs most often, down the street most riders are going along anyway. Everything else is planned around it.\"],[\"Block\",\"A day of work for one bus, from the depot in the morning to the depot at night.\"],[\"Run\",\"A day of work for one driver, which is rarely the same thing as a block.\"],[\"Pull out\",\"The moment a bus leaves the depot to start its block.\"],[\"Pull in\",\"The moment it comes back, which is the figure the garage plans around.\"],[\"Running time\",\"How long a trip is allowed to take, as the schedule has it.\"],[\"Recovery time\",\"The minutes held back at the end of a trip to absorb a late one.\"],[\"Single\",\"One ride, paid for when you board, with nothing allowed after it.\"],[\"Transfer\",\"A second boarding inside ninety minutes, paid for by the first.\"],[\"Day pass\",\"A ticket that pays for itself on the third boarding of a day.\"],[\"Flat fare\",\"A fare that is the same wherever you get on and wherever you get off.\"]];var termSideCreateTermDefinitionFlashCardsDeck = \"second\";","singleLine":true}} },
+   { "expect": {"selector":"#createTermDefinitionFlashCards--__-unlikely_-_name-__--createTermDefinitionFlashCards","count":0} },
+   { "expect": {"selector":"#createTermDefinitionFlashCardsDeck--__-unlikely_-_name-__--createTermDefinitionFlashCardsDeck","count":1} },
+   { "expect": {"selector":"#createTermDefinitionFlashCardsDeck--__-unlikely_-_name-__--createTermDefinitionFlashCardsDeck [data-term-definition-flash-card=\"front\"]","text":"Headway"} },
+   { "expect": {"selector":"#createTermDefinitionFlashCardsDeck--__-unlikely_-_name-__--createTermDefinitionFlashCardsDeck div","text":"Card 1 of 12"} },
+   { "click": "#createTermDefinitionFlashCardsDeck--__-unlikely_-_name-__--createTermDefinitionFlashCardsDeck button", "withText": "Show answer" },
+   { "expect": {"selector":"#createTermDefinitionFlashCardsDeck--__-unlikely_-_name-__--createTermDefinitionFlashCardsDeck [data-term-definition-flash-card=\"back\"]","text":"the gap between one bus and the next on the same route"} },
+   { "click": "#createTermDefinitionFlashCardsDeck--__-unlikely_-_name-__--createTermDefinitionFlashCardsDeck button", "withText": "Next" },
+   { "expect": {"selector":"#createTermDefinitionFlashCardsDeck--__-unlikely_-_name-__--createTermDefinitionFlashCardsDeck [data-term-definition-flash-card=\"front\"]","text":"Trunk route"} },
+   { "expect": {"selector":"#createTermDefinitionFlashCardsDeck--__-unlikely_-_name-__--createTermDefinitionFlashCardsDeck div","text":"Card 2 of 12"} },
+   { "run": true },
+   { "expect": {"selector":"#createTermDefinitionFlashCardsDeck--__-unlikely_-_name-__--createTermDefinitionFlashCardsDeck","count":0} },
+   { "expect": {"selector":"#createTermDefinitionFlashCards--__-unlikely_-_name-__--createTermDefinitionFlashCards","count":0} }
+  ]
+ },
+
  "dom_Edit_ToggleDesignMode": {
   "url": "fixture:article.html",
   "scheduled": true,

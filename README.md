@@ -28,6 +28,7 @@
   - [Clutter - Click To Hide](#clutter---click-to-hide) - ready to use
   - [Clutter - Reader View](#clutter---reader-view) - ready to use
   - [Clutter - Remove Sticky Elements](#clutter---remove-sticky-elements) - ready to use
+  - [Create - Term Definition Flash Cards](#create---term-definition-flash-cards) - ready to use
   - [Edit - Toggle Design Mode](#edit---toggle-design-mode) - ready to use
   - [Form - Allow Paste](#form---allow-paste) - ready to use
   - [Form - Save Form Draft](#form---save-form-draft) - ready to use
@@ -222,7 +223,10 @@ Click any table on the page to copy it to the clipboard as a GitHub-flavored Mar
 
 Copy/paste: open [dom_Clipboard_CopyTableAsMarkdown.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Clipboard_CopyTableAsMarkdown.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Clipboard - Copy Table As Markdown](https://www.youtube.com/shorts/Da2TygrvIX0)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Clipboard - Copy Table As Markdown](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [dom_Clipboard_CopyTableAsMarkdown.js](https://gist.github.com/jhauga/6ce79db094618fad03b0e37e9476d9c7)
 
@@ -322,6 +326,22 @@ Copy/paste: open [dom_Clutter_RemoveStickyElements.js](https://raw.githubusercon
 <!-- PASTE VIDEO HERE -->
 
 Gist page for [dom_Clutter_RemoveStickyElements.js](https://gist.github.com/jhauga/32694ce23a90b8028b0eaae41b0c34ca)
+
+</dd></dl></dd></dl>
+
+Create - Term Definition Flash Cards:
+----
+<dl><dd><dl><dd>
+
+Pick term and definition pairs off a page and copy out a second bookmarklet that studies them as flash cards. Point at a glossary list whose items open with a bold term, a card holding one heading over its text, or a two column table, whose whole body is taken in a single pick, and click to take it. The panel counts what has been taken, drops the last pick, and says which side of a pick holds the term, so a table whose terms sit in the right column is read the right way round and still joins a deck picked from the other shapes. Done puts the deck on the clipboard as a bookmarklet of its own, carrying the pairs as a data literal and building the study view with createElement and textContent, and opens that deck on the page, so what was copied is on screen the moment it is copied <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Create_TermDefinitionFlashCards.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Create_TermDefinitionFlashCards.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [dom_Create_TermDefinitionFlashCards.js](https://gist.github.com/jhauga/4c03eaf71e19048517242a86020aad36)
 
 </dd></dl></dd></dl>
 
