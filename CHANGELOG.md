@@ -6,6 +6,60 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.23.2026]
+
+### Added
+
+- `JSFormatted/dom_Create_TermDefinitionFlashCards.js`: pick term and definition
+  pairs off a page and copy out a second bookmarklet that studies them as flash
+  cards. Pick mode outlines the shape under the pointer the way
+  `dom_Clutter_ClickToHide` outlines an element, and reads three of them: a list
+  item that opens with a bold term, a card holding one heading over its text, and
+  a two column table, whose whole body is taken in a single pick. The panel
+  counts what has been taken, drops the last pick whole, and carries the term
+  side setting. Done puts the deck on the clipboard as a bookmarklet of its own
+  and opens that deck on the page, so what was copied is on screen the moment it
+  is copied.
+  - The copied bookmarklet is the pairs as a data literal followed by the study
+    view, which is this file's own viewer function written out with `String()`
+    rather than a second copy of it: one function serves the deck shown here and
+    the deck the clipboard carries, and nothing is run from a string at either
+    end. Every character outside plain ASCII is written as a unicode escape, and
+    so is the percent sign, which a bookmarks bar would otherwise decode out of
+    the line it is pasted into.
+  - Closing the deck takes its keyboard handler with it. That handler stops the
+    keys it uses from reaching the page, and a second run of either bookmarklet
+    takes the deck off by id, from code that cannot reach the handler's own
+    closure, so it stands down and unbinds itself once its host is gone. Closing
+    the deck that way otherwise left the page without its space bar, its Enter
+    and its arrow keys until it was reloaded.
+  - The term side setting turns each pick the right way round as it is taken
+    rather than at the end, so one deck can hold a list, a card and a table whose
+    terms are in the right column, and every card in it still opens on its term.
+    A single setting applied to the finished deck could only have read one of
+    those orientations correctly.
+- `test/fixtures/pages/glossary.html`: a practice page holding the three shapes
+  in one page - a list of six bold terms, four cards, and two two column tables,
+  the second with its terms in the right column. It carries the same keyboard
+  stop guard `table.html` does, so a table box that scrolls is reachable by Tab
+  and one that fits is not. `test/fixtures/pages/index.html` and the gallery on
+  `index.html` both list it.
+- `test-bm.json`: an entry for the new bookmarklet. It picks each of the three
+  shapes, flips the term side and picks the reversed table, then reads back the
+  whole data literal the copy opens with and the deck that copy builds on the
+  page, card by card.
+
+### Changed
+
+- `README.md`: an entry for the new bookmarklet, and the video block for
+  `dom_Clipboard_CopyTableAsMarkdown` in place of its paste-video comment. Its
+  short was recorded on 12.20.2026 and could not be rendered on 12.20 or 12.21,
+  when After Effects answered neither probe; it rendered this run from the kept
+  recording and is posted.
+- `install.html`: written again for the new bookmarklet and the new short link.
+- `test/pages.test.js` and `test/gallery.test.js`: both hold the practice pages
+  by name, so both name the new page.
+
 ## [12.22.2026]
 
 ### Changed
