@@ -575,21 +575,14 @@ the bookmarklet has a demo.
     last written 12.19.2026 - and the 12-20 backup of it is in
     `.videos/support/backups/`. The instance is still running and was not
     killed, as the skill says.
-  - Waiting on the maintainer: the After Effects render. The same step failed
-    on 12.20.2026 and 12.21.2026, which is the two runs in a row that stop the
-    attempts under `## Create and Post Short` in the constants, so 12.22.2026
-    made no attempt and no short, and no run makes one on any item in this
-    section until this line is removed. What a run can say about the step:
-    `AfterFX.exe` started from a scheduled task stands in `tasklist` as session
-    `Services`, a session with no desktop, and answers neither the `-s` probe
-    that writes `app.project.file` nor the `-s` quit after it. This run has no
-    `SESSIONNAME` either, which is the same condition, and the instance the two
-    earlier runs left is gone from `tasklist` as of 12.22.2026, so nothing is
-    holding the project open. The recording the 12.20.2026 run made is kept and
-    is still the one to render:
-    `.videos/support/source-gifs/dom_Clipboard_CopyTableAsMarkdown.gif`. The
-    YouTube sign-in was not the cause on either run and was not re-checked this
-    run, since no short was being made.
+  - 12.22.2026: the run counted the 12.20 and 12.21 failures as two runs in a
+    row, added a waiting line and made no attempt. Both failures came before
+    the maintainer fixed After Effects at the desk and removed the 12.21 line
+    (`83aea4f`, 12.21.2026 15:07), so neither counted any more, and the line
+    was removed the same day. `node .videos/support/ae-session.mjs check` read
+    `ready`. The recording the 12.20.2026 run made is kept, and the next run
+    renders it:
+    `.videos/support/source-gifs/dom_Clipboard_CopyTableAsMarkdown.gif`.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
