@@ -49,46 +49,105 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `media_Capture_ElementBounds.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+- [ ] `media_Capture_RecordingFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
   - From: X Posts
 
-- [ ] `dom_Create_TermDefinitionFlashCards`: Pick term and definition pairs off a page and copy out a flash card bookmarklet built from them
-  - **Issue**: Nothing in `JSFormatted/` reads a page for term and definition
-    pairs. `dom_Clipboard_CopyTableAsCsv.js` and
-    `dom_Clipboard_CopyTableAsMarkdown.js` copy a whole table as it stands,
-    `dom_Inspect_CopyElementSelector.js` copies one selector, and
-    `dom_Clutter_ClickToHide.js` is the only hover and click picker here, which
-    hides what it picks rather than reading it. A reader studying a glossary, a
-    definition list or a page of concept cards has to retype the pairs
-    somewhere else before anything can quiz them on it.
-  - **Goal**: A new `JSFormatted/dom_Create_TermDefinitionFlashCards.js`,
-    started from `templates/newType_TheFocus_WhatItDoes-JSFormatted.js`, that
-    turns on a pick mode with a panel of its own, outlining a candidate under
-    the pointer the way `dom_Clutter_ClickToHide.js` does, and collects term
-    and definition pairs three ways: a list whose items open with a bold term
-    and carry the definition after it, one item per pick; a card element
-    holding a heading over its text, one card per pick; and a two column table,
-    whose whole body becomes the set in a single pick. The panel counts what
-    has been taken, lets the last pick be dropped, and carries a done control.
-    Done writes to the clipboard, through the `navigator.clipboard.writeText`
-    and `document.execCommand("copy")` fallback pair the `dom_Clipboard_*`
-    files already share, a second bookmarklet whose source carries the pairs as
-    a data literal and builds a study view from them with
-    `document.createElement` and `textContent`, styled through the CSSOM: no
-    `eval`, no `new Function` and nothing fetched, so what it writes keeps the
-    same rule as the file that wrote it. Which side of a pick is the term and
-    which is the definition is a setting on the panel, so a table whose terms
-    sit in the right column still reads correctly, and that setting rides into
-    the generated bookmarklet so its cards open the way they were picked.
-  - **Done when**: `node test-bm.js dom_Create_TermDefinitionFlashCards`
-    passes against a `test-bm.json` entry that picks each of the three shapes
-    on a practice page and reads back what was copied, with the copied text
-    opening as a bookmarklet that shows the pairs it was built from.
-  - **Evidence**: three screenshots of the page shapes a pick has to read.
-    - `.user-feedback/img/dom_Create_TermDefinitionFlashCards.png` (local only; a list whose items each open with a bold term, then a hyphen and a sentence of definition, which is the one item per pick list shape)
-    - `.user-feedback/img/dom_Create_TermDefinitionFlashCards-select-html-cards.png` (local only; four bordered cards, each a heading over a sentence and an example line, which is the one card per pick shape)
-    - `.user-feedback/img/dom_Create_TermDefinitionFlashCards-select-table.png` (local only; a two column table headed Concept and Description, which is the whole table in one pick shape)
+- [ ] `dom_Text_WordCount.js` - words, characters and reading time for the
+  selection, or for the main content when nothing is selected
   - From: New Bookmarklets - DOM
+
+- [ ] Read the pair in `test/install.test.js` at the threshold's own width, not
+  only above it
+  - **Issue**: `PAIR_AT` is 1680 and `PAIR_WIDE` is 1760, and every reading
+    the pair is answerable to - that the first table box clears `PAIR_FLOOR`,
+    that no file name is painted on three lines, and that no link in the More
+    column is painted on more than one - is taken at `PAIR_WIDE` alone. 1680px
+    is the narrower of the two states, so each of those readings is tightest at
+    the one width the file never opens: the first table box is 977px there
+    against 1057px at 1760px, six of its 18 names are painted on two lines
+    against four, and its longest description runs to five lines against four.
+    `PAIR_AT` itself is read only as `PAIR_UNDER < PAIR_AT`, which says the
+    two constants are in order and nothing about the sheet, so a media query
+    that moved without the constant, or a constant that moved without the
+    sheet, passes every test in the file.
+  - **Goal**: `readPairStates(browser, PAIR_AT)` beside the reading at
+    `PAIR_WIDE`, with the same assertions on the state at the top - beside the
+    intro, at or above `PAIR_FLOOR`, `three` of 0 and `split` of none - and
+    one reading at `PAIR_AT - 1` that the page is laid out as one column
+    there, which is what pins the sheet's own number rather than the constant's
+    order. Both pass on the page as it stands: swept a pixel at a time on
+    12.22.2026, 1679px is the last width laid out as one column and 1680px the
+    first the pair is entered at, and from 1680px to 1960px no More label is
+    painted on more than one line and the page never scrolls sideways.
+  - From: Test Harness
+
+- [ ] `siteSpecific_YouTube_ShowShortReleaseDate-mind-browser-color-theme`: the date chip is lost against the page when the reader's YouTube is on its dark theme
+  - **Issue**: `JSFormatted/siteSpecific_YouTube_ShowShortReleaseDate.js` styles
+    the chip it inserts with `background = "rgba(0, 0, 0, .095)"` and sets no
+    `color` at all, so the text is whatever the page gives it. That pair is
+    written for the light theme, where a 9.5% black wash reads as a grey chip
+    on white. On the dark theme the page behind it is already near black, so
+    the wash adds nothing a reader can see: the chip has no edge, and the date
+    sits in open page rather than on a control. The file already knows the
+    answer in one place and not the other - the narrow window branch in
+    `addRelDateYoutTubeShortRelease`, which lifts the date above the action
+    bar, sets `background` to `rgba(255, 255, 255, .85)` and `color` to
+    `#0f0f0f` as a pair, and that branch reads correctly in both themes.
+  - **Goal**: The chip reads the same whichever theme the page is in. Set both
+    `background` and `color` in the main styling block, as the narrow window
+    branch sets them, so the chip carries its own contrast instead of
+    inheriting the page's text colour, and drop the re-setting of the pair in
+    that branch once the block does it. Do not branch on
+    `prefers-color-scheme`: YouTube's own theme is a setting of the account
+    rather than of the browser, and a signed out browser is served the light
+    shell under either scheme, so the scheme says nothing about what the
+    reader is looking at. An explicit pair is the whole fix and needs no
+    signal at all.
+  - **Repro**: Turn YouTube's dark theme on, open any short, and run the
+    bookmarklet. The date appears at the top right with no chip behind it.
+  - **Done when**: `node test-bm.js siteSpecific_YouTube_ShowShortReleaseDate`
+    passes against an entry whose steps read the chip's computed
+    `background-color` and `color` back as the pair the file sets, so the chip
+    is no longer taking either from the page.
+  - **Evidence**: `.user-feedback/gif/siteSpecific_YouTube_ShowShortReleaseDate-mind-browser-color-theme.gif` (local only; a short in a browser on the dark theme, the date chip's background indistinguishable from the page behind it)
+  - From: Existing Bookmarklets
+
+- [ ] Read where `dom_Create_TermDefinitionFlashCards` paints, which nothing in
+  the suite asks of either of its two panels
+  - **Issue**: `test/pages.test.js` reads three panels for seating, contrast
+    and button centres (`SEATED_PANELS`), and this bookmarklet's picker and
+    deck are in neither that list nor any other, so a panel that covered a
+    control or clipped its own text would pass every test here. Its
+    `test-bm.json` entry picks each of the three shapes, reads the whole data
+    literal the copy opens with and walks the deck, and asks nothing about
+    placement. Measured on 12.23.2026 at 1280px, 880px and 400px on
+    `glossary.html`, both panels behave: the picker is content-sized to 287px
+    under its own 330px cap at every width, seated 12px from the bottom right,
+    every line and button inside its box and inside the window, and each of its
+    three buttons answering at its own centre; the deck is 420px at the two wide
+    widths and 360px at 400px under its 90vw cap, fixed 40px from the top and
+    centred, with its five buttons wrapping to two rows at 400px and all of them
+    still inside. A plain `SEATED_PANELS` row would not read this correctly,
+    which is the part worth writing down: the picker lays a transparent glass
+    over the whole window, so every control of the page answers as its host at
+    every width, and the assertion at `no seated panel takes a click aimed at a
+    control of the page under it` would report a defect where the design is a
+    modal layer that gives every click back on Escape.
+  - **Goal**: A reading of both panels in `test/pages.test.js`, with the glass
+    named as what it is rather than worked around. Three parts, each with its
+    figure from the sweep above: the panels' lines and buttons inside their own
+    box and the window at the three widths; a glass row read by the pair of
+    clicks that separates a modal layer from a panel that swallows one - the
+    footer link takes no click at any of the three widths while the picker is up
+    and navigates to `/index.html` at all three once Escape has removed the
+    host - and the deck read for covering no control and for leaving the footer
+    link clickable beside it, which it does at all three widths. The colours are
+    the fourth and the cheapest: both panels fix `#f6f8fa` on `#161b22` and a
+    `#30363d` edge, read as 16.25:1 for the words and 11.46:1 to 12.2:1 for the
+    edge in both schemes, and the pick label is `#fff` on `#1f6feb` at 4.63:1,
+    so all three clear `PANEL_TEXT_CONTRAST` and `PANEL_EDGE_CONTRAST` as they
+    stand and the reading pins them rather than finding anything.
+  - From: Test Harness
 
 ### Create and Deploy GitHub Pages Override
 
@@ -221,31 +280,10 @@ the reading that already computed the four corners asserts for the first time
 that a corner after the first is the one taken somewhere. Until then that
 assertion could not have been written: the panel took its first corner in all
 twenty-four readings, so a panel that tried its corners in any other order, or
-in none, passed everything here.
-
-- [ ] Read the pair in `test/install.test.js` at the threshold's own width, not
-  only above it
-  - **Issue**: `PAIR_AT` is 1680 and `PAIR_WIDE` is 1760, and every reading
-    the pair is answerable to - that the first table box clears `PAIR_FLOOR`,
-    that no file name is painted on three lines, and that no link in the More
-    column is painted on more than one - is taken at `PAIR_WIDE` alone. 1680px
-    is the narrower of the two states, so each of those readings is tightest at
-    the one width the file never opens: the first table box is 977px there
-    against 1057px at 1760px, six of its 18 names are painted on two lines
-    against four, and its longest description runs to five lines against four.
-    `PAIR_AT` itself is read only as `PAIR_UNDER < PAIR_AT`, which says the
-    two constants are in order and nothing about the sheet, so a media query
-    that moved without the constant, or a constant that moved without the
-    sheet, passes every test in the file.
-  - **Goal**: `readPairStates(browser, PAIR_AT)` beside the reading at
-    `PAIR_WIDE`, with the same assertions on the state at the top - beside the
-    intro, at or above `PAIR_FLOOR`, `three` of 0 and `split` of none - and
-    one reading at `PAIR_AT - 1` that the page is laid out as one column
-    there, which is what pins the sheet's own number rather than the constant's
-    order. Both pass on the page as it stands: swept a pixel at a time on
-    12.22.2026, 1679px is the last width laid out as one column and 1680px the
-    first the pair is entered at, and from 1680px to 1960px no More label is
-    painted on more than one line and the page never scrolls sideways.
+in none, passed everything here. The item this section held for the pair's own
+width - that every reading the install page's pair answers for is taken at
+`PAIR_WIDE` and none at `PAIR_AT`, the narrower and tighter of its two states -
+went into `## Current` on 12.23.2026. The section holds no open item again.
 
 ## Test Configurations
 
@@ -309,7 +347,7 @@ writes is its own document rather than a site's, so a fixture for the colour
 item is the nearer of the two.
 
 The fourth, the chip colour item taken from the inbox on 12.22.2026, is an
-ordinary queued item: `siteSpecific_YouTube_ShowShortReleaseDate` is driven by
+ordinary queued item, and it went into `## Current` on 12.23.2026: `siteSpecific_YouTube_ShowShortReleaseDate` is driven by
 the harness on a short of its own, signed out, so a run can both write the fix
 and judge it. What a signed out run cannot see is the theme the item is about -
 YouTube serves the light shell under either colour scheme to a browser that is
@@ -380,36 +418,6 @@ can report.
     that answer. A results page with an AI overview still bookmarks as it does
     now.
   - **Evidence**: `.user-feedback/gif/siteSpecific_Google_PasteReadyBookmarkAIResponse-mind-ai-mode-and-add-paste-ready-btn-adjacent-to-copy-btn.gif` (local only; an AI Mode conversation, the row of actions under each answer, and the copy control putting plain text into a text editor)
-- [ ] `siteSpecific_YouTube_ShowShortReleaseDate-mind-browser-color-theme`: the date chip is lost against the page when the reader's YouTube is on its dark theme
-  - **Issue**: `JSFormatted/siteSpecific_YouTube_ShowShortReleaseDate.js` styles
-    the chip it inserts with `background = "rgba(0, 0, 0, .095)"` and sets no
-    `color` at all, so the text is whatever the page gives it. That pair is
-    written for the light theme, where a 9.5% black wash reads as a grey chip
-    on white. On the dark theme the page behind it is already near black, so
-    the wash adds nothing a reader can see: the chip has no edge, and the date
-    sits in open page rather than on a control. The file already knows the
-    answer in one place and not the other - the narrow window branch in
-    `addRelDateYoutTubeShortRelease`, which lifts the date above the action
-    bar, sets `background` to `rgba(255, 255, 255, .85)` and `color` to
-    `#0f0f0f` as a pair, and that branch reads correctly in both themes.
-  - **Goal**: The chip reads the same whichever theme the page is in. Set both
-    `background` and `color` in the main styling block, as the narrow window
-    branch sets them, so the chip carries its own contrast instead of
-    inheriting the page's text colour, and drop the re-setting of the pair in
-    that branch once the block does it. Do not branch on
-    `prefers-color-scheme`: YouTube's own theme is a setting of the account
-    rather than of the browser, and a signed out browser is served the light
-    shell under either scheme, so the scheme says nothing about what the
-    reader is looking at. An explicit pair is the whole fix and needs no
-    signal at all.
-  - **Repro**: Turn YouTube's dark theme on, open any short, and run the
-    bookmarklet. The date appears at the top right with no chip behind it.
-  - **Done when**: `node test-bm.js siteSpecific_YouTube_ShowShortReleaseDate`
-    passes against an entry whose steps read the chip's computed
-    `background-color` and `color` back as the pair the file sets, so the chip
-    is no longer taking either from the page.
-  - **Evidence**: `.user-feedback/gif/siteSpecific_YouTube_ShowShortReleaseDate-mind-browser-color-theme.gif` (local only; a short in a browser on the dark theme, the date chip's background indistinguishable from the page behind it)
-
 ### From the Open Issues
 
 The repository's open GitHub issues, each needing the live site to confirm.
@@ -583,6 +591,18 @@ the bookmarklet has a demo.
     `ready`. The recording the 12.20.2026 run made is kept, and the next run
     renders it:
     `.videos/support/source-gifs/dom_Clipboard_CopyTableAsMarkdown.gif`.
+  - `dom_Clipboard_CopyTableAsMarkdown` is posted, 12.23.2026:
+    [Short - Clipboard - Copy Table As Markdown](https://www.youtube.com/shorts/Da2TygrvIX0),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in place of
+    the comment. It is the recording the 12.20.2026 run made and kept, rendered this run
+    rather than shot again: After Effects answered its probe this time
+    (`AE_STATE=answered`, closed `clean`), `make-short.jsx` built the 9.6 second recording
+    into a 15 second comp and rendered the MP4 at status 3019, and `check-still.mjs` read
+    `STILL=none` for the recording (longest 1.5), the MP4 and the GIF (longest 1.4). The
+    eight frame contact sheet of the render shows the panel and its counts on the practice
+    stop table with the `Try these on this page` block detached, and names no other
+    bookmarklet. Its GIF is posted to Giphy, 12.23.2026, with the short as its source, and
+    is in the `Bookmarklets` collection, 12.23.2026.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
@@ -743,6 +763,14 @@ the bookmarklet has a demo.
     the pages above it the block is still on screen in the column once the
     bookmarklet has run, and is what the recording has to mask.
 
+- [ ] `dom_Create_TermDefinitionFlashCards.js`: make and post its short, `Short - Create - Term Definition Flash Cards`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.23.2026: the bookmarklet was built, gisted and documented in its own item this run, and
+    its short could not be made in the same run because `## Create and Post Short` in the
+    constants allows one short a run and this run's was the first open item of this section.
+    Its page is `test/fixtures/pages/glossary.html`, this repository's own, so nothing real is
+    on screen, and the recording needs no mask beyond that page's `Try these on this page`
+    block, which names four other bookmarklets.
+
 ## X Posts
 
 One post to X per new bookmarklet, announcing its gist. Each is posted through
@@ -765,9 +793,11 @@ up, so the pair for that bookmarklet closed together. The
 12.19.2026, and the `media_Video_GrabFrame.js` item was queued that same run,
 which is the one this section can give at a time, and posted on 12.21.2026. The
 `media_Capture_ElementBounds.js` item was queued into `## Current` that same
-run, which is again the one this section can give at a time.
+run, which is again the one this section can give at a time, and posted on
+12.23.2026. The `media_Capture_RecordingFrame.js` item was queued into
+`## Current` that same run, which is again the one this section can give at a
+time.
 
-- [ ] `media_Capture_RecordingFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Audio_ListMediaSources.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Svg_ExportSvgs.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 
@@ -855,7 +885,13 @@ that turn. It went first of the five because it is the only one that arrives
 with the page shapes it has to read already settled and a done-when already
 written, and because the picker it asks for brings a practice page of its own
 rather than sharing one with an item beside it, so nothing is gained by holding
-it for a pair. The four below stay.
+it for a pair. It was finished on 12.23.2026, with its own practice page,
+`glossary.html`, holding the three shapes it reads. `dom_Text_WordCount.js` went
+into `## Current` on 12.23.2026 as this section's one item that turn: finding
+the main content when nothing is selected is the same reading
+`dom_Clutter_ReaderView.js` settled here on 12.19.2026, by which block holds the
+most text that is not link labels, so it is worked while that reading is the
+recent one, and `article.html` is already the page for it. The three below stay.
 
 - [ ] `dom_Search_FindAndReplaceText.js` - find and replace in text nodes only,
   with a regular-expression option and undo; for mock-ups and screenshots
@@ -865,9 +901,6 @@ it for a pair. The four below stay.
     as markup on the page's origin.
 - [ ] `dom_Note_PersistentHighlights.js` - highlights that are saved per URL
   and reapplied the next time the bookmarklet runs on that page
-- [ ] `dom_Text_WordCount.js` - words, characters and reading time for the
-  selection, or for the main content when nothing is selected
-
 ## New Bookmarklets - Navigation
 
 Bookmarklets for moving around a page or between pages, filed under
@@ -4409,5 +4442,52 @@ roadmap section each one came from.
     broken across lines is. That assertion fails at 1360px and passes at
     1680px, which is what makes it worth having.
   - From: UI/UX Override - the install page's paired intro and first table
+- [x] `media_Capture_ElementBounds.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+  - From: X Posts
+- [x] `dom_Create_TermDefinitionFlashCards`: Pick term and definition pairs off a page and copy out a flash card bookmarklet built from them
+  - **Issue**: Nothing in `JSFormatted/` reads a page for term and definition
+    pairs. `dom_Clipboard_CopyTableAsCsv.js` and
+    `dom_Clipboard_CopyTableAsMarkdown.js` copy a whole table as it stands,
+    `dom_Inspect_CopyElementSelector.js` copies one selector, and
+    `dom_Clutter_ClickToHide.js` is the only hover and click picker here, which
+    hides what it picks rather than reading it. A reader studying a glossary, a
+    definition list or a page of concept cards has to retype the pairs
+    somewhere else before anything can quiz them on it.
+  - **Goal**: A new `JSFormatted/dom_Create_TermDefinitionFlashCards.js`,
+    started from `templates/newType_TheFocus_WhatItDoes-JSFormatted.js`, that
+    turns on a pick mode with a panel of its own, outlining a candidate under
+    the pointer the way `dom_Clutter_ClickToHide.js` does, and collects term
+    and definition pairs three ways: a list whose items open with a bold term
+    and carry the definition after it, one item per pick; a card element
+    holding a heading over its text, one card per pick; and a two column table,
+    whose whole body becomes the set in a single pick. The panel counts what
+    has been taken, lets the last pick be dropped, and carries a done control.
+    Done writes to the clipboard, through the `navigator.clipboard.writeText`
+    and `document.execCommand("copy")` fallback pair the `dom_Clipboard_*`
+    files already share, a second bookmarklet whose source carries the pairs as
+    a data literal and builds a study view from them with
+    `document.createElement` and `textContent`, styled through the CSSOM: no
+    `eval`, no `new Function` and nothing fetched, so what it writes keeps the
+    same rule as the file that wrote it. Which side of a pick is the term and
+    which is the definition is a setting on the panel, so a table whose terms
+    sit in the right column still reads correctly, and that setting rides into
+    the generated bookmarklet so its cards open the way they were picked.
+  - **Done when**: `node test-bm.js dom_Create_TermDefinitionFlashCards`
+    passes against a `test-bm.json` entry that picks each of the three shapes
+    on a practice page and reads back what was copied, with the copied text
+    opening as a bookmarklet that shows the pairs it was built from.
+  - **Evidence**: three screenshots of the page shapes a pick has to read.
+    - `.user-feedback/img/dom_Create_TermDefinitionFlashCards.png` (local only; a list whose items each open with a bold term, then a hyphen and a sentence of definition, which is the one item per pick list shape)
+    - `.user-feedback/img/dom_Create_TermDefinitionFlashCards-select-html-cards.png` (local only; four bordered cards, each a heading over a sentence and an example line, which is the one card per pick shape)
+    - `.user-feedback/img/dom_Create_TermDefinitionFlashCards-select-table.png` (local only; a two column table headed Concept and Description, which is the whole table in one pick shape)
+  - 12.23.2026: built, gisted and documented this run. Its practice page is the new
+    `test/fixtures/pages/glossary.html`, holding the three shapes in one page: a list whose
+    items open with a bold term, four cards each holding one heading over its text, and two
+    two column tables, the second with its terms in the right column. The term side setting
+    turns each pick the right way round as it is taken, so one deck holds all four picks and
+    every card in it opens on its term. `node test-bm.js dom_Create_TermDefinitionFlashCards`
+    passes: it picks each shape, reads back the whole data literal the copy opens with, and
+    reads the deck that copy builds on the page.
+  - From: New Bookmarklets - DOM
 
 </details>
