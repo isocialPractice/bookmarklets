@@ -12,7 +12,7 @@
   "settle": 500,
   "steps": [
    { "run": true },
-   { "wait": 4000 },
+   { "wait": 12000 },
    { "expect": { "clipboard": "# One of each\r\n\r\nA small page, so the markdown a converter produces can be read in full.\r\n\r\n## Try these on this page\r\n\r\n-   **Clipboard - convert page to markdown**: the page is one of each thing the converter handles, so its whole output fits on a screen.\r\n-   **Clipboard - make a markdown link list**: one link to collect, under the one heading above it.\r\n\r\n## A list\r\n\r\n-   First\r\n-   Second\r\n\r\n## A table\r\n\r\n| Stop | Name |\r\n| --- | --- |\r\n| 1 | Depot |\r\n| 2 | Main Street |\r\n\r\n## A link and an image\r\n\r\n[All practice pages](https://fixtures.test/index.html)\r\n\r\n![A placeholder badge](https://fixtures.test/badge.svg)" } }
   ]
  },
@@ -402,6 +402,47 @@
    { "expect": { "selector": ".bookmarkletDOMSearchSearchPage", "count": 1 } },
    { "run": true },
    { "expect": { "selector": ".bookmarkletDOMSearchSearchPage", "count": 1 } }
+  ]
+ },
+
+ "dom_Text_WordCount": {
+  "url": "fixture:article.html",
+  "scheduled": true,
+  "requires": ["main", "p.try-styling", "h2#routes", "h2#stops"],
+  "permissions": ["clipboard-read", "clipboard-write"],
+  "steps": [
+   { "run": true },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount", "count": 1 } },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "Words: 442" } },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "Characters: 2491 (2050 without spaces)" } },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "Reading time: 3 min" } },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "Counted the page's main content" } },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "Reading: main" } },
+   { "select": "p.try-styling" },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "Words: 18" } },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "Characters: 98 (81 without spaces)" } },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "Reading time: 1 min" } },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "Counted the selection" } },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "Reading: selection" } },
+   { "click": "#textWordCount--__-unlikely_-_name-__--textWordCount button", "withText": "Copy" },
+   { "wait": 800 },
+   { "expect": { "clipboard": "18 words, 98 characters, 1 min read" } },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "The figures are on the clipboard" } },
+   { "select": "h2#routes" },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "Words: 1" } },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "Characters: 6 (6 without spaces)" } },
+   { "click": "h2#stops" },
+   { "wait": 400 },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "Words: 442" } },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "Reading: main" } },
+   { "click": "#textWordCount--__-unlikely_-_name-__--textWordCount button", "withText": "Recount" },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount div", "text": "Words: 442" } },
+   { "press": "Escape" },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount", "count": 0 } },
+   { "run": true },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount", "count": 1 } },
+   { "run": true },
+   { "expect": { "selector": "#textWordCount--__-unlikely_-_name-__--textWordCount", "count": 0 } }
   ]
  },
 
@@ -1351,10 +1392,14 @@
    { "run": true },
    { "wait": "#putReleaseYoutTubeShortRelease" },
    { "expect": { "selector": "#putReleaseYoutTubeShortRelease", "text": "Nov 10, 2026" } },
+   { "expect": { "selector": "#putReleaseYoutTubeShortRelease[style*=\"background: rgba(255, 255, 255, 0.85)\"]", "count": 1 } },
+   { "expect": { "selector": "#putReleaseYoutTubeShortRelease[style*=\"color: rgb(15, 15, 15)\"]", "count": 1 } },
    { "run": true },
    { "wait": 1500 },
    { "expect": { "selector": "#putReleaseYoutTubeShortRelease", "count": 1 } },
-   { "expect": { "selector": "#putReleaseYoutTubeShortRelease", "text": "Nov 10, 2026" } }
+   { "expect": { "selector": "#putReleaseYoutTubeShortRelease", "text": "Nov 10, 2026" } },
+   { "expect": { "selector": "#putReleaseYoutTubeShortRelease[style*=\"background: rgba(255, 255, 255, 0.85)\"]", "count": 1 } },
+   { "expect": { "selector": "#putReleaseYoutTubeShortRelease[style*=\"color: rgb(15, 15, 15)\"]", "count": 1 } }
   ]
  },
 

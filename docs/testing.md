@@ -542,10 +542,10 @@ opaque origin and refuses all three. Its files answer byte ranges as a web
 server's do (`206` for a range, `416` for one past the end), which is what lets
 a page's video seek: answered whole every time, a video is seekable only at 0.
 
-The folder holds fourteen practice pages (`index.html`, `article.html`,
+The folder holds fifteen practice pages (`index.html`, `article.html`,
 `table.html`, `form.html`, `sidebar.html`, `video.html`, `footage.html`,
 `captions.html`, `images.html`, `lazy.html`, `scroll.html`, `snippet.html`,
-`code.html` and `sticky.html`), which the deployed site also
+`code.html`, `sticky.html` and `glossary.html`), which the deployed site also
 links to, and four self-test pages: three that `test/harness.test.js` reads, and one that holds an
 answer for `siteSpecific_ChatGPT_PasteReadyBookmarkResponse`. A fixture that names a
 page that is not there, or reaches outside the folder, is a configuration
@@ -1114,7 +1114,7 @@ prove the harness reads them correctly. Neither says the pages are fit to show
 anyone, and **`test/pages.test.js` is what keeps the practice pages fit to show
 a reader.**
 
-It renders the fourteen practice pages at 1280, 880 and 400 pixels wide and checks
+It renders the fifteen practice pages at 1280, 880 and 400 pixels wide and checks
 that:
 
 - every page is served, titled, and has exactly one `h1`, and no page skips a
@@ -1214,6 +1214,52 @@ that:
   link asserts no cover, because the sweep un-pins that bar into the end of the
   document, where the panel is beside the link rather than over it at either
   width: what that click reads is that the sweep left the link working.
+
+Since 12.24.2026 a pass of its own reads the two panels of
+`dom_Create_TermDefinitionFlashCards` on the glossary page, and they are the first
+here that the seated-panel readings above cannot hold. The picker lays a
+**transparent glass over the whole window** to catch the pointer, so its shadow
+root opens with the glass rather than with the panel - which the reading above
+would have taken for the panel, that being the root's first child - and then every
+control of the page answers as the host, which for a seated panel is exactly the
+defect that reading exists to find. The deck Done builds is a layer centred at the
+top of the window, and the picker is gone by the time it opens, so the two are
+never on the page together.
+
+What separates a modal layer from a panel that swallows a click is **a pair of
+clicks at one point**, and that is the reading this pass is built around. At each
+of the three widths the glossary page's one footer link is scrolled into view and
+clicked at its own centre with the mouse, twice: while the picker is up the
+browser stays on `/glossary.html`, and once `Esc` has taken the host away the same
+click at the same point reaches `/index.html`. The locator is not used for either,
+because the glass covers the control and a locator's actionability check refuses
+the click the reading is about making. Beside that, every control on screen is
+hit-tested rather than only the ones the panel's box covers: a layer answers for
+the whole window, and the picker's own box reaches almost none of it - at 1280 and
+880 pixels it covers no control of that page at all.
+
+Four more things are read of the pair:
+
+- **Both panels paint inside their own box and inside the window** at the three
+  widths, with each seat and each cap pinned. The picker is sized by its own
+  longest line under its 330 pixel cap - the same width at every reading, which is
+  the half of a cap a figure alone does not say - and seated 12 pixels from the
+  bottom right; the deck is `min(420, 90vw)`, so 420 at the two wide widths and 360
+  at 400, fixed 40 pixels from the top and centred to the pixel.
+- **A part whose computed display is `none` is skipped.** The deck's back face is
+  one until the answer is shown, and it is a zero box at the window's own origin,
+  so reading it against the panel's border box would report a line outside a panel
+  that paints no line at all.
+- **The deck covers no control of its page**, its own five buttons each answer at
+  their own centres, and the footer link beside it is followed - which is the
+  ordinary seated-panel reading, made of the panel that is not modal.
+- **The colours** of both panels and of the pick label, in both schemes. Both fix
+  `#f6f8fa` on `#161b22` with a `#30363d` edge and read no scheme, and the label
+  the picker paints over the page is `#fff` on `#1f6feb`. The surface behind the
+  picker is found **through** the layer with `elementsFromPoint` rather than under
+  it: every point the glass covers answers as the transparent host, so a walk up
+  from there reports no colour at all behind an edge the page plainly paints
+  something behind.
 
 A last pass leaves the suite's three widths behind and reads the six `media_`
 bookmarklets that `footage.html` is the practice page for - playback speed,
@@ -1795,6 +1841,46 @@ same pair the by-hand pill carries because it is the same grey. The row rule goe
 the other way: `tbody th` loses its bottom border below the breakpoint, so the
 rule is read at 1280px alone while the heading's own words are read at both. The
 clipped `thead` is read at 1280px alone for the same reason.
+
+Since 12.21.2026 the page pairs its opening paragraphs with its first table at a
+wide width - the two side by side at the top, both at the page's full width once
+the intro has been scrolled past - and the unwrap is a **latch** rather than a
+scroll position: a reader who has read past the intro is reading the tables, and
+putting them back into a narrowed layout on the way up is the page changing under
+them. So three states of one page are read, in the order a reader meets them, and
+the third is the page scrolled back to the top, where the unwrap has to hold.
+
+Two things are read of the narrowed box. Its **floor**: the first table keeps at
+least 656 pixels beside the intro, below which a file name in it is painted on
+three lines, which is the first column crushed rather than broken. And what the
+band costs **the cells a reader acts on**, which is why the threshold was raised
+from 1360 to 1680 on 12.22.2026: no link in the first table's More column is
+painted on more than one line. The second is the stricter of the two and the one
+the band is answerable to - a reader who came to this page came for those links.
+
+Both are read at **1680 and at 1760 pixels** since 12.24.2026, through one set of
+assertions rather than two, so neither width can drift from the other. 1680 is the
+threshold's own width and the narrower of the two paired states, so it is where
+every figure the band answers for is tightest: the narrowed box is 977 pixels
+there against 1057 at 1760, seven of its 20 names are painted on two lines
+against five, and its longest description runs to five lines against four. Until
+then it was the one width the file never opened, so a page that crossed the
+floor, crushed a name or split a label would have done it at the threshold first
+and passed a reading taken 80 pixels above it.
+
+Below the threshold the page is read at 1280 - a width the rest of the file
+already opens, so a pairing that reached it would be read twice over - and at
+**1679**, which is the only reading here that holds the sheet to the number: that
+1280 is under 1680 says the two constants are in order and nothing at all about
+the media query, so a query moved without the constant, or a constant moved
+without the query, passed every other reading in the file. Swept a pixel at a time
+on 12.22.2026, 1679 is the last width laid out as one column and 1680 the first
+the pair is entered at.
+
+Each of the two paired widths is read on a page of its own rather than on one
+resized across the threshold, because the unwrap is a latch: a page already
+scrolled past its intro would answer for the state it was left in rather than for
+the width it was asked about.
 
 The 168 links the generated rows carry are not read over the network here. The
 raw-file links are what `node ._bookmarklet.js verify --online` checks, for every

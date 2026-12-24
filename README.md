@@ -37,6 +37,7 @@
   - [Parse - Dom Stop Page Parsing](#parse---dom-stop-page-parsing) - ready to use
   - [Parse - Dom Stop Page Parsed Height](#parse---dom-stop-page-parsed-height) - ready to use
   - [Search - Search Page](#search---search-page) - ready to use
+  - [Text - Word Count](#text---word-count) - ready to use
   - [Video - Dom Take Video Notes](#video---dom-take-video-notes) - ready to use
 - [Navigation Bookmarklets](#navigation-bookmarklets)
   - [Sidebar - Fix And Scroll Side Menu](#sidebar---fix-and-scroll-side-menu) - ready to use
@@ -481,6 +482,22 @@ Copy/paste: open [dom_Search_SearchPage.js](https://raw.githubusercontent.com/is
 Gist page for [dom_Search_SearchPage.js](https://gist.github.com/jhauga/7e3af6f91cc931f492d0615367612627)
 
 <!-- PASTE VIDEO HERE -->
+
+</dd></dl></dd></dl>
+
+Text - Word Count:
+----
+<dl><dd><dl><dd>
+
+Count the words, characters and reading time of whatever is selected, and of the page's own main content when nothing is selected. The main content is found the way a reader view finds it, by which block of the page holds the most text that is not the labels of its links, so no knowledge of what the site calls its parts is needed. Selecting updates the figures as you go, and letting go of a selection counts the main content again. Copy puts the three figures on the clipboard as one line, and nothing of the page's own text leaves the page. Esc, or a second run, puts the panel away, and the page is left exactly as it was, since nothing on it is changed to count it <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Text_WordCount.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Text_WordCount.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [dom_Text_WordCount.js](https://gist.github.com/jhauga/483af60a3060827f8b544b1f1e618877)
 
 </dd></dl></dd></dl>
 

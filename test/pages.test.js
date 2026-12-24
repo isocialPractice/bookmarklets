@@ -173,6 +173,50 @@ var SEATED_PANELS = [
 // below vacuous, which is why the count is asserted rather than assumed.
 var SEATED_CONTROLS = "a[href], button, input, select, textarea, summary";
 
+// dom_Create_TermDefinitionFlashCards, which SEATED_PANELS above cannot hold and which nothing in
+// this file read until 12.24.2026. Its two panels are both seated, and neither is a seated panel in
+// the sense that list means: the picker lays a transparent glass over the whole window and the deck
+// is a layer centred at the top of it, so a row here would have been read by readSeatedPanel - which
+// takes the shadow root's first child for the panel, and gets the glass - and then judged by "no
+// seated panel takes a click aimed at a control of the page under it", which the glass fails by
+// design. A modal layer that gives every click back on Escape is not a panel that swallows one, and
+// the difference is the pair of clicks below rather than a hit test.
+//
+// The figures are from the sweep of 12.23.2026 on glossary.html, confirmed at the three widths
+// above: the picker is content-sized to 287px under its own 330px cap at every width and seated
+// CARDS_INSET from the bottom right; the deck is 420px at the two wide widths and 360px at 400px,
+// under its 90vw cap, fixed CARDS_DECK_TOP from the top and centred. Both fix #f6f8fa on #161b22
+// with a #30363d edge, and the pick label is #fff on #1f6feb.
+var CARDS_FILE = "dom_Create_TermDefinitionFlashCards.js";
+var CARDS_PAGE = "glossary.html";
+var CARDS_HOST = "createTermDefinitionFlashCards--__-unlikely_-_name-__--createTermDefinitionFlashCards";
+var CARDS_DECK = "createTermDefinitionFlashCardsDeck--__-unlikely_-_name-__--createTermDefinitionFlashCardsDeck";
+// The picker's own parts inside its shadow root. The panel is named by the attribute the file
+// writes on it, because it is the fourth child of a root whose first three are the glass, the
+// outline it draws on what the pointer is over, and that outline's label.
+var CARDS_PANEL = "[data-term-definition-flash-cards='panel']";
+var CARDS_GLASS = "div:first-child";
+var CARDS_LABEL = "div:nth-child(3)";
+// One pick of each shape the file reads, as its test-bm.json entry takes them, which is what builds
+// a deck to read. The entry's own expectations pin what each pick takes; here they are the three
+// clicks that make the second panel exist.
+var CARDS_PICKS = [".glossary_list li:first-child", ".concept_card:first-child",
+ "#table + p + .table_scroll table tbody tr:first-child td:first-child"];
+var CARDS_TAKEN = "Taken: 8 pair(s)";
+var CARDS_LINK = "footer.page a[href='index.html']";
+var CARDS_PICKER_BUTTONS = ["Term: first side", "Drop last", "Done"];
+var CARDS_DECK_BUTTONS = ["Show answer", "Back", "Next", "Turn the deck over", "Close"];
+var CARDS_PICKER_CAP = 330;
+var CARDS_DECK_WIDTH = 420;
+var CARDS_DECK_VW = 0.9;
+var CARDS_INSET = 12;
+var CARDS_DECK_TOP = 40;
+// What the pair of clicks reads. The page the picker is run on, and the page its footer link goes
+// to: while the glass is up the click reaches neither the link nor the page, so the address does not
+// move; once Escape has taken the host away the same click at the same point follows the link.
+var CARDS_STAYS = "/" + CARDS_PAGE;
+var CARDS_GOES = "/index.html";
+
 // The two widths the real clicks below are made at. The hit test reads all three, because one
 // more rectangle costs nothing once a page is up; a real click costs a context of its own and a
 // round of interactions, and the two ends of the range are where the two panels answer
@@ -1027,6 +1071,186 @@ function scrollControlUnderPanel(asked) {
  return { brought: best, why: null };
 }
 
+// The flash card panels, read the way readSeatedPanel reads a seated one, with three differences
+// that are the whole reason this is a reader of its own.
+//
+// The panel is named rather than taken as the shadow root's first child, because the picker's root
+// opens with the glass. The glass is read as its own rectangle, and every control of the page is
+// hit-tested whether or not the panel covers it, because a modal layer's answer is that it takes
+// every point in the window and not only the points over a box. And the surface behind the panel is
+// found through the layer rather than under it: document.elementFromPoint answers the host for every
+// point the glass covers, so a walk up from there finds nothing the page painted and reads the
+// transparent host instead, which would report no colour behind an edge that plainly has one.
+//
+// A part whose computed display is none is skipped. The deck's back face is such a part until the
+// answer is shown - a zero box at 0,0 - and reading it against the panel's own border box would
+// report a line outside a panel that paints no line at all.
+function readCardsPanel(asked) {
+ // The tolerance readCoveredText, readFormPanel and readSeatedPanel all use, for its reason: a
+ // pixel of overlap is a rounding edge rather than something a reader cannot reach.
+ var TOUCHES = 1;
+
+ function nameOf(el) {
+  if (!el) { return "(nothing)"; }
+  var at = el;
+  while (at && at !== document.body && !at.id) { at = at.parentElement; }
+  var named = at && at.id ? " in #" + at.id : "";
+  return el.tagName.toLowerCase() + (el.id ? "#" + el.id : named);
+ }
+ function onScreen(r) {
+  return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight
+   && r.right > 0 && r.left < window.innerWidth;
+ }
+ function rectOf(r) {
+  return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top),
+   bottom: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height) };
+ }
+ function hits(a, b) {
+  var w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  var h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  return (w > TOUCHES && h > TOUCHES) ? { w: Math.round(w), h: Math.round(h) } : null;
+ }
+ function shown(el) {
+  var s = getComputedStyle(el);
+  return s.display !== "none" && s.visibility !== "hidden";
+ }
+
+ var host = document.getElementById(asked.host);
+ var root = host && host.shadowRoot ? host.shadowRoot : null;
+
+ function deepestAt(x, y) {
+  if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) { return null; }
+  var at = document.elementFromPoint(x, y);
+  var guard = 0;
+  while (at && at.shadowRoot && guard++ < 10) {
+   var inner = at.shadowRoot.elementFromPoint(x, y);
+   if (!inner || inner === at) { break; }
+   at = inner;
+  }
+  return at;
+ }
+ // The page's own surface at a point, with this bookmarklet's layer stepped over. elementsFromPoint
+ // names everything under the point from the front back, so the first entry that is not the host is
+ // what the page paints there.
+ function surfaceAt(x, y) {
+  if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) { return null; }
+  var stack = document.elementsFromPoint(x, y);
+  for (var i = 0; i < stack.length; i++) {
+   var at = stack[i];
+   if (host && (at === host || host.contains(at))) { continue; }
+   while (at) {
+    var c = getComputedStyle(at).backgroundColor;
+    var m = /^rgba?\(\s*[\d.]+[\s,]+[\d.]+[\s,]+[\d.]+(?:[\s,/]+([\d.]+))?/.exec(c || "");
+    if (m && (m[1] === undefined || Number(m[1]) > 0.95)) { return c; }
+    at = at.parentElement;
+   }
+  }
+  return getComputedStyle(document.documentElement).backgroundColor;
+ }
+
+ var panel = root ? (asked.panel ? root.querySelector(asked.panel) : root.firstElementChild) : null;
+ var out = { there: !!host, panel: null, glass: null, says: null, colour: null, label: null,
+  lines: [], buttons: [], controls: [],
+  viewport: { width: window.innerWidth, height: window.innerHeight },
+  scrollY: Math.round(window.scrollY) };
+ if (!panel) { return out; }
+
+ var pr = panel.getBoundingClientRect();
+ out.panel = rectOf(pr);
+ out.says = panel.textContent.replace(/\s+/g, " ").trim();
+ var ps = getComputedStyle(panel);
+ out.colour = { color: ps.color, background: ps.backgroundColor, border: ps.borderTopColor,
+  behind: { above: surfaceAt(Math.round((pr.left + pr.right) / 2), Math.round(pr.top) - 4),
+   below: surfaceAt(Math.round((pr.left + pr.right) / 2), Math.round(pr.bottom) + 4),
+   beside: surfaceAt(Math.round(pr.left) - 4, Math.round((pr.top + pr.bottom) / 2)) } };
+
+ if (asked.glass) {
+  var glass = root.querySelector(asked.glass);
+  if (glass) {
+   var gr = glass.getBoundingClientRect();
+   out.glass = rectOf(gr);
+   // A layer over the whole window, which is what makes every point in it the layer's answer.
+   out.glass.whole = gr.left <= TOUCHES && gr.top <= TOUCHES
+    && gr.right >= window.innerWidth - TOUCHES && gr.bottom >= window.innerHeight - TOUCHES;
+  }
+ }
+ if (asked.label) {
+  var label = root.querySelector(asked.label);
+  if (label) {
+   var ls = getComputedStyle(label);
+   out.label = { color: ls.color, background: ls.backgroundColor, display: ls.display };
+  }
+ }
+
+ Array.prototype.forEach.call(panel.children, function (kid) {
+  if (!shown(kid)) { return; }
+  var kr = kid.getBoundingClientRect();
+  var ks = getComputedStyle(kid);
+  var entry = rectOf(kr);
+  entry.text = kid.textContent.replace(/\s+/g, " ").trim();
+  entry.color = ks.color;
+  entry.background = ks.backgroundColor;
+  entry.inPanel = kr.left >= pr.left - TOUCHES && kr.top >= pr.top - TOUCHES
+   && kr.right <= pr.right + TOUCHES && kr.bottom <= pr.bottom + TOUCHES;
+  entry.inWindow = kr.left >= -TOUCHES && kr.top >= -TOUCHES
+   && kr.right <= window.innerWidth + TOUCHES && kr.bottom <= window.innerHeight + TOUCHES;
+  if (kid.tagName.toLowerCase() === "button") {
+   var found = deepestAt(Math.round((kr.left + kr.right) / 2),
+    Math.round((kr.top + kr.bottom) / 2));
+   entry.at = nameOf(found);
+   entry.atIsSelf = found === kid || (!!found && kid.contains(found));
+   out.buttons.push(entry);
+  } else {
+   out.lines.push(entry);
+  }
+ });
+
+ // One entry per rectangle a control paints, as readSeatedPanel reads them and for the same
+ // reasons. Every control on screen is read here, not only the ones the panel covers: what a glass
+ // does is answer for the whole window, and a reading taken only where a box overlaps would say
+ // nothing about the points beside it.
+ Array.prototype.forEach.call(document.querySelectorAll(asked.controls), function (el) {
+  if (host && host.contains(el)) { return; }
+  var rects = el.getClientRects();
+  for (var i = 0; i < rects.length; i++) {
+   if (!onScreen(rects[i])) { continue; }
+   var x = Math.round((Math.max(rects[i].left, 0)
+    + Math.min(rects[i].right, window.innerWidth)) / 2);
+   var y = Math.round((Math.max(rects[i].top, 0)
+    + Math.min(rects[i].bottom, window.innerHeight)) / 2);
+   var found = deepestAt(x, y);
+   var entry = rectOf(rects[i]);
+   entry.where = nameOf(el) + (rects.length > 1 ? " line " + (i + 1) + " of " + rects.length : "");
+   entry.text = (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40);
+   entry.centre = { x: x, y: y };
+   entry.covered = hits(out.panel, entry);
+   entry.at = nameOf(found);
+   entry.atIsSelf = found === el || (!!found && el.contains(found));
+   entry.atIsLayer = !!found && (found === host || host.contains(found)
+    || (root && root.contains(found)));
+   out.controls.push(entry);
+  }
+ });
+ return out;
+}
+
+// The point a control paints at, for a click made with the mouse rather than through a locator. The
+// glass refuses a locator's actionability check by design, so every click below is made at a point
+// the same way realClicks makes its own.
+function readCardsPoint(selector) {
+ var el = document.querySelector(selector);
+ if (!el) { return null; }
+ var rects = el.getClientRects();
+ for (var i = 0; i < rects.length; i++) {
+  var r = rects[i];
+  if (r.width <= 0 || r.height <= 0) { continue; }
+  if (r.bottom <= 0 || r.top >= window.innerHeight) { continue; }
+  return { x: Math.round((Math.max(r.left, 0) + Math.min(r.right, window.innerWidth)) / 2),
+   y: Math.round((Math.max(r.top, 0) + Math.min(r.bottom, window.innerHeight)) / 2) };
+ }
+ return null;
+}
+
 // A panel's own border box, and the centre of each button inside its shadow root. readSeatedPanel
 // above reads the same geometry and hit-tests it; this one is read because a click needs a point
 // rather than a rectangle, and because a button inside a shadow root has to be found through that
@@ -1755,6 +1979,168 @@ async function readerButtons() {
  return out;
 }
 
+// ---- the pass that reads the flash card picker and the deck it builds ----
+
+// The two panels of dom_Create_TermDefinitionFlashCards, at the three widths and in both schemes.
+// Three pages per width rather than one, because the three readings are of three different states
+// and the file leaves none of them reachable from another: the picker is on the page until Done,
+// Done takes it off and opens the deck in its place, and the click that proves the page is still
+// the reader's has to be made while the layer is up and again once it is gone, from the same point.
+//
+// The clicks are mouse clicks at a point, not locator clicks: the glass covers the control, so a
+// locator's actionability check refuses the click this reading is about making.
+async function flashCards() {
+ var browser = await playwright.chromium.launch();
+ var out = { picker: [], glass: [], deck: [], schemes: [] };
+
+ async function open(viewport, scheme) {
+  var ctx = await browser.newContext(scheme
+   ? { viewport: viewport, colorScheme: scheme }
+   : { viewport: viewport });
+  var page = await ctx.newPage();
+  await serveFixtures(page);
+  await page.goto(origin + "/" + CARDS_PAGE, { waitUntil: "load" });
+  await page.evaluate(pasteable(CARDS_FILE));
+  await page.waitForTimeout(200);
+  return { ctx: ctx, page: page };
+ }
+
+ // The three picks, each clicked at its own centre once it has been scrolled into view, which is
+ // how the file's own entry takes them and what leaves a deck to read.
+ async function takePairs(page) {
+  for (var i = 0; i < CARDS_PICKS.length; i++) {
+   var at = await page.evaluate(function (sel) {
+    var el = document.querySelector(sel);
+    if (!el) { return null; }
+    el.scrollIntoView({ block: "center" });
+    var r = el.getBoundingClientRect();
+    return { x: Math.round((r.left + r.right) / 2), y: Math.round((r.top + r.bottom) / 2) };
+   }, CARDS_PICKS[i]);
+   if (!at) { continue; }
+   await page.waitForTimeout(150);
+   await page.mouse.click(at.x, at.y);
+   await page.waitForTimeout(150);
+  }
+  return page.evaluate(function (args) {
+   var host = document.getElementById(args.host);
+   var count = host && host.shadowRoot
+    ? host.shadowRoot.querySelector("[data-term-definition-flash-cards='count']") : null;
+   return count ? count.textContent.replace(/\s+/g, " ").trim() : null;
+  }, { host: CARDS_HOST });
+ }
+
+ try {
+  var askPicker = { host: CARDS_HOST, controls: SEATED_CONTROLS, panel: CARDS_PANEL,
+   glass: CARDS_GLASS, label: CARDS_LABEL };
+  var askDeck = { host: CARDS_DECK, controls: SEATED_CONTROLS };
+
+  for (var v = 0; v < VIEWPORTS.length; v++) {
+   var viewport = VIEWPORTS[v];
+   var at = CARDS_PAGE + " @" + viewport.width + "px";
+
+   // The picker, at rest and at the end of the page, where this page's one link is.
+   var o = await open(viewport, null);
+   try {
+    var rounds = [{ when: "at rest", seen: await o.page.evaluate(readCardsPanel, askPicker) }];
+    await o.page.evaluate(function () {
+     window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await o.page.waitForTimeout(200);
+    rounds.push({ when: "scrolled to the end of the page",
+     seen: await o.page.evaluate(readCardsPanel, askPicker) });
+    out.picker.push({ at: at, viewport: viewport, rounds: rounds });
+   } finally {
+    await o.ctx.close();
+   }
+
+   // The pair of clicks: the same point, once with the layer up and once with it gone.
+   o = await open(viewport, null);
+   try {
+    await o.page.evaluate(function () {
+     window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await o.page.waitForTimeout(200);
+    var point = await o.page.evaluate(readCardsPoint, CARDS_LINK);
+    var round = { at: at, point: point, up: null, upWent: null, gone: null, goneWent: null };
+    if (point) {
+     round.up = await o.page.evaluate(readCardsPanel, askPicker);
+     await o.page.mouse.click(point.x, point.y);
+     await o.page.waitForTimeout(300);
+     round.upWent = new URL(o.page.url()).pathname;
+     await o.page.keyboard.press("Escape");
+     await o.page.waitForTimeout(200);
+     round.gone = await o.page.evaluate(function (id) {
+      return !document.getElementById(id);
+     }, CARDS_HOST);
+     await o.page.mouse.click(point.x, point.y);
+     await o.page.waitForTimeout(600);
+     round.goneWent = new URL(o.page.url()).pathname;
+    }
+    out.glass.push(round);
+   } finally {
+    await o.ctx.close();
+   }
+
+   // The deck Done builds, read where this page's one link is, and the same link clicked beside it.
+   o = await open(viewport, null);
+   try {
+    var taken = await takePairs(o.page);
+    await o.page.evaluate(function (id) {
+     var host = document.getElementById(id);
+     var done = Array.prototype.slice.call(host.shadowRoot.querySelectorAll("button"))
+      .filter(function (b) { return (b.textContent || "").trim() === "Done"; })[0];
+     if (done) { done.click(); }
+    }, CARDS_HOST);
+    await o.page.waitForTimeout(600);
+    await o.page.evaluate(function () {
+     window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await o.page.waitForTimeout(200);
+    var seen = await o.page.evaluate(readCardsPanel, askDeck);
+    var gone = await o.page.evaluate(function (id) {
+     return !document.getElementById(id);
+    }, CARDS_HOST);
+    var deckPoint = await o.page.evaluate(readCardsPoint, CARDS_LINK);
+    var went = null;
+    if (deckPoint) {
+     await o.page.mouse.click(deckPoint.x, deckPoint.y);
+     await o.page.waitForTimeout(600);
+     went = new URL(o.page.url()).pathname;
+    }
+    out.deck.push({ at: at, viewport: viewport, taken: taken, pickerGone: gone, seen: seen,
+     point: deckPoint, went: went });
+   } finally {
+    await o.ctx.close();
+   }
+  }
+
+  // Both panels in both schemes, at the desktop width. The colours are the answer here and they are
+  // the same at every width, as the readings above say, so the widths are not walked again for them.
+  for (var c = 0; c < PANEL_SCHEMES.length; c++) {
+   var scheme = PANEL_SCHEMES[c];
+   var s = await open(VIEWPORTS[0], scheme);
+   try {
+    var picker = await s.page.evaluate(readCardsPanel, askPicker);
+    await takePairs(s.page);
+    await s.page.evaluate(function (id) {
+     var host = document.getElementById(id);
+     var done = Array.prototype.slice.call(host.shadowRoot.querySelectorAll("button"))
+      .filter(function (b) { return (b.textContent || "").trim() === "Done"; })[0];
+     if (done) { done.click(); }
+    }, CARDS_HOST);
+    await s.page.waitForTimeout(600);
+    out.schemes.push({ scheme: scheme, picker: picker,
+     deck: await s.page.evaluate(readCardsPanel, askDeck) });
+   } finally {
+    await s.ctx.close();
+   }
+  }
+ } finally {
+  await browser.close();
+ }
+ return out;
+}
+
 // ---- the pass that presses a mouse ----
 
 // Everything above asks document.elementFromPoint which element would answer a point. Nothing
@@ -2220,6 +2606,7 @@ var shorts = null;
 var elsewhere = null;
 var fields = null;
 var pressed = null;
+var cards = null;
 
 function eachPage(run) {
  Object.keys(report.pages).forEach(function (at) { run(at, report.pages[at]); });
@@ -2242,6 +2629,7 @@ test.before(async function () {
  elsewhere = await shortElsewhere();
  fields = await fieldRow();
  pressed = await readerButtons();
+ cards = await flashCards();
 }, { timeout: 1200000 });
 
 // ----------------------------------------------------------------------------------------------- //
@@ -3220,6 +3608,238 @@ test("the reader view's Undo, Wider and Done each do their own job at their own 
      + one.after.fontSize + "/" + one.after.padding);
    }
   });
+ });
+
+// ----------------------------------------------------------------------------------------------- //
+// The flash card picker and the deck it builds
+// ----------------------------------------------------------------------------------------------- //
+
+// The first of the four readings: where each panel paints and whether all of it is inside its own
+// box and inside the window. Both seats are pinned, because a seat is what the readings after this
+// one are taken against - the picker 12px from the bottom right at every width, the deck fixed 40px
+// from the top and centred - and so is each cap, from the two sides a cap goes wrong on: the figure
+// it allows, and what the box actually paints inside it.
+test("both flash card panels paint inside their own box and inside the window, at every width",
+ function () {
+  assert.strictEqual(cards.picker.length, VIEWPORTS.length,
+   "the picker should be read at every viewport, it was read at " + cards.picker.length);
+  assert.strictEqual(cards.deck.length, VIEWPORTS.length,
+   "the deck should be read at every viewport, it was read at " + cards.deck.length);
+  var out = [];
+  var widths = [];
+
+  cards.picker.forEach(function (round) {
+   round.rounds.forEach(function (one) {
+    var seen = one.seen;
+    assert.ok(seen.panel, round.at + ", " + one.when + ": the picker's panel is not there");
+    assert.ok(seen.glass && seen.glass.whole, round.at + ", " + one.when + ": the glass is "
+     + (seen.glass ? box(seen.glass) : "not there") + " rather than the whole "
+     + seen.viewport.width + "x" + seen.viewport.height + " window");
+    var parts = seen.lines.concat(seen.buttons);
+    assert.ok(parts.length > 1, round.at + ", " + one.when + ": the picker holds " + parts.length
+     + " painted part(s), so this reading is vacuous");
+    parts.forEach(function (part) {
+     if (part.inPanel && part.inWindow) { return; }
+     out.push(round.at + ", " + one.when + ", the picker: " + JSON.stringify(part.text.slice(0, 40))
+      + " lands at " + box(part) + ", outside " + (part.inPanel ? "the window" : "the panel's own "
+      + box(seen.panel)));
+    });
+    assert.ok(seen.panel.width <= CARDS_PICKER_CAP, round.at + ", " + one.when + ": the picker is "
+     + seen.panel.width + "px wide, over the " + CARDS_PICKER_CAP + "px its file caps it at");
+    assert.strictEqual(seen.viewport.width - seen.panel.right, CARDS_INSET, round.at + ", "
+     + one.when + ": the picker's right edge is " + (seen.viewport.width - seen.panel.right)
+     + "px from the window rather than the " + CARDS_INSET + "px it seats itself at");
+    assert.strictEqual(seen.viewport.height - seen.panel.bottom, CARDS_INSET, round.at + ", "
+     + one.when + ": the picker's bottom edge is " + (seen.viewport.height - seen.panel.bottom)
+     + "px from the window rather than the " + CARDS_INSET + "px it seats itself at");
+    widths.push(seen.panel.width);
+   });
+  });
+  // Content-sized rather than window-sized, which is the other half of the cap: a panel that took
+  // its width from the viewport would be inside the cap at every width and the same at none.
+  assert.strictEqual(new Set(widths).size, 1, "the picker is " + widths.join(", ") + "px wide "
+   + "across the readings, and it is sized by its own longest line rather than by the window, so "
+   + "one width is expected at all of them");
+
+  cards.deck.forEach(function (round) {
+   var seen = round.seen;
+   assert.ok(seen.panel, round.at + ": the deck is not there after Done");
+   assert.strictEqual(round.taken, CARDS_TAKEN, round.at + ": the three picks took "
+    + JSON.stringify(round.taken) + ", so the deck below is not the one this reading is written "
+    + "for");
+   assert.ok(round.pickerGone, round.at + ": Done left the picker on the page beside the deck");
+   var parts = seen.lines.concat(seen.buttons);
+   assert.ok(parts.length > 1, round.at + ": the deck holds " + parts.length + " painted part(s), "
+    + "so this reading is vacuous");
+   parts.forEach(function (part) {
+    if (part.inPanel && part.inWindow) { return; }
+    out.push(round.at + ", the deck: " + JSON.stringify(part.text.slice(0, 40)) + " lands at "
+     + box(part) + ", outside " + (part.inPanel ? "the window" : "the panel's own "
+     + box(seen.panel)));
+   });
+   var want = Math.min(CARDS_DECK_WIDTH, Math.round(CARDS_DECK_VW * seen.viewport.width));
+   assert.strictEqual(seen.panel.width, want, round.at + ": the deck is " + seen.panel.width
+    + "px wide against the " + want + "px its " + CARDS_DECK_WIDTH + "px width under a "
+    + (CARDS_DECK_VW * 100) + "vw cap comes to in a " + seen.viewport.width + "px window");
+   assert.strictEqual(seen.panel.top, CARDS_DECK_TOP, round.at + ": the deck is at "
+    + seen.panel.top + "px from the top rather than the " + CARDS_DECK_TOP + "px it fixes itself "
+    + "at");
+   var off = Math.abs(seen.panel.left - (seen.viewport.width - seen.panel.width) / 2);
+   assert.ok(off <= 1, round.at + ": the deck starts at " + seen.panel.left + "px in a "
+    + seen.viewport.width + "px window, which is " + Math.round(off) + "px off centre");
+  });
+
+  assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+ });
+
+// The second: the glass, read as the modal layer it is rather than as a panel that swallows a click.
+// "no seated panel takes a click aimed at a control of the page under it" would fail this panel by
+// design and be right to - every control of the page answers as the host while the picker is up,
+// which for a seated panel is the defect that reading exists to find. What separates the two is
+// giving the click back, and only a pair of clicks reads that: the same point, with the layer up and
+// with it gone.
+//
+// The hit test is asked of every control on screen rather than of the ones the panel covers, because
+// a layer answers for the whole window and the panel's own box reaches almost none of it: at 1280px
+// and 880px the picker covers no control of this page at all, and at 400px it covers the one link
+// there is.
+test("the flash card picker's glass takes every click in the window and gives them all back on "
+ + "Escape", function () {
+  assert.strictEqual(cards.glass.length, VIEWPORTS.length,
+   "the pair of clicks should be made at every viewport, it was made at " + cards.glass.length);
+  cards.glass.forEach(function (round) {
+   assert.ok(round.point, round.at + ": " + CARDS_LINK + " paints nothing on screen at the end of "
+    + "the page, so there was no point to click");
+   assert.ok(round.up && round.up.panel, round.at + ": the picker is not there");
+   assert.ok(round.up.glass && round.up.glass.whole, round.at + ": the glass is "
+    + (round.up.glass ? box(round.up.glass) : "not there") + " rather than the whole window");
+   assert.ok(round.up.controls.length > 0, round.at + ": no control of the page is on screen, so "
+    + "the reading below is vacuous");
+   var loose = round.up.controls.filter(function (control) { return !control.atIsLayer; });
+   assert.deepStrictEqual(loose.map(function (control) {
+    return control.where + " at " + control.centre.x + "," + control.centre.y + " answers "
+     + control.at;
+   }), [], round.at + ": the glass covers the whole window, so every control's own centre should "
+    + "answer as the layer while it is up");
+   assert.strictEqual(round.upWent, CARDS_STAYS, round.at + ": the click at "
+    + round.point.x + "," + round.point.y + " while the picker was up left the browser on "
+    + round.upWent + ". The glass stops the page seeing the click, so the link is not followed.");
+   assert.ok(round.gone, round.at + ": Escape left the picker's host on the page");
+   assert.strictEqual(round.goneWent, CARDS_GOES, round.at + ": the same click once the picker was "
+    + "gone left the browser on " + round.goneWent + " rather than " + CARDS_GOES + ". A modal "
+    + "layer that gives every click back is not a panel that swallows one, and this is the half of "
+    + "that which says so.");
+  });
+ });
+
+// The third: the deck, which is not modal. It takes its own clicks and leaves the rest of the page
+// to the page, so it is read the way a seated panel is - it covers no control of this page at any
+// width, each of its own buttons answers at its own centre, and the one link this page has is
+// followed with the deck beside it.
+test("the flash card deck covers no control of its page, and the page is still clickable beside it",
+ function () {
+  cards.deck.forEach(function (round) {
+   var seen = round.seen;
+   assert.ok(seen.panel, round.at + ": the deck is not there");
+   assert.deepStrictEqual(seen.buttons.map(function (b) { return b.text; }), CARDS_DECK_BUTTONS,
+    round.at + ": the deck carries " + JSON.stringify(seen.buttons.map(function (b) {
+     return b.text;
+    })));
+   seen.buttons.forEach(function (button) {
+    assert.ok(button.atIsSelf, round.at + ": the deck's " + JSON.stringify(button.text)
+     + " is at " + box(button) + ", and what answers at its own centre is " + button.at);
+   });
+   assert.ok(seen.controls.length > 0, round.at + ": no control of the page is on screen, so the "
+    + "reading below is vacuous");
+   assert.deepStrictEqual(seen.controls.filter(function (control) {
+    return control.covered;
+   }).map(function (control) {
+    return control.where + " by " + control.covered.w + "x" + control.covered.h;
+   }), [], round.at + ": the deck is fixed " + CARDS_DECK_TOP + "px from the top and this page's "
+    + "controls are not, so it is expected to cover none of them");
+   assert.ok(round.point, round.at + ": " + CARDS_LINK + " paints nothing on screen, so there was "
+    + "no point to click beside the deck");
+   assert.strictEqual(round.went, CARDS_GOES, round.at + ": the click at " + round.point.x + ","
+    + round.point.y + " beside the deck left the browser on " + round.went + " rather than "
+    + CARDS_GOES);
+  });
+ });
+
+// And the fourth, which is the cheapest of them. Both panels fix their colours and read no scheme,
+// so a reader who asked for the other one is shown the same face - allowed while the face reads on
+// what the page paints behind it, which is what this asks in each scheme rather than in the one the
+// values were chosen in. The pick label is read with them: it is the one part of the picker that
+// paints its own face, #fff on #1f6feb, and it is painted over the page rather than over the panel.
+//
+// The surface behind the picker is read through the glass rather than under it, for the reason
+// readCardsPanel gives: every point the glass covers answers as the transparent host, which would
+// report no colour at all behind an edge the page plainly paints something behind.
+test("both flash card panels' words read on their own face, and their edge on the page behind them",
+ function () {
+  assert.strictEqual(cards.schemes.length, PANEL_SCHEMES.length,
+   "the scheme reading should cover every scheme, it covered " + cards.schemes.length);
+  var thin = [];
+  cards.schemes.forEach(function (round) {
+   ["picker", "deck"].forEach(function (which) {
+    var seen = round[which];
+    assert.ok(seen.panel, round.scheme + ", the " + which + " is not there");
+    var face = rgbOf(seen.colour.background);
+    assert.ok(face, round.scheme + ", the " + which + " paints no opaque face: "
+     + seen.colour.background);
+    seen.lines.concat(seen.buttons).forEach(function (part) {
+     var on = rgbOf(part.background) || face;
+     var got = contrastOf(rgbOf(part.color), on);
+     if (got < PANEL_TEXT_CONTRAST) {
+      thin.push(round.scheme + ", the " + which + ": " + JSON.stringify(part.text.slice(0, 40))
+       + " is rgb(" + rgbOf(part.color) + ") on rgb(" + on + "), a contrast of " + got + ":1, "
+       + "under the " + PANEL_TEXT_CONTRAST + " a run of words owes the surface it is painted on");
+     }
+    });
+    var edge = rgbOf(seen.colour.border);
+    assert.ok(edge, round.scheme + ", the " + which + " has no edge colour");
+    Object.keys(seen.colour.behind).forEach(function (side) {
+     var behind = rgbOf(seen.colour.behind[side]);
+     if (!behind) { return; }
+     var got = contrastOf(edge, behind);
+     if (got < PANEL_EDGE_CONTRAST) {
+      thin.push(round.scheme + ", the " + which + ": the edge " + side + " it is rgb(" + edge
+       + ") on the rgb(" + behind + ") the page paints, a contrast of " + got + ":1, under the "
+       + PANEL_EDGE_CONTRAST + " an edge that is a panel's whole outline owes what is behind it");
+     }
+    });
+   });
+   var label = round.picker.label;
+   assert.ok(label, round.scheme + ": the pick label was not read");
+   var got = contrastOf(rgbOf(label.color), rgbOf(label.background));
+   if (got < PANEL_TEXT_CONTRAST) {
+    thin.push(round.scheme + ", the pick label: rgb(" + rgbOf(label.color) + ") on rgb("
+     + rgbOf(label.background) + "), a contrast of " + got + ":1, under the "
+     + PANEL_TEXT_CONTRAST + " a run of words owes the surface it is painted on");
+   }
+  });
+  assert.deepStrictEqual(thin, [], JSON.stringify(thin, null, 1));
+ });
+
+// And that neither panel changed with the scheme, which is the premise the reading above rests on: a
+// panel that did follow the scheme would need reading on both of its own faces instead.
+test("neither flash card panel's colours change with the scheme, because neither reads it",
+ function () {
+  var light = cards.schemes.filter(function (r) { return r.scheme === "light"; })[0];
+  var dark = cards.schemes.filter(function (r) { return r.scheme === "dark"; })[0];
+  assert.ok(light && dark, "both schemes should have been read");
+  ["picker", "deck"].forEach(function (which) {
+   assert.deepStrictEqual(
+    { color: dark[which].colour.color, background: dark[which].colour.background,
+      border: dark[which].colour.border },
+    { color: light[which].colour.color, background: light[which].colour.background,
+      border: light[which].colour.border },
+    "the " + which + "'s own colours differ between the two schemes, which nothing in its file "
+    + "reads");
+  });
+  assert.deepStrictEqual(
+   { color: dark.picker.label.color, background: dark.picker.label.background },
+   { color: light.picker.label.color, background: light.picker.label.background },
+   "the pick label's colours differ between the two schemes, which nothing in its file reads");
  });
 
 // ----------------------------------------------------------------------------------------------- //

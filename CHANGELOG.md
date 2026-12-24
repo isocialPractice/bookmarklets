@@ -6,6 +6,89 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.24.2026]
+
+### Added
+
+- `JSFormatted/dom_Text_WordCount.js`: count the words, characters and reading
+  time of whatever is selected, and of the page's own main content when nothing
+  is. The main content is found the way `dom_Clutter_ReaderView` finds its
+  article - step into the child holding most of the text that is not the labels
+  of its links, for as long as a child holds nearly all of it - so no knowledge
+  of what a site calls its parts is needed, and the figures then count every word
+  that block holds, link labels included, because a page's word count that left a
+  link's words out would not be the page's word count.
+  - The panel follows the selection live rather than waiting for a button, and
+    letting go of one counts the main content again. A selection made inside the
+    panel is not the reader's reading and is passed over.
+  - Characters are counted with the runs of whitespace a page's markup leaves in
+    its text collapsed to one space, so the figure is the text a reader sees
+    rather than the indenting of the file it came in. Copy puts the three figures
+    on the clipboard as one line, and nothing of the page's own text leaves the
+    page.
+  - Nothing on the page is changed to count it, so there is nothing to put back:
+    Escape, Done or a second run takes the panel away and the page is as it was.
+- `test-bm.json`: an entry for the new bookmarklet, which reads the figures for
+  `article.html`'s `main` and for a paragraph selected in it, the pair the Copy
+  button writes, and the return to the main content when a click on the page
+  clears the selection.
+- `test/pages.test.js`: a reader and a pass of its own for the two panels of
+  `dom_Create_TermDefinitionFlashCards`, which the seated-panel readings beside
+  them cannot hold. The picker lays a transparent glass over the whole window, so
+  its shadow root opens with the glass rather than with the panel, and every
+  control of the page answers as the host - which for a seated panel is the defect
+  that reading exists to find. What separates a modal layer from a panel that
+  swallows a click is a pair of clicks at one point: the glossary page's footer
+  link takes no click at any of the three widths while the picker is up, and the
+  same click at the same point reaches `/index.html` once Escape has removed the
+  host. Five readings in all - both panels inside their own box and the window
+  with each seat and cap pinned, the glass by that pair of clicks, the deck for
+  covering no control and for leaving that link clickable beside it, and the
+  colours of both panels and the pick label in each scheme.
+- `test/install.test.js`: the install page's pair read at 1680 as well as at
+  1760, through one set of assertions rather than two, and at 1679 beside the
+  1280 already read below the threshold. 1680 is the narrower of the two paired
+  states and so the tighter reading of every figure the band answers for - the
+  narrowed box is 977 pixels there against 1057 at 1760 - and 1679 is the only
+  reading in the file that holds the stylesheet to the number the constant names
+  rather than to the two constants being in order.
+
+### Changed
+
+- `JSFormatted/siteSpecific_YouTube_ShowShortReleaseDate.js`: the date chip sets
+  its own background and text colour together, so it reads the same whichever
+  theme the reader's YouTube is on. It carried a 9.5% black wash and no colour at
+  all, which reads as a grey chip on the light theme and adds nothing a reader can
+  see on the dark one, where the page behind it is already near black and the text
+  is whatever the page gives it. The pair the narrow window branch already set is
+  now set in the main styling block, and that branch sets nothing but the top it
+  lifts the date by. Nothing branches on `prefers-color-scheme`: YouTube's theme
+  is a setting of the account rather than of the browser, and a signed out browser
+  is served the light shell under either scheme, so the scheme says nothing about
+  what the reader is looking at.
+- `test-bm.json`: the chip's entry reads its own two colours back, after the first
+  placement and again after a second run replaces the chip, so the chip is no
+  longer taking either from the page. The `dom_Clipboard_ConvertPageToMarkdown`
+  entry waits twelve seconds rather than four before reading the clipboard: it
+  loads two pinned libraries over the network and then waits half a second of its
+  own, and four seconds lost that race once on 12.24.2026 and won it on the next
+  run. Nothing it asserts changed.
+- `README.md`: an entry for the new bookmarklet.
+- `install.html`: written again for the new bookmarklet.
+- `docs/testing.md`: the flash card pass and the install page's pair, which was
+  not documented here at all, and the practice page count, which `glossary.html`
+  made fifteen.
+
+### Notes
+
+- The owed short was `dom_Clipboard_ConvertPageToMarkdown`, and it could not be
+  recorded. That bookmarklet changes nothing on the page and reports only through
+  `alert()`, which is neither drawn into a recording nor left standing by the
+  harness: a `--short` run from a masked scratch config wrote 1.5 seconds with the
+  stills cut from 1.5 to 14.926 seconds. Nothing was rendered and nothing posted.
+  The cause is queued under `## Existing Bookmarklets` in `TODO.md` as a readout
+  to put in the alert's place, which is what makes that short possible at all.
+
 ## [12.23.2026]
 
 ### Added

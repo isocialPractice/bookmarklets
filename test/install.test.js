@@ -96,9 +96,15 @@ var SWEEP_STEP = 1;
 // on need instead, and the floor is a guard under it rather than what it is derived from.
 //
 // PAIR_WIDE is a viewport above the threshold with room to spare, so the reading is of the pair
-// rather than of the pair at its own edge, and PAIR_UNDER is a viewport below it, where none of the
-// three states may pair at all. PAIR_UNDER is WIDE because the rest of this file already reads that
-// width: a pairing that reached it would be read twice over.
+// rather than of the pair at its own edge, and PAIR_AT itself is read beside it, since the pair at
+// its own edge is the narrower of the two states and therefore the tighter reading of every figure
+// the band is answerable to.
+//
+// Below it, PAIR_UNDER is a viewport where none of the three states may pair at all. PAIR_UNDER is
+// WIDE because the rest of this file already reads that width: a pairing that reached it would be
+// read twice over. PAIR_AT - 1 is read as well, and it is the only reading here that holds the
+// sheet to the number: PAIR_UNDER being under PAIR_AT says the constants are in order and nothing
+// about the media query.
 var PAIR_AT = 1680;
 var PAIR_FLOOR = 656;
 var PAIR_WIDE = 1760;
@@ -823,7 +829,8 @@ function percentDecode(text) {
 // Tests
 // ----------------------------------------------------------------------------------------------- //
 
-var wide, tight, narrow, noise, clicked, sweep, fit, control, schemes, withdrawn, paired, unpaired;
+var wide, tight, narrow, noise, clicked, sweep, fit, control, schemes, withdrawn, paired, unpaired,
+    pairedAt, unpairedEdge;
 
 test.before(async function () {
  var browser = await playwright.chromium.launch();
@@ -925,11 +932,16 @@ test.before(async function () {
    return row.statusKind === "deprecated" && row.noDragLinks.length > 0;
   })[0];
   withdrawn = offers ? await readWithdrawnLinks(browser, offers.file) : null;
-  // The pair, above its threshold and below it. Two pages rather than one resized across the
-  // threshold, because the unwrap is a latch: a page that had already been scrolled past its intro
-  // would answer for the state it was left in rather than for the width it was asked about.
+  // The pair, at its threshold and above it, and below it at two widths. A page rather than one
+  // resized across the threshold for each, because the unwrap is a latch: a page that had already
+  // been scrolled past its intro would answer for the state it was left in rather than for the
+  // width it was asked about. PAIR_AT is the narrower of the two paired states and so the tighter
+  // reading of every figure the pair is answerable to, and PAIR_AT - 1 is the pixel under the
+  // threshold, which is what holds the sheet to the number the constant names.
+  pairedAt = await readPairStates(browser, PAIR_AT);
   paired = await readPairStates(browser, PAIR_WIDE);
   unpaired = await readPairStates(browser, PAIR_UNDER);
+  unpairedEdge = await readPairStates(browser, PAIR_AT - 1);
  } finally {
   await browser.close();
  }
@@ -1443,80 +1455,103 @@ test("no table has anything to scroll, which is why no box on the page is a keyb
 // of the two, and it is the one the band is answerable to: a reader who came to this page came for
 // those links, and a narrowed table that breaks one of their labels in half has charged the reader
 // for the prose beside it.
+//
+// Both are read at PAIR_AT as well as at PAIR_WIDE, because the narrower of the two paired states
+// is the one every reading here is tightest at and it was the one width the file never opened until
+// 12.24.2026. The narrowed box is 977px at 1680px against 1057px at 1760px, seven of its 20 names
+// are painted on two lines against five, and its longest description runs to five lines against
+// four - so a page that crossed the floor, crushed a name or split a label would do it at the
+// threshold's own width first and pass a reading taken 80px above it. Both widths go through one
+// set of assertions rather than two, so neither can drift from the other.
 test("the intro and the first table pair up at the top of a wide page, and unwrap for good once "
  + "the intro is scrolled past", function () {
+  assert.ok(pairedAt, "the pair was not read at " + PAIR_AT + "px");
   assert.ok(paired, "the pair was not read at " + PAIR_WIDE + "px");
-  var top = paired.top, past = paired.past, back = paired.back;
-  [["at the top", top], ["scrolled past the intro", past], ["back at the top", back]]
-   .forEach(function (pair) {
-    assert.ok(pair[1].intro && pair[1].first, "at " + PAIR_WIDE + "px " + pair[0] + " the page has "
-     + "no .top > .intro and .topRows .rows to read, so make-install-page.js is not writing the "
-     + "wrapper the sheet pairs");
-    assert.strictEqual(pair[1].outOfView, 0, "at " + PAIR_WIDE + "px " + pair[0] + " a table box "
-     + "holds " + pair[1].outOfView + "px out of view, and nothing on this page is a keyboard stop");
-    assert.strictEqual(pair[1].sideways, 0, "at " + PAIR_WIDE + "px " + pair[0] + " the page "
-     + "scrolls sideways by " + pair[1].sideways + "px");
-    assert.deepStrictEqual(pair[1].split, [], "at " + PAIR_WIDE + "px " + pair[0] + " "
-     + pair[1].split.length + " link(s) in the first table's More column are painted on more than "
-     + "one line: " + pair[1].split.join("; ") + ". The column has room for every label whole in a "
-     + "box of " + pair[1].first.width + "px, and the sheet holds each of them unbreakable so that "
-     + "a four link run breaks between labels rather than inside one. A label split in half is the "
-     + "control the row exists to offer, read as two.");
+  [[PAIR_AT, pairedAt], [PAIR_WIDE, paired]].forEach(function (reading) {
+   var width = reading[0], states = reading[1];
+   var top = states.top, past = states.past, back = states.back;
+   [["at the top", top], ["scrolled past the intro", past], ["back at the top", back]]
+    .forEach(function (pair) {
+     assert.ok(pair[1].intro && pair[1].first, "at " + width + "px " + pair[0] + " the page has "
+      + "no .top > .intro and .topRows .rows to read, so make-install-page.js is not writing the "
+      + "wrapper the sheet pairs");
+     assert.strictEqual(pair[1].outOfView, 0, "at " + width + "px " + pair[0] + " a table box "
+      + "holds " + pair[1].outOfView + "px out of view, and nothing on this page is a keyboard "
+      + "stop");
+     assert.strictEqual(pair[1].sideways, 0, "at " + width + "px " + pair[0] + " the page "
+      + "scrolls sideways by " + pair[1].sideways + "px");
+     assert.deepStrictEqual(pair[1].split, [], "at " + width + "px " + pair[0] + " "
+      + pair[1].split.length + " link(s) in the first table's More column are painted on more than "
+      + "one line: " + pair[1].split.join("; ") + ". The column has room for every label whole in a "
+      + "box of " + pair[1].first.width + "px, and the sheet holds each of them unbreakable so that "
+      + "a four link run breaks between labels rather than inside one. A label split in half is the "
+      + "control the row exists to offer, read as two.");
+    });
+
+   // At the top: beside the intro, not under it, and holding its floor.
+   assert.ok(top.first.left >= top.intro.right, "at " + width + "px, at the top of the page, the "
+    + "first table box starts at " + top.first.left + "px and the intro ends at " + top.intro.right
+    + "px, so the table is not beside the intro. That band is the whole point of the pair: the "
+    + "sheet's media query is written for " + PAIR_AT + "px and this viewport is at or above it.");
+   assert.ok(top.first.width >= PAIR_FLOOR, "at " + width + "px the first table box is given "
+    + top.first.width + "px beside the intro, under the " + PAIR_FLOOR + "px floor it is written "
+    + "with in make-install-page.js. Below that floor a file name in it is painted on three lines, "
+    + "which is the first column crushed; raise the threshold rather than the floor.");
+   assert.strictEqual(top.three, 0, "at " + width + "px " + top.three + " file name(s) in the "
+    + "narrowed first table are painted on three or more lines, in a box of " + top.first.width
+    + "px. The floor is measured so that none is, so either the box is under it or the dom table "
+    + "has a longer name than the " + PAIR_FLOOR + "px was measured against.");
+
+   // Scrolled past, and still past on the way back: both at the page's own full width, which is the
+   // width every other table box on the page is at in all three states.
+   [["scrolled past the intro", past], ["back at the top", back]].forEach(function (pair) {
+    assert.ok(pair[1].rest.length > 0, "at " + width + "px " + pair[0] + " no table box besides "
+     + "the first was read, so there is nothing to read the full width off");
+    var full = pair[1].rest[0];
+    assert.strictEqual(pair[1].first.width, full, "at " + width + "px " + pair[0] + " the first "
+     + "table box is " + pair[1].first.width + "px against the " + full + "px every other table box "
+     + "on the page is. Once the intro is off screen both it and the first table go to the page's "
+     + "full width and stay there for the rest of the visit.");
+    assert.strictEqual(pair[1].first.left, pair[1].intro.left, "at " + width + "px " + pair[0]
+     + " the first table box starts at " + pair[1].first.left + "px and the intro at "
+     + pair[1].intro.left + "px, so they are still not in one column");
    });
+   assert.deepStrictEqual(back, past, "at " + width + "px scrolling back to the top put the page "
+    + "into a different layout from the one it was left in. The unwrap is a latch: the observer "
+    + "disconnects the first time the intro is off screen, so nothing puts the pair back.");
 
-  // At the top: beside the intro, not under it, and holding its floor.
-  assert.ok(top.first.left >= top.intro.right, "at " + PAIR_WIDE + "px, at the top of the page, the "
-   + "first table box starts at " + top.first.left + "px and the intro ends at " + top.intro.right
-   + "px, so the table is not beside the intro. That band is the whole point of the pair: the "
-   + "sheet's media query is written for " + PAIR_AT + "px and this viewport is above it.");
-  assert.ok(top.first.width >= PAIR_FLOOR, "at " + PAIR_WIDE + "px the first table box is given "
-   + top.first.width + "px beside the intro, under the " + PAIR_FLOOR + "px floor it is written "
-   + "with in make-install-page.js. Below that floor a file name in it is painted on three lines, "
-   + "which is the first column crushed; raise the threshold rather than the floor.");
-  assert.strictEqual(top.three, 0, "at " + PAIR_WIDE + "px " + top.three + " file name(s) in the "
-   + "narrowed first table are painted on three or more lines, in a box of " + top.first.width
-   + "px. The floor is measured so that none is, so either the box is under it or the dom table "
-   + "has a longer name than the " + PAIR_FLOOR + "px was measured against.");
-
-  // Scrolled past, and still past on the way back: both at the page's own full width, which is the
-  // width every other table box on the page is at in all three states.
-  [["scrolled past the intro", past], ["back at the top", back]].forEach(function (pair) {
-   assert.ok(pair[1].rest.length > 0, "at " + PAIR_WIDE + "px " + pair[0] + " no table box besides "
-    + "the first was read, so there is nothing to read the full width off");
-   var full = pair[1].rest[0];
-   assert.strictEqual(pair[1].first.width, full, "at " + PAIR_WIDE + "px " + pair[0] + " the first "
-    + "table box is " + pair[1].first.width + "px against the " + full + "px every other table box "
-    + "on the page is. Once the intro is off screen both it and the first table go to the page's "
-    + "full width and stay there for the rest of the visit.");
-   assert.strictEqual(pair[1].first.left, pair[1].intro.left, "at " + PAIR_WIDE + "px " + pair[0]
-    + " the first table box starts at " + pair[1].first.left + "px and the intro at "
-    + pair[1].intro.left + "px, so they are still not in one column");
+   // Every other table box pairs and unwraps alike, because neither state reaches them.
+   assert.deepStrictEqual(top.rest, past.rest, "at " + width + "px the table boxes after the "
+    + "first are " + top.rest.join(", ") + "px at the top of the page and " + past.rest.join(", ")
+    + "px once the intro is scrolled past. The pair is the intro and the first table and nothing "
+    + "else on the page.");
   });
-  assert.deepStrictEqual(back, past, "at " + PAIR_WIDE + "px scrolling back to the top put the page "
-   + "into a different layout from the one it was left in. The unwrap is a latch: the observer "
-   + "disconnects the first time the intro is off screen, so nothing puts the pair back.");
-
-  // Every other table box pairs and unwraps alike, because neither state reaches them.
-  assert.deepStrictEqual(top.rest, past.rest, "at " + PAIR_WIDE + "px the table boxes after the "
-   + "first are " + top.rest.join(", ") + "px at the top of the page and " + past.rest.join(", ")
-   + "px once the intro is scrolled past. The pair is the intro and the first table and nothing "
-   + "else on the page.");
  });
 
+// Below the threshold, in two readings. PAIR_UNDER is a width the rest of this file already reads,
+// so a pairing that reached it would be read twice over. PAIR_AT - 1 is the pixel under the
+// threshold, and it is the only reading here that pins the sheet's own number: PAIR_UNDER < PAIR_AT
+// says the two constants are in order and nothing about the stylesheet, so a media query that moved
+// without the constant, or a constant that moved without the query, would pass every other reading
+// in this file. Swept a pixel at a time on 12.22.2026, 1679px is the last width laid out as one
+// column and 1680px the first the pair is entered at.
 test("below the width that holds both, nothing pairs in any of the three states", function () {
- assert.ok(unpaired, "the pair was not read at " + PAIR_UNDER + "px");
- assert.ok(PAIR_UNDER < PAIR_AT, "PAIR_UNDER is " + PAIR_UNDER + "px and the sheet's threshold is "
-  + PAIR_AT + "px, so this reads a width the page does pair at");
- [["at the top", unpaired.top], ["scrolled past the intro", unpaired.past],
-  ["back at the top", unpaired.back]].forEach(function (pair) {
-   assert.strictEqual(pair[1].first.left, pair[1].intro.left, "at " + PAIR_UNDER + "px " + pair[0]
-    + " the first table box starts at " + pair[1].first.left + "px and the intro at "
-    + pair[1].intro.left + "px. Below " + PAIR_AT + "px the two stack, as they did before the pair "
-    + "was added and as every other section on the page still does.");
-   assert.strictEqual(pair[1].first.width, pair[1].rest[0], "at " + PAIR_UNDER + "px " + pair[0]
-    + " the first table box is " + pair[1].first.width + "px against the " + pair[1].rest[0]
-    + "px the next one is");
-  });
+ [[PAIR_UNDER, unpaired], [PAIR_AT - 1, unpairedEdge]].forEach(function (reading) {
+  var width = reading[0], states = reading[1];
+  assert.ok(states, "the pair was not read at " + width + "px");
+  assert.ok(width < PAIR_AT, "this reads " + width + "px and the sheet's threshold is " + PAIR_AT
+   + "px, so it is a width the page does pair at");
+  [["at the top", states.top], ["scrolled past the intro", states.past],
+   ["back at the top", states.back]].forEach(function (pair) {
+    assert.strictEqual(pair[1].first.left, pair[1].intro.left, "at " + width + "px " + pair[0]
+     + " the first table box starts at " + pair[1].first.left + "px and the intro at "
+     + pair[1].intro.left + "px. Below " + PAIR_AT + "px the two stack, as they did before the pair "
+     + "was added and as every other section on the page still does.");
+    assert.strictEqual(pair[1].first.width, pair[1].rest[0], "at " + width + "px " + pair[0]
+     + " the first table box is " + pair[1].first.width + "px against the " + pair[1].rest[0]
+     + "px the next one is");
+   });
+ });
 });
 
 // The break, and what it costs. overflow-wrap: anywhere is the one value that lowers the minimum

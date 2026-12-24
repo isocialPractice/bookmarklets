@@ -82,8 +82,15 @@ javascript:(function() {
   .style.marginBottom = "10px";
   putReleaseYoutTubeShortRelease
   .style.textAlign = "center";
+  /* The pair, set together: a background with no colour beside it is a chip that reads on the
+     light theme and vanishes into the page on the dark one, where the page behind it is already
+     near black and the text is whatever the page gives it. YouTube's theme is a setting of the
+     account rather than of the browser, so nothing about the browser says which one the reader is
+     looking at, and an explicit pair is the whole answer and needs no signal at all.             */
   putReleaseYoutTubeShortRelease
-  .style.background = "rgba(0, 0, 0, .095)";
+  .style.background = "rgba(255, 255, 255, .85)";
+  putReleaseYoutTubeShortRelease
+  .style.color = "#0f0f0f";
   putReleaseYoutTubeShortRelease
   .style.borderRadius = "25px";
   putReleaseYoutTubeShortRelease
@@ -115,7 +122,9 @@ javascript:(function() {
   putReleaseYoutTubeShortRelease =
    document.getElementById("putReleaseYoutTubeShortRelease");
 
-  /* Narrow window - the action bar sits on the video, so lift the date above it. */
+  /* Narrow window - the action bar sits on the video, so lift the date above it. The chip carries
+     its own background and text colour from the block above, in either theme, so the top is all
+     this branch has left to set. */
   let barBoxYoutTubeShortRelease =
    actionsIDYoutTubeShortRelease[0].getBoundingClientRect();
   let dateBoxYoutTubeShortRelease =
@@ -123,8 +132,6 @@ javascript:(function() {
   if (dateBoxYoutTubeShortRelease.bottom > barBoxYoutTubeShortRelease.top) {
    putReleaseYoutTubeShortRelease.style.setProperty("top",
     (barBoxYoutTubeShortRelease.top - dateBoxYoutTubeShortRelease.bottom - 10) + "px");
-   putReleaseYoutTubeShortRelease.style.setProperty("background", "rgba(255, 255, 255, .85)");
-   putReleaseYoutTubeShortRelease.style.setProperty("color", "#0f0f0f");
   }
 
   /* check if year is at end or beginning */
