@@ -49,109 +49,99 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `media_Capture_RecordingFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
-  - From: X Posts
-
-- [ ] `dom_Text_WordCount.js` - words, characters and reading time for the
-  selection, or for the main content when nothing is selected
-  - From: New Bookmarklets - DOM
-
-- [ ] Read the pair in `test/install.test.js` at the threshold's own width, not
-  only above it
-  - **Issue**: `PAIR_AT` is 1680 and `PAIR_WIDE` is 1760, and every reading
-    the pair is answerable to - that the first table box clears `PAIR_FLOOR`,
-    that no file name is painted on three lines, and that no link in the More
-    column is painted on more than one - is taken at `PAIR_WIDE` alone. 1680px
-    is the narrower of the two states, so each of those readings is tightest at
-    the one width the file never opens: the first table box is 977px there
-    against 1057px at 1760px, six of its 18 names are painted on two lines
-    against four, and its longest description runs to five lines against four.
-    `PAIR_AT` itself is read only as `PAIR_UNDER < PAIR_AT`, which says the
-    two constants are in order and nothing about the sheet, so a media query
-    that moved without the constant, or a constant that moved without the
-    sheet, passes every test in the file.
-  - **Goal**: `readPairStates(browser, PAIR_AT)` beside the reading at
-    `PAIR_WIDE`, with the same assertions on the state at the top - beside the
-    intro, at or above `PAIR_FLOOR`, `three` of 0 and `split` of none - and
-    one reading at `PAIR_AT - 1` that the page is laid out as one column
-    there, which is what pins the sheet's own number rather than the constant's
-    order. Both pass on the page as it stands: swept a pixel at a time on
-    12.22.2026, 1679px is the last width laid out as one column and 1680px the
-    first the pair is entered at, and from 1680px to 1960px no More label is
-    painted on more than one line and the page never scrolls sideways.
-  - From: Test Harness
-
-- [ ] `siteSpecific_YouTube_ShowShortReleaseDate-mind-browser-color-theme`: the date chip is lost against the page when the reader's YouTube is on its dark theme
-  - **Issue**: `JSFormatted/siteSpecific_YouTube_ShowShortReleaseDate.js` styles
-    the chip it inserts with `background = "rgba(0, 0, 0, .095)"` and sets no
-    `color` at all, so the text is whatever the page gives it. That pair is
-    written for the light theme, where a 9.5% black wash reads as a grey chip
-    on white. On the dark theme the page behind it is already near black, so
-    the wash adds nothing a reader can see: the chip has no edge, and the date
-    sits in open page rather than on a control. The file already knows the
-    answer in one place and not the other - the narrow window branch in
-    `addRelDateYoutTubeShortRelease`, which lifts the date above the action
-    bar, sets `background` to `rgba(255, 255, 255, .85)` and `color` to
-    `#0f0f0f` as a pair, and that branch reads correctly in both themes.
-  - **Goal**: The chip reads the same whichever theme the page is in. Set both
-    `background` and `color` in the main styling block, as the narrow window
-    branch sets them, so the chip carries its own contrast instead of
-    inheriting the page's text colour, and drop the re-setting of the pair in
-    that branch once the block does it. Do not branch on
-    `prefers-color-scheme`: YouTube's own theme is a setting of the account
-    rather than of the browser, and a signed out browser is served the light
-    shell under either scheme, so the scheme says nothing about what the
-    reader is looking at. An explicit pair is the whole fix and needs no
-    signal at all.
-  - **Repro**: Turn YouTube's dark theme on, open any short, and run the
-    bookmarklet. The date appears at the top right with no chip behind it.
-  - **Done when**: `node test-bm.js siteSpecific_YouTube_ShowShortReleaseDate`
-    passes against an entry whose steps read the chip's computed
-    `background-color` and `color` back as the pair the file sets, so the chip
-    is no longer taking either from the page.
-  - **Evidence**: `.user-feedback/gif/siteSpecific_YouTube_ShowShortReleaseDate-mind-browser-color-theme.gif` (local only; a short in a browser on the dark theme, the date chip's background indistinguishable from the page behind it)
+- [ ] `dom_Clipboard_ConvertPageToMarkdown` reports only through `alert()`, so nothing it does can be filmed
+  - **Issue**: `JSFormatted/dom_Clipboard_ConvertPageToMarkdown.js` changes nothing on
+    the page. Its whole report is `alert("Markdown copied to clipboard (<n> chars).")`,
+    and a native dialog is neither drawn into a recording nor left standing by the
+    harness, which dismisses it. Measured on 12.24.2026: `node test-bm.js
+    dom_Clipboard_ConvertPageToMarkdown --short`, from a masked scratch config, passed
+    and wrote a clip of 1.5 seconds with `stills cut: 1.5-14.926s` - nothing on the
+    page moved after the first second and a half. So this bookmarklet's owed short
+    cannot be made at all, and `## Short Videos` carries the attempt. It is also the
+    one bookmarklet here whose result a reader cannot see without opening a dialog:
+    every other one that copies - the two table bookmarklets, the code block one, the
+    quote one, the link list one - says what it did in a readout of its own.
+  - **Goal**: A readout in place of the alert, built the way the other clipboard
+    bookmarklets here build theirs: a panel in a shadow root, seated in a corner,
+    styled through the CSSOM, saying how many characters reached the clipboard and
+    going away on Escape or on a second run. Keep the alert path for the failure case
+    or report that in the readout too, whichever reads better, and leave the
+    conversion, the link resolving and the two pinned libraries exactly as they are.
+    Give its `test-bm.json` entry the readout's own words beside the clipboard value it
+    already pins, so a run reads the report rather than a dismissed dialog, and the
+    short then follows in the ordinary way from `## Short Videos`.
+  - **Repro**: Run the bookmarklet on any page and watch the page rather than the
+    dialog. Nothing on it changes.
+  - **Done when**: `node test-bm.js dom_Clipboard_ConvertPageToMarkdown` passes against
+    an entry that reads the readout's own text, and a `--short` recording of it runs
+    long enough to show the result rather than being cut to a second and a half of a
+    still page.
   - From: Existing Bookmarklets
 
-- [ ] Read where `dom_Create_TermDefinitionFlashCards` paints, which nothing in
-  the suite asks of either of its two panels
-  - **Issue**: `test/pages.test.js` reads three panels for seating, contrast
-    and button centres (`SEATED_PANELS`), and this bookmarklet's picker and
-    deck are in neither that list nor any other, so a panel that covered a
-    control or clipped its own text would pass every test here. Its
-    `test-bm.json` entry picks each of the three shapes, reads the whole data
-    literal the copy opens with and walks the deck, and asks nothing about
-    placement. Measured on 12.23.2026 at 1280px, 880px and 400px on
-    `glossary.html`, both panels behave: the picker is content-sized to 287px
-    under its own 330px cap at every width, seated 12px from the bottom right,
-    every line and button inside its box and inside the window, and each of its
-    three buttons answering at its own centre; the deck is 420px at the two wide
-    widths and 360px at 400px under its 90vw cap, fixed 40px from the top and
-    centred, with its five buttons wrapping to two rows at 400px and all of them
-    still inside. A plain `SEATED_PANELS` row would not read this correctly,
-    which is the part worth writing down: the picker lays a transparent glass
-    over the whole window, so every control of the page answers as its host at
-    every width, and the assertion at `no seated panel takes a click aimed at a
-    control of the page under it` would report a defect where the design is a
-    modal layer that gives every click back on Escape.
-  - **Goal**: A reading of both panels in `test/pages.test.js`, with the glass
-    named as what it is rather than worked around. Three parts, each with its
-    figure from the sweep above: the panels' lines and buttons inside their own
-    box and the window at the three widths; a glass row read by the pair of
-    clicks that separates a modal layer from a panel that swallows one - the
-    footer link takes no click at any of the three widths while the picker is up
-    and navigates to `/index.html` at all three once Escape has removed the
-    host - and the deck read for covering no control and for leaving the footer
-    link clickable beside it, which it does at all three widths. The colours are
-    the fourth and the cheapest: both panels fix `#f6f8fa` on `#161b22` and a
-    `#30363d` edge, read as 16.25:1 for the words and 11.46:1 to 12.2:1 for the
-    edge in both schemes, and the pick label is `#fff` on `#1f6feb` at 4.63:1,
-    so all three clear `PANEL_TEXT_CONTRAST` and `PANEL_EDGE_CONTRAST` as they
-    stand and the reading pins them rather than finding anything.
-  - From: Test Harness
+- [ ] `media_Audio_ListMediaSources.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+  - From: X Posts
+
+- [ ] `dom_Search_FindAndReplaceText.js` - find and replace in text nodes only,
+  with a regular-expression option and undo; for mock-ups and screenshots
+  - From: New Bookmarklets - DOM
 
 ### Create and Deploy GitHub Pages Override
 
 - No site
+
+### UI/UX Override - the word count panel's buttons take a click aimed at the page
+
+#### Resolve Issues
+
+- [ ] Word Count Click 1: the panel's three buttons span its bottom band, so a page
+  link whose centre falls on one loses the click a reader aimed at it
+  - **Issue**: `JSFormatted/dom_Text_WordCount.js` gives the panel's own box
+    `pointer-events: none` so that "a click on the page behind it still reaches the
+    page", and each of its three buttons asks for them back with `auto`. The buttons
+    are the panel's last line, so they are its bottom band, and they run most of the
+    way across it. Measured on `article.html` served from the suite's own origin, the
+    bookmarklet run from the code a bookmark would run, at 1280, 880 and 400 pixels
+    wide in both colour schemes: at 880px at rest the panel sits at 516,505 to 868,708
+    and the `Done` button answers at 645,691, the centre of `main a[href='table.html']`
+    ("stop table", 610,680 to 681,701); at 400px at the end of the page it sits at
+    36,505 to 388,708 and the `Recount` button answers at 86,692, the centre of
+    `footer.page a[href='index.html']` ("All practice pages", 32,683 to 141,702). A
+    real click at each of those two points left the address at `/article.html` rather
+    than following the link. At 1280px the panel covers no control and the same click
+    follows the link. `dom_Edit_ToggleDesignMode.js` is the precedent and it passes:
+    its badge covers the same footer link at 400px and hands the click back, because
+    its one `Done` button sits at the badge's bottom left and the link's centre falls
+    on the badge's box, which takes no pointer events. This is the reading
+    `test/pages.test.js` states as "no seated panel takes a click aimed at a control
+    of the page under it", and the panel is in no list in that file, so nothing ran it.
+  - **Goal**: Resolve to
+    [word-count-click-12-24-26.prompt.md](.claude/prompts/word-count-click-12-24-26.prompt.md)
+  - From: New Bookmarklets - DOM
+
+#### Found Issues
+
+- [ ] Nothing in `test/pages.test.js` reads the word count panel, which is why the
+  click it takes reached a passing run
+  - **Issue**: The panel's `test-bm.json` entry reads its figures, its clipboard line
+    and its scope as text, and `test/pages.test.js` reads the three panels in
+    `SEATED_PANELS` and the two flash card panels, none of which is this one. So
+    `node test-bm.js dom_Text_WordCount` and `npm test` both passed while the panel
+    swallowed a click at two of the three widths a reader meets. Every panel defect
+    this repository has had was of that shape, and the file's own comments say so of
+    the design mode badge and of the code block button before it.
+  - **Goal**: Add the row to `SEATED_PANELS`, once the item above has been fixed and
+    not before, since the suite would be red until it is:
+    `{ file: "dom_Text_WordCount.js", page: "article.html", host:
+    "textWordCount--__-unlikely_-_name-__--textWordCount", buttons: ["Recount",
+    "Copy", "Done"] }`. The panel is shaped for that list - one shadow root whose
+    first child is the panel, seated in a corner, named buttons - and the row then
+    reads its seat, its lines against its own border box, its buttons at their own
+    centres, what it covers, the click it hands back and its colours in both schemes.
+    Read what each of that file's blocks asks of a new row before adding it: the panel
+    carries no drag and no undo, and `max-width: 330px` sits on the content box, so
+    its border box measures 352px and a reading written against the cap needs the
+    10px padding and 1px border either side laid on first.
+  - From: UI/UX Override - the word count panel's buttons take a click aimed at the page
 
 ## Test Harness
 
@@ -167,7 +157,7 @@ Every item that built this section is finished and archived in `## Complete`,
 the last of them on 11.23.2026. What they built is `test-bm.js` with its
 `test-bm.json` schema, `docs/testing.md`, and the first three of the five
 `node --test` files `npm test` runs ahead of the bookmarklets:
-`test/harness.test.js` (151), `test/pages.test.js` (61),
+`test/harness.test.js` (151), `test/pages.test.js` (66),
 `test/gallery.test.js` (46), `test/install.test.js` (27) and
 `test/paste-ready.test.js` (14). `test/site.test.js` (6) reads the deployed site
 and is the unattended run's second command rather than an `npm test` stage,
@@ -283,7 +273,23 @@ twenty-four readings, so a panel that tried its corners in any other order, or
 in none, passed everything here. The item this section held for the pair's own
 width - that every reading the install page's pair answers for is taken at
 `PAIR_WIDE` and none at `PAIR_AT`, the narrower and tighter of its two states -
-went into `## Current` on 12.23.2026. The section holds no open item again.
+went into `## Current` on 12.23.2026, with the reading of both flash card panels
+the feedback of that day proposed, and both were finished on 12.24.2026. The pair
+is now read at `PAIR_AT` and at `PAIR_WIDE` through one set of assertions rather
+than two, and at `PAIR_AT - 1` beside `PAIR_UNDER`, which is the first reading in
+that file to hold the sheet to the number the constant names rather than to the
+constants being in order. The fifty-eighth to the sixty-second readings of
+`test/pages.test.js` are the flash card ones, and they are the first here to read
+a panel that is a modal layer: `readSeatedPanel` takes the shadow root's first
+child for the panel and the picker's root opens with a transparent glass over the
+whole window, so a `SEATED_PANELS` row would have read the glass and then failed
+the covering reading by design. The reader written for them names the panel
+instead, hit-tests every control on screen rather than the ones a box covers, and
+finds the surface behind the panel through the layer with `elementsFromPoint`
+rather than under it, where every point answers the transparent host. What
+separates a modal layer from a panel that swallows a click is a pair of clicks at
+one point, with the layer up and with it gone, and that is the reading those five
+are built around. The section holds no open item again.
 
 ## Test Configurations
 
@@ -346,14 +352,24 @@ each bookmarklet can be driven on signed out. The saved page the Google one
 writes is its own document rather than a site's, so a fixture for the colour
 item is the nearer of the two.
 
-The fourth, the chip colour item taken from the inbox on 12.22.2026, is an
-ordinary queued item, and it went into `## Current` on 12.23.2026: `siteSpecific_YouTube_ShowShortReleaseDate` is driven by
-the harness on a short of its own, signed out, so a run can both write the fix
-and judge it. What a signed out run cannot see is the theme the item is about -
-YouTube serves the light shell under either colour scheme to a browser that is
-signed out, read on 12.22.2026 - which is why the fix the item asks for sets
-the chip's own two colours rather than branching on a theme nothing anonymous
-can report.
+The fourth, the chip colour item taken from the inbox on 12.22.2026, was an
+ordinary queued item: it went into `## Current` on 12.23.2026 and was finished on
+12.24.2026. `siteSpecific_YouTube_ShowShortReleaseDate` is driven by the harness
+on a short of its own, signed out, so a run could both write the fix and judge it.
+What a signed out run cannot see is the theme the item was about - YouTube serves
+the light shell under either colour scheme to a browser that is signed out, read on
+12.22.2026 - which is why the fix sets the chip's own two colours rather than
+branching on a theme nothing anonymous can report.
+
+The item added on 12.24.2026 is the first here a run found for itself rather than
+taking from a test, an issue or the inbox: `dom_Clipboard_ConvertPageToMarkdown`
+reports only through `alert()`, which a recording cannot show, so the short that
+run owed could not be made at all. It is an ordinary queued item like the chip
+colour one - the bookmarklet runs on a fixture page of this repository's own - and
+`## Short Videos` holds the attempt that found it. It went into `## Current` the
+same run it was found, and first of the three queued there, because the next run's
+owed short is that same bookmarklet and it stays unrecordable until the readout
+exists.
 
 - [ ] Add an `s, s` key sequence to `siteSpecific_ChatGPT_NavigateAnswers.js`
   that returns the page to normal
@@ -603,6 +619,28 @@ the bookmarklet has a demo.
     stop table with the `Try these on this page` block detached, and names no other
     bookmarklet. Its GIF is posted to Giphy, 12.23.2026, with the short as its source, and
     is in the `Bookmarklets` collection, 12.23.2026.
+  - 12.24.2026: this run's owed short was `dom_Clipboard_ConvertPageToMarkdown`, the
+    next of this item's bookmarklets without a short in the README's order and without
+    an item of its own below, and the recording could not be made.
+    - **The step that could not run**: the recording. The bookmarklet reports only
+      through `alert()`, and a native dialog is neither drawn into a recording nor left
+      standing by the harness, which dismisses it. `node test-bm.js
+      dom_Clipboard_ConvertPageToMarkdown --short` from a masked scratch config - the
+      `Try these on this page` block detached before the run and read back as gone
+      after it - passed and wrote a clip of **1.5 seconds**, `stills cut: 1.5-14.926s`:
+      nothing on the page moved after the first second and a half, because nothing on
+      the page is what the bookmarklet changes. Nothing was rendered and nothing was
+      posted: no MP4, no GIF, no upload, and the README entry keeps its
+      `<!-- PASTE VIDEO HERE -->` comment. The clip was left in `.tmp\short\shots\`
+      rather than copied into `source-gifs`, since a second and a half of a still page
+      is not a recording a later run should reuse.
+    - After Effects was not the cause and was not reached:
+      `node .videos/support/ae-session.mjs check` read `AE_STATE=ready` before the
+      recording was attempted, so no waiting line is owed for it.
+    - The cause is the bookmarklet's own, and it is queued under
+      `## Existing Bookmarklets` rather than left here: a readout in place of the
+      alert is what makes this short, and every later one of this bookmarklet's,
+      possible at all.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
@@ -770,6 +808,16 @@ the bookmarklet has a demo.
     Its page is `test/fixtures/pages/glossary.html`, this repository's own, so nothing real is
     on screen, and the recording needs no mask beyond that page's `Try these on this page`
     block, which names four other bookmarklets.
+- [ ] `dom_Text_WordCount.js`: make and post its short, `Short - Text - Word Count`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.24.2026: the bookmarklet was built, gisted and documented in its own item this
+    run, and its short could not be made in the same run because
+    `## Create and Post Short` in the constants allows one short a run and this run's
+    was the owed one from the top of this section. Its page is
+    `test/fixtures/pages/article.html`, this repository's own, so nothing real is on
+    screen, and the recording needs no mask beyond that page's `Try these on this
+    page` block, which names seven other bookmarklets. The figures the panel shows are
+    the page's own, so the block being detached changes them, and a recording config
+    reads them back rather than the tracked entry's.
 
 ## X Posts
 
@@ -796,9 +844,14 @@ which is the one this section can give at a time, and posted on 12.21.2026. The
 run, which is again the one this section can give at a time, and posted on
 12.23.2026. The `media_Capture_RecordingFrame.js` item was queued into
 `## Current` that same run, which is again the one this section can give at a
-time.
+time, and posted on 12.24.2026. No item was added beside it that run, because
+the new bookmarklet it finished is a `dom_` one and the recipe's watch is
+`JSFormatted/media_*.js`: a post here announces a media bookmarklet's gist, and
+nothing drafted one for a file the watch does not match. The
+`media_Audio_ListMediaSources.js` item was queued into `## Current` on
+12.24.2026, which is again the one this section can give at a time, and the
+`media_Svg_ExportSvgs.js` item below waits its turn.
 
-- [ ] `media_Audio_ListMediaSources.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 - [ ] `media_Svg_ExportSvgs.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
 
 ## Demo Videos - paused
@@ -890,17 +943,31 @@ it for a pair. It was finished on 12.23.2026, with its own practice page,
 into `## Current` on 12.23.2026 as this section's one item that turn: finding
 the main content when nothing is selected is the same reading
 `dom_Clutter_ReaderView.js` settled here on 12.19.2026, by which block holds the
-most text that is not link labels, so it is worked while that reading is the
-recent one, and `article.html` is already the page for it. The three below stay.
+most text that is not link labels, so it was worked while that reading was the
+recent one, and `article.html` was already the page for it. It was finished on
+12.24.2026, and it reuses that reading rather than repeating it: the same walk
+picks the block, and the figures then count every word the block holds, link
+labels included, because a word count that left a link's words out would not be
+the page's word count. Its short is the one thing the item did not do, and it is
+queued under `## Short Videos` with the reason, as the opening paragraph of this
+file covers. `dom_Search_FindAndReplaceText.js` went into `## Current` on
+12.24.2026 as this section's one item that turn: its undo is the one thing it
+wants that is not here yet, and `dom_Clutter_ReaderView.js` already holds the
+shape of one - a stack of changes, each remembering the value and the priority the
+page held, so an undo writes the page's own value back rather than removing a
+property - so it is worked while that reading is the recent one, and
+`article.html` is already the page for it. The two below stay: each wants
+something that is not here either, a JSON page served as JSON for
+`dom_Parse_PrettyPrintJson.js` and a storage round trip for
+`dom_Note_PersistentHighlights.js`.
 
-- [ ] `dom_Search_FindAndReplaceText.js` - find and replace in text nodes only,
-  with a regular-expression option and undo; for mock-ups and screenshots
 - [ ] `dom_Parse_PrettyPrintJson.js` - turn a raw JSON response page into a
   collapsible, searchable tree
   - Build the tree with `textContent` only, so a string in the JSON never runs
     as markup on the page's origin.
 - [ ] `dom_Note_PersistentHighlights.js` - highlights that are saved per URL
   and reapplied the next time the bookmarklet runs on that page
+
 ## New Bookmarklets - Navigation
 
 Bookmarklets for moving around a page or between pages, filed under
@@ -4489,5 +4556,171 @@ roadmap section each one came from.
     passes: it picks each shape, reads back the whole data literal the copy opens with, and
     reads the deck that copy builds on the page.
   - From: New Bookmarklets - DOM
+- [x] `media_Capture_RecordingFrame.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+  - Posted 12.24.2026: <https://x.com/isocialpractice/status/2136101036058132682>,
+    on the everyday route from the maintainer's own Chrome. `recipes --from
+    .claude/constants.md --heading "X Posts"` read `drift.differs: false`, so nothing
+    was copied over; `run` drafted nothing new, the draft having been made on 12.02.2026;
+    `edit` filled its two slots from the README heading and `.gists/gistList.json`, and
+    `check` read `ready` with no violations. The draft's own receipt for x carries the
+    link and its status is `published`, which is what the item is read against rather
+    than the exit code.
+  - From: X Posts
+- [x] **Word Count Click**: `dom_Text_WordCount.js` - words, characters and reading
+  time for the selection, or for the main content when nothing is selected
+  - Done 12.24.2026. The panel carries the three figures, what was counted, and
+    Recount, Copy and Done; Escape or a second run puts it away, and the page is left
+    exactly as it was, since nothing on it is changed to count it. The main content is
+    found the way `dom_Clutter_ReaderView` finds its article - step into the child
+    holding most of the text that is not link labels, for as long as a child holds
+    nearly all of it - and the figures then count every word that block holds, link
+    labels included. Selecting follows the selection live through `selectionchange`,
+    and letting go of one counts the main content again.
+  - The characters are counted with the runs of whitespace a page's own markup leaves
+    in its text collapsed to one space, so the figure is the text a reader sees rather
+    than the indenting of the file it came in. `article.html` reads 442 words, 2491
+    characters and 2050 without spaces at `main`, and 18 words and 98 characters for
+    `p.try-styling` selected; its entry pins both, the pair the Copy button writes, and
+    the return to the main content when a click on the page clears the selection.
+  - `node test-bm.js dom_Text_WordCount` passes. Its gist is posted
+    (`483af60a3060827f8b544b1f1e618877`), `gists --check` passes, and the README entry
+    links it. Its short is queued under `## Short Videos`: this run's one short was the
+    owed one from that section, as `## Create and Post Short` in the constants allows.
+  - From: New Bookmarklets - DOM
+- [x] Read the pair in `test/install.test.js` at the threshold's own width, not
+  only above it
+  - **Issue**: `PAIR_AT` is 1680 and `PAIR_WIDE` is 1760, and every reading
+    the pair is answerable to - that the first table box clears `PAIR_FLOOR`,
+    that no file name is painted on three lines, and that no link in the More
+    column is painted on more than one - is taken at `PAIR_WIDE` alone. 1680px
+    is the narrower of the two states, so each of those readings is tightest at
+    the one width the file never opens: the first table box is 977px there
+    against 1057px at 1760px, six of its 18 names are painted on two lines
+    against four, and its longest description runs to five lines against four.
+    `PAIR_AT` itself is read only as `PAIR_UNDER < PAIR_AT`, which says the
+    two constants are in order and nothing about the sheet, so a media query
+    that moved without the constant, or a constant that moved without the
+    sheet, passes every test in the file.
+  - **Goal**: `readPairStates(browser, PAIR_AT)` beside the reading at
+    `PAIR_WIDE`, with the same assertions on the state at the top - beside the
+    intro, at or above `PAIR_FLOOR`, `three` of 0 and `split` of none - and
+    one reading at `PAIR_AT - 1` that the page is laid out as one column
+    there, which is what pins the sheet's own number rather than the constant's
+    order. Both pass on the page as it stands: swept a pixel at a time on
+    12.22.2026, 1679px is the last width laid out as one column and 1680px the
+    first the pair is entered at, and from 1680px to 1960px no More label is
+    painted on more than one line and the page never scrolls sideways.
+  - Done 12.24.2026. `readPairStates(browser, PAIR_AT)` is read beside the reading at
+    `PAIR_WIDE`, and both go through one set of assertions rather than two, so neither
+    can drift from the other: the panel beside the intro, the box at or above
+    `PAIR_FLOOR`, `three` of 0 and `split` of none, in each of the three states. And
+    `readPairStates(browser, PAIR_AT - 1)` is read beside `PAIR_UNDER` in the test
+    below it, which is what holds the sheet to the number the constant names rather
+    than to the constants being in order.
+  - `node --test test/install.test.js` passes, 27 of 27. The page was regenerated for
+    the new bookmarklet in the same run (`npm run install-page`), which is what the
+    first reading in that file asks of the committed copy.
+  - From: Test Harness
+- [x] `siteSpecific_YouTube_ShowShortReleaseDate-mind-browser-color-theme`: the date chip is lost against the page when the reader's YouTube is on its dark theme
+  - **Issue**: `JSFormatted/siteSpecific_YouTube_ShowShortReleaseDate.js` styles
+    the chip it inserts with `background = "rgba(0, 0, 0, .095)"` and sets no
+    `color` at all, so the text is whatever the page gives it. That pair is
+    written for the light theme, where a 9.5% black wash reads as a grey chip
+    on white. On the dark theme the page behind it is already near black, so
+    the wash adds nothing a reader can see: the chip has no edge, and the date
+    sits in open page rather than on a control. The file already knows the
+    answer in one place and not the other - the narrow window branch in
+    `addRelDateYoutTubeShortRelease`, which lifts the date above the action
+    bar, sets `background` to `rgba(255, 255, 255, .85)` and `color` to
+    `#0f0f0f` as a pair, and that branch reads correctly in both themes.
+  - **Goal**: The chip reads the same whichever theme the page is in. Set both
+    `background` and `color` in the main styling block, as the narrow window
+    branch sets them, so the chip carries its own contrast instead of
+    inheriting the page's text colour, and drop the re-setting of the pair in
+    that branch once the block does it. Do not branch on
+    `prefers-color-scheme`: YouTube's own theme is a setting of the account
+    rather than of the browser, and a signed out browser is served the light
+    shell under either scheme, so the scheme says nothing about what the
+    reader is looking at. An explicit pair is the whole fix and needs no
+    signal at all.
+  - **Repro**: Turn YouTube's dark theme on, open any short, and run the
+    bookmarklet. The date appears at the top right with no chip behind it.
+  - **Done when**: `node test-bm.js siteSpecific_YouTube_ShowShortReleaseDate`
+    passes against an entry whose steps read the chip's computed
+    `background-color` and `color` back as the pair the file sets, so the chip
+    is no longer taking either from the page.
+  - **Evidence**: `.user-feedback/gif/siteSpecific_YouTube_ShowShortReleaseDate-mind-browser-color-theme.gif` (local only; a short in a browser on the dark theme, the date chip's background indistinguishable from the page behind it)
+  - Done 12.24.2026. The main styling block sets the pair the narrow window branch
+    already set - `background` `rgba(255, 255, 255, .85)` and `color` `#0f0f0f` - so
+    the chip carries its own contrast in either theme instead of taking its text
+    colour from the page, and that branch now sets nothing but the `top` it lifts the
+    date by. Nothing branches on `prefers-color-scheme`, for the reason the goal
+    gives: YouTube's theme is a setting of the account, and a signed out browser is
+    served the light shell under either scheme.
+  - `node test-bm.js siteSpecific_YouTube_ShowShortReleaseDate` passes against an
+    entry whose steps now read the chip's own pair back - `background: rgba(255, 255,
+    255, 0.85)` and `color: rgb(15, 15, 15)` - after the first placement and again
+    after the second run replaces the chip. Those are the strings a computed read of
+    `background-color` and `color` answers with, measured in Chromium on 12.24.2026,
+    and they are read off the chip's own style rather than off the page because the
+    harness has no computed-style expectation; nothing in the page's sheet can
+    override an inline declaration on it. The revised gist is uploaded and
+    `gists --check` passes.
+  - From: Existing Bookmarklets
+- [x] Read where `dom_Create_TermDefinitionFlashCards` paints, which nothing in
+  the suite asks of either of its two panels
+  - **Issue**: `test/pages.test.js` reads three panels for seating, contrast
+    and button centres (`SEATED_PANELS`), and this bookmarklet's picker and
+    deck are in neither that list nor any other, so a panel that covered a
+    control or clipped its own text would pass every test here. Its
+    `test-bm.json` entry picks each of the three shapes, reads the whole data
+    literal the copy opens with and walks the deck, and asks nothing about
+    placement. Measured on 12.23.2026 at 1280px, 880px and 400px on
+    `glossary.html`, both panels behave: the picker is content-sized to 287px
+    under its own 330px cap at every width, seated 12px from the bottom right,
+    every line and button inside its box and inside the window, and each of its
+    three buttons answering at its own centre; the deck is 420px at the two wide
+    widths and 360px at 400px under its 90vw cap, fixed 40px from the top and
+    centred, with its five buttons wrapping to two rows at 400px and all of them
+    still inside. A plain `SEATED_PANELS` row would not read this correctly,
+    which is the part worth writing down: the picker lays a transparent glass
+    over the whole window, so every control of the page answers as its host at
+    every width, and the assertion at `no seated panel takes a click aimed at a
+    control of the page under it` would report a defect where the design is a
+    modal layer that gives every click back on Escape.
+  - **Goal**: A reading of both panels in `test/pages.test.js`, with the glass
+    named as what it is rather than worked around. Three parts, each with its
+    figure from the sweep above: the panels' lines and buttons inside their own
+    box and the window at the three widths; a glass row read by the pair of
+    clicks that separates a modal layer from a panel that swallows one - the
+    footer link takes no click at any of the three widths while the picker is up
+    and navigates to `/index.html` at all three once Escape has removed the
+    host - and the deck read for covering no control and for leaving the footer
+    link clickable beside it, which it does at all three widths. The colours are
+    the fourth and the cheapest: both panels fix `#f6f8fa` on `#161b22` and a
+    `#30363d` edge, read as 16.25:1 for the words and 11.46:1 to 12.2:1 for the
+    edge in both schemes, and the pick label is `#fff` on `#1f6feb` at 4.63:1,
+    so all three clear `PANEL_TEXT_CONTRAST` and `PANEL_EDGE_CONTRAST` as they
+    stand and the reading pins them rather than finding anything.
+  - Done 12.24.2026. `test/pages.test.js` carries a reader and a pass of its own for
+    the two panels, because `readSeatedPanel` takes the shadow root's first child for
+    the panel and the picker's root opens with the glass. The reader names the panel
+    instead, reads the glass as its own rectangle, hit-tests every control on screen
+    rather than the ones a box covers, finds the surface behind the panel through the
+    layer with `elementsFromPoint` rather than under it, and skips a part whose
+    computed display is none - the deck's back face is one until the answer is shown.
+  - Five readings: both panels' lines and buttons inside their own box and the window
+    at the three widths, with the picker content-sized under its 330px cap and seated
+    12px from the bottom right and the deck at `min(420, 90vw)` fixed 40px from the
+    top and centred; the glass read by the pair of clicks, which is what separates a
+    modal layer from a panel that swallows one - every control answers as the host
+    while the picker is up, the footer link takes no click at any of the three widths,
+    and the same click follows it to `/index.html` once Escape has removed the host;
+    the deck read for covering no control, for its own five buttons answering at their
+    own centres, and for leaving that link clickable beside it; and the colours of
+    both panels and the pick label in both schemes, which clear `PANEL_TEXT_CONTRAST`
+    and `PANEL_EDGE_CONTRAST` as they stand.
+  - `node --test test/pages.test.js` passes, 66 of 66.
+  - From: Test Harness
 
 </details>
