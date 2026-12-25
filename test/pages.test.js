@@ -141,7 +141,8 @@ var PANEL_TEXT_CONTRAST = 4.5;
 var PANEL_EDGE_CONTRAST = 3;
 var PANEL_SCHEMES = ["light", "dark"];
 
-// The panels of 12.13.2026, and the reader view added to them on 12.20.2026, with the page each is
+// The panels of 12.13.2026, the reader view added to them on 12.20.2026, and the word count panel
+// added on 12.25.2026, with the page each is
 // run on. Everything above measures a panel
 // against the page's own furniture and its text; these are measured against the page's
 // controls, which nothing here asked about. That is how a badge seated on the one link
@@ -166,7 +167,20 @@ var SEATED_PANELS = [
    buttons: ["Undo", "Again", "Done"] },
  { file: "dom_Clutter_ReaderView.js", page: "article.html",
    host: "clutterReaderView--__-unlikely_-_name-__--clutterReaderView",
-   buttons: ["Undo", "Wider", "Done"], bring: "a[href]" }
+   buttons: ["Undo", "Wider", "Done"], bring: "a[href]" },
+ // The fourth row, and the one the list was written for: nothing here read this panel, and it took
+ // the click a reader aimed at a link at two of the three widths while test-bm.json and npm test
+ // both passed. Its three buttons are the panel's last line and so its bottom band, and they
+ // started at the panel's left edge, where article.html keeps its prose column and its footer link.
+ // It needs no `bring`: the two stops above put a control under it at 880px at rest, where the
+ // column's "stop table" link runs into the panel's band, and at 400px at the end of the page,
+ // where the footer link does. The panel carries no drag of its own and no undo, so the readings
+ // that ask about those read it as they read the design mode badge. Its cap is 330px on the content
+ // box, which paints a 352px border box once the 10px padding and the 1px edge are laid on either
+ // side, and every figure here is measured off the box rather than off the cap.
+ { file: "dom_Text_WordCount.js", page: "article.html",
+   host: "textWordCount--__-unlikely_-_name-__--textWordCount",
+   buttons: ["Recount", "Copy", "Done"] }
 ];
 
 // Each page's own controls, as a reader meets them: the links in the prose, the one link in the
@@ -980,6 +994,12 @@ function readSeatedPanel(asked) {
  var pr = panel.getBoundingClientRect();
  out.panel = rectOf(pr);
  out.says = panel.textContent.replace(/\s+/g, " ").trim();
+ // The face the panel actually lays its words on: its border box less its own edge and padding. A
+ // line is read against this rather than against the border box, because a panel that aligned its
+ // words to the other side of itself paints them inside the box either way.
+ var ps = getComputedStyle(panel);
+ out.panel.contentLeft = pr.left + parseFloat(ps.borderLeftWidth) + parseFloat(ps.paddingLeft);
+ out.panel.contentRight = pr.right - parseFloat(ps.borderRightWidth) - parseFloat(ps.paddingRight);
 
  Array.prototype.forEach.call(panel.children, function (kid) {
   var kr = kid.getBoundingClientRect();
@@ -998,6 +1018,22 @@ function readSeatedPanel(asked) {
    entry.atIsSelf = found === kid || (!!found && kid.contains(found));
    out.buttons.push(entry);
   } else {
+   // Where the line's words start, read as the first glyph run rather than as the box holding
+   // them, for the reason everything else here is read that way: a line's box spans the whole face
+   // whichever way the words inside it are aligned, so a line that drifted to the other side of
+   // the panel has the box of one that did not. A line carrying no words yet - a status line
+   // before anything has been reported - has no run to read, and says so.
+   entry.align = getComputedStyle(kid).textAlign;
+   entry.wordsAt = null;
+   var walk = document.createTreeWalker(kid, NodeFilter.SHOW_TEXT, null);
+   var node = null;
+   while ((node = walk.nextNode())) {
+    if (!node.nodeValue || !node.nodeValue.trim()) { continue; }
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    var rects = range.getClientRects();
+    if (rects.length) { entry.wordsAt = rects[0].left; break; }
+   }
    out.lines.push(entry);
   }
  });
@@ -3540,6 +3576,44 @@ test("every line and button of every seated panel fits the panel's own box", fun
    });
   });
  });
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+});
+
+// And where inside that box the words start, which the reading above cannot see: a line's box is the
+// whole of the panel's face whichever way the words in it are aligned, so a panel that aligned its
+// lines to its other side would paint every word somewhere else and pass everything here.
+//
+// The word count panel is why this is read. It aligns its own last line - its three buttons - to the
+// right edge it is seated against, which is what put that band clear of the prose column underneath
+// it, and every line of words asks the left alignment back one line at a time. Drop that and the
+// figures read down the panel's right edge: the hit test above would still pass, since the band is
+// where it was, and so would the box reading, since every line still sits inside the panel. All four
+// panels lay their words against the left content edge, so the rule is read off the panels rather
+// than written per row, and a panel that starts aligning its words some other way is a change to
+// state here rather than one to find in a screenshot.
+test("every line of words in a seated panel starts at the panel's own content edge", function () {
+ var out = [];
+ var read = 0;
+ seated.panels.forEach(function (round) {
+  round.rounds.forEach(function (one) {
+   one.seen.lines.forEach(function (line) {
+    if (line.wordsAt === null) { return; }
+    read++;
+    if (line.align !== "left") {
+     out.push(round.at + ", " + one.when + ": " + JSON.stringify(line.text.slice(0, 40))
+      + " is aligned " + line.align);
+     return;
+    }
+    if (Math.abs(line.wordsAt - one.seen.panel.contentLeft) <= 1) { return; }
+    out.push(round.at + ", " + one.when + ": " + JSON.stringify(line.text.slice(0, 40))
+     + " starts its words at " + Math.round(line.wordsAt) + ", "
+     + Math.round(line.wordsAt - one.seen.panel.contentLeft) + "px from the panel's content edge "
+     + Math.round(one.seen.panel.contentLeft) + ", in the panel at " + box(one.seen.panel));
+   });
+  });
+ });
+ assert.ok(read >= SEATED_PANELS.length * VIEWPORTS.length, "every panel should have a line of "
+  + "words to read at every viewport, " + read + " line(s) were read");
  assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
 });
 
