@@ -1978,6 +1978,134 @@ test("a viewport that is not a width and a height of whole pixels a window could
 });
 
 // ----------------------------------------------------------------------------------------------- //
+// What a recording cannot film
+// ----------------------------------------------------------------------------------------------- //
+
+var standInModule = require("../short-stand-in.js");
+var standInHost = "#testBmShortStandIn--__-unlikely_-_name-__--testBmShortStandIn";
+
+// A bookmarklet whose whole result is what a recording misses: a value on the clipboard, and an
+// alert saying so.
+var unseenSource = [
+ "javascript:(function() {",
+ " /* A fixture that copies a little Markdown and says so in a native dialog. */",
+ " navigator.clipboard.writeText(\"# Sample Note\\n\\n- **one** <b>two</b>\");",
+ " alert(\"Copied by the fixture.\");",
+ "})();"
+].join("\n") + "\n";
+
+function runUnseen(steps, args) {
+ var shorts = shortsFolder();
+ try {
+  return onlyResult(runApart({
+   fixture_Show_Unseen: {
+    url: "fixture:article.html",
+    permissions: ["clipboard-read", "clipboard-write"],
+    steps: steps
+   }
+  }, args, { TEST_BM_SHORTS_DIR: shorts }, unseenSource));
+ } finally {
+  removeDir(shorts);
+ }
+}
+
+test("a show step draws the clipboard rendered in a short, as text and never as markup", function () {
+ var result = runUnseen([
+  { run: true },
+  { wait: 300 },
+  { show: { what: "clipboard", title: "sample.md" } },
+  { expect: { selector: standInHost + " :text('sample.md')", count: 1 } },
+  { expect: { selector: standInHost + " li strong", text: "one" } },
+  { expect: { selector: standInHost + " li", text: "one <b>two</b>" } },
+  { expect: { selector: standInHost + " b", count: 0 } },
+  { show: { what: "nothing" } },
+  { expect: { selector: standInHost, count: 0 } }
+ ], ["--all", "--short"]);
+ assert.strictEqual(result.verdict, "pass", result.reason);
+});
+
+test("a show step draws the dialog the page opened, and the drawing is answered and gone", function (t) {
+ if (!hasFfmpeg()) {
+  t.skip("ffmpeg is not on the PATH, so there is no GIF to read");
+  return;
+ }
+ var result = runUnseen([
+  { run: true },
+  { wait: 300 },
+  { show: { what: "dialog" } },
+  { expect: { selector: standInHost, count: 0 } }
+ ], ["--all", "--short"]);
+ assert.strictEqual(result.verdict, "pass", result.reason);
+ // The page itself never changes here, so a clip past the second and a half a still page keeps is
+ // the dialog being drawn and taken away.
+ assert.ok(result.short && result.short.seconds > 1.6, "the dialog should be in the clip: "
+  + JSON.stringify(result.short || result.notes));
+});
+
+test("a show step leaves the page alone in a run that records no short", function () {
+ var result = runUnseen([
+  { run: true },
+  { wait: 300 },
+  { show: { what: "clipboard" } },
+  { expect: { selector: standInHost, count: 0 } }
+ ], ["--all"]);
+ assert.strictEqual(result.verdict, "pass", result.reason);
+});
+
+test("a short with nothing to show fails rather than drawing an empty result", function () {
+ var result = runUnseen([{ show: { what: "dialog" } }, { run: true }], ["--all", "--short"]);
+ assert.strictEqual(result.verdict, "fail");
+ assert.match(result.reason, /the page has opened no dialog to show/);
+});
+
+test("a show step that names nothing it can draw, or is in a signed-in entry, is refused", function () {
+ refuses({
+  fixture_Pass_AddsAPanel: {
+   steps: [
+    { show: "clipboard" },
+    { show: { what: "toast" } },
+    { show: { what: "dialog", title: "sample.md" } },
+    { show: { what: "clipboard", as: "html", text: "words of its own" } }
+   ]
+  }
+ }, new RegExp([
+  "step 1: show takes ",
+  "step 2: show what takes clipboard, dialog, nothing",
+  "step 3: as and title say how a clipboard is shown",
+  "step 4: show has no text",
+  "step 4: show as takes markdown or text"
+ ].join("[\\s\\S]*")));
+ refuses({
+  fixture_Pass_AddsAPanel: {
+   url: "https://example.com/", auth: "fixture-site", signedIn: "#target",
+   steps: [{ run: true }, { show: { what: "clipboard" } }]
+  }
+ }, /an entry with auth has none/);
+});
+
+test("the Markdown a show step renders is read into the blocks it holds", function () {
+ var words = function (parts) {
+  return parts.map(function (p) { return p.type == "text" ? p.text : p.type + "(" + (p.inline ? words(p.inline) : p.text || "") + ")"; }).join("");
+ };
+ var seen = standInModule.readMarkdown([
+  "## A \\_title\\_", "", "**b** *i* ~s~ `c*d` snake_case_name 2 * 3 * 4", "",
+  "-   one", "    -   inner", "-   two", "", "3.  three", "4.  four", "",
+  "| h | i |", "| --- | --- |", "| 1 | a \\| b |", "",
+  "> [quoted](https://example.com/a_(b))", "", "```", "# not a heading", "```", "", "* * *"
+ ].join("\r\n"));
+ assert.deepStrictEqual(seen.map(function (b) { return b.type; }),
+  ["heading", "paragraph", "list", "list", "table", "quote", "code", "rule"]);
+ assert.strictEqual(words(seen[0].inline), "A _title_");
+ assert.strictEqual(words(seen[1].inline), "strong(b) em(i) struck(s) code(c*d) snake_case_name 2 * 3 * 4");
+ assert.deepStrictEqual(seen[2].items.map(function (held) { return held.map(function (b) { return b.type; }); }),
+  [["paragraph", "list"], ["paragraph"]]);
+ assert.strictEqual(seen[3].start, 3);
+ assert.strictEqual(words(seen[4].rows[0][1]), "a | b");
+ assert.strictEqual(words(seen[5].blocks[0].inline), "link(quoted)");
+ assert.strictEqual(seen[6].text, "# not a heading");
+});
+
+// ----------------------------------------------------------------------------------------------- //
 // A drag
 // ----------------------------------------------------------------------------------------------- //
 

@@ -44,7 +44,8 @@ var types = {
 // heading that paints its words in one table and over one served at font-size 0 in the next,
 // self-test-drag.html moves a box by pointer events and says where it landed, for the harness's drag
 // step, and self-test-answer.html holds an answer with backslash sequences in it, for the entry of
-// the bookmarklet that copies one.
+// the bookmarklet that copies one. demo-recipe.html is not among them either: it is the page a short
+// is recorded on, so it carries no box naming bookmarklets.
 var PAGES = ["index.html", "article.html", "table.html", "form.html", "sidebar.html",
  "video.html", "footage.html", "captions.html", "images.html", "lazy.html", "scroll.html",
  "snippet.html", "code.html", "sticky.html", "glossary.html"];

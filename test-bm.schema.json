@@ -309,6 +309,18 @@
      },
      "examples": [{ "width": 1024, "height": 720 }]
     },
+    "show": {
+     "type": "object",
+     "description": "In a --short recording, draw on the page what a recording cannot film. Every other run does nothing here, so the step never touches a verdict. What is drawn is the value read when the step runs, never words from the entry. An entry with auth or drive has no show step.",
+     "additionalProperties": false,
+     "required": ["what"],
+     "properties": {
+      "what": { "enum": ["clipboard", "dialog", "nothing"], "description": "clipboard pastes what the clipboard holds into a drawn note, and needs the clipboard-read permission. dialog draws the last alert, confirm or prompt the page opened, and answers it. nothing takes a note away again." },
+      "as": { "enum": ["markdown", "text"], "description": "How a clipboard is shown: markdown, pasted and then rendered, which is the default, or text, as it was pasted." },
+      "title": { "type": "string", "minLength": 1, "description": "The name on the drawn note, notes.md without one." }
+     },
+     "examples": [{ "what": "clipboard", "title": "recipe.md" }, { "what": "dialog" }]
+    },
     "as": {
      "type": "string",
      "minLength": 1,

@@ -215,7 +215,7 @@ made from:
 - **A clip over fifteen seconds is written twice.** `<name>_Full.gif` is the
   whole clip, and `<name>.gif` is its 15 second cut. The cut keeps only the
   moments that show the bookmarklet's use: each time it runs, and each `click`,
-  `fill`, `press` or `select` step a reader would make, each from a little
+  `fill`, `press`, `select` or `show` step, each from a little
   before it to an even share of fifteen seconds after it (two seconds at
   least), plus the clip's end, which is the result on screen. Waits, checks and
   set-up steps between them are dropped. A cut still over fifteen seconds is
@@ -453,6 +453,7 @@ Each step does exactly one thing.
 | `detach` | Take the elements a selector matches off the page and keep them. `as` names what was taken. A selector matching nothing fails the entry. | `{ "detach": "table tr:has(th)", "as": "headerRow" }` |
 | `attach` | Put back what an earlier `detach` took, where it came from. | `{ "attach": "headerRow" }` |
 | `viewport` | Size the page for every step after this one (see below). | `{ "viewport": { "width": 1024, "height": 720 } }` |
+| `show` | In a `--short` recording only, draw what a recording cannot film: the clipboard pasted into a note, or the last native dialog (see below). | `{ "show": { "what": "clipboard" } }` |
 | `expect` | Say what should be true (see [Expectations](#expectations)). | `{ "expect": { "selector": "#panel", "visible": true } }` |
 
 **Aiming a click, a hover or a drag.** Three optional properties sit beside
@@ -506,6 +507,23 @@ how an expectation that reads geometry, as `clear` does, is asked at a width a
 reader's window has: a heading that fits its column at 1280 can cover the one
 beside it at 1024. Width and height are whole pixels from 100 to 4000.
 
+**`show`.** A recording is of the page, so a native dialog and a clipboard film
+as a page nothing happens to. In a `--short` recording this step draws them on
+the page; in every other run it does nothing, so it never touches a verdict.
+
+- `{ "what": "clipboard" }` pastes what the clipboard holds into a drawn note,
+  then shows it rendered as Markdown. `"as": "text"` leaves it as it was
+  pasted, and `"title"` names the note, `notes.md` without one. It needs the
+  `clipboard-read` permission.
+- `{ "what": "dialog" }` draws the last `alert`, `confirm` or `prompt` the page
+  opened, with its own message, and answers it the way the entry did.
+- `{ "what": "nothing" }` takes a note away again.
+
+What is drawn is the value read when the step runs, never words from the entry,
+so a short cannot show a result the bookmarklet did not give. A clipboard that
+holds nothing, or a page that opened no dialog, fails the step. An entry with
+`auth` or `drive` has no `show` step. The drawing is in `short-stand-in.js`.
+
 ### Expectations
 
 | Expect | Passes when | Example |
@@ -546,8 +564,10 @@ The folder holds fifteen practice pages (`index.html`, `article.html`,
 `table.html`, `form.html`, `sidebar.html`, `video.html`, `footage.html`,
 `captions.html`, `images.html`, `lazy.html`, `scroll.html`, `snippet.html`,
 `code.html`, `sticky.html` and `glossary.html`), which the deployed site also
-links to, and four self-test pages: three that `test/harness.test.js` reads, and one that holds an
-answer for `siteSpecific_ChatGPT_PasteReadyBookmarkResponse`. A fixture that names a
+links to, four self-test pages: three that `test/harness.test.js` reads, and one that holds an
+answer for `siteSpecific_ChatGPT_PasteReadyBookmarkResponse`, and one demo page,
+`demo-recipe.html`, made up for the short of `dom_Clipboard_ConvertPageToMarkdown`: a
+short recipe with no menu, sidebar or footer, which a converter would carry along. A fixture that names a
 page that is not there, or reaches outside the folder, is a configuration
 error.
 
@@ -1084,7 +1104,7 @@ missing semicolons,
 the refusals of anything that could pass for malicious, the `network` rule,
 fixture pages, signed-in entries, `--capture`, `--short` and its 15 second
 cut, `failure.md`, `matches`, `clear`, urls held in a variable, `set`,
-`answer`, `detach` and `attach`, `viewport`, both engines, the `bookmarklet`,
+`answer`, `detach` and `attach`, `viewport`, `show`, both engines, the `bookmarklet`,
 `hover`, `drag`, `storage` and clipboard shape steps, everyday entries, and
 `deprecated` and `byHand` entries, which no command runs. It also covers what
 a host refused to one of the bookmarklet's own requests, which leads the verdict

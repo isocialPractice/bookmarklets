@@ -99,6 +99,19 @@
 // is asked at a width a reader's window has and the default does not: a heading that fits its column
 // at 1280 can cover the one beside it at 1024. Width and height are whole pixels from 100 to 4000.
 //
+// A show step draws what a recording cannot film, for a short and for nothing else. A recording is
+// of the page, so a native dialog, which is the browser's own window, and a clipboard, which is
+// nowhere until it is pasted, both film as a page nothing happens to. { "show": { "what":
+// "clipboard" } } pastes what the clipboard holds into a drawn note and then shows it rendered as
+// Markdown; "as": "text" leaves it as pasted, and "title" names the note, notes.md without one.
+// { "show": { "what": "dialog" } } draws the last dialog the page opened, its own type and message,
+// and answers it. { "what": "nothing" } takes a note away again. What is drawn is always the value
+// read when the step runs, never words from the entry, so a short cannot show a result the
+// bookmarklet did not give; a clipboard holding nothing, or no dialog, fails the step. In a run
+// that records no short the step does nothing at all, so it never touches a verdict, and an entry
+// with auth or drive has none, because its clipboard and its dialogs can hold the account's words.
+// The drawing is in short-stand-in.js.
+//
 // A bookmarklet step, { "bookmarklet": "<name>" }, runs another bookmarklet from JSFormatted first, in
 // the same page, the way a reader runs one bookmarklet to set up what the next one reads. Its file is
 // checked as the entry's own is before anything opens, its errors fail the entry as the entry's own
@@ -290,6 +303,7 @@ var path = require("path");
 var nodeUrl = require("url");
 var vm = require("vm");
 var child = require("child_process");
+var standIn = require("./short-stand-in.js");
 
 // Repo layout. The two folders a run reads can be moved, which is how the self-test points this
 // harness at test/fixtures and checks the harness itself rather than a copy of it.
@@ -347,7 +361,14 @@ var signedInSuffix = " (signed in)";
 // a media server picked per request is.
 var hostPattern = /^(\*\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:\d+)?$/;
 var stepActions = ["run", "bookmarklet", "click", "hover", "drag", "fill", "press", "select", "wait", "answer",
- "detach", "attach", "viewport", "expect"];
+ "detach", "attach", "viewport", "show", "expect"];
+// What a show step can draw, how it can read a clipboard, and the id its drawing carries on the page.
+var showKeys = ["what", "as", "title"];
+var showWhats = ["clipboard", "dialog", "nothing"];
+var showReadings = ["markdown", "text"];
+var showId = "testBmShortStandIn--__-unlikely_-_name-__--testBmShortStandIn";
+// The most of a clipboard a short draws, in characters. Past this nobody reads it in thirty seconds.
+var showLimit = 6000;
 // The sizes a viewport step may ask for, in whole pixels. Narrower than a phone or wider than a 4K
 // screen is a typing slip rather than a reader's window.
 var viewportLimits = { least: 100, most: 4000 };
@@ -400,7 +421,8 @@ var everydayRefusedSteps = {
  answer: "answering a host is the harness's own network",
  detach: "taking elements off the page is the harness's own reach",
  attach: "putting elements back is the harness's own reach",
- viewport: "the everyday browser keeps the maintainer's own window size"
+ viewport: "the everyday browser keeps the maintainer's own window size",
+ show: "nothing is recorded in the everyday browser, and its clipboard is the maintainer's own"
 };
 var everydayRefusedExpects = {
  clear: "it reads geometry in the harness's own browser",
@@ -455,9 +477,10 @@ var shortHold = 2000;
 // and a second and a half leaves room for a frame either side of a still. What is cut is a wait's
 // or the end's, never a moment of use: a still is where nothing happens.
 var shortStillKeep = 1500;
-// The steps a reader makes by hand. With each run of the bookmarklet they are the moments the cut
-// keeps; a wait, a check or a step that sets the page up is the harness's, and the cut drops it.
-var shortUseActions = ["click", "hover", "drag", "fill", "press", "select"];
+// The steps a reader makes by hand, and show, which is the reader's own paste or the dialog they
+// meet. With each run of the bookmarklet they are the moments the cut keeps; a wait, a check or a
+// step that sets the page up is the harness's, and the cut drops it.
+var shortUseActions = ["click", "hover", "drag", "fill", "press", "select", "show"];
 // The mark the clip runs to: the entry's steps done and the page settled, which is the moment the
 // bookmarklet's result is on screen.
 var shortEndMark = "the result is on screen";
@@ -1110,6 +1133,26 @@ function validateClipboard(said, where, problems) {
  if (said.nonEmpty !== undefined && said.nonEmpty !== true) { problems.push(where + ": nonEmpty takes true"); }
 }
 
+function validateShow(show, where, problems) {
+ if (!show || typeof show != "object" || Array.isArray(show)) {
+  problems.push(where + ": show takes { \"what\": \"clipboard\" }, { \"what\": \"dialog\" } or { \"what\": \"nothing\" }");
+  return;
+ }
+ Object.keys(show).forEach(function (k) {
+  if (showKeys.indexOf(k) < 0) { problems.push(where + ": show has no " + k + " - it takes what, as and title"); }
+ });
+ if (showWhats.indexOf(show.what) < 0) { problems.push(where + ": show what takes " + showWhats.join(", ")); }
+ if (show.what != "clipboard" && (show.as !== undefined || show.title !== undefined)) {
+  problems.push(where + ": as and title say how a clipboard is shown, and go with what clipboard");
+ }
+ if (show.as !== undefined && showReadings.indexOf(show.as) < 0) {
+  problems.push(where + ": show as takes " + showReadings.join(" or "));
+ }
+ if (show.title !== undefined && (typeof show.title != "string" || !show.title.trim())) {
+  problems.push(where + ": show title takes the name of the note");
+ }
+}
+
 function validateStep(step, where, problems) {
  if (!step || typeof step != "object" || Array.isArray(step)) {
   problems.push(where + " is not an object");
@@ -1181,6 +1224,7 @@ function validateStep(step, where, problems) {
   problems.push(where + ": attach takes the name a detach step gave what it took off the page");
  }
  if (action == "viewport") { validateViewport(step.viewport, where, problems); }
+ if (action == "show") { validateShow(step.show, where, problems); }
  if (step.as !== undefined) {
   if (step.detach === undefined) { problems.push(where + ": as names what a detach step took, and goes with one"); }
   if (typeof step.as != "string" || !step.as.length) { problems.push(where + ": as takes a name"); }
@@ -1445,6 +1489,10 @@ function validateConfig(config, names) {
       } else if (names.indexOf(step.bookmarklet) < 0) {
        problems.push(where + ": there is no " + shownPath(bookmarkletFile(step.bookmarklet)) + " to run first");
       }
+     }
+     if (entry.auth !== undefined && step.show !== undefined) {
+      problems.push(where + ": show draws the clipboard or a dialog into a recording, and a signed-in page's"
+       + " can hold what the account does, so an entry with auth has none");
      }
      if (!everyday && step.via !== undefined) {
       problems.push(where + ": via says how the everyday driver sends a step's input, and goes in an entry with"
@@ -1858,6 +1906,7 @@ function stepName(step) {
   if (action == "run" && setOf(step)) { return "run with " + cut(setText(setOf(step))); }
   if (action == "run" || action == "expect") { return action; }
   if (action == "viewport") { return "viewport " + sizeText(step.viewport); }
+  if (action == "show") { return "show " + cut(step.show && step.show.what); }
   var aimed = step[action];
   if (action == "answer") {
    return "answer " + cut(aimed && aimed.host) + (aimed && aimed.pass === true ? " from the network" : " " + (aimed && aimed.status));
@@ -2695,6 +2744,8 @@ function attachListeners(page, result, ctx) {
  page.on("dialog", function (dialog) {
   var answer = answers[answered++];
   var accept = !!(answer && answer.accept);
+  // The whole message, for a show step to draw. An entry with auth has no such step.
+  if (!ctx.private) { ctx.lastDialog = { type: dialog.type(), message: scrubbed(ctx, dialog.message()), accepted: accept }; }
   result.dialogs.push({
    type: dialog.type(),
    message: ctx.private ? null : cut(scrubbed(ctx, dialog.message())),
@@ -3269,13 +3320,7 @@ async function doExpect(page, ctx, want, where) {
  }
  if (want.storage !== undefined) { return expectStorage(page, ctx, want, where); }
  if (want.clipboard !== undefined) {
-  var held;
-  try {
-   held = await page.evaluate("navigator.clipboard.readText()");
-  } catch (err) {
-   throw failure(where + ": the clipboard could not be read - the entry needs \"permissions\":"
-    + " [\"clipboard-read\"] (" + firstLine(err) + ")");
-  }
+  var held = await readClipboard(page, where);
   if (typeof want.clipboard == "object") { return expectClipboardShape(page, String(held), want.clipboard, where); }
   if (String(held).trim() !== String(want.clipboard).trim()) {
    throw failure(where + ": the clipboard holds " + (ctx.private ? withheldText : JSON.stringify(cut(held)))
@@ -3551,7 +3596,39 @@ async function doStep(page, ctx, step, index) {
  }
  if (step.attach !== undefined) { return attachTo(page, ctx, step.attach); }
  if (step.viewport !== undefined) { return setViewport(page, ctx, step.viewport); }
+ if (step.show !== undefined) { return showResult(page, ctx, step.show, where); }
  return doExpect(page, ctx, step.expect, where);
+}
+
+// What the recording cannot film, drawn on the page from the value itself. Only a short has a
+// recording to draw it into, so every other run leaves the page alone.
+async function showResult(page, ctx, show, where) {
+ if (!ctx.short) { return; }
+ var asked = { id: showId, what: show.what };
+ if (show.what == "dialog") {
+  if (!ctx.lastDialog) { throw failure(where + ": the page has opened no dialog to show"); }
+  asked.type = ctx.lastDialog.type;
+  asked.message = ctx.lastDialog.message;
+  asked.accepted = ctx.lastDialog.accepted;
+ }
+ if (show.what == "clipboard") {
+  var held = scrubbed(ctx, await readClipboard(page, where)).trim().slice(0, showLimit);
+  if (!held) { throw failure(where + ": the clipboard holds nothing to show"); }
+  asked.title = show.title || "notes.md";
+  asked.text = held;
+  asked.blocks = show.as == "text" ? null : standIn.readMarkdown(held);
+ }
+ await page.evaluate(standIn.drawStandIn, asked);
+}
+
+// The text on the clipboard, read in the page, which is why the entry needs the permission.
+async function readClipboard(page, where) {
+ try {
+  return String(await page.evaluate("navigator.clipboard.readText()"));
+ } catch (err) {
+  throw failure(where + ": the clipboard could not be read - the entry needs \"permissions\":"
+   + " [\"clipboard-read\"] (" + firstLine(err) + ")");
+ }
 }
 
 // The size every step after this one meets, until another viewport step or the end of the entry.
