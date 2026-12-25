@@ -60,60 +60,6 @@ from an item nobody got to.
 
 - No site
 
-### UI/UX Override - the word count panel's buttons take a click aimed at the page
-
-#### Resolve Issues
-
-- [ ] Word Count Click 1: the panel's three buttons span its bottom band, so a page
-  link whose centre falls on one loses the click a reader aimed at it
-  - **Issue**: `JSFormatted/dom_Text_WordCount.js` gives the panel's own box
-    `pointer-events: none` so that "a click on the page behind it still reaches the
-    page", and each of its three buttons asks for them back with `auto`. The buttons
-    are the panel's last line, so they are its bottom band, and they run most of the
-    way across it. Measured on `article.html` served from the suite's own origin, the
-    bookmarklet run from the code a bookmark would run, at 1280, 880 and 400 pixels
-    wide in both colour schemes: at 880px at rest the panel sits at 516,505 to 868,708
-    and the `Done` button answers at 645,691, the centre of `main a[href='table.html']`
-    ("stop table", 610,680 to 681,701); at 400px at the end of the page it sits at
-    36,505 to 388,708 and the `Recount` button answers at 86,692, the centre of
-    `footer.page a[href='index.html']` ("All practice pages", 32,683 to 141,702). A
-    real click at each of those two points left the address at `/article.html` rather
-    than following the link. At 1280px the panel covers no control and the same click
-    follows the link. `dom_Edit_ToggleDesignMode.js` is the precedent and it passes:
-    its badge covers the same footer link at 400px and hands the click back, because
-    its one `Done` button sits at the badge's bottom left and the link's centre falls
-    on the badge's box, which takes no pointer events. This is the reading
-    `test/pages.test.js` states as "no seated panel takes a click aimed at a control
-    of the page under it", and the panel is in no list in that file, so nothing ran it.
-  - **Goal**: Resolve to
-    [word-count-click-12-24-26.prompt.md](.claude/prompts/word-count-click-12-24-26.prompt.md)
-  - From: New Bookmarklets - DOM
-
-#### Found Issues
-
-- [ ] Nothing in `test/pages.test.js` reads the word count panel, which is why the
-  click it takes reached a passing run
-  - **Issue**: The panel's `test-bm.json` entry reads its figures, its clipboard line
-    and its scope as text, and `test/pages.test.js` reads the three panels in
-    `SEATED_PANELS` and the two flash card panels, none of which is this one. So
-    `node test-bm.js dom_Text_WordCount` and `npm test` both passed while the panel
-    swallowed a click at two of the three widths a reader meets. Every panel defect
-    this repository has had was of that shape, and the file's own comments say so of
-    the design mode badge and of the code block button before it.
-  - **Goal**: Add the row to `SEATED_PANELS`, once the item above has been fixed and
-    not before, since the suite would be red until it is:
-    `{ file: "dom_Text_WordCount.js", page: "article.html", host:
-    "textWordCount--__-unlikely_-_name-__--textWordCount", buttons: ["Recount",
-    "Copy", "Done"] }`. The panel is shaped for that list - one shadow root whose
-    first child is the panel, seated in a corner, named buttons - and the row then
-    reads its seat, its lines against its own border box, its buttons at their own
-    centres, what it covers, the click it hands back and its colours in both schemes.
-    Read what each of that file's blocks asks of a new row before adding it: the panel
-    carries no drag and no undo, and `max-width: 330px` sits on the content box, so
-    its border box measures 352px and a reading written against the cap needs the
-    10px padding and 1px border either side laid on first.
-  - From: UI/UX Override - the word count panel's buttons take a click aimed at the page
-
 ## Test Harness
 
 A script that answers one question for any bookmarklet: does it still work on
@@ -625,6 +571,18 @@ the bookmarklet has a demo.
     - Its gist holds the new code, synced and checked 12.24.2026.
     - To shoot it again: `TEST_BM_CONFIG=.videos/support/record-convert-page-to-markdown.json
       node test-bm.js dom_Clipboard_ConvertPageToMarkdown --short`.
+  - `dom_Clipboard_ConvertPageToMarkdown` is posted, 12.25.2026:
+    [Short - Clipboard - Convert Page To Markdown](https://www.youtube.com/shorts/SLLxMlqMtqs),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in place of
+    the comment. It is the recording made by hand after the 12.24.2026 run, rendered this run
+    rather than shot again: After Effects answered its probe (`AE_STATE=answered`, closed
+    `clean`), `make-short.jsx` built the 8.4 second recording into a 15 second comp and
+    rendered the MP4 at status 3019, and `check-still.mjs` read `STILL=none` for the
+    recording, the MP4 and the GIF (longest 1.5 for each). The eight frame contact sheet of
+    the render shows the made-up recipe page, the bookmarklet's own readout counting the
+    characters it copied, and the clipboard pasted and then rendered as Markdown, and it
+    names no other bookmarklet. Its GIF is posted to Giphy, 12.25.2026, with the short as its
+    source, and is in the `Bookmarklets` collection, 12.25.2026.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
@@ -4738,5 +4696,51 @@ roadmap section each one came from.
     characters as Markdown", or why it could not. It lets clicks through to the page
     and closes on Escape or a second run. The gist holds the new code.
   - From: Existing Bookmarklets
+- [x] Word Count Click 1: the panel's three buttons span its bottom band, so a page
+  link whose centre falls on one loses the click a reader aimed at it
+  - **Issue**: `JSFormatted/dom_Text_WordCount.js` gives the panel's own box
+    `pointer-events: none` so that "a click on the page behind it still reaches the
+    page", and each of its three buttons asks for them back with `auto`. The buttons
+    are the panel's last line, so they are its bottom band, and they run most of the
+    way across it. Measured on `article.html` served from the suite's own origin, the
+    bookmarklet run from the code a bookmark would run, at 1280, 880 and 400 pixels
+    wide in both colour schemes: at 880px at rest the panel sits at 516,505 to 868,708
+    and the `Done` button answers at 645,691, the centre of `main a[href='table.html']`
+    ("stop table", 610,680 to 681,701); at 400px at the end of the page it sits at
+    36,505 to 388,708 and the `Recount` button answers at 86,692, the centre of
+    `footer.page a[href='index.html']` ("All practice pages", 32,683 to 141,702). A
+    real click at each of those two points left the address at `/article.html` rather
+    than following the link. At 1280px the panel covers no control and the same click
+    follows the link. `dom_Edit_ToggleDesignMode.js` is the precedent and it passes:
+    its badge covers the same footer link at 400px and hands the click back, because
+    its one `Done` button sits at the badge's bottom left and the link's centre falls
+    on the badge's box, which takes no pointer events. This is the reading
+    `test/pages.test.js` states as "no seated panel takes a click aimed at a control
+    of the page under it", and the panel is in no list in that file, so nothing ran it.
+  - **Goal**: Resolve to
+    [word-count-click-12-24-26.prompt.md](.claude/prompts/word-count-click-12-24-26.prompt.md)
+  - From: New Bookmarklets - DOM
+- [x] Nothing in `test/pages.test.js` reads the word count panel, which is why the
+  click it takes reached a passing run
+  - **Issue**: The panel's `test-bm.json` entry reads its figures, its clipboard line
+    and its scope as text, and `test/pages.test.js` reads the three panels in
+    `SEATED_PANELS` and the two flash card panels, none of which is this one. So
+    `node test-bm.js dom_Text_WordCount` and `npm test` both passed while the panel
+    swallowed a click at two of the three widths a reader meets. Every panel defect
+    this repository has had was of that shape, and the file's own comments say so of
+    the design mode badge and of the code block button before it.
+  - **Goal**: Add the row to `SEATED_PANELS`, once the item above has been fixed and
+    not before, since the suite would be red until it is:
+    `{ file: "dom_Text_WordCount.js", page: "article.html", host:
+    "textWordCount--__-unlikely_-_name-__--textWordCount", buttons: ["Recount",
+    "Copy", "Done"] }`. The panel is shaped for that list - one shadow root whose
+    first child is the panel, seated in a corner, named buttons - and the row then
+    reads its seat, its lines against its own border box, its buttons at their own
+    centres, what it covers, the click it hands back and its colours in both schemes.
+    Read what each of that file's blocks asks of a new row before adding it: the panel
+    carries no drag and no undo, and `max-width: 330px` sits on the content box, so
+    its border box measures 352px and a reading written against the cap needs the
+    10px padding and 1px border either side laid on first.
+  - From: UI/UX Override - the word count panel's buttons take a click aimed at the page
 
 </details>

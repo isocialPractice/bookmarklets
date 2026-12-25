@@ -6,6 +6,54 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.25.2026]
+
+### Fixed
+
+- `JSFormatted/dom_Text_WordCount.js`: the panel's three buttons no longer take a
+  click a reader aimed at a link of the page under them. The panel's box takes no
+  pointer events so the page stays clickable through it, and each button asks for
+  them back; the three of them are the panel's last line, so they are the band a
+  click meets along its bottom, and they started at the panel's left edge, which
+  is where a page lays its prose. The panel now aligns that line to the right edge
+  it is seated against, and each line of words asks the left alignment back, so a
+  control the panel covers is clicked through the panel's own box. Measured on
+  `article.html` at 1280, 880 and 400 pixels wide in both colour schemes, at rest
+  and at the end of the page: before, a real click at the centre of `main
+  a[href='table.html']` at 880px and of `footer.page a[href='index.html']` at
+  400px left the address where it was; after, both follow their links, and the
+  panel's own lines, buttons, seat and figures are unchanged.
+  `dom_Edit_ToggleDesignMode.js` seats its one button in the corner its badge sits
+  in for the same reason.
+
+### Added
+
+- `test/pages.test.js`: a `SEATED_PANELS` row for the word count panel, which nothing
+  in the file read. The panel's own entry in `test-bm.json` reads its figures, its
+  clipboard line and its scope as text, and the five panels the file measured did not
+  include it, so the swallowed click above passed both
+  `node test-bm.js dom_Text_WordCount` and `npm test`. The row reads the panel at
+  every width: its lines and buttons against its own border box, its three buttons
+  answering at their own centres and in order, and the click it hands back to a
+  control it covers. It needs no `bring` - the two stops the list already takes put
+  a control under the panel at 880px at rest and at 400px at the end of the page.
+- `test/pages.test.js`: a fourth reading every seated panel takes, which asks where
+  inside the panel's box a line starts its words rather than only that the line fits
+  the box. A line's box is the whole of the panel's face whichever way the words in
+  it are aligned, so a panel that aligns its last line to the edge it is seated
+  against would read its figures down that edge, with the hit test, the box reading
+  and the button centres all still passing, if one line stopped asking the left
+  alignment back. `readSeatedPanel` now carries each line's computed alignment, its
+  first glyph run and the panel's own content edges, and all four rows are held to
+  starting their words at the left one.
+- `docs/testing.md`: that fourth reading, and `dom_Text_WordCount` as the fourth
+  seated panel, in the passage that said three things were checked.
+
+### Changed
+
+- `README.md`: the entry for `dom_Clipboard_ConvertPageToMarkdown` links its short
+  in place of its `<!-- PASTE VIDEO HERE -->` comment.
+
 ## [12.24.2026]
 
 ### Added

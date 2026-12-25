@@ -38,6 +38,12 @@ javascript:(function(){
   if (text) { el.textContent = text; }
   return el;
  };
+ /* One line of the panel's readout. The panel aligns its own last line - the buttons - to the right
+    edge it is seated against, so every line of words asks the left alignment back.                */
+ const lineTextWordCount = (css, text) => {
+  css["text-align"] = "left";
+  return makeTextWordCount("div", css, text);
+ };
 
  /* Short name for an element, like main or div#content.post, so the panel can say what it counted. */
  const describeTextWordCount = (el) => {
@@ -191,7 +197,14 @@ javascript:(function(){
 
  /* One panel button. The panel's own box takes no pointer events, so each button asks for them
     back: the three buttons are the only part of it a reader clicks, and a click on the page
-    behind it still reaches the page.                                                           */
+    behind it still reaches the page.
+    They are the panel's last line, so they are the band a reader's click meets along its bottom,
+    and the panel aligns that line to the right edge it is seated against. The corner a panel sits
+    in is the emptiest part of the window - a page lays its prose in a column away from it - so a
+    link under the rest of the band is clicked through the panel's own box rather than answered by
+    a button. Three buttons starting at the panel's left edge took the click a reader aimed at a
+    link beneath them at 880px and at 400px; dom_Edit_ToggleDesignMode.js seats its one button in
+    the corner its badge sits in for the same reason.                                            */
  const makeButtonTextWordCount = (label, run) => {
   let b = makeTextWordCount("button", {
    font: fontTextWordCount, color: "#f6f8fa", background: "#30363d", border: "1px solid #484f58",
@@ -238,16 +251,16 @@ javascript:(function(){
    "max-width": "330px", font: fontTextWordCount,
    color: "#f6f8fa", background: "#161b22", border: "1px solid #30363d", "border-radius": "8px",
    padding: "8px 10px", "box-shadow": "0 4px 16px rgba(0,0,0,.4)", "pointer-events": "none",
-   cursor: "default", "user-select": "none", "text-align": "left"
+   cursor: "default", "user-select": "none", "text-align": "right"
   });
-  panel.appendChild(makeTextWordCount("div", { "font-weight": "600", "margin-bottom": "4px" }, "Text - Word Count"));
-  panel.appendChild(makeTextWordCount("div", {},
+  panel.appendChild(lineTextWordCount({ "font-weight": "600", "margin-bottom": "4px" }, "Text - Word Count"));
+  panel.appendChild(lineTextWordCount({},
    "Select text to count it. Nothing selected counts the page's main content. Esc: done"));
-  wordsTextWordCount = makeTextWordCount("div", { "margin-top": "4px", "font-weight": "600" }, "Words: 0");
-  charsTextWordCount = makeTextWordCount("div", { "margin-top": "2px" }, "Characters: 0 (0 without spaces)");
-  timeTextWordCount = makeTextWordCount("div", { "margin-top": "2px" }, "Reading time: 0 min");
-  statusTextWordCount = makeTextWordCount("div", { "margin-top": "2px", "min-height": "17px" }, "");
-  scopeTextWordCount = makeTextWordCount("div", { "margin-top": "2px", opacity: ".8", "word-break": "break-word" }, "");
+  wordsTextWordCount = lineTextWordCount({ "margin-top": "4px", "font-weight": "600" }, "Words: 0");
+  charsTextWordCount = lineTextWordCount({ "margin-top": "2px" }, "Characters: 0 (0 without spaces)");
+  timeTextWordCount = lineTextWordCount({ "margin-top": "2px" }, "Reading time: 0 min");
+  statusTextWordCount = lineTextWordCount({ "margin-top": "2px", "min-height": "17px" }, "");
+  scopeTextWordCount = lineTextWordCount({ "margin-top": "2px", opacity: ".8", "word-break": "break-word" }, "");
   panel.appendChild(wordsTextWordCount);
   panel.appendChild(charsTextWordCount);
   panel.appendChild(timeTextWordCount);

@@ -261,7 +261,10 @@ Copy/paste: open [dom_Clipboard_ConvertPageToMarkdown.js](https://raw.githubuser
 
 Gist page for [dom_Clipboard_ConvertPageToMarkdown.js](https://gist.github.com/jhauga/46e9f1ad5626d49de81754f0307452e9)
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Clipboard - Convert Page To Markdown](https://www.youtube.com/shorts/SLLxMlqMtqs)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Clipboard - Convert Page To Markdown](https://www.youtube.com/watch?v=<id>) -->
 
 </dd></dl></dd></dl>
 
