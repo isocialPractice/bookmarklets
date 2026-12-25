@@ -1176,21 +1176,36 @@ that:
 - a panel seated in a corner leaves the page's own controls reachable. The
   reading above asks where a panel paints; this one asks what it takes, which
   is a different question. A further pass runs `dom_Edit_ToggleDesignMode` on the
-  article page, `dom_Clutter_RemoveStickyElements` on the pinned-bars page and,
-  since 12.20.2026, `dom_Clutter_ReaderView` on the article page,
+  article page, `dom_Clutter_RemoveStickyElements` on the pinned-bars page,
+  since 12.20.2026, `dom_Clutter_ReaderView` on the article page, and since
+  12.25.2026, `dom_Text_WordCount` on the article page,
   at the same three widths, each at rest and again at the end of the page,
   where the first two panels and both footer links are on screen together, and
-  checks three things: every control the panel's box covers is still the element
+  checks four things: every control the panel's box covers is still the element
   `elementFromPoint` answers at the centre of each rectangle it paints, every
   line of the panel fits the panel's own border box rather than only the
-  window, and each of the panel's own buttons answers at its own centre. The
+  window, each of the panel's own buttons answers at its own centre, and every
+  line of words starts at the panel's own content edge, read as the line's first
+  glyph run rather than as the box holding it. The fourth was added on
+  12.25.2026 with the word count panel's row, because a line's box is the whole
+  of the panel's face whichever way the words in it are aligned: that panel
+  aligns its own last line, its three buttons, to the right edge it is seated
+  against, and every line of words asks the left alignment back one line at a
+  time, so a line that stopped asking would read down the panel's right edge
+  while the band stayed where it is and every other reading here passed. The
   hit tests walk the shadow roots, because `document.elementFromPoint`
   retargets to the host and so never names an element inside a panel. Both
   bookmarklets had this defect, and only one of them was known: the first was
   found by hand in a UI/UX review and fixed before the reading existed, and the
   second was found by the reading on the day it was written. A panel that
   merely covers a link and one that swallows its click look the same to every
-  other check here. A row may also ask for a **third stop**, and the reader view
+  other check here. The word count panel is the third to have had it, and it was
+  found by hand in a UI/UX review rather than by the reading, because its row
+  was added on 12.25.2026 and nothing here had read the panel until then: its
+  three buttons were the panel's last line and so its bottom band, and they
+  started at the panel's left edge, where the article page lays its prose column
+  and its footer link, so at 880 and 400 pixels a button answered at a link's
+  own centre. A row may also ask for a **third stop**, and the reader view
   is why: it hides everything beside the article it found, so it leaves the
   pinned-bars page's and the article page's footer links off the page
   altogether, and at rest and at the end of the page it covers nothing at any
