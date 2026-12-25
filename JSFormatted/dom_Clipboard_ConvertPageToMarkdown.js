@@ -25,6 +25,16 @@ javascript:(function() {
 
  var mdDataConvertPageToMarkdown       = "";  /* final markdown string produced by conversion */
 
+ var hostConvertPageToMarkdown         = null;  /* element holding the readout                 */
+ var statusConvertPageToMarkdown       = null;  /* line of the readout saying what happened    */
+
+ var hostIDConvertPageToMarkdown       = /* id of the readout's element                        */
+  "clipboardConvertPageToMarkdown--__-unlikely_-_name-__--clipboardConvertPageToMarkdown";
+ var stateKeyConvertPageToMarkdown     = /* window key holding the readout's exit              */
+  "clipboardConvertPageToMarkdownState--__-unlikely_-_name-__--clipboardConvertPageToMarkdownState";
+ var stateConvertPageToMarkdown        = /* shared with a second run, which closes the readout */
+  window[stateKeyConvertPageToMarkdown] || (window[stateKeyConvertPageToMarkdown] = { exit: null });
+
  /************************************* SUPPORT FUNCTIONS *************************************/
 
  /* Dynamically load an external script, pinned to its integrity hash, and resolve once it has
@@ -172,11 +182,76 @@ javascript:(function() {
   return ok;
  };
 
+ /* Make an element styled through CSSOM, which strict content security policies still allow. */
+ const makeConvertPageToMarkdown = (css, text) => {
+  var el = document.createElement("div");
+  Object.keys(css).forEach((k) => { el.style.setProperty(k, css[k], "important"); });
+  if (text) { el.textContent = text; }
+  return el;
+ };
+
+ /* Say what happened in the readout. A readout closed before the conversion ended says nothing. */
+ const reportConvertPageToMarkdown = (message) => {
+  if (statusConvertPageToMarkdown) { statusConvertPageToMarkdown.textContent = message; }
+ };
+
+ /* Escape closes the readout. Every other key is the page's own. */
+ const onKeyConvertPageToMarkdown = (e) => {
+  if (e.key !== "Escape" || !stateConvertPageToMarkdown.exit) { return; }
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  stateConvertPageToMarkdown.exit();
+ };
+
+ /* Close the readout and leave the page as it was. */
+ const exitConvertPageToMarkdown = () => {
+  window.removeEventListener("keydown", onKeyConvertPageToMarkdown, true);
+  if (hostConvertPageToMarkdown && hostConvertPageToMarkdown.parentNode) {
+   hostConvertPageToMarkdown.parentNode.removeChild(hostConvertPageToMarkdown);
+  }
+  hostConvertPageToMarkdown = null;
+  statusConvertPageToMarkdown = null;
+  stateConvertPageToMarkdown.exit = null;
+ };
+
+ /* Draw the readout: in a shadow root so the page's own rules never reach it, outside the body
+    so it is never part of what is converted, and letting every click through to the page.    */
+ const openReadoutConvertPageToMarkdown = () => {
+  hostConvertPageToMarkdown = makeConvertPageToMarkdown({
+   all: "initial", display: "block", position: "fixed", top: "0", left: "0", width: "0", height: "0",
+   "z-index": "2147483647", transform: "none", filter: "none"
+  });
+  hostConvertPageToMarkdown.id = hostIDConvertPageToMarkdown;
+  var root = hostConvertPageToMarkdown.attachShadow({ mode: "open" });
+  var panel = makeConvertPageToMarkdown({
+   position: "fixed", right: "12px", bottom: "12px", "max-width": "330px",
+   font: "12px/1.45 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif",
+   color: "#f6f8fa", background: "#161b22", border: "1px solid #30363d", "border-radius": "8px",
+   padding: "8px 10px", "box-shadow": "0 4px 16px rgba(0,0,0,.4)", "pointer-events": "none",
+   "text-align": "left", "overflow-wrap": "anywhere"
+  });
+  statusConvertPageToMarkdown = makeConvertPageToMarkdown({ "font-weight": "600", color: "#7ee787" }, "Converting the page...");
+  statusConvertPageToMarkdown.setAttribute("role", "status");
+  panel.appendChild(makeConvertPageToMarkdown({ "font-weight": "600", "margin-bottom": "4px" }, "Clipboard - Convert Page To Markdown"));
+  panel.appendChild(statusConvertPageToMarkdown);
+  panel.appendChild(makeConvertPageToMarkdown({ opacity: ".8" }, "Esc, or a second run, closes this"));
+  root.appendChild(panel);
+  document.documentElement.appendChild(hostConvertPageToMarkdown);
+  window.addEventListener("keydown", onKeyConvertPageToMarkdown, true);
+  stateConvertPageToMarkdown.exit = exitConvertPageToMarkdown;
+ };
+
  /*********************************************************************************************
                                           MAIN FUNCTION
  *********************************************************************************************/
  /* Load required libraries, rewrite links, convert subtree to markdown, and copy the result. */
  function runConvertPageToMarkdown() {
+  /* the readout is open already: the second run closes it */
+  if (stateConvertPageToMarkdown.exit) {
+   stateConvertPageToMarkdown.exit();
+   return;
+  }
+  openReadoutConvertPageToMarkdown();
   /* chain library loads then perform conversion and clipboard copy */
   loadScriptConvertPageToMarkdown(turndownCdnConvertPageToMarkdown, turndownSriConvertPageToMarkdown)
    .then(() => loadScriptConvertPageToMarkdown(gfmPluginCdnConvertPageToMarkdown, gfmPluginSriConvertPageToMarkdown))
@@ -194,19 +269,21 @@ javascript:(function() {
       copyToClipboardConvertPageToMarkdown(mdDataConvertPageToMarkdown, function(ok) {
        /* notify the user once the clipboard has actually received the markdown */
        var size = mdDataConvertPageToMarkdown.length;
-       alert(ok
-        ? ("Markdown copied to clipboard (" + size + " chars).")
-        : "Clipboard copy failed. Markdown is available on window.__convertedMarkdown.");
+       reportConvertPageToMarkdown(ok
+        ? ("Copied " + size + " characters as Markdown")
+        : "Clipboard copy failed. The Markdown is on window.__convertedMarkdown");
        /* expose result on window for manual retrieval when clipboard is blocked */
        window.__convertedMarkdown = mdDataConvertPageToMarkdown;
       });
+     } else {
+      reportConvertPageToMarkdown("Converted, with copying turned off");
      }
     }, 500);
    })
    .catch((err) => {
     /* surface load or conversion failures to the user */
     console.error("ConvertPageToMarkdown failed:", err);
-    alert("ConvertPageToMarkdown failed: " + (err && err.message ? err.message : err));
+    reportConvertPageToMarkdown("Could not convert the page: " + (err && err.message ? err.message : err));
    });
  }
 

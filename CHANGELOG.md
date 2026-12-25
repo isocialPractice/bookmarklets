@@ -10,6 +10,13 @@ this file.
 
 ### Added
 
+- `test-bm.js`: a `show` step, which draws into a `--short` recording what a recording
+  cannot film. It pastes the clipboard into a drawn note and renders it as Markdown, or
+  draws the last native dialog the page opened. What it draws is the value read when the
+  step runs, and in a run that records no short it does nothing. The drawing is in
+  `short-stand-in.js`.
+- `test/fixtures/pages/demo-recipe.html`: a short made-up recipe with no menu, sidebar or
+  footer, for the short of `dom_Clipboard_ConvertPageToMarkdown`.
 - `JSFormatted/dom_Text_WordCount.js`: count the words, characters and reading
   time of whatever is selected, and of the page's own main content when nothing
   is. The main content is found the way `dom_Clutter_ReaderView` finds its
@@ -55,6 +62,12 @@ this file.
 
 ### Changed
 
+- `JSFormatted/dom_Clipboard_ConvertPageToMarkdown.js`: a readout in the corner of the
+  page in place of the `alert()`. It says how many characters were copied, or why the
+  page could not be converted, lets clicks through to the page, and closes on Escape or
+  a second run. The conversion and its two pinned libraries are as they were.
+- `test-bm.json`: that bookmarklet's entry reads the readout beside the clipboard, and
+  the second run that closes it.
 - `JSFormatted/siteSpecific_YouTube_ShowShortReleaseDate.js`: the date chip sets
   its own background and text colour together, so it reads the same whichever
   theme the reader's YouTube is on. It carried a 9.5% black wash and no colour at
@@ -81,6 +94,9 @@ this file.
 
 ### Notes
 
+- The recording for the short of `dom_Clipboard_ConvertPageToMarkdown`, which could not
+  be made earlier in the day, is made: 8.4 seconds, with no still past a second and a
+  half. It is not rendered or posted yet. The bookmarklet's gist is revised.
 - The owed short was `dom_Clipboard_ConvertPageToMarkdown`, and it could not be
   recorded. That bookmarklet changes nothing on the page and reports only through
   `alert()`, which is neither drawn into a recording nor left standing by the

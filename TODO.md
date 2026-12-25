@@ -49,35 +49,6 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `dom_Clipboard_ConvertPageToMarkdown` reports only through `alert()`, so nothing it does can be filmed
-  - **Issue**: `JSFormatted/dom_Clipboard_ConvertPageToMarkdown.js` changes nothing on
-    the page. Its whole report is `alert("Markdown copied to clipboard (<n> chars).")`,
-    and a native dialog is neither drawn into a recording nor left standing by the
-    harness, which dismisses it. Measured on 12.24.2026: `node test-bm.js
-    dom_Clipboard_ConvertPageToMarkdown --short`, from a masked scratch config, passed
-    and wrote a clip of 1.5 seconds with `stills cut: 1.5-14.926s` - nothing on the
-    page moved after the first second and a half. So this bookmarklet's owed short
-    cannot be made at all, and `## Short Videos` carries the attempt. It is also the
-    one bookmarklet here whose result a reader cannot see without opening a dialog:
-    every other one that copies - the two table bookmarklets, the code block one, the
-    quote one, the link list one - says what it did in a readout of its own.
-  - **Goal**: A readout in place of the alert, built the way the other clipboard
-    bookmarklets here build theirs: a panel in a shadow root, seated in a corner,
-    styled through the CSSOM, saying how many characters reached the clipboard and
-    going away on Escape or on a second run. Keep the alert path for the failure case
-    or report that in the readout too, whichever reads better, and leave the
-    conversion, the link resolving and the two pinned libraries exactly as they are.
-    Give its `test-bm.json` entry the readout's own words beside the clipboard value it
-    already pins, so a run reads the report rather than a dismissed dialog, and the
-    short then follows in the ordinary way from `## Short Videos`.
-  - **Repro**: Run the bookmarklet on any page and watch the page rather than the
-    dialog. Nothing on it changes.
-  - **Done when**: `node test-bm.js dom_Clipboard_ConvertPageToMarkdown` passes against
-    an entry that reads the readout's own text, and a `--short` recording of it runs
-    long enough to show the result rather than being cut to a second and a half of a
-    still page.
-  - From: Existing Bookmarklets
-
 - [ ] `media_Audio_ListMediaSources.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
   - From: X Posts
 
@@ -641,6 +612,19 @@ the bookmarklet has a demo.
       `## Existing Bookmarklets` rather than left here: a readout in place of the
       alert is what makes this short, and every later one of this bookmarklet's,
       possible at all.
+  - 12.24.2026, by hand after that run: **the recording is made, and the step that failed
+    is fixed**, so that failure is not the first of two. `dom_Clipboard_ConvertPageToMarkdown`
+    is still the owed short, and only the render and the posts are left.
+    - `.videos/support/source-gifs/dom_Clipboard_ConvertPageToMarkdown.gif` is the one to
+      use: 8.4 seconds, `check-still.mjs` read `STILL=none` (longest 1.5), and its eight
+      frames were read. Do not record it again. It shows a made-up recipe
+      (`demo-recipe.html`), the bookmarklet's new readout, and the clipboard pasted into a
+      drawn note and then rendered, by the harness's new `show` step.
+    - Go on from the render: `ae-session.mjs start`, `make-short.jsx`, YouTube, Giphy, the
+      README entry. After Effects was not started and nothing was posted.
+    - Its gist holds the new code, synced and checked 12.24.2026.
+    - To shoot it again: `TEST_BM_CONFIG=.videos/support/record-convert-page-to-markdown.json
+      node test-bm.js dom_Clipboard_ConvertPageToMarkdown --short`.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
@@ -4722,5 +4706,37 @@ roadmap section each one came from.
     and `PANEL_EDGE_CONTRAST` as they stand.
   - `node --test test/pages.test.js` passes, 66 of 66.
   - From: Test Harness
+- [x] `dom_Clipboard_ConvertPageToMarkdown` reports only through `alert()`, so nothing it does can be filmed
+  - **Issue**: `JSFormatted/dom_Clipboard_ConvertPageToMarkdown.js` changes nothing on
+    the page. Its whole report is `alert("Markdown copied to clipboard (<n> chars).")`,
+    and a native dialog is neither drawn into a recording nor left standing by the
+    harness, which dismisses it. Measured on 12.24.2026: `node test-bm.js
+    dom_Clipboard_ConvertPageToMarkdown --short`, from a masked scratch config, passed
+    and wrote a clip of 1.5 seconds with `stills cut: 1.5-14.926s` - nothing on the
+    page moved after the first second and a half. So this bookmarklet's owed short
+    cannot be made at all, and `## Short Videos` carries the attempt. It is also the
+    one bookmarklet here whose result a reader cannot see without opening a dialog:
+    every other one that copies - the two table bookmarklets, the code block one, the
+    quote one, the link list one - says what it did in a readout of its own.
+  - **Goal**: A readout in place of the alert, built the way the other clipboard
+    bookmarklets here build theirs: a panel in a shadow root, seated in a corner,
+    styled through the CSSOM, saying how many characters reached the clipboard and
+    going away on Escape or on a second run. Keep the alert path for the failure case
+    or report that in the readout too, whichever reads better, and leave the
+    conversion, the link resolving and the two pinned libraries exactly as they are.
+    Give its `test-bm.json` entry the readout's own words beside the clipboard value it
+    already pins, so a run reads the report rather than a dismissed dialog, and the
+    short then follows in the ordinary way from `## Short Videos`.
+  - **Repro**: Run the bookmarklet on any page and watch the page rather than the
+    dialog. Nothing on it changes.
+  - **Done when**: `node test-bm.js dom_Clipboard_ConvertPageToMarkdown` passes against
+    an entry that reads the readout's own text, and a `--short` recording of it runs
+    long enough to show the result rather than being cut to a second and a half of a
+    still page.
+  - Done 12.24.2026, by hand after that day's run: a panel in a shadow root, seated
+    in the bottom right corner, says "Converting the page..." and then "Copied <n>
+    characters as Markdown", or why it could not. It lets clicks through to the page
+    and closes on Escape or a second run. The gist holds the new code.
+  - From: Existing Bookmarklets
 
 </details>
