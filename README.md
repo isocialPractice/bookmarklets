@@ -36,6 +36,7 @@
   - [Note - Take Page Notes](#note-take-page-notes) - ready to use
   - [Parse - Dom Stop Page Parsing](#parse---dom-stop-page-parsing) - ready to use
   - [Parse - Dom Stop Page Parsed Height](#parse---dom-stop-page-parsed-height) - ready to use
+  - [Search - Find And Replace Text](#search---find-and-replace-text) - ready to use
   - [Search - Search Page](#search---search-page) - ready to use
   - [Text - Word Count](#text---word-count) - ready to use
   - [Video - Dom Take Video Notes](#video---dom-take-video-notes) - ready to use
@@ -281,7 +282,10 @@ Copy/paste: open [dom_Clipboard_MakeMdLinkList.js](https://raw.githubusercontent
 
 Gist page for [dom_Clipboard_MakeMdLinkList.js](https://gist.github.com/jhauga/7d0f3aa4e78e29a8309dbfea7cfb366a)
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Clipboard - Make Md Link List](https://www.youtube.com/shorts/Q8UDjtRfPM4)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Clipboard - Make Md Link List](https://www.youtube.com/watch?v=<id>) -->
 
 </dd></dl></dd></dl>
 
@@ -467,6 +471,22 @@ Page tested - **[Featured News](https://www.taxnotes.com/featured-news)**.
 Gist page for [dom_Parse_DomStopPageParsedHeight.js](https://gist.github.com/jhauga/e150dbfc1471cfd4d62367ea3084aa19)
 
 <!-- PASTE VIDEO HERE -->
+
+</dd></dl></dd></dl>
+
+Search - Find And Replace Text:
+----
+<dl><dd><dl><dd>
+
+Find and replace the page's own words in its text nodes only, with a regular-expression option and an undo, for a mock-up or a screenshot <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Search_FindAndReplaceText.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Search_FindAndReplaceText.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [dom_Search_FindAndReplaceText.js](https://gist.github.com/jhauga/4c9ca92562aeb9feb55f2fc6f55bf324)
 
 </dd></dl></dd></dl>
 

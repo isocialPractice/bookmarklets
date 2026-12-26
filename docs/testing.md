@@ -565,9 +565,14 @@ The folder holds fifteen practice pages (`index.html`, `article.html`,
 `captions.html`, `images.html`, `lazy.html`, `scroll.html`, `snippet.html`,
 `code.html`, `sticky.html` and `glossary.html`), which the deployed site also
 links to, four self-test pages: three that `test/harness.test.js` reads, and one that holds an
-answer for `siteSpecific_ChatGPT_PasteReadyBookmarkResponse`, and one demo page,
-`demo-recipe.html`, made up for the short of `dom_Clipboard_ConvertPageToMarkdown`: a
-short recipe with no menu, sidebar or footer, which a converter would carry along. A fixture that names a
+answer for `siteSpecific_ChatGPT_PasteReadyBookmarkResponse`, and two demo pages, made
+up for a short rather than for a test, each with no `Try these on this page` block to
+detach: `demo-recipe.html`, for the short of `dom_Clipboard_ConvertPageToMarkdown`, a
+short recipe with no menu, sidebar or footer, which a converter would carry along; and
+`demo-links.html`, for the short of `dom_Clipboard_MakeMdLinkList`, three lists of links
+under their own headings, with no menu, sidebar or footer whose links a link list has to
+leave out, so the copied result shows the headings and the grouping rather than the
+`Section N` fallback a page's lone links give. A fixture that names a
 page that is not there, or reaches outside the folder, is a configuration
 error.
 
