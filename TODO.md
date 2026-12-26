@@ -102,7 +102,7 @@ from an item nobody got to.
   - **Done when**: The figures above are in the tree rather than in a report -
     either `test/pages.test.js` carries the exception with them, the way the
     flash card glass carries its own, or the panel changes and the reading that
-    found this is added beside the eight readings of it the suite now takes.
+    found this is added beside the nine readings of it the suite now takes.
   - From: UI/UX Override - the find and replace panel's controls answer where the page's are
 
 ## Test Harness
