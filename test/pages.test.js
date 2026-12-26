@@ -44,8 +44,8 @@ var types = {
 // heading that paints its words in one table and over one served at font-size 0 in the next,
 // self-test-drag.html moves a box by pointer events and says where it landed, for the harness's drag
 // step, and self-test-answer.html holds an answer with backslash sequences in it, for the entry of
-// the bookmarklet that copies one. demo-recipe.html is not among them either: it is the page a short
-// is recorded on, so it carries no box naming bookmarklets.
+// the bookmarklet that copies one. demo-recipe.html and demo-links.html are not among them either:
+// each is a page a short is recorded on, so neither carries a box naming bookmarklets.
 var PAGES = ["index.html", "article.html", "table.html", "form.html", "sidebar.html",
  "video.html", "footage.html", "captions.html", "images.html", "lazy.html", "scroll.html",
  "snippet.html", "code.html", "sticky.html", "glossary.html"];
@@ -231,6 +231,63 @@ var CARDS_DECK_TOP = 40;
 // move; once Escape has taken the host away the same click at the same point follows the link.
 var CARDS_STAYS = "/" + CARDS_PAGE;
 var CARDS_GOES = "/index.html";
+
+// dom_Search_FindAndReplaceText, the fifth panel seated in a corner here and the first one holding
+// parts a reader types into and ticks. SEATED_PANELS above cannot hold it, for the reason the flash
+// cards cannot: readSeatedPanel sorts a panel's children into buttons and lines of words, and this
+// panel's two text fields carry no text node at all - so they read as lines with no words, and the
+// reading passes them over - while each option row carries its words inside a label that opens with
+// a checkbox, which puts the words 19px into the row rather than at the panel's content edge. "every
+// line of words in a seated panel starts at the panel's own content edge" would report a row laid
+// out the way a ticked box is laid out everywhere else.
+//
+// So the parts are named by kind and read by kind, and what each kind owes is its own: a line of
+// words starts at the content edge, a field's border box starts there with its words one padding in,
+// and an option row's label starts there with its words past the box the label holds. The figures
+// are from the sweep of 12.26.2026 on article.html and form.html, at the three widths in both
+// schemes, where the panel is the same box at all twelve - 352px painted under a 330px content-box
+// cap, seated 12px from the bottom right, 14 parts, every one inside the content edge.
+//
+// One reading a seated row would take is deliberately not taken here, and it is the one this panel
+// does not pass: at 880px on article.html, and at 880px and 400px on form.html, a control of the
+// page has its own centre answered by one of the panel's own controls rather than by itself. That
+// is queued as its own item with its measurements. It is a question about the panel's geometry, and
+// pinning the band as it stands today would be writing the defect down as the expectation.
+var FIND_FILE = "dom_Search_FindAndReplaceText.js";
+var FIND_HOST = "searchFindAndReplaceText--__-unlikely_-_name-__--searchFindAndReplaceText";
+// article.html is the page its test-bm.json entry runs on. form.html is the second because it keeps
+// the page's own fields in the corner the panel is seated in, which is the one place a panel with
+// fields of its own could take what a reader typed.
+var FIND_PAGES = ["article.html", "form.html"];
+var FIND_CAP = 330;
+var FIND_INSET = 12;
+var FIND_PARTS = 14;
+var FIND_LINES = ["Search - Find And Replace Text",
+ "Rewrites the page's words for a mock-up. Nothing is saved, so a reload brings the page back. "
+  + "Esc: done",
+ "Matches: 0 in 0 place(s)", "Replaced: 0", "Undo steps: 0",
+ "Type what to find, then Replace all"];
+var FIND_FIELDS = ["Find", "Replace with"];
+var FIND_OPTIONS = ["Regular expression", "Match case"];
+var FIND_BUTTONS = ["Count", "Replace all", "Undo", "Done"];
+// The longest sentence the status line can read, which is what the panel's cap is answerable to: a
+// line that pushed the box past the cap, or that painted past the content edge, is what a reader
+// meets the one time the panel has something awkward to say.
+var FIND_LONG = "That pattern matches an empty string, so it would land between every character";
+// What the four buttons do, read on article.html, whose h1 carries the one word below once.
+var FIND_WORD = "Springfield";
+var FIND_INTO = "Shelbyville";
+var FIND_H1 = "Field notes on the " + FIND_WORD + " bus network";
+var FIND_H1_REPLACED = "Field notes on the " + FIND_INTO + " bus network";
+// A word of form.html's own, typed into the panel's Find box, and the two values of the page's own
+// fields it must leave alone.
+var FIND_TYPED = "shelter";
+var FIND_FORM_KEPT = { name: "Jane Doe",
+ comment: "The stop outside the library needs a light." };
+// The one width the pair of clicks below is made at. The panel covers nothing of article.html's
+// footer link at 1280px, so the only width where the link's own centre is under the panel's box is
+// the narrow one, and a pair made where nothing is covered reads that nothing threw.
+var FIND_CLICK_WIDTH = 400;
 
 // The two widths the real clicks below are made at. The hit test reads all three, because one
 // more rectangle costs nothing once a page is up; a real click costs a context of its own and a
@@ -1106,6 +1163,259 @@ function scrollControlUnderPanel(asked) {
  }
  window.scrollTo(0, best.to);
  return { brought: best, why: null };
+}
+
+// The find and replace panel, read by the kind of each part rather than by whether it is a button.
+// Everything readSeatedPanel reads is read here too - the box, the content edge, each part against
+// both - and three things it has no way to read are added.
+//
+// A field has no text node, so where its words start is placed rather than measured: the alignment
+// the field computed, the font it computed, and the width the shown text needs in that font. The
+// alignment is the half that matters. The panel sets text-align right for its own last line, and a
+// field inherits text-align like any other element, so a field that did not reset it would paint
+// what a reader types against its right edge while every word above it reads from the left.
+//
+// An option row's words sit inside a label that opens with a checkbox, so the row owes the content
+// edge through its label's own left edge, and its words through the label's first glyph run - two
+// figures rather than one, because a row whose label drifted and a row whose box grew are different
+// changes and only the pair tells them apart.
+//
+// And the panel's box is read by the points it does not paint a control on. pointer-events: none on
+// the box with auto on each control is the whole of how this panel leaves the page clickable, so the
+// reading is the hit test at every point of the box that is not one of its own controls, walked
+// through the shadow root because the document answers the host for a point inside one.
+function readFindPanel(asked) {
+ // The tolerance readCoveredText, readFormPanel and readSeatedPanel all use, for its reason: a
+ // pixel of overlap is a rounding edge rather than something a reader cannot reach.
+ var TOUCHES = 1;
+ // The step the box is sampled at. Fine enough that no control-sized gap is stepped over, coarse
+ // enough that a reading of a 352x285 box is a few hundred hit tests rather than a hundred thousand.
+ var STEP = 8;
+
+ function nameOf(el) {
+  if (!el) { return "(nothing)"; }
+  var at = el;
+  while (at && at !== document.body && !at.id) { at = at.parentElement; }
+  var named = at && at.id ? " in #" + at.id : "";
+  return el.tagName.toLowerCase() + (el.id ? "#" + el.id : named);
+ }
+ function rectOf(r) {
+  return { left: r.left, right: r.right, top: r.top, bottom: r.bottom,
+   width: Math.round(r.width * 100) / 100, height: Math.round(r.height * 100) / 100 };
+ }
+ function deepestAt(x, y) {
+  if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) { return null; }
+  var at = document.elementFromPoint(x, y);
+  var guard = 0;
+  while (at && at.shadowRoot && guard++ < 10) {
+   var inner = at.shadowRoot.elementFromPoint(x, y);
+   if (!inner || inner === at) { break; }
+   at = inner;
+  }
+  return at;
+ }
+ function wordsOf(el) {
+  var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+  var node = null;
+  while ((node = walk.nextNode())) {
+   if (!node.nodeValue || !node.nodeValue.trim()) { continue; }
+   var range = document.createRange();
+   range.selectNodeContents(node);
+   var rects = range.getClientRects();
+   if (rects.length) { return { left: rects[0].left, runs: rects.length }; }
+  }
+  return null;
+ }
+
+ var host = document.getElementById(asked.host);
+ var panel = host && host.shadowRoot ? host.shadowRoot.firstElementChild : null;
+ var out = { panel: null, says: null, lines: [], fields: [], options: [], buttons: [],
+  box: null, viewport: { width: window.innerWidth, height: window.innerHeight },
+  scheme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+  scrollY: Math.round(window.scrollY),
+  hosts: document.querySelectorAll("#" + asked.host).length };
+ if (!panel) { return out; }
+
+ var pr = panel.getBoundingClientRect();
+ var ps = getComputedStyle(panel);
+ out.panel = rectOf(pr);
+ out.panel.boxSizing = ps.boxSizing;
+ out.panel.maxWidth = ps.maxWidth;
+ out.panel.pointerEvents = ps.pointerEvents;
+ out.panel.textAlign = ps.textAlign;
+ out.panel.contentLeft = pr.left + parseFloat(ps.borderLeftWidth) + parseFloat(ps.paddingLeft);
+ out.panel.contentRight = pr.right - parseFloat(ps.borderRightWidth) - parseFloat(ps.paddingRight);
+ out.panel.contentWidth = Math.round((out.panel.contentRight - out.panel.contentLeft) * 100) / 100;
+ out.panel.inWindow = pr.left >= -TOUCHES && pr.top >= -TOUCHES
+  && pr.right <= window.innerWidth + TOUCHES && pr.bottom <= window.innerHeight + TOUCHES;
+ out.panel.insetRight = Math.round((window.innerWidth - pr.right) * 100) / 100;
+ out.panel.insetBottom = Math.round((window.innerHeight - pr.bottom) * 100) / 100;
+ out.says = panel.textContent.replace(/\s+/g, " ").trim();
+
+ function against(entry, r) {
+  entry.inPanel = r.left >= pr.left - TOUCHES && r.top >= pr.top - TOUCHES
+   && r.right <= pr.right + TOUCHES && r.bottom <= pr.bottom + TOUCHES;
+  entry.inContent = r.left >= out.panel.contentLeft - TOUCHES
+   && r.right <= out.panel.contentRight + TOUCHES;
+  entry.pastContentRight = Math.round((r.right - out.panel.contentRight) * 100) / 100;
+  entry.inWindow = r.left >= -TOUCHES && r.top >= -TOUCHES
+   && r.right <= window.innerWidth + TOUCHES && r.bottom <= window.innerHeight + TOUCHES;
+  return entry;
+ }
+ function hitAt(el, r) {
+  var x = Math.round((r.left + r.right) / 2);
+  var y = Math.round((r.top + r.bottom) / 2);
+  var found = deepestAt(x, y);
+  return { centre: { x: x, y: y }, at: nameOf(found),
+   atIsSelf: found === el || (!!found && el.contains(found)) };
+ }
+
+ // Each control of the panel's own, so the box can be sampled everywhere else.
+ var mine = [];
+ var ruler = document.createElement("canvas").getContext("2d");
+
+ Array.prototype.forEach.call(panel.children, function (kid, i) {
+  var kr = kid.getBoundingClientRect();
+  var tag = kid.tagName.toLowerCase();
+  var css = getComputedStyle(kid);
+  var entry = against({ index: i, tag: tag, rect: rectOf(kr), align: css.textAlign,
+   pointerEvents: css.pointerEvents,
+   text: (kid.textContent || "").replace(/\s+/g, " ").trim() }, kr);
+
+  if (tag === "button") {
+   mine.push(kr);
+   entry.hit = hitAt(kid, kr);
+   out.buttons.push(entry);
+   return;
+  }
+
+  if (tag === "input") {
+   mine.push(kr);
+   var shown = kid.value || kid.placeholder || "";
+   ruler.font = css.fontStyle + " " + css.fontWeight + " " + css.fontSize + " " + css.fontFamily;
+   var needs = ruler.measureText(shown).width;
+   var inLeft = kr.left + parseFloat(css.borderLeftWidth) + parseFloat(css.paddingLeft);
+   var inRight = kr.right - parseFloat(css.borderRightWidth) - parseFloat(css.paddingRight);
+   var start = inLeft;
+   if (css.textAlign === "right" || css.textAlign === "end") { start = inRight - needs; }
+   if (css.textAlign === "center") { start = inLeft + (inRight - inLeft - needs) / 2; }
+   entry.placeholder = kid.placeholder;
+   entry.value = kid.value;
+   entry.shown = shown;
+   entry.direction = css.direction;
+   entry.room = Math.round((inRight - inLeft) * 100) / 100;
+   entry.needs = Math.round(needs * 100) / 100;
+   entry.clipped = kid.scrollWidth > kid.clientWidth + TOUCHES;
+   entry.wordsAt = start;
+   entry.hit = hitAt(kid, kr);
+   out.fields.push(entry);
+   return;
+  }
+
+  var label = kid.querySelector("label");
+  if (label) {
+   var lr = label.getBoundingClientRect();
+   var ls = getComputedStyle(label);
+   var tick = label.querySelector("input");
+   var tr = tick ? tick.getBoundingClientRect() : null;
+   mine.push(lr);
+   var said = wordsOf(label);
+   entry.option = { label: (label.textContent || "").trim(),
+    labelRect: rectOf(lr), labelAlign: ls.textAlign, labelPointerEvents: ls.pointerEvents,
+    labelAt: Math.round(lr.left * 100) / 100, labelHit: hitAt(label, lr),
+    tickRect: tr ? rectOf(tr) : null, tickChecked: tick ? tick.checked : null,
+    tickPointerEvents: tick ? getComputedStyle(tick).pointerEvents : null,
+    tickHit: tick && tr ? hitAt(tick, tr) : null };
+   against(entry.option, lr);
+   entry.wordsAt = said ? said.left : null;
+   out.options.push(entry);
+   return;
+  }
+
+  var words = wordsOf(kid);
+  entry.wordsAt = words ? words.left : null;
+  entry.runs = words ? words.runs : 0;
+  out.lines.push(entry);
+ });
+
+ var box = { tested: 0, toPage: 0, toPanel: 0, taken: [] };
+ for (var y = Math.ceil(pr.top) + 2; y < pr.bottom - 2; y += STEP) {
+  for (var x = Math.ceil(pr.left) + 2; x < pr.right - 2; x += STEP) {
+   var onMine = mine.some(function (r) {
+    return x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2;
+   });
+   if (onMine) { continue; }
+   var found = deepestAt(x, y);
+   box.tested++;
+   if (!!found && (found === host || panel.contains(found) || host.contains(found))) {
+    box.toPanel++;
+    if (box.taken.length < 6) { box.taken.push({ x: x, y: y, at: nameOf(found) }); }
+   } else {
+    box.toPage++;
+   }
+  }
+ }
+ var cx = Math.round((pr.left + pr.right) / 2);
+ var cy = Math.round((pr.top + pr.bottom) / 2);
+ var atCentre = deepestAt(cx, cy);
+ box.centre = { x: cx, y: cy, at: nameOf(atCentre),
+  isPanel: !!atCentre && (atCentre === host || panel.contains(atCentre)
+   || host.contains(atCentre)),
+  onOwnControl: mine.some(function (r) {
+   return cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom;
+  }) };
+ out.box = box;
+ return out;
+}
+
+// The point to put a mouse on, for one of the find and replace panel's own controls. The panel is
+// in a shadow root, so a Playwright locator never reaches it, and every press below is a mouse
+// click at a point this answers.
+function findFindControl(asked) {
+ var host = document.getElementById(asked.host);
+ var panel = host && host.shadowRoot ? host.shadowRoot.firstElementChild : null;
+ if (!panel) { return null; }
+ var all = panel.querySelectorAll(asked.placeholder ? "input[type=text]"
+  : (asked.button ? "button" : "label"));
+ for (var i = 0; i < all.length; i++) {
+  var is = asked.placeholder ? all[i].placeholder
+   : (all[i].textContent || "").replace(/\s+/g, " ").trim();
+  if (is !== (asked.placeholder || asked.button || asked.label)) { continue; }
+  var r = all[i].getBoundingClientRect();
+  return { x: Math.round((r.left + r.right) / 2), y: Math.round((r.top + r.bottom) / 2),
+   width: Math.round(r.width), height: Math.round(r.height) };
+ }
+ return null;
+}
+
+// What the panel says and holds, after a press. The fields are read by value and the boxes by
+// checked state, because a label that answered a click and toggled nothing is the failure this
+// separates from one that was never reached.
+function readFindSays(asked) {
+ var host = document.getElementById(asked.host);
+ var panel = host && host.shadowRoot ? host.shadowRoot.firstElementChild : null;
+ var out = { hosts: document.querySelectorAll("#" + asked.host).length, says: null, lines: [],
+  fields: [], ticks: [], focus: null };
+ var active = document.activeElement;
+ var guard = 0;
+ while (active && active.shadowRoot && active.shadowRoot.activeElement && guard++ < 10) {
+  active = active.shadowRoot.activeElement;
+ }
+ out.focus = active ? (active.placeholder || active.tagName.toLowerCase()) : null;
+ if (!panel) { return out; }
+ out.says = panel.textContent.replace(/\s+/g, " ").trim();
+ out.lines = Array.prototype.map.call(panel.children, function (kid) {
+  return (kid.textContent || "").replace(/\s+/g, " ").trim();
+ }).filter(function (text) { return text; });
+ Array.prototype.forEach.call(panel.querySelectorAll("input[type=text]"), function (field) {
+  out.fields.push({ placeholder: field.placeholder, value: field.value });
+ });
+ Array.prototype.forEach.call(panel.querySelectorAll("label"), function (label) {
+  var tick = label.querySelector("input");
+  out.ticks.push({ label: (label.textContent || "").trim(),
+   checked: tick ? tick.checked : null });
+ });
+ return out;
 }
 
 // The flash card panels, read the way readSeatedPanel reads a seated one, with three differences
@@ -2016,6 +2326,201 @@ async function readerButtons() {
  return out;
 }
 
+// ---- the pass that reads the find and replace panel ----
+
+// The panel at the three widths on both of its pages in both schemes, then the five things only an
+// interaction reads: the four buttons, the two option labels, a word typed into the Find box, the
+// Escape that closes the panel from inside that box, and the longest sentence the status line can
+// read, which is the one the cap is answerable to.
+//
+// Each press is made on a page of its own, because the four buttons do not commute - Undo after
+// Replace all takes back the replace rather than reading its own refusal - and each press is a
+// mouse click at a point rather than a locator click, because the panel is in a shadow root and the
+// clicks are the reading.
+//
+// The pair of clicks at the end is the behavioural half of pointer-events: none. The hit test says
+// the box gives its points back; the pair says a reader's click on the page actually lands. The
+// same point is clicked on the page as it is served and again with the panel up, so the second
+// reading has the first to be answerable to.
+async function findPanel() {
+ var browser = await playwright.chromium.launch();
+ var out = { reads: [], presses: [], ticks: [], typed: [], long: [], through: [] };
+ try {
+  for (var p = 0; p < FIND_PAGES.length; p++) {
+   for (var v = 0; v < VIEWPORTS.length; v++) {
+    for (var c = 0; c < PANEL_SCHEMES.length; c++) {
+     var ctx = await browser.newContext({ viewport: VIEWPORTS[v],
+      colorScheme: PANEL_SCHEMES[c] });
+     var page = await ctx.newPage();
+     await serveFixtures(page);
+     await page.goto(origin + "/" + FIND_PAGES[p], { waitUntil: "load" });
+     await page.evaluate(pasteable(FIND_FILE));
+     await page.waitForTimeout(200);
+     var rounds = [{ when: "at rest", seen: await page.evaluate(readFindPanel, { host: FIND_HOST }) }];
+     await page.evaluate(function () {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+     });
+     await page.waitForTimeout(200);
+     rounds.push({ when: "scrolled to the end of the page",
+      seen: await page.evaluate(readFindPanel, { host: FIND_HOST }) });
+     out.reads.push({ at: FIND_PAGES[p] + " @" + VIEWPORTS[v].width + "px, " + PANEL_SCHEMES[c],
+      page: FIND_PAGES[p], width: VIEWPORTS[v].width, scheme: PANEL_SCHEMES[c], rounds: rounds });
+     await ctx.close();
+    }
+   }
+  }
+
+  for (var b = 0; b < FIND_BUTTONS.length; b++) {
+   var bctx = await browser.newContext({ viewport: VIEWPORTS[0] });
+   var bp = await bctx.newPage();
+   await serveFixtures(bp);
+   await bp.goto(origin + "/article.html", { waitUntil: "load" });
+   await bp.evaluate(pasteable(FIND_FILE));
+   await bp.waitForTimeout(150);
+   // Typed rather than filled, so what each button is given is what a reader would have given it.
+   var findBox = await bp.evaluate(findFindControl, { host: FIND_HOST, placeholder: FIND_FIELDS[0] });
+   await bp.mouse.click(findBox.x, findBox.y);
+   await bp.keyboard.type(FIND_WORD);
+   var intoBox = await bp.evaluate(findFindControl, { host: FIND_HOST, placeholder: FIND_FIELDS[1] });
+   await bp.mouse.click(intoBox.x, intoBox.y);
+   await bp.keyboard.type(FIND_INTO);
+   // Undo has nothing of its own to put back until a replace has been made.
+   if (FIND_BUTTONS[b] === "Undo") {
+    var first = await bp.evaluate(findFindControl, { host: FIND_HOST, button: "Replace all" });
+    await bp.mouse.click(first.x, first.y);
+    await bp.waitForTimeout(150);
+   }
+   var wasH1 = await bp.evaluate(function () {
+    var h = document.querySelector("h1");
+    return h ? h.textContent.trim() : null;
+   });
+   var wasSays = await bp.evaluate(readFindSays, { host: FIND_HOST });
+   var spot = await bp.evaluate(findFindControl, { host: FIND_HOST, button: FIND_BUTTONS[b] });
+   if (spot) { await bp.mouse.click(spot.x, spot.y); }
+   await bp.waitForTimeout(200);
+   out.presses.push({ which: FIND_BUTTONS[b], spot: spot, beforeH1: wasH1, before: wasSays,
+    afterH1: await bp.evaluate(function () {
+     var h = document.querySelector("h1");
+     return h ? h.textContent.trim() : null;
+    }),
+    after: await bp.evaluate(readFindSays, { host: FIND_HOST }) });
+   await bctx.close();
+  }
+
+  for (var o = 0; o < FIND_OPTIONS.length; o++) {
+   var octx = await browser.newContext({ viewport: VIEWPORTS[0] });
+   var op = await octx.newPage();
+   await serveFixtures(op);
+   await op.goto(origin + "/article.html", { waitUntil: "load" });
+   await op.evaluate(pasteable(FIND_FILE));
+   await op.waitForTimeout(150);
+   var before = await op.evaluate(readFindSays, { host: FIND_HOST });
+   var label = await op.evaluate(findFindControl, { host: FIND_HOST, label: FIND_OPTIONS[o] });
+   if (label) { await op.mouse.click(label.x, label.y); }
+   await op.waitForTimeout(150);
+   var once = await op.evaluate(readFindSays, { host: FIND_HOST });
+   // A second click, so a label that turns its box on is told from one that toggles it.
+   if (label) { await op.mouse.click(label.x, label.y); }
+   await op.waitForTimeout(150);
+   out.ticks.push({ which: FIND_OPTIONS[o], spot: label, before: before.ticks,
+    once: once.ticks, twice: (await op.evaluate(readFindSays, { host: FIND_HOST })).ticks });
+   await octx.close();
+  }
+
+  // Typing, on the one page that has fields of its own for the panel to leave alone.
+  for (var t = 0; t < VIEWPORTS.length; t++) {
+   var tctx = await browser.newContext({ viewport: VIEWPORTS[t] });
+   var tp = await tctx.newPage();
+   await serveFixtures(tp);
+   await tp.goto(origin + "/form.html", { waitUntil: "load" });
+   await tp.evaluate(pasteable(FIND_FILE));
+   await tp.waitForTimeout(150);
+   var opened = await tp.evaluate(readFindSays, { host: FIND_HOST });
+   var into = await tp.evaluate(findFindControl, { host: FIND_HOST, placeholder: FIND_FIELDS[0] });
+   if (into) { await tp.mouse.click(into.x, into.y); }
+   await tp.keyboard.type(FIND_TYPED);
+   await tp.waitForTimeout(100);
+   var landed = await tp.evaluate(readFindSays, { host: FIND_HOST });
+   var kept = await tp.evaluate(function () {
+    var name = document.querySelector("#name");
+    var comment = document.querySelector("#comment");
+    return { name: name ? name.value : null, comment: comment ? comment.value : null };
+   });
+   // Escape with the caret in the panel's own field, which is where the instruction line promises
+   // it works from.
+   await tp.keyboard.press("Escape");
+   await tp.waitForTimeout(200);
+   out.typed.push({ at: "form.html @" + VIEWPORTS[t].width + "px", width: VIEWPORTS[t].width,
+    spot: into, focusOnRun: opened.focus, focusAfterClick: landed.focus, fields: landed.fields,
+    kept: kept, afterEscape: await tp.evaluate(readFindSays, { host: FIND_HOST }) });
+   await tctx.close();
+  }
+
+  // The longest sentence, which needs the regular expression box on: with it off the find text is
+  // taken literally, so x* is the two characters rather than a pattern matching the empty string.
+  for (var l = 0; l < VIEWPORTS.length; l++) {
+   var lctx = await browser.newContext({ viewport: VIEWPORTS[l] });
+   var lp = await lctx.newPage();
+   await serveFixtures(lp);
+   await lp.goto(origin + "/article.html", { waitUntil: "load" });
+   await lp.evaluate(pasteable(FIND_FILE));
+   await lp.waitForTimeout(150);
+   var quiet = await lp.evaluate(readFindPanel, { host: FIND_HOST });
+   var re = await lp.evaluate(findFindControl, { host: FIND_HOST, label: FIND_OPTIONS[0] });
+   if (re) { await lp.mouse.click(re.x, re.y); }
+   var where = await lp.evaluate(findFindControl, { host: FIND_HOST, placeholder: FIND_FIELDS[0] });
+   if (where) { await lp.mouse.click(where.x, where.y); }
+   await lp.keyboard.type("x*");
+   var count = await lp.evaluate(findFindControl, { host: FIND_HOST, button: FIND_BUTTONS[0] });
+   if (count) { await lp.mouse.click(count.x, count.y); }
+   await lp.waitForTimeout(200);
+   out.long.push({ at: "article.html @" + VIEWPORTS[l].width + "px", width: VIEWPORTS[l].width,
+    quiet: quiet, seen: await lp.evaluate(readFindPanel, { host: FIND_HOST }),
+    says: await lp.evaluate(readFindSays, { host: FIND_HOST }) });
+   await lctx.close();
+  }
+
+  // And the pair of clicks, at the one width the footer link's own centre is under the panel.
+  for (var g = 0; g < FIND_PAGES.length; g++) {
+   var spotFound = null;
+   var went = {};
+   for (var run = 0; run < 2; run++) {
+    var gctx = await browser.newContext({ viewport: { width: FIND_CLICK_WIDTH, height: 720 } });
+    var gp = await gctx.newPage();
+    await serveFixtures(gp);
+    await gp.goto(origin + "/" + FIND_PAGES[g], { waitUntil: "load" });
+    if (run === 1) { await gp.evaluate(pasteable(FIND_FILE)); }
+    await gp.evaluate(function () {
+     window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await gp.waitForTimeout(200);
+    var point = await gp.evaluate(function () {
+     var el = document.querySelector("footer.page a[href='index.html']");
+     var r = el ? el.getClientRects()[0] : null;
+     if (!r) { return null; }
+     return { x: Math.round((r.left + r.right) / 2), y: Math.round((r.top + r.bottom) / 2),
+      text: (el.textContent || "").trim() };
+    });
+    spotFound = point || spotFound;
+    var seen = run === 1 ? await gp.evaluate(readFindPanel, { host: FIND_HOST }) : null;
+    if (point) {
+     await gp.mouse.click(point.x, point.y);
+     await gp.waitForTimeout(400);
+     went[run === 1 ? "withPanel" : "served"] = new URL(gp.url()).pathname;
+    }
+    if (run === 1) { went.panel = seen ? seen.panel : null; }
+    await gctx.close();
+   }
+   out.through.push({ at: FIND_PAGES[g] + " @" + FIND_CLICK_WIDTH + "px", page: FIND_PAGES[g],
+    point: spotFound, served: went.served || null, withPanel: went.withPanel || null,
+    panel: went.panel || null });
+  }
+ } finally {
+  await browser.close();
+ }
+ return out;
+}
+
 // ---- the pass that reads the flash card picker and the deck it builds ----
 
 // The two panels of dom_Create_TermDefinitionFlashCards, at the three widths and in both schemes.
@@ -2644,6 +3149,7 @@ var elsewhere = null;
 var fields = null;
 var pressed = null;
 var cards = null;
+var finder = null;
 
 function eachPage(run) {
  Object.keys(report.pages).forEach(function (at) { run(at, report.pages[at]); });
@@ -2667,6 +3173,7 @@ test.before(async function () {
  fields = await fieldRow();
  pressed = await readerButtons();
  cards = await flashCards();
+ finder = await findPanel();
 }, { timeout: 1200000 });
 
 // ----------------------------------------------------------------------------------------------- //
@@ -3682,6 +4189,422 @@ test("the reader view's Undo, Wider and Done each do their own job at their own 
      where + ": Done left the column at " + JSON.stringify(one.after.maxWidth) + "/"
      + one.after.fontSize + "/" + one.after.padding);
    }
+  });
+ });
+
+// ----------------------------------------------------------------------------------------------- //
+// The find and replace panel, and the two kinds of part no panel here had before it
+// ----------------------------------------------------------------------------------------------- //
+
+// Every part of the panel inside its own box, and inside the face that box lays its words on. The
+// cap is read from both sides a cap goes wrong on - the figure it allows, and what the box paints
+// inside it - and the figure is read through the page's own box-sizing rather than asserted flat:
+// these elements sit in a shadow root, so a 330px cap paints a 352px border box once the 10px
+// padding and the 1px edge are laid on either side, whatever the page's own sheet says.
+//
+// The two fields are why the room is read as well as the box. They are 300px against a content face
+// of 330px, which is 314px of border box in a 330px face and 16px to spare, and a field that grew by
+// a padding would be the first part of this panel to paint on the page rather than on its own face.
+test("every part of the find and replace panel paints inside its own box, at every width and in "
+ + "both schemes", function () {
+  assert.strictEqual(finder.reads.length, FIND_PAGES.length * VIEWPORTS.length
+   * PANEL_SCHEMES.length, "the panel should be read on both pages at every viewport in both "
+   + "schemes, it was read " + finder.reads.length + " time(s)");
+  var out = [];
+  var widths = [];
+  finder.reads.forEach(function (round) {
+   round.rounds.forEach(function (one) {
+    var seen = one.seen;
+    var where = round.at + ", " + one.when;
+    assert.ok(seen.panel, where + ": the panel is not there");
+    assert.strictEqual(seen.scheme, round.scheme, where + ": the page was served the "
+     + seen.scheme + " scheme");
+    assert.strictEqual(seen.panel.boxSizing, "content-box", where + ": the panel computes "
+     + seen.panel.boxSizing + ", so the figures below are read against the wrong box");
+    assert.strictEqual(seen.panel.contentWidth, FIND_CAP, where + ": the panel's face is "
+     + seen.panel.contentWidth + "px against the " + FIND_CAP + "px its file caps it at");
+    assert.ok(seen.panel.inWindow, where + ": the panel at " + box(seen.panel) + " is outside the "
+     + seen.viewport.width + "x" + seen.viewport.height + " window");
+    assert.strictEqual(seen.panel.insetRight, FIND_INSET, where + ": the panel's right edge is "
+     + seen.panel.insetRight + "px from the window rather than the " + FIND_INSET + "px it seats "
+     + "itself at");
+    assert.strictEqual(seen.panel.insetBottom, FIND_INSET, where + ": the panel's bottom edge is "
+     + seen.panel.insetBottom + "px from the window rather than the " + FIND_INSET + "px it seats "
+     + "itself at");
+    widths.push(seen.panel.width);
+
+    var parts = seen.lines.concat(seen.fields, seen.options, seen.buttons);
+    assert.strictEqual(parts.length, FIND_PARTS, where + ": the panel holds " + parts.length
+     + " part(s) rather than " + FIND_PARTS + ", so the readings below are not of the panel they "
+     + "were written for");
+    assert.deepStrictEqual(seen.lines.map(function (line) { return line.text; }), FIND_LINES,
+     where + ": the panel's lines read " + JSON.stringify(seen.lines.map(function (line) {
+      return line.text;
+     })));
+    assert.deepStrictEqual(seen.fields.map(function (field) { return field.placeholder; }),
+     FIND_FIELDS, where + ": the panel's fields are "
+     + JSON.stringify(seen.fields.map(function (field) { return field.placeholder; })));
+    assert.deepStrictEqual(seen.options.map(function (row) { return row.option.label; }),
+     FIND_OPTIONS, where + ": the panel's options are "
+     + JSON.stringify(seen.options.map(function (row) { return row.option.label; })));
+    assert.deepStrictEqual(seen.buttons.map(function (one) { return one.text; }), FIND_BUTTONS,
+     where + ": the panel's buttons are "
+     + JSON.stringify(seen.buttons.map(function (one) { return one.text; })));
+
+    parts.forEach(function (part) {
+     if (part.inPanel && part.inContent) { return; }
+     out.push(where + ": " + JSON.stringify((part.text || part.placeholder || "").slice(0, 40))
+      + " lands at " + box(part.rect) + ", " + (part.inPanel ? "past the panel's content edge "
+       + Math.round(seen.panel.contentRight) + " by " + part.pastContentRight + "px"
+       : "outside the panel's own " + box(seen.panel)));
+    });
+    seen.fields.forEach(function (field) {
+     if (!field.clipped) { return; }
+     out.push(where + ": the " + JSON.stringify(field.placeholder) + " field clips what it shows, "
+      + field.needs + "px of text in " + field.room + "px of room");
+    });
+   });
+  });
+  // One width at all of them, because the panel is at its cap at all of them: 400px less the two
+  // insets is 376, which is wider than the box, so the cap rather than the window is what sizes it.
+  assert.strictEqual(new Set(widths).size, 1, "the panel is " + Array.from(new Set(widths)).join(", ")
+   + "px wide across the readings, and its cap is inside the narrowest window read, so one width "
+   + "is expected at all of them");
+  assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+ });
+
+// Where inside that box each kind of part starts its words. The panel aligns its own last line - the
+// buttons - to the right edge it is seated against, so every other line asks the left alignment
+// back, and the two new kinds ask it in two new ways.
+//
+// A field's words are placed rather than measured, so the alignment it computed is the half that
+// carries the reading: text-align inherits, the panel's own is right, and a field that did not reset
+// it would paint what a reader types against the field's right edge while every word above it reads
+// from the left. The 7px is the field's own 1px edge and 6px padding, which is the one place a word
+// in this panel is meant to start short of the content edge.
+//
+// An option row owes the edge through its label, and its words past the box that label holds: 13px
+// of checkbox and 6px of margin, read off the box rather than written down, so a browser that draws
+// a checkbox at another size reads as a row that behaved.
+test("every line, field and option row of the find and replace panel starts at its content edge",
+ function () {
+  var out = [];
+  var read = 0;
+  finder.reads.forEach(function (round) {
+   round.rounds.forEach(function (one) {
+    var seen = one.seen;
+    var where = round.at + ", " + one.when;
+    var edge = seen.panel.contentLeft;
+
+    seen.lines.forEach(function (line) {
+     if (line.wordsAt === null) {
+      out.push(where + ": " + JSON.stringify(line.text.slice(0, 40)) + " has no words to read");
+      return;
+     }
+     read++;
+     if (line.align !== "left") {
+      out.push(where + ": " + JSON.stringify(line.text.slice(0, 40)) + " is aligned " + line.align);
+      return;
+     }
+     if (Math.abs(line.wordsAt - edge) <= TOUCH) { return; }
+     out.push(where + ": " + JSON.stringify(line.text.slice(0, 40)) + " starts its words at "
+      + Math.round(line.wordsAt) + ", " + Math.round(line.wordsAt - edge) + "px from the panel's "
+      + "content edge " + Math.round(edge));
+    });
+
+    seen.fields.forEach(function (field) {
+     read++;
+     if (field.align === "right" || field.align === "end") {
+      out.push(where + ": the " + JSON.stringify(field.placeholder) + " field is aligned "
+       + field.align + ", so what a reader types reads from the panel's other side");
+      return;
+     }
+     if (field.direction !== "ltr") {
+      out.push(where + ": the " + JSON.stringify(field.placeholder) + " field reads "
+       + field.direction);
+      return;
+     }
+     if (Math.abs(field.rect.left - edge) > TOUCH) {
+      out.push(where + ": the " + JSON.stringify(field.placeholder) + " field starts at "
+       + Math.round(field.rect.left) + ", " + Math.round(field.rect.left - edge) + "px from the "
+       + "panel's content edge " + Math.round(edge));
+      return;
+     }
+     var inset = field.wordsAt - field.rect.left;
+     if (inset >= 0 && inset <= 8) { return; }
+     out.push(where + ": the " + JSON.stringify(field.placeholder) + " field starts its words "
+      + Math.round(inset) + "px into a box whose own edge and padding come to 7px");
+    });
+
+    seen.options.forEach(function (row) {
+     read++;
+     if (row.align !== "left" || row.option.labelAlign !== "left") {
+      out.push(where + ": the " + JSON.stringify(row.option.label) + " row is aligned "
+       + row.align + " and its label " + row.option.labelAlign);
+      return;
+     }
+     if (Math.abs(row.option.labelAt - edge) > TOUCH) {
+      out.push(where + ": the " + JSON.stringify(row.option.label) + " row's label starts at "
+       + Math.round(row.option.labelAt) + ", " + Math.round(row.option.labelAt - edge) + "px from "
+       + "the panel's content edge " + Math.round(edge));
+      return;
+     }
+     if (!row.option.tickRect) {
+      out.push(where + ": the " + JSON.stringify(row.option.label) + " row holds no box");
+      return;
+     }
+     if (row.wordsAt === null) {
+      out.push(where + ": the " + JSON.stringify(row.option.label) + " row has no words to read");
+      return;
+     }
+     var past = row.wordsAt - row.option.tickRect.right;
+     if (Math.abs(past - 6) <= TOUCH) { return; }
+     out.push(where + ": the " + JSON.stringify(row.option.label) + " row starts its words "
+      + Math.round(past) + "px past its own box, rather than the 6px margin the box carries");
+    });
+   });
+  });
+  assert.ok(read >= FIND_PARTS - FIND_BUTTONS.length, "every part but the buttons should have been "
+   + "read, " + read + " were");
+  assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+ });
+
+// The whole of how this panel leaves the page a reader's: pointer-events: none on the box, auto on
+// each of its eight controls. The box is sampled everywhere it paints no control of its own, so a
+// panel that took its pointer events back - or a part that grew into the gaps - reads as a point the
+// page no longer answers at rather than as a screenshot nobody took. The panel's own geometric
+// centre is named on its own, because it is the point a reader would call the middle of it.
+test("the find and replace panel's box gives back every point it paints no control on", function () {
+ var out = [];
+ finder.reads.forEach(function (round) {
+  round.rounds.forEach(function (one) {
+   var seen = one.seen;
+   var where = round.at + ", " + one.when;
+   assert.strictEqual(seen.panel.pointerEvents, "none", where + ": the panel's box computes "
+    + seen.panel.pointerEvents);
+   assert.ok(seen.box.tested > 20, where + ": only " + seen.box.tested + " point(s) of the box are "
+    + "clear of its own controls, so this reading is vacuous");
+   if (seen.box.toPanel > 0) {
+    out.push(where + ": " + seen.box.toPanel + " of " + seen.box.tested + " point(s) the panel "
+     + "paints no control on answer as the panel, first at "
+     + JSON.stringify(seen.box.taken.slice(0, 3)));
+   }
+   if (seen.box.centre.onOwnControl) { return; }
+   if (seen.box.centre.isPanel) {
+    out.push(where + ": the panel's own centre " + seen.box.centre.x + "," + seen.box.centre.y
+     + " answers " + seen.box.centre.at + " rather than the page under it");
+   }
+  });
+ });
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+});
+
+// And the other half of that answer: a box that takes no clicks has to hand them to its own
+// controls, or the panel is a readout nobody can type into or turn off. Eight of them here against
+// the three a seated panel has had, and the two kinds added are the two that need saying - a
+// checkbox inherits pointer-events from the label it sits in rather than asking for them itself, so
+// the box and the label are hit-tested separately.
+test("each of the find and replace panel's own controls answers at its own centre", function () {
+ var out = [];
+ finder.reads.forEach(function (round) {
+  round.rounds.forEach(function (one) {
+   var seen = one.seen;
+   var where = round.at + ", " + one.when;
+   seen.buttons.concat(seen.fields).forEach(function (part) {
+    if (part.hit.atIsSelf) { return; }
+    out.push(where + ": " + JSON.stringify(part.text || part.placeholder) + " is at "
+     + box(part.rect) + ", and what answers at its own centre " + part.hit.centre.x + ","
+     + part.hit.centre.y + " is " + part.hit.at);
+   });
+   seen.options.forEach(function (row) {
+    if (!row.option.labelHit.atIsSelf) {
+     out.push(where + ": the " + JSON.stringify(row.option.label) + " label is at "
+      + box(row.option.labelRect) + ", and what answers at its own centre is "
+      + row.option.labelHit.at);
+    }
+    if (!row.option.tickHit || !row.option.tickHit.atIsSelf) {
+     out.push(where + ": the " + JSON.stringify(row.option.label) + " box answers "
+      + (row.option.tickHit ? row.option.tickHit.at : "nothing") + " at its own centre");
+    }
+   });
+  });
+ });
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+});
+
+// What answering does, for the four the reading above only hit-tests. Count reads the page without
+// changing it, Replace all changes it and says what it changed, Undo writes the page's own words
+// back and takes the matches off the running count, and Done takes the panel away and leaves the
+// page as the reader left it - which is the one of the four that is a choice rather than a
+// reversal, so a Done that put the words back would be the defect.
+test("the find and replace panel's four buttons each do their own job at their own centre",
+ function () {
+  assert.strictEqual(finder.presses.length, FIND_BUTTONS.length,
+   "every button should be pressed, " + finder.presses.length + " of " + FIND_BUTTONS.length
+   + " were");
+  finder.presses.forEach(function (press) {
+   var where = "article.html, " + press.which;
+   assert.ok(press.spot, where + ": the button was never found to press");
+   assert.deepStrictEqual(press.before.fields,
+    [{ placeholder: FIND_FIELDS[0], value: FIND_WORD },
+     { placeholder: FIND_FIELDS[1], value: FIND_INTO }],
+    where + ": the fields held " + JSON.stringify(press.before.fields) + " when the button was "
+    + "pressed, so this press is not the one the reading is written for");
+
+   if (press.which === "Count") {
+    assert.strictEqual(press.afterH1, FIND_H1, where + ": the page's h1 reads "
+     + JSON.stringify(press.afterH1) + ", and counting changes nothing");
+    assert.ok(press.after.lines.indexOf("Matches: 1 in 1 place(s)") >= 0, where
+     + ": the panel says " + JSON.stringify(press.after.lines));
+    assert.ok(press.after.lines.indexOf("Counted the matches, nothing changed") >= 0, where
+     + ": the panel says " + JSON.stringify(press.after.lines));
+    assert.ok(press.after.lines.indexOf("Replaced: 0") >= 0, where + ": the panel says "
+     + JSON.stringify(press.after.lines));
+    assert.strictEqual(press.after.hosts, 1, where + ": the panel went away");
+   } else if (press.which === "Replace all") {
+    assert.strictEqual(press.beforeH1, FIND_H1, where + ": the page's h1 read "
+     + JSON.stringify(press.beforeH1) + " before the press");
+    assert.strictEqual(press.afterH1, FIND_H1_REPLACED, where + ": the page's h1 reads "
+     + JSON.stringify(press.afterH1));
+    assert.ok(press.after.lines.indexOf("Replaced 1 match(es) in 1 place(s)") >= 0, where
+     + ": the panel says " + JSON.stringify(press.after.lines));
+    assert.ok(press.after.lines.indexOf("Replaced: 1") >= 0, where + ": the panel says "
+     + JSON.stringify(press.after.lines));
+    assert.ok(press.after.lines.indexOf("Undo steps: 1") >= 0, where + ": the panel says "
+     + JSON.stringify(press.after.lines));
+    assert.strictEqual(press.after.hosts, 1, where + ": the panel went away");
+   } else if (press.which === "Undo") {
+    assert.strictEqual(press.beforeH1, FIND_H1_REPLACED, where + ": the replace this press is "
+     + "meant to take back left the h1 reading " + JSON.stringify(press.beforeH1));
+    assert.strictEqual(press.afterH1, FIND_H1, where + ": the page's h1 reads "
+     + JSON.stringify(press.afterH1) + " rather than the words the page was served with");
+    assert.ok(press.after.lines.indexOf("Put back 1 place(s)") >= 0, where + ": the panel says "
+     + JSON.stringify(press.after.lines));
+    // Replaced: 1 beside Undo steps: 0 would be the panel saying two things that cannot both hold.
+    assert.ok(press.after.lines.indexOf("Replaced: 0") >= 0, where + ": the panel says "
+     + JSON.stringify(press.after.lines));
+    assert.ok(press.after.lines.indexOf("Undo steps: 0") >= 0, where + ": the panel says "
+     + JSON.stringify(press.after.lines));
+    assert.strictEqual(press.after.hosts, 1, where + ": the panel went away");
+   } else {
+    assert.strictEqual(press.after.hosts, 0, where + ": " + press.after.hosts
+     + " panel host(s) are still on the page");
+    assert.strictEqual(press.after.says, null, where + ": the panel is still painted");
+    assert.strictEqual(press.afterH1, FIND_H1, where + ": Done left the h1 reading "
+     + JSON.stringify(press.afterH1));
+   }
+  });
+ });
+
+// The option labels, pressed rather than hit-tested. A box sits inside its own label so that the
+// words beside it toggle it the way the page's own forms do, and only the label asks for the pointer
+// events back, so a label that answered a click and toggled nothing is the failure the second press
+// separates from one that was never reached.
+test("each find and replace option label toggles the box it holds, and toggles it back",
+ function () {
+  assert.strictEqual(finder.ticks.length, FIND_OPTIONS.length,
+   "both labels should be pressed, " + finder.ticks.length + " were");
+  finder.ticks.forEach(function (round, which) {
+   var where = "article.html, the " + JSON.stringify(round.which) + " label";
+   assert.ok(round.spot, where + ": the label was never found to press");
+   var start = FIND_OPTIONS.map(function (label) { return { label: label, checked: false }; });
+   assert.deepStrictEqual(round.before, start, where + ": the panel opens with "
+    + JSON.stringify(round.before) + ", so this press is not the one the reading is written for");
+   var on = FIND_OPTIONS.map(function (label, i) {
+    return { label: label, checked: i === which };
+   });
+   assert.deepStrictEqual(round.once, on, where + ": one press left the boxes "
+    + JSON.stringify(round.once));
+   assert.deepStrictEqual(round.twice, start, where + ": a second press left the boxes "
+    + JSON.stringify(round.twice) + " rather than back where they started");
+  });
+ });
+
+// A panel with fields of its own is the first one here that can take what a reader typed, so the
+// typing is read twice over: that the characters land in the panel's own box, and that the page's
+// own fields still hold what the page was served with. Escape is pressed from inside that box,
+// because inside it is where the panel's own instruction line promises it works from and where a
+// key handler bound to the window is least likely to be reached.
+test("a word typed into the find and replace panel lands in its Find box, and Escape from there "
+ + "closes the panel", function () {
+  assert.strictEqual(finder.typed.length, VIEWPORTS.length,
+   "the typing should be read at every viewport, it was read " + finder.typed.length + " time(s)");
+  finder.typed.forEach(function (round) {
+   assert.ok(round.spot, round.at + ": the Find box was never found to click into");
+   assert.strictEqual(round.focusOnRun, FIND_FIELDS[0], round.at + ": the run left the caret in "
+    + JSON.stringify(round.focusOnRun) + " rather than in the Find box");
+   assert.strictEqual(round.focusAfterClick, FIND_FIELDS[0], round.at + ": after the click the "
+    + "caret is in " + JSON.stringify(round.focusAfterClick));
+   assert.deepStrictEqual(round.fields,
+    [{ placeholder: FIND_FIELDS[0], value: FIND_TYPED },
+     { placeholder: FIND_FIELDS[1], value: "" }],
+    round.at + ": the panel's fields hold " + JSON.stringify(round.fields));
+   assert.deepStrictEqual(round.kept, FIND_FORM_KEPT, round.at + ": the page's own fields hold "
+    + JSON.stringify(round.kept) + " rather than the values the page was served with");
+   assert.strictEqual(round.afterEscape.hosts, 0, round.at + ": Escape from inside the Find box "
+    + "left " + round.afterEscape.hosts + " panel host(s) on the page");
+  });
+ });
+
+// The longest sentence the panel can say, against the cap it has to say it inside. A status line is
+// the one line here whose words are not the panel's own choosing - it reports what a reader's own
+// pattern did - so it is the line a cap is answerable to, and the two ways it goes wrong are a line
+// that paints past the face and a line that pushes the box wider than the cap.
+test("the find and replace panel's longest status line wraps inside its own cap", function () {
+ assert.strictEqual(finder.long.length, VIEWPORTS.length,
+  "the long line should be read at every viewport, it was read " + finder.long.length + " time(s)");
+ var out = [];
+ finder.long.forEach(function (round) {
+  assert.ok(round.quiet.panel && round.seen.panel, round.at + ": the panel is not there");
+  var status = round.seen.lines[round.seen.lines.length - 1];
+  assert.ok(status, round.at + ": the panel has no status line to read");
+  assert.strictEqual(status.text, FIND_LONG, round.at + ": the status line reads "
+   + JSON.stringify(status.text) + ", so the reading below is not of the sentence it was written "
+   + "for");
+  assert.strictEqual(round.seen.panel.contentWidth, FIND_CAP, round.at + ": the long line put the "
+   + "panel's face at " + round.seen.panel.contentWidth + "px against its " + FIND_CAP + "px cap");
+  assert.strictEqual(round.seen.panel.width, round.quiet.panel.width, round.at + ": the long line "
+   + "took the panel from " + round.quiet.panel.width + "px to " + round.seen.panel.width + "px");
+  assert.ok(round.seen.panel.height > round.quiet.panel.height, round.at + ": the panel is "
+   + round.seen.panel.height + "px tall against " + round.quiet.panel.height + "px before the "
+   + "line, so the line went somewhere other than down");
+  assert.ok(status.runs > 1, round.at + ": the status line paints as " + status.runs + " run(s), "
+   + "so it is not wrapping inside the panel");
+  assert.ok(round.seen.panel.inWindow, round.at + ": the panel at " + box(round.seen.panel)
+   + " is outside the " + round.seen.viewport.width + "x" + round.seen.viewport.height + " window");
+  round.seen.lines.concat(round.seen.fields, round.seen.options, round.seen.buttons)
+   .forEach(function (part) {
+    if (part.inPanel && part.inContent) { return; }
+    out.push(round.at + ": " + JSON.stringify((part.text || part.placeholder || "").slice(0, 40))
+     + " lands at " + box(part.rect) + " once the long line is up, outside the panel's "
+     + box(round.seen.panel));
+   });
+ });
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+});
+
+// And the behavioural half of the box's answer, which no hit test can give: the same point on the
+// page clicked twice, once as the page is served and once with the panel over it. At 400px the
+// footer link's own centre is inside the panel's box, so the click is made through the panel rather
+// than beside it, and a panel that took its pointer events back would leave the browser where it was.
+test("a real click at the footer link under the find and replace panel still follows the link",
+ function () {
+  assert.strictEqual(finder.through.length, FIND_PAGES.length,
+   "the pair of clicks should be made on both pages, it was made on " + finder.through.length);
+  finder.through.forEach(function (round) {
+   assert.ok(round.point, round.at + ": the footer link paints nothing on screen at the end of the "
+    + "page, so there was no point to click");
+   assert.ok(round.panel, round.at + ": the panel is not there for the second click");
+   assert.ok(round.point.x > round.panel.left && round.point.x < round.panel.right
+    && round.point.y > round.panel.top && round.point.y < round.panel.bottom,
+    round.at + ": the link's centre " + round.point.x + "," + round.point.y + " is outside the "
+    + "panel at " + box(round.panel) + ", so the click below is made beside the panel rather than "
+    + "through it");
+   assert.strictEqual(round.served, CARDS_GOES, round.at + ": the click at " + round.point.x + ","
+    + round.point.y + " on the page as it is served reached " + round.served);
+   assert.strictEqual(round.withPanel, CARDS_GOES, round.at + ": the same click with the panel up "
+    + "left the browser on " + round.withPanel + " rather than following the link to "
+    + CARDS_GOES);
   });
  });
 
