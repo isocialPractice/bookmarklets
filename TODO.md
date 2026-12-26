@@ -49,16 +49,61 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `media_Audio_ListMediaSources.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+- [ ] `media_Svg_ExportSvgs.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
   - From: X Posts
 
-- [ ] `dom_Search_FindAndReplaceText.js` - find and replace in text nodes only,
-  with a regular-expression option and undo; for mock-ups and screenshots
+- [ ] `dom_Parse_PrettyPrintJson.js` - turn a raw JSON response page into a
+  collapsible, searchable tree
+  - Build the tree with `textContent` only, so a string in the JSON never runs
+    as markup on the page's origin.
   - From: New Bookmarklets - DOM
 
 ### Create and Deploy GitHub Pages Override
 
 - No site
+
+### UI/UX Override - the find and replace panel's controls answer where the page's are
+
+#### Found Issues
+
+- [ ] A panel holding fields a reader types into cannot meet "no seated panel
+  takes a click aimed at a control of the page under it"
+  - **Issue**: `JSFormatted/dom_Search_FindAndReplaceText.js` passes every
+    reading it was sent to be verified against - its box gives back every point
+    it paints no control on, at both of its pages, all three widths and both
+    schemes, and a real click at the footer link under it follows the link. What
+    it does not pass is the invariant `test/pages.test.js` states for a seated
+    panel, and the reason is structural rather than a band in the wrong place.
+    Its two text fields are 314px of border box across a 330px face and its four
+    buttons span 236px of that face, so a page control whose own centre falls on
+    one of them loses the click. Swept and then clicked for real on 12.26.2026,
+    once on the page as served and once with the panel up, from the same point:
+    at 880px on `article.html` the centre of `main a[href='table.html']` ("stop
+    table", 645,691) goes to `/table.html` as served and presses the panel's
+    `Count` button with the panel up; at 880px on `form.html` the centre of
+    `#email` (558,525) puts the caret in `#email` as served and in the panel's
+    `Replace with` field with the panel up; at 400px on `form.html` the centre
+    of `#name` (200,678) puts the caret in `#name` as served and presses
+    `Replace all` with the panel up, which rewrites the page's words from a
+    click a reader aimed at a form field. At 1280px the panel covers no control
+    of either page. The band is already seated the way `Word Count Click` was
+    fixed to seat it on 12.25.2026 - `text-align` right on the panel, `left`
+    asked back line by line - and that is not enough here: shortening `Replace
+    all` saves about 19px against the 30px that would be needed at 880px, the
+    two field rows reach the whole face whatever is done to the buttons, and the
+    form panels' corner-choosing is already ruled out at 400px, where the panel
+    is 352px of a 400px window.
+  - **Goal**: Resolve to
+    [find-replace-click-12-26-26.prompt.md](.claude/prompts/find-replace-click-12-26-26.prompt.md)
+  - **Repro**: Run the bookmarklet on `test/fixtures/pages/form.html` at 400px
+    wide, type `Your` into Find and `A` into Replace with, then click the page's
+    own Name field at its centre, 200,678. The caret never reaches the field and
+    the panel reads `Replaced 2 match(es) in 2 place(s)` and `Undo steps: 1`.
+  - **Done when**: The figures above are in the tree rather than in a report -
+    either `test/pages.test.js` carries the exception with them, the way the
+    flash card glass carries its own, or the panel changes and the reading that
+    found this is added beside the eight readings of it the suite now takes.
+  - From: UI/UX Override - the find and replace panel's controls answer where the page's are
 
 ## Test Harness
 
@@ -583,6 +628,24 @@ the bookmarklet has a demo.
     characters it copied, and the clipboard pasted and then rendered as Markdown, and it
     names no other bookmarklet. Its GIF is posted to Giphy, 12.25.2026, with the short as its
     source, and is in the `Bookmarklets` collection, 12.25.2026.
+  - `dom_Clipboard_MakeMdLinkList` is posted, 12.26.2026:
+    [Short - Clipboard - Make Md Link List](https://www.youtube.com/shorts/Q8UDjtRfPM4),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in place of
+    the comment. It is the next of this item's bookmarklets without a short in the README's
+    order and without an item of its own below. Its result is what lands on the clipboard and
+    nothing on the page changes, so the recording is made with a `show` step, as
+    `dom_Clipboard_ConvertPageToMarkdown`'s was, from
+    `.videos/support/record-make-md-link-list.json` on a demo page made for it,
+    `test/fixtures/pages/demo-links.html`: three lists of links under their own headings, with
+    no menu, sidebar or footer whose links a link list has to leave out, so the pasted result
+    shows the headings and the grouping rather than the `Section N` fallback a table's lone
+    links give. After Effects answered its probe (`AE_STATE=answered`, closed `clean`),
+    `make-short.jsx` built the 6.8 second recording into a 15 second comp and rendered the MP4
+    at status 3019, and `check-still.mjs` read `STILL=none` for the recording, the MP4 and the
+    GIF (longest 1.5 for each). The eight frame contact sheet of the render shows the reading
+    list page, the pasted Markdown and the same list rendered, and it names no other
+    bookmarklet. Its GIF is 68 frames, posted to Giphy, 12.26.2026, with the short as its
+    source, and is in the `Bookmarklets` collection, 12.26.2026.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
@@ -760,6 +823,15 @@ the bookmarklet has a demo.
     page` block, which names seven other bookmarklets. The figures the panel shows are
     the page's own, so the block being detached changes them, and a recording config
     reads them back rather than the tracked entry's.
+- [ ] `dom_Search_FindAndReplaceText.js`: make and post its short, `Short - Search - Find And Replace Text`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.26.2026: the bookmarklet was built, gisted and documented in its own item this run,
+    and its short could not be made in the same run because `## Create and Post Short` in
+    the constants allows one short a run and this run's was the owed one from the top of
+    this section. Its page is `test/fixtures/pages/article.html`, this repository's own, so
+    nothing real is on screen, and the recording needs no mask beyond that page's `Try these
+    on this page` block, which names seven other bookmarklets. The words the short replaces
+    are the page's own, so the block being detached changes what a count reads, and a
+    recording config types its own find and replace rather than reusing the entry's.
 
 ## X Posts
 
@@ -791,10 +863,12 @@ the new bookmarklet it finished is a `dom_` one and the recipe's watch is
 `JSFormatted/media_*.js`: a post here announces a media bookmarklet's gist, and
 nothing drafted one for a file the watch does not match. The
 `media_Audio_ListMediaSources.js` item was queued into `## Current` on
-12.24.2026, which is again the one this section can give at a time, and the
-`media_Svg_ExportSvgs.js` item below waits its turn.
-
-- [ ] `media_Svg_ExportSvgs.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+12.24.2026, which is again the one this section can give at a time, and was posted
+on 12.26.2026, the run after the two that worked no item of this section. The
+`media_Svg_ExportSvgs.js` item was queued into `## Current` that same run, which is
+again the one this section can give at a time, and was the last this section held,
+so it has no items again. A new `media_` bookmarklet puts one back here; nothing
+else does.
 
 ## Demo Videos - paused
 
@@ -898,15 +972,21 @@ wants that is not here yet, and `dom_Clutter_ReaderView.js` already holds the
 shape of one - a stack of changes, each remembering the value and the priority the
 page held, so an undo writes the page's own value back rather than removing a
 property - so it is worked while that reading is the recent one, and
-`article.html` is already the page for it. The two below stay: each wants
-something that is not here either, a JSON page served as JSON for
-`dom_Parse_PrettyPrintJson.js` and a storage round trip for
-`dom_Note_PersistentHighlights.js`.
+`article.html` is already the page for it. It was finished on 12.26.2026, and the
+undo it took from there is the same stack with the page's own text in it rather
+than the page's own style: each replace keeps every text node it rewrote, word for
+word, so an undo writes the page's words back rather than a guess at them. Its
+short is the one thing the item did not do, and it is queued under
+`## Short Videos` with the reason, as the opening paragraph of this file covers.
+`dom_Parse_PrettyPrintJson.js` went into `## Current` on 12.26.2026 as this
+section's one item that turn: it is the next the section lists, and the one thing
+it wants that is not here yet - a page served as JSON rather than as HTML - is
+already something the fixture server can do, since it serves a `.json` file as
+`application/json` and an entry can name a `contentType` of its own, so nothing
+has to be built before it is worked. `dom_Note_PersistentHighlights.js` stays: it
+wants a storage round trip, and the bookmarklets that highlight a selection are
+what it is read beside.
 
-- [ ] `dom_Parse_PrettyPrintJson.js` - turn a raw JSON response page into a
-  collapsible, searchable tree
-  - Build the tree with `textContent` only, so a string in the JSON never runs
-    as markup on the page's origin.
 - [ ] `dom_Note_PersistentHighlights.js` - highlights that are saved per URL
   and reapplied the next time the bookmarklet runs on that page
 
@@ -4742,5 +4822,10 @@ roadmap section each one came from.
     its border box measures 352px and a reading written against the cap needs the
     10px padding and 1px border either side laid on first.
   - From: UI/UX Override - the word count panel's buttons take a click aimed at the page
+- [x] `media_Audio_ListMediaSources.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+  - From: X Posts
+- [x] `dom_Search_FindAndReplaceText.js` - find and replace in text nodes only,
+  with a regular-expression option and undo; for mock-ups and screenshots
+  - From: New Bookmarklets - DOM
 
 </details>
