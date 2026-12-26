@@ -6,6 +6,53 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.26.2026]
+
+### Added
+
+- `JSFormatted/dom_Search_FindAndReplaceText.js`: find and replace the page's own
+  words for a mock-up or a screenshot. It walks the page's text nodes and nothing
+  else, so markup is never touched and a replacement holding `<` or `&` stays the
+  words that were typed rather than becoming an element on the page's own origin.
+  Two boxes and two options - Regular expression and Match case - and four buttons:
+  Count says how many matches there are without changing anything, Replace all
+  rewrites them, Undo puts the last replace back and Done closes the panel. The
+  undo is a stack of batches, each keeping every text node it rewrote word for
+  word, so an undo writes the page's own words back rather than a guess at them,
+  and it lives on the window, so a later run still puts back what an earlier one
+  replaced. With the regular expression option off the find text is taken
+  literally and a `$` in the replacement is the character it looks like; with it on
+  a back reference such as `$1` is the reader's own. A pattern this browser cannot
+  read, and one that matches the empty string, are both refused with the reason in
+  the panel rather than applied, and a find matching more than 5000 times says so
+  and changes nothing.
+- `test-bm.json`: an entry for it on `article.html`, 63 steps. It reads the page
+  before and after, so the replace and the undo are read on the page's own words
+  rather than only in the panel's figures: a plain find counted without changing
+  anything, a replace and its undo on the first heading, an undo with nothing left
+  to undo, the Match case option counted both ways, the regular expression option
+  counted both ways, the two patterns that are refused, and a back reference
+  replacing four matches in three places and put back again.
+- `test/fixtures/pages/demo-links.html`: a second demo page, made up for the short
+  of `dom_Clipboard_MakeMdLinkList`. Three lists of links under their own headings,
+  with no menu, sidebar or footer whose links a link list has to leave out, so the
+  copied result shows the headings and the grouping rather than the `Section N`
+  fallback a page's lone links give. Like `demo-recipe.html` it carries no `Try
+  these on this page` block, so it is not one of the pages a reader is shown.
+- `.videos/support/record-make-md-link-list.json`: the recording config for that
+  short, so it can be shot again. The bookmarklet changes nothing on the page and
+  reports through an `alert`, so the config carries a `show` step that pastes the
+  clipboard into a drawn note and renders it as Markdown.
+
+### Changed
+
+- `README.md`: an entry for `dom_Search_FindAndReplaceText.js` with its gist, and
+  the entry for `dom_Clipboard_MakeMdLinkList` links its short in place of its
+  `<!-- PASTE VIDEO HERE -->` comment.
+- `docs/testing.md` and `test/pages.test.js`: both named `demo-recipe.html` as the
+  one page in the fixtures folder that is recorded on rather than practised on;
+  both now name the two.
+
 ## [12.25.2026]
 
 ### Fixed
