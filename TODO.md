@@ -62,49 +62,6 @@ from an item nobody got to.
 
 - No site
 
-### UI/UX Override - the find and replace panel's controls answer where the page's are
-
-#### Found Issues
-
-- [ ] A panel holding fields a reader types into cannot meet "no seated panel
-  takes a click aimed at a control of the page under it"
-  - **Issue**: `JSFormatted/dom_Search_FindAndReplaceText.js` passes every
-    reading it was sent to be verified against - its box gives back every point
-    it paints no control on, at both of its pages, all three widths and both
-    schemes, and a real click at the footer link under it follows the link. What
-    it does not pass is the invariant `test/pages.test.js` states for a seated
-    panel, and the reason is structural rather than a band in the wrong place.
-    Its two text fields are 314px of border box across a 330px face and its four
-    buttons span 236px of that face, so a page control whose own centre falls on
-    one of them loses the click. Swept and then clicked for real on 12.26.2026,
-    once on the page as served and once with the panel up, from the same point:
-    at 880px on `article.html` the centre of `main a[href='table.html']` ("stop
-    table", 645,691) goes to `/table.html` as served and presses the panel's
-    `Count` button with the panel up; at 880px on `form.html` the centre of
-    `#email` (558,525) puts the caret in `#email` as served and in the panel's
-    `Replace with` field with the panel up; at 400px on `form.html` the centre
-    of `#name` (200,678) puts the caret in `#name` as served and presses
-    `Replace all` with the panel up, which rewrites the page's words from a
-    click a reader aimed at a form field. At 1280px the panel covers no control
-    of either page. The band is already seated the way `Word Count Click` was
-    fixed to seat it on 12.25.2026 - `text-align` right on the panel, `left`
-    asked back line by line - and that is not enough here: shortening `Replace
-    all` saves about 19px against the 30px that would be needed at 880px, the
-    two field rows reach the whole face whatever is done to the buttons, and the
-    form panels' corner-choosing is already ruled out at 400px, where the panel
-    is 352px of a 400px window.
-  - **Goal**: Resolve to
-    [find-replace-click-12-26-26.prompt.md](.claude/prompts/find-replace-click-12-26-26.prompt.md)
-  - **Repro**: Run the bookmarklet on `test/fixtures/pages/form.html` at 400px
-    wide, type `Your` into Find and `A` into Replace with, then click the page's
-    own Name field at its centre, 200,678. The caret never reaches the field and
-    the panel reads `Replaced 2 match(es) in 2 place(s)` and `Undo steps: 1`.
-  - **Done when**: The figures above are in the tree rather than in a report -
-    either `test/pages.test.js` carries the exception with them, the way the
-    flash card glass carries its own, or the panel changes and the reading that
-    found this is added beside the nine readings of it the suite now takes.
-  - From: UI/UX Override - the find and replace panel's controls answer where the page's are
-
 ## Test Harness
 
 A script that answers one question for any bookmarklet: does it still work on
@@ -646,6 +603,29 @@ the bookmarklet has a demo.
     list page, the pasted Markdown and the same list rendered, and it names no other
     bookmarklet. Its GIF is 68 frames, posted to Giphy, 12.26.2026, with the short as its
     source, and is in the `Bookmarklets` collection, 12.26.2026.
+  - `dom_Clutter_ClickToHide` is posted, 12.27.2026:
+    [Short - Clutter - Click To Hide](https://www.youtube.com/shorts/URkr5uCCCig),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in place of
+    the comment. It is the next of this item's bookmarklets without a short in the README's
+    order and without an item of its own below. It is recorded on
+    `test/fixtures/pages/sticky.html`, this repository's own and the one page here whose
+    furniture is meant to cover its text, from
+    `.videos/support/record-click-to-hide.json`: that page's `Try these on this page` block
+    names this bookmarklet and the sticky one beside it, so the config detaches it before the
+    run and reads it back as gone after. The recording shows the bookmarklet's own
+    interaction rather than a bare click, because a click takes the topmost element and that
+    is a span of the header rather than the header: point at the pinned bar, press the up
+    arrow to widen the pick to `div#top_bar`, press Enter to hide it, the same for the cookie
+    notice, then `F` for the three bars that are left, which unlocks the page's scrolling with
+    them. The panel's own status line is read back at each step, so a recording of a
+    bookmarklet that did nothing fails rather than films. After Effects answered its probe
+    (`AE_STATE=answered`, closed `clean`), `make-short.jsx` built the 9.9 second recording into
+    a 15 second comp and rendered the MP4 at status 3019, and `check-still.mjs` read
+    `STILL=none` for the recording, the MP4 and the GIF (longest 1.5 for each). The eight frame
+    contact sheet of the render shows the pinned practice page, the widened outline naming the
+    bar it is about to take, each bar going, and the cleared page beside the panel's own count,
+    and it names no other bookmarklet. Its GIF is 99 frames, posted to Giphy, 12.27.2026, with
+    the short as its source, and is in the `Bookmarklets` collection, 12.27.2026.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
@@ -4827,5 +4807,58 @@ roadmap section each one came from.
 - [x] `dom_Search_FindAndReplaceText.js` - find and replace in text nodes only,
   with a regular-expression option and undo; for mock-ups and screenshots
   - From: New Bookmarklets - DOM
+- [x] A panel holding fields a reader types into cannot meet "no seated panel
+  takes a click aimed at a control of the page under it"
+  - **Issue**: `JSFormatted/dom_Search_FindAndReplaceText.js` passes every
+    reading it was sent to be verified against - its box gives back every point
+    it paints no control on, at both of its pages, all three widths and both
+    schemes, and a real click at the footer link under it follows the link. What
+    it does not pass is the invariant `test/pages.test.js` states for a seated
+    panel, and the reason is structural rather than a band in the wrong place.
+    Its two text fields are 314px of border box across a 330px face and its four
+    buttons span 236px of that face, so a page control whose own centre falls on
+    one of them loses the click. Swept and then clicked for real on 12.26.2026,
+    once on the page as served and once with the panel up, from the same point:
+    at 880px on `article.html` the centre of `main a[href='table.html']` ("stop
+    table", 645,691) goes to `/table.html` as served and presses the panel's
+    `Count` button with the panel up; at 880px on `form.html` the centre of
+    `#email` (558,525) puts the caret in `#email` as served and in the panel's
+    `Replace with` field with the panel up; at 400px on `form.html` the centre
+    of `#name` (200,678) puts the caret in `#name` as served and presses
+    `Replace all` with the panel up, which rewrites the page's words from a
+    click a reader aimed at a form field. At 1280px the panel covers no control
+    of either page. The band is already seated the way `Word Count Click` was
+    fixed to seat it on 12.25.2026 - `text-align` right on the panel, `left`
+    asked back line by line - and that is not enough here: shortening `Replace
+    all` saves about 19px against the 30px that would be needed at 880px, the
+    two field rows reach the whole face whatever is done to the buttons, and the
+    form panels' corner-choosing is already ruled out at 400px, where the panel
+    is 352px of a 400px window.
+  - **Goal**: Resolve to
+    [find-replace-click-12-26-26.prompt.md](.claude/prompts/find-replace-click-12-26-26.prompt.md)
+  - **Repro**: Run the bookmarklet on `test/fixtures/pages/form.html` at 400px
+    wide, type `Your` into Find and `A` into Replace with, then click the page's
+    own Name field at its centre, 200,678. The caret never reaches the field and
+    the panel reads `Replaced 2 match(es) in 2 place(s)` and `Undo steps: 1`.
+  - **Done when**: The figures above are in the tree rather than in a report -
+    either `test/pages.test.js` carries the exception with them, the way the
+    flash card glass carries its own, or the panel changes and the reading that
+    found this is added beside the nine readings of it the suite now takes.
+  - Resolved 12.27.2026, the first of the prompt's three ways out: the exception is
+    stated in `test/pages.test.js`, beside `FIND_TAKEN`, and its figures are in the tree
+    rather than in a report. The rule as written cannot be met by any panel holding fields
+    a reader types into - a field has to answer at every point of itself or nothing can be
+    typed into it - so what the panel owes instead is the bounded form of it, and that is
+    now a reading: "the find and replace panel answers only for the page controls its own
+    controls are painted over" pins the three losses one reading at a time and fails a
+    control lost anywhere else, which the grid-sampled box reading can step over. The
+    geometry that costs them is read beside it, "the find and replace panel's fields and
+    buttons take no more of its face than they measured": each field exact at 314px of the
+    330px face, the buttons band a ceiling at 236px starting 88px past the content edge. A
+    band or a field that grows takes a fourth control and fails the first reading; one that
+    shrinks frees one of the three and fails it too. The suite now takes eleven readings of
+    this panel rather than nine, and `node --test test/pages.test.js` (78 pass) and
+    `node test-bm.js dom_Search_FindAndReplaceText` both pass.
+  - From: UI/UX Override - the find and replace panel's controls answer where the page's are
 
 </details>

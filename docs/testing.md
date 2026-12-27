@@ -1301,6 +1301,59 @@ Four more things are read of the pair:
   from there reports no colour at all behind an edge the page plainly paints
   something behind.
 
+Since 12.26.2026 a pass of its own reads `dom_Search_FindAndReplaceText` on the
+article page and on the form page, at the three widths in both schemes, and it is
+the first panel here holding **parts a reader types into and ticks**. The seated
+rows cannot hold it either, for a reason of its own: that reading sorts a panel's
+children into buttons and lines of words, and a text field carries no text node at
+all, so both of its boxes read as lines with no words and are passed over, while
+each option row keeps its words inside a label that opens with a checkbox, 19
+pixels into the row rather than at the panel's content edge. So the parts are named
+by kind and read by kind, and what each kind owes is its own - a line of words
+starts at the content edge, a field's border box starts there with its words one
+padding in, and an option row's label starts there with its words past the box the
+label holds. Beside that the pass presses each of the four buttons on a page of its
+own, because the four do not commute; toggles each option label twice, so a label
+that turns its box on is told from one that toggles it; types a word into the Find
+box on the form page and reads the page's own two fields back unchanged; reads the
+longest sentence the status line can say against the panel's cap; and clicks the
+footer link under the panel for real, on the page as served and again with the
+panel up.
+
+**What that panel costs the page under it is the one exception this file states**,
+and it is stated rather than enforced. The panel gives its box `pointer-events:
+none` and asks them back on each of its eight controls, and the box half of that
+holds everywhere: sampled on a grid at every point of the box the panel paints no
+control on, every point answers the page, at both pages, all three widths and both
+schemes. The control half cannot. A field has to answer at every point of itself or
+nothing can be typed into it, and this panel's two fields are 314 pixels of border
+box on a 330 pixel face with its four buttons spanning 236 of it, so a control of
+the page whose own centre falls on one of them loses the click a reader aimed at
+it. No alignment answers that - the band is already seated the way
+`dom_Text_WordCount` was changed to seat it, and choosing a clear corner, which the
+form panels do, is ruled out at 400 pixels where the panel is 352 of a 400 pixel
+window.
+
+So the rule the seated rows are held to - no panel takes a click aimed at a control
+of the page under it - is replaced for this panel by its bounded form, and both
+halves are read. **Every control of the page is read**, not only the ones the box
+covers, and one may be lost only where one of the panel's own controls is painted
+over its centre; a control lost anywhere else is a failure, and a different one
+from the grid above, which a control small enough to sit between two samples would
+pass. **The three that are lost are pinned** with the part that answers for each:
+the prose column's "stop table" link to the Count button at 880 pixels on the
+article page, the page's own email field to the Replace with field at 880 on the
+form page, and its name field to the Replace all button at 400 there, which is the
+sharp one of the three - a click a reader aimed at a form field runs a replace
+across the page, undone by the one `Undo` the panel's own count then offers. Three
+controls is the whole of it: the readings are taken in both schemes and at two
+scroll positions, so six of the twenty-four rounds name one and the other eighteen
+name none, and at 1280 pixels the panel covers no control of either page. **And the
+geometry that costs them is read beside it**: each field exact at its 314 pixels,
+the band a ceiling at 236 starting 88 past the content edge. A band or a field that grows takes a fourth control and fails the pinned set;
+one that shrinks frees one of the three and fails it too, so the figures in the
+file are answerable to the panel rather than a note somebody wrote down once.
+
 A last pass leaves the suite's three widths behind and reads the six `media_`
 bookmarklets that `footage.html` is the practice page for - playback speed,
 force picture-in-picture, loop section, frame step, grab frame and list media

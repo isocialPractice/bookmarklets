@@ -301,7 +301,10 @@ Copy/paste: open [dom_Clutter_ClickToHide.js](https://raw.githubusercontent.com/
 
 Gist page for [dom_Clutter_ClickToHide.js](https://gist.github.com/jhauga/95d74982e82a5a825bc3ccd65542a835)
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Clutter - Click To Hide](https://www.youtube.com/shorts/URkr5uCCCig)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Clutter - Click To Hide](https://www.youtube.com/watch?v=<id>) -->
 
 </dd></dl></dd></dl>
 

@@ -6,6 +6,43 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.27.2026]
+
+### Added
+
+- `test/pages.test.js`: the find and replace panel's cost to the page under it,
+  stated as an exception and measured rather than argued. "No seated panel takes a
+  click aimed at a control of the page under it" was written for panels whose whole
+  surface but a button band is passive, and a panel holding fields a reader types
+  into cannot meet it: a field has to answer at every point of itself or nothing can
+  be typed into it. Two readings take its place. "The find and replace panel answers
+  only for the page controls its own controls are painted over" reads every control
+  of both pages at every width and in both schemes, allows a control to be lost only
+  where one of the panel's own controls is painted over its centre, and pins the
+  three that are: the "stop table" link to the Count button at 880px on
+  `article.html`, the page's own email field to the Replace with field at 880px on
+  `form.html`, and its name field to the Replace all button at 400px there. A control
+  lost anywhere else is a failure, and so is one of the three coming free. "The find
+  and replace panel's fields and buttons take no more of its face than they measured"
+  reads the geometry that costs them - each field exact at 314px of the 330px face,
+  the buttons band a ceiling at 236px starting 88px past the content edge - so a band
+  or a field that grows back is caught by its own figure. The suite takes eleven
+  readings of this panel rather than nine.
+- `docs/testing.md`: the pass that reads the find and replace panel, which nothing
+  in the testing guide covered, and the exception it states - what the panel owes
+  instead of the seated-panel rule, the three controls it answers for, and the
+  geometry that costs them.
+- `README.md`: the video block for `dom_Clutter_ClickToHide.js`, in place of its
+  entry's comment, and `install.html` regenerated for it, whose More column now
+  carries that short beside the gist and the raw file.
+
+### Changed
+
+- `test/pages.test.js`: `readFindPanel` names each of the panel's own controls by
+  kind and label rather than keeping bare rectangles, reads the buttons band as one
+  box off the four buttons, and reads the page's own controls under the panel the way
+  the seated panels are read, with the part of the panel that answered for each.
+
 ## [12.26.2026]
 
 ### Added
