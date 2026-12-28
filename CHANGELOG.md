@@ -6,6 +6,50 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.28.2026]
+
+### Added
+
+- `JSFormatted/dom_Parse_PrettyPrintJson.js`: a page served as raw JSON read as a
+  collapsible, searchable tree. It takes the response off the page - a browser handed
+  `application/json` draws it as one `pre` of text - parses it with `JSON.parse` and
+  nothing else, and draws a row per key under the branch it belongs to, each one built
+  with `createElement` and `textContent`, so a string in the response that reads as
+  markup stays the characters it is. Two levels stand open on the first run; Expand all
+  and Collapse all take every branch at once, a click on a branch's own line takes that
+  one, and the readout counts the rows on screen against the rows there are. The search
+  box hides every row that does not match and keeps the branch down to each one that
+  does, opening the way to a match in a folded part of the response and putting the open
+  state back when the box is cleared - a fold the reader makes while the box holds
+  something, by either button or by a click, is their own and is what the cleared box
+  puts back, rather than being thrown away with the search. Copy puts the formatted
+  JSON on the clipboard and says how many characters it wrote, Esc puts the tree away,
+  and the page itself is never touched: the tree is a sheet over it, so there is
+  nothing to put back.
+- `test/fixtures/pages/api.json`: the first fixture here an entry opens as a response
+  rather than as a page. A made-up parts listing for Acme Corp with eight top level keys,
+  three records nested two deep, an empty array and a null, and two strings that read as
+  markup - a `b` element and an `img` - which are what the tree's `textContent` is proved
+  against: the entry counts both tags inside the panel at zero rather than taking the row
+  text as proof on its own.
+- `test-bm.json`: the entry for `dom_Parse_PrettyPrintJson`, 50 steps on that response,
+  reading the raw `pre` before the run and then the whole of the tree - the row counts at
+  each of the three fold states, a branch opened and closed by a click on its own line,
+  two searches with the rows they match and the rows they leave on screen, the clipboard,
+  Escape, and the second run that puts the tree away.
+
+### Changed
+
+- `docs/testing.md`: a fixture url names a file rather than a page. Each is served under
+  the media type its extension gives, so `fixture:api.json` arrives as
+  `application/json` and the browser draws it as one `pre` of raw text, which is the page
+  a bookmarklet written for a response meets. The folder's listing names that file and
+  what it holds.
+- `README.md`: the entry for `dom_Parse_PrettyPrintJson.js`, and the video block for
+  `dom_Clutter_RemoveStickyElements.js` in place of its entry's comment. `install.html`
+  is regenerated for both, so its table carries the new bookmarklet and the new short
+  beside that entry's gist and raw file.
+
 ## [12.27.2026]
 
 ### Added
