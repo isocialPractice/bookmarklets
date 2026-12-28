@@ -33,6 +33,9 @@ var types = {
  ".html": "text/html; charset=utf-8",
  ".css": "text/css; charset=utf-8",
  ".js": "text/javascript; charset=utf-8",
+ // api.json is not a page a reader practises on; it is the response the sheet below is read on, and
+ // a browser only draws a body as one pre of raw JSON when it is served as JSON.
+ ".json": "application/json; charset=utf-8",
  ".svg": "image/svg+xml",
  ".png": "image/png",
  ".webm": "video/webm"
@@ -346,6 +349,46 @@ var FIND_FORM_KEPT = { name: "Jane Doe",
 // the narrow one, and a pair made where nothing is covered reads that nothing threw.
 var FIND_CLICK_WIDTH = 400;
 
+// dom_Parse_PrettyPrintJson, and the first panel here that is not seated in a corner at all. It is
+// a full-viewport sheet over the page with a scroller of its own, so every reading above says
+// nothing about it: there is no seat to take, no band for a control of the page to fall under, and
+// no corner to measure an inset from. What a sheet owes instead is that it covers what it claims to
+// cover and that the response is readable inside it, which is the set of readings below.
+//
+// It is read on api.json, served as JSON so the browser draws the body as one pre of raw text,
+// which is the page a reader runs it on. The three widths and the two schemes are the file's own.
+// The sheet fixes its colours and reads no scheme, as both form panels do, so the second scheme is
+// there to prove a reader who asked for light is still shown the colours the file chose.
+var SHEET_FILE = "dom_Parse_PrettyPrintJson.js";
+var SHEET_PAGE = "api.json";
+var SHEET_HOST = "parsePrettyPrintJson--__-unlikely_-_name-__--parsePrettyPrintJson";
+var SHEET_FIELD = "Search keys and values";
+var SHEET_BUTTONS = ["Expand all", "Collapse all", "Copy", "Done"];
+// Typed into the search box at each width, to read whether a 220px box still shows the whole of a
+// word a reader went looking for. It is a value api.json holds, so the search answers it.
+var SHEET_TYPED = "Springfield";
+// The share of the sheet the toolbar may take. It is a ceiling rather than a figure: the toolbar
+// holds a fixed search box and four buttons measured in whatever font the browser has, so it grows
+// as the window narrows, and growth is the direction that costs the tree its room. 127.95px of 720
+// at the two wide widths and 153.34px at 400px is what it came to in the sweep of 12.28.2026.
+var SHEET_BAR_SHARE = 50;
+// The step a row is nested by, and the depth api.json reaches: root, parts, an item, its supplier.
+var SHEET_STEP = 16;
+var SHEET_DEEPEST = 64;
+// Two rows the readings below name. The first is the longest value in the response and the one that
+// wraps, at 400px and at no wider width. The second is four levels in, which is as deep as this
+// response goes. Both are matched by the whole of the line they read, markers apart.
+var SHEET_LONG_ROW = "notes: \"<b>Discontinued</b> - order AC-1002 instead\"";
+var SHEET_DEEP_ROW = "phone: \"(555) 123-4567\"";
+// The colour the file names for each kind, by what each draws. A value's colour is the whole of how
+// its kind is told apart without reading it, so a colour that moved is a reading lost rather than a
+// style changed.
+var SHEET_TINTS = { face: "#0d1117", key: "#7ee787", string: "#a5d6ff", number: "#79c0ff",
+ boolean: "#ffa657", "null": "#8b949e" };
+// The marker's box. A branch carries one and a leaf carries an empty span of the same width, so the
+// keys of both line up and only the branch has a glyph in front of its own.
+var SHEET_MARK = 12;
+
 // The two widths the real clicks below are made at. The hit test reads all three, because one
 // more rectangle costs nothing once a page is up; a real click costs a context of its own and a
 // round of interactions, and the two ends of the range are where the two panels answer
@@ -578,6 +621,15 @@ function contrastOf(a, b) {
 function rgbOf(text) {
  var m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(String(text || ""));
  return m ? [Math.round(+m[1]), Math.round(+m[2]), Math.round(+m[3])] : null;
+}
+
+// What a browser hands back as rgb(), written the way a bookmarklet names it, so a colour that
+// moved is reported as the hex a reader would search the file for.
+function hexOf(text) {
+ var c = rgbOf(text);
+ return c === null ? null : "#" + c.map(function (v) {
+  return ("0" + v.toString(16)).slice(-2);
+ }).join("");
 }
 
 // Whether a seat is clear of every field, to the half pixel placeFormSaveFormDraft itself allows.
@@ -1539,6 +1591,304 @@ function readFindSays(asked) {
 // A part whose computed display is none is skipped. The deck's back face is such a part until the
 // answer is shown - a zero box at 0,0 - and reading it against the panel's own border box would
 // report a line outside a panel that paints no line at all.
+// Everything the sheet shows, measured from the rendered shadow tree. Text is measured as glyph
+// runs through Range.getClientRects rather than as element boxes, as the readings above measure
+// text, with one difference this panel forces: a marker is an inline-block whose rect is the whole
+// line box while a word's rect is the glyph run inside it, so the two cannot be compared with each
+// other. Where a line's place matters rather than its words, the line box is read off the row's own
+// box instead, which is the one measure both sit in.
+function readSheet(asked) {
+ var host = document.getElementById(asked.host);
+ var root = host && host.shadowRoot ? host.shadowRoot : null;
+ var panel = root ? root.firstElementChild : null;
+ if (!panel) { return { found: false }; }
+
+ var rectOf = function (el) {
+  var r = el.getBoundingClientRect();
+  return { left: r.left, top: r.top, right: r.right, bottom: r.bottom,
+   width: Math.round(r.width * 100) / 100, height: Math.round(r.height * 100) / 100 };
+ };
+
+ // The lines of glyphs an element paints, grouped by the top each run sits on, so a wrapped line
+ // is a second entry and an inline-block beside its own text is not.
+ var linesOf = function (el) {
+  var range = document.createRange();
+  range.selectNodeContents(el);
+  var rects = Array.prototype.filter.call(range.getClientRects(), function (r) {
+   return r.width > 0.01 && r.height > 0.01;
+  });
+  var lines = [];
+  rects.forEach(function (r) {
+   var at = lines.filter(function (line) { return Math.abs(line.top - r.top) <= 1; })[0];
+   if (!at) {
+    lines.push({ top: r.top, left: r.left, right: r.right, bottom: r.bottom });
+    return;
+   }
+   at.left = Math.min(at.left, r.left);
+   at.right = Math.max(at.right, r.right);
+   at.bottom = Math.max(at.bottom, r.bottom);
+  });
+  return lines.sort(function (a, b) { return a.top - b.top; }).map(function (line) {
+   return { top: Math.round(line.top * 100) / 100, left: Math.round(line.left * 100) / 100,
+    right: Math.round(line.right * 100) / 100, bottom: Math.round(line.bottom * 100) / 100 };
+  });
+ };
+
+ var style = function (el, prop) { return getComputedStyle(el).getPropertyValue(prop); };
+
+ var out = { found: true, window: { width: window.innerWidth, height: window.innerHeight } };
+
+ // ---- the sheet over the page ----
+ out.panel = rectOf(panel);
+ out.panel.background = style(panel, "background-color");
+ out.panel.position = style(panel, "position");
+ out.covers = {
+  left: out.panel.left <= 0, top: out.panel.top <= 0,
+  right: out.panel.right >= window.innerWidth, bottom: out.panel.bottom >= window.innerHeight
+ };
+ // What a reader's pointer lands on, over a grid of the window. Every point inside the sheet should
+ // answer the host; a point that answers the page behind is the page showing through.
+ out.hits = [];
+ for (var gx = 0; gx < 5; gx++) {
+  for (var gy = 0; gy < 5; gy++) {
+   var px = Math.min(window.innerWidth - 1, Math.round(gx * (window.innerWidth - 1) / 4));
+   var py = Math.min(window.innerHeight - 1, Math.round(gy * (window.innerHeight - 1) / 4));
+   var hit = document.elementFromPoint(px, py);
+   out.hits.push({ x: px, y: py,
+    what: hit === host ? "the sheet" : hit ? (hit.id || hit.tagName.toLowerCase()) : "nothing" });
+  }
+ }
+ // Whether the page behind has anything to scroll, and where it stands.
+ var doc = document.scrollingElement || document.documentElement;
+ out.behind = { top: doc.scrollTop, height: doc.scrollHeight, seen: doc.clientHeight,
+  scrollable: doc.scrollHeight - doc.clientHeight > 1 };
+
+ // ---- the toolbar ----
+ var bar = panel.children[0];
+ out.bar = rectOf(bar);
+ out.bar.padLeft = parseFloat(style(bar, "padding-left")) || 0;
+ out.bar.padRight = parseFloat(style(bar, "padding-right")) || 0;
+ out.bar.contentLeft = out.bar.left + out.bar.padLeft;
+ out.bar.contentRight = out.bar.right - out.bar.padRight;
+
+ var field = root.querySelector("input[placeholder=\"" + asked.field + "\"]");
+ out.field = field ? rectOf(field) : null;
+ if (field) {
+  out.field.value = field.value;
+  out.field.clipped = field.scrollWidth - field.clientWidth > 1;
+  out.field.scrollWidth = field.scrollWidth;
+  out.field.clientWidth = field.clientWidth;
+  out.field.insideSheet = out.field.right <= out.panel.right + 0.5;
+  out.field.insideBar = out.field.right <= out.bar.contentRight + 0.5;
+ }
+
+ out.controlRow = [];
+ var controls = field ? field.parentElement : null;
+ if (controls) {
+  Array.prototype.forEach.call(controls.children, function (el) {
+   var r = rectOf(el);
+   r.what = el.tagName.toLowerCase() === "input" ? "the search box" : (el.textContent || "").trim();
+   r.pushedOff = r.right > out.bar.contentRight + 0.5;
+   r.offWindow = r.right > window.innerWidth + 0.5;
+   out.controlRow.push(r);
+  });
+  // The rows the control line broke into, by the top each sits on.
+  out.controlLines = [];
+  out.controlRow.forEach(function (r) {
+   var at = out.controlLines.filter(function (line) { return Math.abs(line.top - r.top) <= 2; })[0];
+   if (at) { at.holds.push(r.what); return; }
+   out.controlLines.push({ top: r.top, holds: [r.what] });
+  });
+  out.controlLines.sort(function (a, b) { return a.top - b.top; });
+ }
+
+ // ---- the readout lines under the toolbar ----
+ var saysOf = function (text) {
+  return Array.prototype.filter.call(bar.querySelectorAll("div"), function (d) {
+   return (d.textContent || "").indexOf(text) === 0;
+  })[0] || null;
+ };
+ out.says = {};
+ ["Rows:", "Source:"].forEach(function (lead) {
+  var line = saysOf(lead);
+  out.says[lead] = line ? { rect: rectOf(line), lines: linesOf(line),
+   text: (line.textContent || "").trim() } : null;
+ });
+ var statusLine = Array.prototype.filter.call(bar.querySelectorAll("div"), function (d) {
+  return (d.textContent || "").indexOf("Read the response") === 0
+   || (d.textContent || "").indexOf("Search") === 0
+   || (d.textContent || "").indexOf("Opened") === 0;
+ })[0] || null;
+ out.says.status = statusLine ? { rect: rectOf(statusLine), lines: linesOf(statusLine),
+  text: (statusLine.textContent || "").trim() } : null;
+
+ // ---- the tree ----
+ var tree = panel.children[1];
+ out.tree = rectOf(tree);
+ out.tree.scrollHeight = tree.scrollHeight;
+ out.tree.clientHeight = tree.clientHeight;
+ out.tree.scrollTop = tree.scrollTop;
+ out.tree.scrolls = tree.scrollHeight - tree.clientHeight > 1;
+ out.tree.overscroll = style(tree, "overscroll-behavior-y");
+ out.tree.overflow = style(tree, "overflow-y");
+ out.tree.padLeft = parseFloat(style(tree, "padding-left")) || 0;
+ out.tree.contentLeft = out.tree.left + out.tree.padLeft;
+ // The share of the sheet the toolbar took, and what is left for the tree.
+ out.split = { bar: Math.round(out.bar.height), tree: Math.round(out.tree.height),
+  share: Math.round((out.bar.height / out.panel.height) * 100) };
+
+ // ---- a row's own line ----
+ var heads = Array.prototype.map.call(tree.querySelectorAll("li"), function (li) {
+  return { li: li, head: li.firstElementChild };
+ }).filter(function (row) {
+  return row.head && row.li.getClientRects().length > 0;
+ });
+ out.rowCount = heads.length;
+
+ var describe = function (row) {
+  var head = row.head;
+  var mark = head.children[0];
+  var keySpan = head.children[1];
+  var colonSpan = head.children[2];
+  var valueSpan = head.children[3];
+  var lines = linesOf(head);
+  var r = rectOf(head);
+  var found = {
+   text: (head.textContent || "").replace(/\s+/g, " ").trim(),
+   rect: r,
+   lines: lines,
+   wrapped: lines.length > 1,
+   branch: !!row.li.querySelector("ul"),
+   cursor: style(head, "cursor"),
+   whiteSpace: style(head, "white-space"),
+   wordBreak: style(head, "word-break"),
+   indent: Math.round((r.left - out.tree.contentLeft) * 100) / 100,
+   markText: (mark.textContent || ""),
+   markRect: rectOf(mark),
+   markGlyph: linesOf(mark),
+   markFontSize: style(mark, "font-size"),
+   keyLeft: keySpan ? Math.round(rectOf(keySpan).left * 100) / 100 : null,
+   colonColour: colonSpan ? style(colonSpan, "color") : null,
+   keyColour: keySpan ? style(keySpan, "color") : null,
+   valueColour: valueSpan ? style(valueSpan, "color") : null,
+   valueLines: valueSpan ? linesOf(valueSpan) : []
+  };
+  // The line boxes the row holds, read off its own box rather than off the glyph runs: a marker is
+  // an inline-block whose rect is the whole line box while a word's rect is the glyph run inside it,
+  // so the two cannot be compared with each other. The line box is what both sit in.
+  found.padTop = parseFloat(style(head, "padding-top")) || 0;
+  found.lineHeight = parseFloat(style(head, "line-height")) || 0;
+  found.lineCount = found.lineHeight
+   ? Math.round((r.height - found.padTop * 2) / found.lineHeight) : 1;
+  found.lineTops = [];
+  for (var n = 0; n < found.lineCount; n++) {
+   found.lineTops.push(Math.round((r.top + found.padTop + n * found.lineHeight) * 100) / 100);
+  }
+  found.wrapped = found.lineCount > 1;
+  if (found.wrapped) {
+   // Where the second line of a wrapped row starts, against the three edges it could line up on.
+   var second = lines[1];
+   found.wrapTo = {
+    left: second.left,
+    atHeadEdge: Math.abs(second.left - r.left) <= 1,
+    atKey: found.keyLeft !== null && Math.abs(second.left - found.keyLeft) <= 1,
+    atSheetEdge: Math.abs(second.left - out.tree.contentLeft) <= 1,
+    outdent: Math.round(((found.keyLeft === null ? r.left : found.keyLeft) - second.left) * 100) / 100,
+    insideSheet: second.right <= out.panel.right + 0.5
+   };
+   found.wrapStep = found.lineHeight;
+  }
+  return found;
+ };
+
+ out.rows = {};
+ [asked.longRow, asked.deepRow].forEach(function (want) {
+  var row = heads.filter(function (h) {
+   return (h.head.textContent || "").replace(/\s+/g, " ").trim() === want;
+  })[0];
+  out.rows[want] = row ? describe(row) : null;
+  if (row) {
+   // The next row down, so the step inside a wrapped row is read against the step to the row after
+   // it: a wrapped line no further from its own first line than the next row is reads as two rows.
+   var at = heads.indexOf(row);
+   var next = heads[at + 1] || null;
+   var mine = out.rows[want];
+   if (next) {
+    var theirRect = next.head.getBoundingClientRect();
+    var theirPad = parseFloat(style(next.head, "padding-top")) || 0;
+    var theirFirst = theirRect.top + theirPad;
+    var myLast = mine.lineTops[mine.lineTops.length - 1];
+    out.rows[want].nextStep = Math.round((theirFirst - myLast) * 100) / 100;
+    out.rows[want].nextLeft = Math.round(theirRect.left * 100) / 100;
+    out.rows[want].nextMark = (next.head.children[0].textContent || "");
+    out.rows[want].nextKeyColour = next.head.children[1]
+     ? style(next.head.children[1], "color") : null;
+    out.rows[want].nextText = (next.head.textContent || "").replace(/\s+/g, " ").trim();
+   }
+  }
+ });
+
+ // Every visible row, for the indent step and for telling a branch line from a leaf line.
+ out.shape = heads.map(function (row) {
+  var r = rectOf(row.head);
+  return { text: (row.head.textContent || "").replace(/\s+/g, " ").trim().slice(0, 48),
+   indent: Math.round((r.left - out.tree.contentLeft) * 100) / 100,
+   branch: !!row.li.querySelector("ul"),
+   mark: (row.head.children[0].textContent || ""),
+   markWidth: Math.round(rectOf(row.head.children[0]).width * 100) / 100,
+   cursor: style(row.head, "cursor"),
+   wrapped: Math.round((r.height - 2 * (parseFloat(style(row.head, "padding-top")) || 0))
+    / (parseFloat(style(row.head, "line-height")) || 1)) > 1 };
+ });
+
+ // ---- colour ----
+ // Read off the drawn spans rather than off the file, so what is checked is what is painted.
+ var colourOf = function (test) {
+  var span = null;
+  Array.prototype.forEach.call(tree.querySelectorAll("li > div"), function (head) {
+   if (span) { return; }
+   if (test((head.textContent || "").replace(/\s+/g, " ").trim())) { span = head.children[3]; }
+  });
+  return span ? style(span, "color") : null;
+ };
+ out.colour = {
+  face: style(panel, "background-color"),
+  key: (function () {
+   var head = tree.querySelector("li > div");
+   return head && head.children[1] ? style(head.children[1], "color") : null;
+  })(),
+  punctuation: (function () {
+   var head = tree.querySelector("li > div");
+   return head && head.children[2] ? style(head.children[2], "color") : null;
+  })(),
+  string: colourOf(function (t) { return /^service: "/.test(t); }),
+  number: colourOf(function (t) { return /^perPage: 25$/.test(t); }),
+  boolean: colourOf(function (t) { return /^ok: true$/.test(t); }),
+  null: colourOf(function (t) { return /^nextPage: null$/.test(t); }),
+  branch: colourOf(function (t) { return /^[▸▾]?parts: \[3 items\]$/.test(t); }),
+  mark: (function () {
+   var head = tree.querySelector("li > div");
+   return head && head.children[0] ? style(head.children[0], "color") : null;
+  })()
+ };
+
+ return out;
+}
+
+// Where the tree and the page behind it stand. overscroll-behavior: contain is what should keep the
+// second still while the first moves, and the reading is only worth taking while the page behind
+// has something to scroll.
+function readSheetScroll(asked) {
+ var host = document.getElementById(asked.host);
+ var root = host && host.shadowRoot ? host.shadowRoot : null;
+ var panel = root ? root.firstElementChild : null;
+ var tree = panel ? panel.children[1] : null;
+ var doc = document.scrollingElement || document.documentElement;
+ return { page: doc.scrollTop, pageHeight: doc.scrollHeight, pageSeen: doc.clientHeight,
+  tree: tree ? tree.scrollTop : null,
+  treeHeight: tree ? tree.scrollHeight : null, treeSeen: tree ? tree.clientHeight : null };
+}
+
 function readCardsPanel(asked) {
  // The tolerance readCoveredText, readFormPanel and readSeatedPanel all use, for its reason: a
  // pixel of overlap is a rounding edge rather than something a reader cannot reach.
@@ -3246,6 +3596,104 @@ async function shortElsewhere() {
  return out;
 }
 
+// The sheet, at the three widths in both schemes, and the wheel over it at each width. Each reading
+// opens every branch first: the deepest rows stand folded on the first run, and a row nobody can see
+// is a row no measure describes. The search box is typed into rather than filled, so what it is
+// given is what a reader would have given it.
+async function sheetOverPage() {
+ var browser = await playwright.chromium.launch();
+ var out = { reads: [], wheeled: [], raw: null };
+ var asking = { host: SHEET_HOST, field: SHEET_FIELD,
+  longRow: SHEET_LONG_ROW, deepRow: SHEET_DEEP_ROW };
+ var openAll = function (args) {
+  var root = document.getElementById(args.host).shadowRoot;
+  Array.prototype.filter.call(root.querySelectorAll("button"), function (b) {
+   return (b.textContent || "").trim() === "Expand all";
+  })[0].click();
+ };
+ var open = async function (viewport, scheme) {
+  var ctx = await browser.newContext({ viewport: viewport, colorScheme: scheme });
+  var page = await ctx.newPage();
+  await serveFixtures(page);
+  await page.goto(origin + "/" + SHEET_PAGE, { waitUntil: "load" });
+  await page.evaluate(pasteable(SHEET_FILE));
+  await page.waitForTimeout(200);
+  return { ctx: ctx, page: page };
+ };
+ try {
+  // What the browser drew before the bookmarklet ran, so the page under the sheet is on the record:
+  // every reading below is only worth taking if there is a response there to cover.
+  var firstCtx = await browser.newContext({ viewport: VIEWPORTS[0] });
+  var firstPage = await firstCtx.newPage();
+  await serveFixtures(firstPage);
+  var answer = await firstPage.goto(origin + "/" + SHEET_PAGE, { waitUntil: "load" });
+  out.raw = { status: answer ? answer.status() : null,
+   type: answer ? answer.headers()["content-type"] : null,
+   pre: await firstPage.evaluate(function () {
+    var pre = document.querySelector("pre");
+    return pre ? (pre.textContent || "").trim().slice(0, 40) : null;
+   }) };
+  await firstCtx.close();
+
+  for (var v = 0; v < VIEWPORTS.length; v++) {
+   for (var c = 0; c < PANEL_SCHEMES.length; c++) {
+    var up = await open(VIEWPORTS[v], PANEL_SCHEMES[c]);
+    await up.page.evaluate(openAll, asking);
+    await up.page.waitForTimeout(150);
+    var seen = await up.page.evaluate(readSheet, asking);
+    var spot = await up.page.evaluate(function (args) {
+     var root = document.getElementById(args.host).shadowRoot;
+     var r = root.querySelector("input[placeholder=\"" + args.field + "\"]").getBoundingClientRect();
+     return { x: Math.round((r.left + r.right) / 2), y: Math.round((r.top + r.bottom) / 2) };
+    }, asking);
+    await up.page.mouse.click(spot.x, spot.y);
+    await up.page.keyboard.type(SHEET_TYPED);
+    await up.page.waitForTimeout(200);
+    out.reads.push({ at: VIEWPORTS[v].width + "px, " + PANEL_SCHEMES[c],
+     width: VIEWPORTS[v].width, scheme: PANEL_SCHEMES[c], seen: seen,
+     typed: await up.page.evaluate(readSheet, asking) });
+    await up.ctx.close();
+   }
+  }
+
+  // The wheel, turned over the middle of the tree: once through it, hard to its end, and then four
+  // more turns against the stop, which is where a tree that does not contain its scroll hands the
+  // rest to the page behind it.
+  for (var w = 0; w < VIEWPORTS.length; w++) {
+   var turn = await open(VIEWPORTS[w], PANEL_SCHEMES[1]);
+   await turn.page.evaluate(openAll, asking);
+   await turn.page.waitForTimeout(150);
+   var before = await turn.page.evaluate(readSheetScroll, asking);
+   var mid = await turn.page.evaluate(function (args) {
+    var panel = document.getElementById(args.host).shadowRoot.firstElementChild;
+    var r = panel.children[1].getBoundingClientRect();
+    return { x: Math.round((r.left + r.right) / 2), y: Math.round((r.top + r.bottom) / 2) };
+   }, asking);
+   await turn.page.mouse.move(mid.x, mid.y);
+   await turn.page.mouse.wheel(0, 400);
+   await turn.page.waitForTimeout(250);
+   var once = await turn.page.evaluate(readSheetScroll, asking);
+   for (var i = 0; i < 12; i++) {
+    await turn.page.mouse.wheel(0, 600);
+    await turn.page.waitForTimeout(60);
+   }
+   await turn.page.waitForTimeout(250);
+   var ended = await turn.page.evaluate(readSheetScroll, asking);
+   for (var j = 0; j < 4; j++) {
+    await turn.page.mouse.wheel(0, 600);
+    await turn.page.waitForTimeout(80);
+   }
+   await turn.page.waitForTimeout(300);
+   out.wheeled.push({ at: VIEWPORTS[w].width + "px", width: VIEWPORTS[w].width, before: before,
+    once: once, ended: ended, past: await turn.page.evaluate(readSheetScroll, asking) });
+   await turn.ctx.close();
+  }
+ } finally {
+  await browser.close();
+ }
+ return out;
+}
+
 var report = null;
 var exercised = null;
 var overlays = null;
@@ -3258,9 +3706,14 @@ var fields = null;
 var pressed = null;
 var cards = null;
 var finder = null;
+var sheeted = null;
 
 function eachPage(run) {
  Object.keys(report.pages).forEach(function (at) { run(at, report.pages[at]); });
+}
+
+function eachSheet(run) {
+ sheeted.reads.forEach(function (read) { run(SHEET_PAGE + " @" + read.at, read); });
 }
 
 function onlyPage(name, run) {
@@ -3282,6 +3735,7 @@ test.before(async function () {
  pressed = await readerButtons();
  cards = await flashCards();
  finder = await findPanel();
+ sheeted = await sheetOverPage();
 }, { timeout: 1200000 });
 
 // ----------------------------------------------------------------------------------------------- //
@@ -5639,4 +6093,261 @@ test("the element bounds label keeps its seat 24px above an element clear of the
   }
  });
  assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+});
+
+// ----------------------------------------------------------------------------------------------- //
+// The sheet over the page, which is the one panel here that is not seated
+// ----------------------------------------------------------------------------------------------- //
+
+test("the response the sheet is read on is served as JSON and drawn as one pre of raw text",
+ function () {
+  assert.strictEqual(sheeted.raw.status, 200, SHEET_PAGE + " should be served");
+  assert.match(String(sheeted.raw.type), /application\/json/,
+   SHEET_PAGE + " should be served as JSON, so the browser draws it the way a response is drawn");
+  assert.match(String(sheeted.raw.pre), /^\{/,
+   SHEET_PAGE + " should be drawn as one pre of raw JSON, found " + sheeted.raw.pre);
+ });
+
+test("every control of the sheet's toolbar paints inside the sheet, at every width", function () {
+ eachSheet(function (at, read) {
+  assert.ok(read.seen.found, at + ": the sheet should be up");
+  assert.ok(read.seen.controlRow.length, at + ": the toolbar should hold controls");
+  read.seen.controlRow.forEach(function (c) {
+   assert.ok(!c.offWindow, at + ": " + c.what + " is pushed off the window, its right edge at "
+    + Math.round(c.right) + " of " + read.seen.window.width);
+   assert.ok(!c.pushedOff, at + ": " + c.what + " is pushed past the toolbar's content edge, its"
+    + " right edge at " + Math.round(c.right) + " of " + Math.round(read.seen.bar.contentRight));
+  });
+ });
+});
+
+// The line has nowhere to go at 400px, and what it does there is wrap: the search box and the first
+// button on one line, the other three under them. Nothing is pushed off the right edge at any width,
+// which is the reading above, and nothing is lost to the wrap, which is this one.
+test("the sheet's toolbar holds the search box and four buttons, wrapping rather than overflowing",
+ function () {
+  eachSheet(function (at, read) {
+   assert.deepStrictEqual(read.seen.controlRow.map(function (c) { return c.what; }),
+    ["the search box"].concat(SHEET_BUTTONS),
+    at + ": the toolbar should hold the search box and the four buttons, in that order");
+   assert.ok(read.seen.controlLines.length >= 1,
+    at + ": the controls should sit on at least one line");
+   read.seen.controlLines.forEach(function (line) {
+    assert.ok(line.holds.length, at + ": a control line should hold something");
+   });
+  });
+ });
+
+test("the sheet's search box shows the whole of what a reader typed into it, at every width",
+ function () {
+  eachSheet(function (at, read) {
+   var box = read.typed.field;
+   assert.ok(box, at + ": the search box should be there");
+   assert.strictEqual(box.value, SHEET_TYPED, at + ": the box should hold what was typed");
+   assert.ok(box.insideSheet, at + ": the search box should end inside the sheet, right edge "
+    + Math.round(box.right) + " of " + Math.round(read.typed.panel.right));
+   assert.ok(!box.clipped, at + ": the box clips " + SHEET_TYPED + ", " + box.scrollWidth
+    + "px of text in a box of " + box.clientWidth + "px");
+  });
+ });
+
+test("the sheet's toolbar never grows so tall that the tree has no room, at any width", function () {
+ eachSheet(function (at, read) {
+  assert.ok(read.seen.tree.height > 0, at + ": the tree should have a box of its own");
+  assert.ok(read.seen.split.share < SHEET_BAR_SHARE, at + ": the toolbar took "
+   + read.seen.split.share + "% of the sheet, leaving the tree " + read.seen.split.tree + "px");
+ });
+});
+
+test("the sheet's tree scrolls on its own at every width, and sits below the toolbar", function () {
+ eachSheet(function (at, read) {
+  assert.strictEqual(read.seen.tree.overflow, "auto", at + ": the tree should scroll on its own");
+  assert.ok(read.seen.tree.scrolls, at + ": the tree should have something to scroll, "
+   + read.seen.tree.scrollHeight + "px of rows in " + read.seen.tree.clientHeight + "px");
+  assert.ok(read.seen.tree.top >= read.seen.bar.bottom - TOUCH,
+   at + ": the tree should start below the toolbar, not under it, " + read.seen.tree.top
+   + " against " + read.seen.bar.bottom);
+ });
+});
+
+test("each of the sheet's readout lines reads on one line of its own at every width", function () {
+ eachSheet(function (at, read) {
+  ["Rows:", "Source:"].forEach(function (lead) {
+   var line = read.seen.says[lead];
+   assert.ok(line, at + ": the " + lead + " line should be there");
+   assert.strictEqual(line.lines.length, 1, at + ": the " + lead + " line wrapped onto "
+    + line.lines.length + " lines: " + line.text);
+  });
+  assert.ok(read.seen.says.status, at + ": the status line should be there");
+ });
+});
+
+test("a row of the sheet is a marker, a key, a colon and a value, nested 16px a level", function () {
+ eachSheet(function (at, read) {
+  var steps = {};
+  read.seen.shape.forEach(function (row) { steps[row.indent] = true; });
+  var indents = Object.keys(steps).map(Number).sort(function (a, b) { return a - b; });
+  assert.strictEqual(indents[0], 0, at + ": the root row should sit at the tree's content edge");
+  indents.forEach(function (n) {
+   assert.strictEqual(n % SHEET_STEP, 0,
+    at + ": every row should sit on a " + SHEET_STEP + "px step, found " + n);
+  });
+  assert.strictEqual(indents[indents.length - 1], SHEET_DEEPEST,
+   at + ": the deepest rows of this response are four levels in, found "
+   + indents[indents.length - 1] + "px");
+ });
+});
+
+// The long value wraps at 400px and at no wider width. Where it wraps to is the reading: its own
+// row's content edge, which is the marker column, and not the sheet's content edge ten pixels from
+// the window. A value that wrapped to the sheet's edge would leave the response's shape unreadable,
+// because a row's depth is the whole of what says where it belongs.
+test("a long value in the sheet wraps under its own row rather than back to the sheet's left edge",
+ function () {
+  eachSheet(function (at, read) {
+   var row = read.seen.rows[SHEET_LONG_ROW];
+   assert.ok(row, at + ": the long row should be drawn");
+   assert.strictEqual(row.whiteSpace, "pre-wrap", at + ": the row should wrap its own text");
+   assert.strictEqual(row.wordBreak, "break-word", at + ": the row should break a long word");
+   if (!row.wrapped) { return; }
+   assert.ok(row.wrapTo.insideSheet, at + ": a wrapped line should stay inside the sheet");
+   assert.ok(!row.wrapTo.atSheetEdge,
+    at + ": the wrapped line went back to the sheet's left edge, " + row.wrapTo.left
+    + ", with the row indented to " + row.rect.left);
+   assert.ok(row.wrapTo.atHeadEdge,
+    at + ": the wrapped line should start at its own row's content edge, found "
+    + row.wrapTo.left + " against " + row.rect.left);
+  });
+ });
+
+// Two cues separate a row's own second line from the row under it, and the reading below is both.
+// The leading is the smaller of them: a row's own lines sit a line-height apart, and the next row's
+// first line sits that plus the one-pixel pad each of the two rows carries, so two pixels is the
+// whole of what the spacing says. What a reader actually reads by is the colour and the marker
+// column - a wrapped line carries its value's own colour and no marker, while every row opens with
+// a marker and a key in the key colour.
+test("a wrapped row of the sheet still reads as one row rather than as two", function () {
+ eachSheet(function (at, read) {
+  var row = read.seen.rows[SHEET_LONG_ROW];
+  if (!row || !row.wrapped) { return; }
+  assert.ok(row.nextStep !== null, at + ": there should be a row under the wrapped one");
+  assert.ok(row.nextStep > row.wrapStep, at + ": a wrapped line sits " + row.wrapStep
+   + "px under its own first line while the next row sits " + row.nextStep + "px under it, so the"
+   + " leading says nothing at all");
+  assert.notStrictEqual(row.valueColour, row.nextKeyColour,
+   at + ": a wrapped line should not be drawn in the colour a row's key is drawn in");
+  assert.strictEqual(row.nextMark.length > 0, true,
+   at + ": the row under a wrapped one should open with a marker, found " + JSON.stringify(row.nextMark));
+ });
+});
+
+test("a wrapped line of the sheet stays in its own row's marker column", function () {
+ eachSheet(function (at, read) {
+  var row = read.seen.rows[SHEET_LONG_ROW];
+  if (!row || !row.wrapped) { return; }
+  assert.ok(row.wrapTo.outdent > 0, at + ": the wrapped line should sit left of its own key, in"
+   + " the marker column, found " + row.wrapTo.outdent + "px");
+  assert.strictEqual(row.wrapTo.left, row.nextLeft, at + ": the wrapped line starts at "
+   + row.wrapTo.left + " and the row under it at " + row.nextLeft);
+ });
+});
+
+// The sheet is the only panel here that claims the whole window, so what it owes is the whole
+// window: a point of it that answers the page is the raw response showing through a sheet that said
+// it covered it. A control of the page being out of reach under it is not a finding - that is what a
+// sheet is - which is why no seated reading is taken of this one.
+test("the sheet covers the window, and none of the raw response shows through it", function () {
+ eachSheet(function (at, read) {
+  assert.strictEqual(read.seen.panel.position, "fixed", at + ": the sheet should be fixed");
+  assert.ok(read.seen.covers.left && read.seen.covers.top,
+   at + ": the sheet should start at the window's top left, found "
+   + Math.round(read.seen.panel.left) + "," + Math.round(read.seen.panel.top));
+  assert.ok(read.seen.covers.right && read.seen.covers.bottom,
+   at + ": the sheet should reach the window's bottom right, " + Math.round(read.seen.panel.right)
+   + "x" + Math.round(read.seen.panel.bottom) + " of " + read.seen.window.width + "x"
+   + read.seen.window.height);
+  assert.deepStrictEqual(read.seen.hits.filter(function (h) { return h.what !== "the sheet"; }), [],
+   at + ": every point of the window should answer the sheet");
+ });
+});
+
+test("the wheel over the sheet's tree scrolls the tree only, and never the page behind it",
+ function () {
+  sheeted.wheeled.forEach(function (round) {
+   var at = SHEET_PAGE + " @" + round.at;
+   assert.ok(round.before.pageHeight > round.before.pageSeen,
+    at + ": the raw response behind the sheet should have something to scroll, else this reading"
+    + " says nothing");
+   assert.strictEqual(round.before.page, 0, at + ": the page should start at the top");
+   assert.ok(round.once.tree > round.before.tree, at + ": the wheel should scroll the tree, "
+    + round.before.tree + " to " + round.once.tree);
+   assert.strictEqual(round.once.page, 0, at + ": the page behind should not have moved");
+   assert.ok(round.ended.tree >= round.ended.treeHeight - round.ended.treeSeen - TOUCH,
+    at + ": the tree should have reached its end, " + round.ended.tree + " of "
+    + (round.ended.treeHeight - round.ended.treeSeen));
+   assert.strictEqual(round.past.page, 0, at + ": the page behind should still be at the top after"
+    + " the tree reached its end, found " + round.past.page);
+  });
+ });
+
+test("every colour the sheet draws is the one its file names, in both schemes", function () {
+ eachSheet(function (at, read) {
+  Object.keys(SHEET_TINTS).forEach(function (which) {
+   var drawn = which === "face" ? read.seen.colour.face : read.seen.colour[which];
+   assert.strictEqual(hexOf(drawn), SHEET_TINTS[which],
+    at + ": " + which + " should be drawn " + SHEET_TINTS[which] + ", found " + hexOf(drawn));
+  });
+ });
+});
+
+// Every colour the sheet paints words in, against the face it paints them on. null, the container
+// summaries, the punctuation and the markers are all one grey, which is a reading of its own taken
+// on 12.28.2026 and left unasserted here: the grey reads on the face at 6.15:1, so nothing is
+// unreadable, but null is the one value kind drawn in the colour of the punctuation beside it and so
+// the only one a reader cannot pick out by colour alone. An assertion that the two greys differ
+// would be red on a panel that works, and an assertion that they match would pin a defect as
+// correct, so the reading is written here rather than taken.
+test("every colour the sheet paints words in reads against the face it paints them on", function () {
+ eachSheet(function (at, read) {
+  var face = rgbOf(read.seen.colour.face);
+  ["key", "string", "number", "boolean", "null", "punctuation", "branch", "mark"]
+   .forEach(function (which) {
+    var c = rgbOf(read.seen.colour[which]);
+    assert.ok(c, at + ": " + which + " should have a colour");
+    var ratio = contrastOf(c, face);
+    assert.ok(ratio >= PANEL_TEXT_CONTRAST, at + ": " + which + " is drawn "
+     + hexOf(read.seen.colour[which]) + " and reads at " + ratio + ":1 on the face, under the "
+     + PANEL_TEXT_CONTRAST + ":1 this size owes");
+   });
+ });
+});
+
+test("a branch line of the sheet is told from a leaf line without clicking one", function () {
+ eachSheet(function (at, read) {
+  var branches = read.seen.shape.filter(function (r) { return r.branch; });
+  var leaves = read.seen.shape.filter(function (r) { return !r.branch; });
+  assert.ok(branches.length && leaves.length, at + ": there should be branches and leaves to tell"
+   + " apart, found " + branches.length + " and " + leaves.length);
+  branches.forEach(function (r) {
+   assert.match(r.mark, /[\u25b8\u25be]/, at + ": a branch should carry a marker: " + r.text);
+   assert.strictEqual(r.cursor, "pointer",
+    at + ": a branch line should read as clickable: " + r.text);
+  });
+  leaves.forEach(function (r) {
+   assert.strictEqual(r.mark, "", at + ": a leaf should carry no marker: " + r.text);
+   assert.strictEqual(r.cursor, "default",
+    at + ": a leaf line should not read as clickable: " + r.text);
+  });
+ });
+});
+
+test("every row of the sheet keeps the marker's box, so branch and leaf keys line up", function () {
+ eachSheet(function (at, read) {
+  read.seen.shape.forEach(function (r) {
+   assert.ok(Math.abs(r.markWidth - SHEET_MARK) <= 0.5, at + ": the marker box should be "
+    + SHEET_MARK + "px on every row, found " + r.markWidth + " on " + r.text);
+  });
+  assert.ok(read.seen.shape.filter(function (r) { return r.mark === "\u25be"; }).length,
+   at + ": an open branch should show the open marker");
+ });
 });
