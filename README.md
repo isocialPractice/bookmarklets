@@ -36,6 +36,7 @@
   - [Note - Take Page Notes](#note-take-page-notes) - ready to use
   - [Parse - Dom Stop Page Parsing](#parse---dom-stop-page-parsing) - ready to use
   - [Parse - Dom Stop Page Parsed Height](#parse---dom-stop-page-parsed-height) - ready to use
+  - [Parse - Pretty Print Json](#parse---pretty-print-json) - ready to use
   - [Search - Find And Replace Text](#search---find-and-replace-text) - ready to use
   - [Search - Search Page](#search---search-page) - ready to use
   - [Text - Word Count](#text---word-count) - ready to use
@@ -334,7 +335,10 @@ Un-fix every bar a page pins to an edge - the header, the section row, the foote
 
 Copy/paste: open [dom_Clutter_RemoveStickyElements.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Clutter_RemoveStickyElements.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Clutter - Remove Sticky Elements](https://www.youtube.com/shorts/TJWHSaJ7GkU)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Clutter - Remove Sticky Elements](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [dom_Clutter_RemoveStickyElements.js](https://gist.github.com/jhauga/32694ce23a90b8028b0eaae41b0c34ca)
 
@@ -474,6 +478,22 @@ Page tested - **[Featured News](https://www.taxnotes.com/featured-news)**.
 Gist page for [dom_Parse_DomStopPageParsedHeight.js](https://gist.github.com/jhauga/e150dbfc1471cfd4d62367ea3084aa19)
 
 <!-- PASTE VIDEO HERE -->
+
+</dd></dl></dd></dl>
+
+Parse - Pretty Print Json:
+----
+<dl><dd><dl><dd>
+
+Turn a page served as raw JSON into a collapsible, searchable tree, with every key and value drawn as text rather than markup <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Parse_PrettyPrintJson.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Parse_PrettyPrintJson.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [dom_Parse_PrettyPrintJson.js](https://gist.github.com/jhauga/d883e9dbeed149a8a05eb670f47be5c5)
 
 </dd></dl></dd></dl>
 

@@ -1,0 +1,61 @@
+{
+  "service": "Acme Corp Parts API",
+  "version": "2.4.0",
+  "generated": "2026-01-15T09:30:00Z",
+  "ok": true,
+  "nextPage": null,
+  "counts": {
+    "parts": 3,
+    "pages": 1,
+    "perPage": 25
+  },
+  "parts": [
+    {
+      "id": "AC-1001",
+      "name": "Widget, 10mm",
+      "price": 4.5,
+      "inStock": true,
+      "tags": [
+        "widget",
+        "metric"
+      ],
+      "notes": "<b>Discontinued</b> - order AC-1002 instead",
+      "supplier": {
+        "name": "Northwind Traders",
+        "city": "Springfield",
+        "phone": "(555) 123-4567"
+      }
+    },
+    {
+      "id": "AC-1002",
+      "name": "Widget, 12mm",
+      "price": 5.25,
+      "inStock": true,
+      "tags": [
+        "widget",
+        "metric",
+        "restock"
+      ],
+      "notes": "<img src=badge.svg> replaces AC-1001",
+      "supplier": {
+        "name": "Northwind Traders",
+        "city": "Springfield",
+        "phone": "(555) 123-4567"
+      }
+    },
+    {
+      "id": "AC-2010",
+      "name": "Bracket, left",
+      "price": 12,
+      "inStock": false,
+      "tags": [],
+      "notes": "",
+      "supplier": {
+        "name": "Contoso Fittings",
+        "city": "Shelbyville",
+        "phone": "(555) 987-6543"
+      }
+    }
+  ],
+  "warnings": []
+}

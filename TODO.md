@@ -49,13 +49,16 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `media_Svg_ExportSvgs.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
-  - From: X Posts
+- [ ] `window_Style_StrikethroughSelectedText.js` - the fifth of the
+  `window_Style_` family, beside bold, italic, underline and highlight
+  - From: New Bookmarklets - Window
 
-- [ ] `dom_Parse_PrettyPrintJson.js` - turn a raw JSON response page into a
-  collapsible, searchable tree
-  - Build the tree with `textContent` only, so a string in the JSON never runs
-    as markup on the page's origin.
+- [ ] `window_Style_ClearSelectedTextStyle.js` - remove whatever the
+  `window_Style_` bookmarklets added inside the selection
+  - From: New Bookmarklets - Window
+
+- [ ] `dom_Note_PersistentHighlights.js` - highlights that are saved per URL
+  and reapplied the next time the bookmarklet runs on that page
   - From: New Bookmarklets - DOM
 
 ### Create and Deploy GitHub Pages Override
@@ -626,6 +629,28 @@ the bookmarklet has a demo.
     bar it is about to take, each bar going, and the cleared page beside the panel's own count,
     and it names no other bookmarklet. Its GIF is 99 frames, posted to Giphy, 12.27.2026, with
     the short as its source, and is in the `Bookmarklets` collection, 12.27.2026.
+  - `dom_Clutter_RemoveStickyElements` is posted, 12.28.2026:
+    [Short - Clutter - Remove Sticky Elements](https://www.youtube.com/shorts/TJWHSaJ7GkU),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in place of the
+    comment. It is the next of this item's bookmarklets without a short in the README's order and
+    without an item of its own below, and it is recorded on `test/fixtures/pages/sticky.html`
+    from `.videos/support/record-remove-sticky-elements.json`, the same page and the same
+    detached `Try these on this page` block as the short before it. What this one had to show is
+    not the sweep but what the sweep buys: a pinned bar and an un-fixed one look the same at the
+    top of a page, so the recording presses End and Home after the run, and the proof is the
+    header, the section row, the footer and the notice travelling with the text on a page that
+    could not scroll at all a second earlier. It ends on the bookmarklet's own result rather than
+    on Undo's: run, scroll down and back, Undo to show the bars pinned again and the page locked,
+    then Again, then one more scroll, so the last frames are the freed page at `Un-fixed: 10`.
+    The panel's own status line is read back at each beat, and as a sentence rather than a count,
+    since a `--short` run can add a fixed element of its own. After Effects answered its probe
+    (`AE_STATE=answered`, closed `clean`), `make-short.jsx` built the 7.7 second recording into a
+    15 second comp and rendered the MP4 at status 3019, and `check-still.mjs` read `STILL=none`
+    for the recording (longest 1.4), the MP4 and the GIF (longest 1.3). The eight frame contact
+    sheet of the render shows the pinned practice page, the panel naming the five elements it
+    un-fixed, the page scrolled to its own footer, the restore and the second sweep, and it names
+    no other bookmarklet. Its GIF is 77 frames, posted to Giphy, 12.28.2026, with the short as
+    its source, and is in the `Bookmarklets` collection, 12.28.2026.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
@@ -812,6 +837,16 @@ the bookmarklet has a demo.
     on this page` block, which names seven other bookmarklets. The words the short replaces
     are the page's own, so the block being detached changes what a count reads, and a
     recording config types its own find and replace rather than reusing the entry's.
+- [ ] `dom_Parse_PrettyPrintJson.js`: make and post its short, `Short - Parse - Pretty Print Json`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.28.2026: the bookmarklet was built, gisted and documented in its own item this run,
+    and its short could not be made in the same run because `## Create and Post Short` in
+    the constants allows one short a run and this run's was the owed one from the top of
+    this section. Its page is `test/fixtures/pages/api.json`, this repository's own and the
+    first fixture here served as a response rather than as a page, so nothing real is on
+    screen and there is no `Try these on this page` block to detach: a raw response carries
+    no markup of its own. What the short has to show is the response as the browser serves
+    it and then the tree over it, so the recording opens on the raw text before the first
+    run.
 
 ## X Posts
 
@@ -847,8 +882,10 @@ nothing drafted one for a file the watch does not match. The
 on 12.26.2026, the run after the two that worked no item of this section. The
 `media_Svg_ExportSvgs.js` item was queued into `## Current` that same run, which is
 again the one this section can give at a time, and was the last this section held,
-so it has no items again. A new `media_` bookmarklet puts one back here; nothing
-else does.
+so it has no items again. It was posted on 12.28.2026, and no item was added beside
+it that run: the new bookmarklet that run finished is a `dom_` one, and the recipe's
+watch is `JSFormatted/media_*.js`, so `cross-os-social run` drafted nothing and
+handled none. A new `media_` bookmarklet puts one back here; nothing else does.
 
 ## Demo Videos - paused
 
@@ -963,12 +1000,20 @@ section's one item that turn: it is the next the section lists, and the one thin
 it wants that is not here yet - a page served as JSON rather than as HTML - is
 already something the fixture server can do, since it serves a `.json` file as
 `application/json` and an entry can name a `contentType` of its own, so nothing
-has to be built before it is worked. `dom_Note_PersistentHighlights.js` stays: it
-wants a storage round trip, and the bookmarklets that highlight a selection are
-what it is read beside.
-
-- [ ] `dom_Note_PersistentHighlights.js` - highlights that are saved per URL
-  and reapplied the next time the bookmarklet runs on that page
+has to be built before it is worked. It was finished on 12.28.2026, and that is
+exactly what its page turned out to be: `test/fixtures/pages/api.json`, the first
+fixture here an entry opens as a response rather than as a page, which the browser
+draws as one `pre` of raw text and which the entry names in `requires` as the shape
+the bookmarklet reads. The tree is drawn with `textContent` and nothing else, so
+the two strings the fixture holds that look like markup - a `b` element and an
+`img` - are read back as the characters they are, and the entry counts both tags
+inside the panel at zero rather than taking the row text as proof on its own.
+`dom_Note_PersistentHighlights.js` was this section's last item, and it went into
+`## Current` on 12.28.2026 with the two `window_Style_` items it is read beside,
+which is the pair it had been waiting for: it wants a storage round trip, and what
+it saves and lays back is the mark one of those bookmarklets writes into a
+selection. So this section has no items left. It fills again when a new `dom_`
+bookmarklet is proposed; nothing else puts one back.
 
 ## New Bookmarklets - Navigation
 
@@ -1066,7 +1111,16 @@ here lists its selectors in `requires`.
 ## New Bookmarklets - Window
 
 Bookmarklets for the window, the URL and the selection, filed under
-`# Window Bookmarklets` in the README.
+`# Window Bookmarklets` in the README. The two `window_Style_` items,
+`window_Style_StrikethroughSelectedText.js` and
+`window_Style_ClearSelectedTextStyle.js`, went into `## Current` on 12.28.2026,
+both at once and out of the order listed here, because the second is written
+against the first: it has to find and take out whatever the family wrote inside a
+selection, and the family is only complete once the strikethrough one exists, so
+building it against four of the five would mean coming back to it. The DOM
+section's last item went with them for the same reading: what a highlight saved
+per URL lays back on a later visit is the mark one of these bookmarklets writes,
+so the shape of that mark is settled once and serves all three.
 
 - [ ] `window_URI_CleanTrackingParams.js` - remove `utm_*`, `fbclid`, `gclid`
   and similar parameters from the address bar with `history.replaceState`, and
@@ -1077,10 +1131,6 @@ Bookmarklets for the window, the URL and the selection, filed under
   a phone
   - Encode it in the bookmarklet. Sending the URL to a QR service would hand
     every page it is used on to a third party.
-- [ ] `window_Style_StrikethroughSelectedText.js` - the fifth of the
-  `window_Style_` family, beside bold, italic, underline and highlight
-- [ ] `window_Style_ClearSelectedTextStyle.js` - remove whatever the
-  `window_Style_` bookmarklets added inside the selection
 - [ ] `window_PageOffset_ScrollToPercent.js` - prompt for a percentage and jump
   there; a companion to `window_PageOffset_CustomPageDown.js`
 - [ ] `window_Timer_FocusTimer.js` - a countdown overlay for timed work
@@ -4860,5 +4910,12 @@ roadmap section each one came from.
     this panel rather than nine, and `node --test test/pages.test.js` (78 pass) and
     `node test-bm.js dom_Search_FindAndReplaceText` both pass.
   - From: UI/UX Override - the find and replace panel's controls answer where the page's are
+- [x] `media_Svg_ExportSvgs.js`: post its new gist to X through `cross-os-social`, as `### X Posts` under `## Social Media Posting` in the repository's constants says
+  - From: X Posts
+- [x] `dom_Parse_PrettyPrintJson.js` - turn a raw JSON response page into a
+  collapsible, searchable tree
+  - Build the tree with `textContent` only, so a string in the JSON never runs
+    as markup on the page's origin.
+  - From: New Bookmarklets - DOM
 
 </details>
