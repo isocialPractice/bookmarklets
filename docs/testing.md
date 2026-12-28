@@ -552,13 +552,21 @@ holds nothing, or a page that opened no dialog, fails the step. An entry with
 "url": "fixture:article.html"
 ```
 
-A `fixture:<file>.html` url is a page in `test/fixtures/pages/`, served from
+A `fixture:<file>` url is a file in `test/fixtures/pages/`, served from
 `https://fixtures.test/` without a network. A hash may follow the file name, as
 `fixture:sidebar.html#intro`. The origin is a real one, so `localStorage`, the
 clipboard and `location` behave as they do on a site; a `file://` page has an
 opaque origin and refuses all three. Its files answer byte ranges as a web
 server's do (`206` for a range, `416` for one past the end), which is what lets
 a page's video seek: answered whole every time, a video is seekable only at 0.
+
+The file does not have to be a page. Each is served under the media type its
+extension gives, so `fixture:api.json` arrives as `application/json` and the
+browser draws it the way it draws any response it is handed instead of a
+document: one `pre` holding the raw text, and no markup of the file's own. That
+is the page a bookmarklet written for a raw response meets, so an entry for one
+names the file directly rather than wrapping the response in HTML, which would
+be a different page than the one a reader clicks the bookmark on.
 
 The folder holds fifteen practice pages (`index.html`, `article.html`,
 `table.html`, `form.html`, `sidebar.html`, `video.html`, `footage.html`,
@@ -572,9 +580,13 @@ short recipe with no menu, sidebar or footer, which a converter would carry alon
 `demo-links.html`, for the short of `dom_Clipboard_MakeMdLinkList`, three lists of links
 under their own headings, with no menu, sidebar or footer whose links a link list has to
 leave out, so the copied result shows the headings and the grouping rather than the
-`Section N` fallback a page's lone links give. A fixture that names a
-page that is not there, or reaches outside the folder, is a configuration
-error.
+`Section N` fallback a page's lone links give. Beside the pages it holds one
+response, `api.json`, a made-up parts listing for `dom_Parse_PrettyPrintJson`:
+eight top level keys, three records nested two deep, and two strings that read as
+markup - a `b` element and an `img` - which a tree built with `textContent` draws
+as the characters they are and one built from markup would turn into elements on
+the page. A fixture that names a file that is not there, or reaches outside the
+folder, is a configuration error.
 
 `video.html` holds a player with no footage. `footage.html` holds one that
 plays: `test-pattern.webm`, five seconds of a VP9 test pattern at 320x180 and
@@ -1353,6 +1365,74 @@ geometry that costs them is read beside it**: each field exact at its 314 pixels
 the band a ceiling at 236 starting 88 past the content edge. A band or a field that grows takes a fourth control and fails the pinned set;
 one that shrinks frees one of the three and fails it too, so the figures in the
 file are answerable to the panel rather than a note somebody wrote down once.
+
+Since 12.28.2026 a pass of its own reads `dom_Parse_PrettyPrintJson` on
+`api.json`, at the three widths in both schemes, and it is the first thing here
+that is **not seated anywhere**. It is a full-viewport sheet over the page with a
+scroller of its own, so none of the readings above describe it: there is no seat
+to take, no band for a control of the page to fall under, and no corner to
+measure an inset from. A control of the page being out of reach under it is what
+a sheet is rather than a defect, which is why no seated reading is taken of this
+one.
+
+What a sheet owes instead is that it covers what it claims to cover and that the
+response is readable inside it. `api.json` is served as JSON so the browser draws
+the body as one `pre` of raw text, which is the page a reader runs this on, and
+the fixture types map carries `.json` for that reason alone: it is the one
+fixture there that is not a page anyone practises on.
+
+Six things are read of it:
+
+- **The sheet covers the window**, at every width and in both schemes, and a grid
+  of twenty-five points over the window answers the host at every one of them. A
+  sheet inset by twenty pixels fails this rather than passing while the response
+  shows at its edges.
+- **The wheel over the tree scrolls the tree only.** The reading is worth taking
+  only while the page behind has something to scroll, so it asserts that first:
+  the raw response is 961 to 976 pixels of text in a 720 pixel window at the
+  three widths. The wheel is then turned over the middle of the tree, hard to its
+  end, and four more times against the stop, which is where a tree that does not
+  contain its scroll hands the rest to the page behind it. With
+  `overscroll-behavior: contain` taken out of the file the page behind ends at
+  241 pixels and the reading fails, which is what makes it a reading.
+- **The toolbar wraps rather than overflowing.** The search box is a fixed 220
+  pixels and four buttons sit beside it, measured in whatever font the browser
+  has, so the line grows as the window narrows: one line at 1280 and 880 pixels,
+  two at 400, where the search box and `Expand all` sit above `Collapse all`,
+  `Copy` and `Done`. Nothing is pushed past the toolbar's content edge at any
+  width, and the box still shows the whole of a word typed into it. What that
+  wrap costs the tree is read beside it as a ceiling: the toolbar is 128 pixels
+  of 720 at the two wide widths and 153 at 400, and the tree keeps a scroller of
+  its own under it at all three.
+- **A row's own line.** Every row sits on a 16 pixel step, and the deepest rows
+  of this response are four levels in, at 64. The one value long enough to wrap
+  does so at 400 pixels and at no wider width, and where it wraps to is the
+  reading: its own row's content edge, which is the marker column, and not the
+  sheet's content edge ten pixels from the window. A value that wrapped to the
+  sheet's edge would leave the response's shape unreadable, because a row's depth
+  is the whole of what says where it belongs.
+- **A wrapped row still reads as one row.** Two cues separate a row's second line
+  from the row under it, and the leading is the smaller of them: a row's own
+  lines sit a line-height apart, 18 pixels, and the next row's first line sits
+  that plus the one-pixel pad each of the two rows carries, so two pixels is the
+  whole of what the spacing says. What a reader reads by is the colour and the
+  marker column - a wrapped line carries its value's own colour and no marker,
+  while every row opens with a marker and a key in the key colour - and both are
+  asserted.
+- **A branch line is told from a leaf line without clicking one.** A branch
+  carries a marker and a pointer cursor; a leaf carries an empty span of the same
+  12 pixels, so the keys of both line up, and a default cursor.
+
+**One reading is taken and deliberately not asserted**, and it is written here
+rather than left in a log. Every colour the sheet paints words in reads on its
+face: the key green, the string blue, the number blue and the boolean orange all
+clear 9.7:1, and the grey clears 6.15:1. But that grey is four things at once -
+`null`, the container summaries, the punctuation and the markers - so `null` is
+the one value kind drawn in the colour of the colon beside it, at 1:1, and the
+only one a reader cannot pick out by colour alone. Nothing is unreadable, so an
+assertion that the two greys differ would be red on a panel that works, and one
+that they match would pin a defect as correct. The figures are written down
+instead.
 
 A last pass leaves the suite's three widths behind and reads the six `media_`
 bookmarklets that `footage.html` is the practice page for - playback speed,
