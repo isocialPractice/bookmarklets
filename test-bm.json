@@ -343,6 +343,31 @@
   ]
  },
 
+ "dom_Note_PersistentHighlights": {
+  "url": "fixture:article.html",
+  "scheduled": true,
+  "requires": ["body", "p.try-styling"],
+  "steps": [
+   { "run": true },
+   { "expect": { "selector": "div[id='notePersistentHighlights--__-unlikely_-_name-__--notePersistentHighlights']", "count": 1 } },
+   { "select": "p.try-styling" },
+   { "press": "h" },
+   { "expect": { "selector": "p.try-styling [data-dom-note-persistent-highlights]", "text": "Six routes cross the town centre" } },
+   { "expect": { "selector": "[data-dom-note-persistent-highlights]", "count": 1 } },
+   { "expect": { "selector": "[data-dom-note-persistent-highlights][style*=\"color\"]", "count": 1 } },
+   { "expect": { "storage": "local", "newKeys": 1, "valueIncludes": "Six routes cross the town centre", "remove": false } },
+   { "run": true },
+   { "expect": { "selector": "div[id='notePersistentHighlights--__-unlikely_-_name-__--notePersistentHighlights']", "count": 0 } },
+   { "expect": { "selector": "[data-dom-note-persistent-highlights]", "count": 0 } },
+   { "expect": { "selector": "p.try-styling", "text": "Six routes cross the town centre, and four of them share the same stop outside the public library." } },
+   { "run": true },
+   { "expect": { "selector": "p.try-styling [data-dom-note-persistent-highlights]", "count": 1 } },
+   { "press": "x" },
+   { "expect": { "selector": "[data-dom-note-persistent-highlights]", "count": 0 } },
+   { "run": true },
+   { "expect": { "storage": "local", "newKeys": 0 } }
+  ]
+ },
  "dom_Note_TakePageNotes": {
   "url": "fixture:form.html",
   "scheduled": true,
@@ -662,6 +687,38 @@
   ]
  },
 
+ "window_Style_ClearSelectedTextStyle": {
+  "url": "fixture:article.html",
+  "scheduled": true,
+  "requires": ["body", "p.try-styling"],
+  "dialogs": [{ "accept": true }],
+  "steps": [
+   { "bookmarklet": "window_Style_BoldSelectedText" },
+   { "run": true },
+   { "select": "p.try-styling" },
+   { "press": "Control" },
+   { "press": "b" },
+   { "expect": { "selector": "p.try-styling strong", "text": "Six routes cross the town centre" } },
+   { "select": "p.try-styling" },
+   { "press": "Control" },
+   { "press": "Shift" },
+   { "press": "x" },
+   { "expect": { "selector": "p.try-styling strong", "count": 0 } },
+   { "expect": { "selector": "p.try-styling", "text": "Six routes cross the town centre, and four of them share the same stop outside the public library." } },
+   { "bookmarklet": "window_Style_HighlightSelectedText" },
+   { "select": "p.try-styling" },
+   { "press": "Control" },
+   { "press": "Shift" },
+   { "press": "h" },
+   { "expect": { "selector": "p.try-styling span[style*='background']", "text": "Six routes cross the town centre" } },
+   { "select": "p.try-styling" },
+   { "press": "Control" },
+   { "press": "Shift" },
+   { "press": "x" },
+   { "expect": { "selector": "p.try-styling span[style*='background']", "count": 0 } },
+   { "expect": { "selector": "p.try-styling", "text": "Six routes cross the town centre, and four of them share the same stop outside the public library." } }
+  ]
+ },
  "window_Style_HighlightSelectedText": {
   "url": "fixture:article.html",
   "scheduled": true,
@@ -691,6 +748,26 @@
   ]
  },
 
+ "window_Style_StrikethroughSelectedText": {
+  "url": "fixture:article.html",
+  "scheduled": true,
+  "requires": ["body", "p.try-styling"],
+  "dialogs": [{ "accept": true }],
+  "steps": [
+   { "run": true },
+   { "select": "p.try-styling" },
+   { "press": "Control" },
+   { "press": "Shift" },
+   { "press": "s" },
+   { "expect": { "selector": "p.try-styling s", "text": "Six routes cross the town centre" } },
+   { "run": true },
+   { "select": "p.try-styling" },
+   { "press": "Control" },
+   { "press": "Shift" },
+   { "press": "s" },
+   { "expect": { "selector": "p.try-styling s", "count": 1 } }
+  ]
+ },
  "window_Style_UnderlineSelectedText": {
   "url": "fixture:article.html",
   "scheduled": true,
