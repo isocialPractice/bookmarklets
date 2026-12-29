@@ -183,7 +183,18 @@ var SEATED_PANELS = [
  // side, and every figure here is measured off the box rather than off the cap.
  { file: "dom_Text_WordCount.js", page: "article.html",
    host: "textWordCount--__-unlikely_-_name-__--textWordCount",
-   buttons: ["Recount", "Copy", "Done"] }
+   buttons: ["Recount", "Copy", "Done"] },
+ // The sixth row, added with the bookmarklet on 12.29.2026 rather than after a review found
+ // something. It is the first panel here seated in the top right rather than a bottom corner,
+ // which is the one thing about it the readings below have not been asked before: the stops
+ // that put a control under a bottom-seated panel are a prose link at 880px and the footer link
+ // at 400px, and neither is near the top of the page. article.html opens with a heading, a line
+ // of prose and the practice notice, whose own button is what a top-right panel can land on, so
+ // it needs no `bring` either. Its cap is 320px on the content box, 342px painted once the 10px
+ // padding and the 1px edge are laid on either side.
+ { file: "dom_Note_PersistentHighlights.js", page: "article.html",
+   host: "notePersistentHighlights--__-unlikely_-_name-__--notePersistentHighlights",
+   buttons: ["Highlight", "Forget page", "Done"], bring: "a[href]" }
 ];
 
 // Each page's own controls, as a reader meets them: the links in the prose, the one link in the
@@ -388,6 +399,54 @@ var SHEET_TINTS = { face: "#0d1117", key: "#7ee787", string: "#a5d6ff", number: 
 // The marker's box. A branch carries one and a leaf carries an empty span of the same width, so the
 // keys of both line up and only the branch has a glyph in front of its own.
 var SHEET_MARK = 12;
+
+// ---- the marks dom_Note_PersistentHighlights writes into the page's own text ----
+//
+// Every panel above is a box of the bookmarklet's own, seated in a corner and measured against the
+// page it sits over. This one is the first thing here that a bookmarklet writes *inside* the page's
+// sentences, and the two things it owes there are ones no entry in test-bm.json can state: a
+// selector counts marks and reads their text, and says nothing about the colour the words come out
+// in or about the line the mark paints on.
+//
+// Both are decisions the file makes rather than accidents of the page. It works its own text colour
+// out from the background's relative luminance, because a mark that inherits the page's colour is
+// white on yellow the moment the page is a dark one; and it wraps a range inside one text node,
+// because the background of an inline box paints over the font's own height rather than the line
+// box, which is what keeps a mark off the line above and below it. Change the colour at the top of
+// the file to a dark one, or wrap the mark in a block, and both stop being true with every other
+// reading in the repository still green.
+//
+// Read in both schemes for the reason the sheet is: the file fixes its colours and reads no scheme,
+// so a reader who asked for the other one is still shown what it chose.
+var MARK_FILE = "dom_Note_PersistentHighlights.js";
+var MARK_PAGE = "article.html";
+var MARK_HOST = "notePersistentHighlights--__-unlikely_-_name-__--notePersistentHighlights";
+var MARK_ATTR = "data-dom-note-persistent-highlights";
+// The paragraph the phrase below is marked in. It is the one on this page that wraps at every one
+// of the three widths, which is what gives the mark a line above it and a line below it to be read
+// against; p.try-styling, which the entry in test-bm.json uses, is a single line at 1280px.
+var MARK_PARA = "main > p:nth-of-type(2)";
+// A phrase inside that paragraph, found by its own words rather than by an offset, so a reworded
+// fixture fails here by name instead of marking whatever now sits at a character count.
+var MARK_PHRASE = "headway from six in the mo";
+// The contrast the marked words owe the colour laid under them. It is PANEL_TEXT_CONTRAST, the
+// figure every other reading in this file uses for body-sized text, and black on this file's yellow
+// comes to 19.56:1 against it.
+var MARK_CONTRAST = PANEL_TEXT_CONTRAST;
+// The file's highlight colour is a variable at the top of it, meant to be changed, and yellow only
+// ever asks the light half of the choice the file makes under it. These are run with that one line
+// rewritten, the way test-bm.js's own `set` step runs an entry with a variable set, so that both
+// halves of the crossover are read: a dark background should flip the words to white, a pale one
+// should leave them black, and either way they should still clear the figure above. Without this
+// the file could return "#000" unconditionally and every other reading here would stay green.
+var MARK_INKS = [
+ { colour: "#1b3a5c", says: "a dark navy", ink: [255, 255, 255] },
+ { colour: "rgb(45,45,45)", says: "near black", ink: [255, 255, 255] },
+ { colour: "#cfe8ff", says: "a pale blue", ink: [0, 0, 0] }
+];
+// The line the substitution rewrites, matched on the name rather than on the value, so a file that
+// renamed the variable fails here instead of being read with the colour it shipped with.
+var MARK_COLOUR_LINE = /var colourNotePersistentHighlights = "[^"]*";/;
 
 // The two widths the real clicks below are made at. The hit test reads all three, because one
 // more rectangle costs nothing once a page is up; a real click costs a context of its own and a
@@ -3694,6 +3753,163 @@ async function sheetOverPage() {
  return out;
 }
 
+// ---- the pass that reads the marks written into the page's own text ----
+
+// Mark a phrase of the page, the way a reader does it: the words selected inside their own text
+// node, as a drag leaves them, and the file's own H pressed over them.
+function selectPhrase(args) {
+ var el = document.querySelector(args.para);
+ if (!el) { return ""; }
+ var node = null, walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+ var at = 0, start = null, end = null, want = -1;
+ var whole = el.textContent || "";
+ want = whole.indexOf(args.phrase);
+ if (want < 0) { return ""; }
+ while ((node = walker.nextNode())) {
+  var len = String(node.nodeValue).length;
+  if (start === null && at + len > want) { start = { node: node, offset: want - at }; }
+  if (end === null && at + len >= want + args.phrase.length) {
+   end = { node: node, offset: want + args.phrase.length - at };
+  }
+  at += len;
+ }
+ if (!start || !end) { return ""; }
+ var range = document.createRange();
+ range.setStart(start.node, start.offset);
+ range.setEnd(end.node, end.offset);
+ var selection = window.getSelection();
+ selection.removeAllRanges();
+ selection.addRange(range);
+ return String(selection);
+}
+
+// What the mark came out as, and the lines of the paragraph it sits in. The lines are read as glyph
+// runs through the range rather than as element boxes, as everything else in this file is: a line's
+// element box is the whole paragraph's width, which would make every mark overlap every line.
+function readMarks(args) {
+ var mark = document.querySelector(args.para + " [" + args.attr + "]");
+ var para = document.querySelector(args.para);
+ var cs = mark ? window.getComputedStyle(mark) : null;
+ var rectsOf = function (list) {
+  return Array.prototype.map.call(list, function (r) {
+   return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+  }).filter(function (r) { return r.right - r.left > 0.5 && r.bottom - r.top > 0.5; });
+ };
+ var range = document.createRange();
+ range.selectNodeContents(para);
+ var bands = [];
+ rectsOf(range.getClientRects()).forEach(function (r) {
+  var band = null;
+  bands.forEach(function (b) { if (Math.abs(b.top - r.top) < 4) { band = b; } });
+  if (!band) { bands.push({ top: r.top, bottom: r.bottom }); return; }
+  band.top = Math.min(band.top, r.top);
+  band.bottom = Math.max(band.bottom, r.bottom);
+ });
+ bands.sort(function (a, b) { return a.top - b.top; });
+ return { found: !!mark, text: mark ? mark.textContent : null,
+  colour: cs ? cs.color : null, under: cs ? cs.backgroundColor : null,
+  inline: mark ? mark.style.color : null,
+  rects: mark ? rectsOf(mark.getClientRects()) : [], bands: bands };
+}
+
+// The panel's box, and the mark's lines, in the same reading, so what overlaps what is one fact
+// rather than two taken a moment apart.
+function readMarkSeat(args) {
+ var host = document.getElementById(args.host);
+ var panel = host ? host.shadowRoot.querySelector("div") : null;
+ var mark = document.querySelector(args.para + " [" + args.attr + "]");
+ var pr = panel ? panel.getBoundingClientRect() : null;
+ var best = null;
+ if (pr && mark) {
+  Array.prototype.forEach.call(mark.getClientRects(), function (r) {
+   var w = Math.min(r.right, pr.right) - Math.max(r.left, pr.left);
+   var h = Math.min(r.bottom, pr.bottom) - Math.max(r.top, pr.top);
+   if (w > 1 && h > 1 && (!best || w * h > best.w * best.h)) {
+    best = { w: w, h: h, x: Math.max(r.left, pr.left) + w / 2, y: Math.max(r.top, pr.top) + h / 2 };
+   }
+  });
+ }
+ var at = best ? document.elementFromPoint(best.x, best.y) : null;
+ return { panel: pr ? { left: pr.left, top: pr.top, right: pr.right, bottom: pr.bottom } : null,
+  marks: document.querySelectorAll("[" + args.attr + "]").length,
+  covers: best ? { w: Math.round(best.w), h: Math.round(best.h) } : null,
+  centre: best ? { x: Math.round(best.x), y: Math.round(best.y) } : null,
+  atIsMark: !!(at && at.closest && at.closest("[" + args.attr + "]")),
+  at: at ? (at.id === args.host ? "the panel's host" : at.tagName.toLowerCase()) : null,
+  says: host ? (host.shadowRoot.querySelectorAll("div > div")[3].textContent || "") : null };
+}
+
+// The marks at every width in both schemes, and then the one thing only a real click reads: a mark
+// scrolled into the panel's own band. The panel passes through every click it is not using, so a
+// mark under it should still come off when it is clicked - which is the reading the seated panels
+// above take of the page's controls, asked of what this bookmarklet itself put on the page.
+async function markedWords() {
+ var browser = await playwright.chromium.launch();
+ var out = { reads: [], clicks: [], inks: [], rewrote: MARK_COLOUR_LINE.test(
+  fs.readFileSync(path.join(jsDir, MARK_FILE), "utf8")) };
+ var asking = { para: MARK_PARA, phrase: MARK_PHRASE, attr: MARK_ATTR, host: MARK_HOST };
+ var open = async function (viewport, scheme, colour) {
+  var ctx = await browser.newContext({ viewport: viewport, colorScheme: scheme });
+  var page = await ctx.newPage();
+  await serveFixtures(page);
+  await page.goto(origin + "/" + MARK_PAGE, { waitUntil: "load" });
+  var code = pasteable(MARK_FILE);
+  if (colour) {
+   code = code.replace(MARK_COLOUR_LINE,
+    'var colourNotePersistentHighlights = "' + colour + '";');
+  }
+  await page.evaluate(code);
+  await page.waitForTimeout(150);
+  var picked = await page.evaluate(selectPhrase, asking);
+  await page.keyboard.press("h");
+  await page.waitForTimeout(150);
+  return { ctx: ctx, page: page, picked: picked };
+ };
+ try {
+  for (var v = 0; v < VIEWPORTS.length; v++) {
+   for (var c = 0; c < PANEL_SCHEMES.length; c++) {
+    var up = await open(VIEWPORTS[v], PANEL_SCHEMES[c]);
+    out.reads.push({ at: VIEWPORTS[v].width + "px " + PANEL_SCHEMES[c], picked: up.picked,
+     seen: await up.page.evaluate(readMarks, asking) });
+    await up.ctx.close();
+   }
+   // The same page again, scrolled until the marked line meets the panel, and clicked there. A
+   // width where the page's own column never reaches the panel's band leaves nothing covered, and
+   // the assertion below asks only that some width did.
+   var turn = await open(VIEWPORTS[v], PANEL_SCHEMES[0]);
+   await turn.page.evaluate(function (args) {
+    var mark = document.querySelector(args.para + " [" + args.attr + "]");
+    var panel = document.getElementById(args.host).shadowRoot.querySelector("div");
+    if (!mark || !panel) { return; }
+    var pr = panel.getBoundingClientRect();
+    var r = mark.getClientRects()[0];
+    if (r) { window.scrollBy(0, r.top + r.height / 2 - (pr.top + pr.height / 2)); }
+   }, asking);
+   await turn.page.waitForTimeout(200);
+   var seat = await turn.page.evaluate(readMarkSeat, asking);
+   if (seat.centre) {
+    await turn.page.mouse.click(seat.centre.x, seat.centre.y);
+    await turn.page.waitForTimeout(250);
+   }
+   out.clicks.push({ at: VIEWPORTS[v].width + "px", seat: seat,
+    after: await turn.page.evaluate(readMarkSeat, asking) });
+   await turn.ctx.close();
+  }
+  // The same mark with the file's own colour line rewritten, at one width, which is all the
+  // crossover needs: it reads a background and answers with a colour, and neither depends on how
+  // wide the window is.
+  for (var k = 0; k < MARK_INKS.length; k++) {
+   var ink = await open(VIEWPORTS[0], PANEL_SCHEMES[0], MARK_INKS[k].colour);
+   out.inks.push({ at: MARK_INKS[k].says + " (" + MARK_INKS[k].colour + ")",
+    want: MARK_INKS[k].ink, seen: await ink.page.evaluate(readMarks, asking) });
+   await ink.ctx.close();
+  }
+ } finally {
+  await browser.close();
+ }
+ return out;
+}
+
 var report = null;
 var exercised = null;
 var overlays = null;
@@ -3707,6 +3923,7 @@ var pressed = null;
 var cards = null;
 var finder = null;
 var sheeted = null;
+var marks = null;
 
 function eachPage(run) {
  Object.keys(report.pages).forEach(function (at) { run(at, report.pages[at]); });
@@ -3736,6 +3953,7 @@ test.before(async function () {
  cards = await flashCards();
  finder = await findPanel();
  sheeted = await sheetOverPage();
+ marks = await markedWords();
 }, { timeout: 1200000 });
 
 // ----------------------------------------------------------------------------------------------- //
@@ -6349,5 +6567,117 @@ test("every row of the sheet keeps the marker's box, so branch and leaf keys lin
   });
   assert.ok(read.seen.shape.filter(function (r) { return r.mark === "\u25be"; }).length,
    at + ": an open branch should show the open marker");
+ });
+});
+
+// ----------------------------------------------------------------------------------------------- //
+// The marks dom_Note_PersistentHighlights writes into the page's own sentences
+// ----------------------------------------------------------------------------------------------- //
+
+// The reading the file's own comment asks for: the colour of the marked words is worked out from
+// the background laid under them rather than inherited from the page, so that a mark on a dark
+// page is not white on yellow. What the words came out as is read from the CSSOM, and what they
+// owe the colour under them is the figure the panels here already owe their own faces.
+test("the words a highlight marks read against the colour it lays under them", function () {
+ assert.strictEqual(marks.reads.length, VIEWPORTS.length * PANEL_SCHEMES.length,
+  "the mark should be read at every width in both schemes, it was read "
+  + marks.reads.length + " times");
+ marks.reads.forEach(function (read) {
+  assert.strictEqual(read.picked, MARK_PHRASE,
+   read.at + ": the phrase selected should be " + JSON.stringify(MARK_PHRASE) + ", it was "
+   + JSON.stringify(read.picked));
+  assert.ok(read.seen.found, read.at + ": H should leave a mark on the phrase, it left none");
+  assert.strictEqual(read.seen.text, MARK_PHRASE,
+   read.at + ": the mark should hold the phrase and nothing else, it holds "
+   + JSON.stringify(read.seen.text));
+  var ink = rgbOf(read.seen.colour);
+  var face = rgbOf(read.seen.under);
+  assert.ok(ink && face, read.at + ": the mark should name a colour and a background, it names "
+   + read.seen.colour + " on " + read.seen.under);
+  assert.ok(read.seen.inline, read.at + ": the mark's colour should be set on the mark itself, so "
+   + "that a page painting its text white cannot reach it; it is inherited");
+  var ratio = contrastOf(ink, face);
+  assert.ok(ratio >= MARK_CONTRAST, read.at + ": the marked words should read against what is laid "
+   + "under them at " + MARK_CONTRAST + ":1, " + read.seen.colour + " on " + read.seen.under
+   + " is " + ratio + ":1");
+ });
+});
+
+// A mark is a span with a background, and an inline box paints its background over the font's own
+// height rather than over the line box, so the mark stops short of the line above and below it.
+// That is what keeps a highlighted sentence legible in a paragraph rather than a band of colour
+// across three lines, and it is the first thing a mark wrapped in a block would lose.
+test("a highlight paints on its own line and reaches into neither line beside it", function () {
+ marks.reads.forEach(function (read) {
+  var bands = read.seen.bands;
+  assert.ok(bands.length >= 2, read.at + ": the paragraph read should wrap, so that there is a "
+   + "line either side of the mark; it paints " + bands.length + " line(s)");
+  assert.ok(read.seen.rects.length > 0, read.at + ": the mark should paint something");
+  read.seen.rects.forEach(function (r) {
+   var own = -1, most = 0;
+   bands.forEach(function (b, i) {
+    var over = Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top);
+    if (over > most) { most = over; own = i; }
+   });
+   assert.ok(own >= 0, read.at + ": the mark at " + box(r) + " sits on no line of the paragraph");
+   bands.forEach(function (b, i) {
+    if (i === own) { return; }
+    var over = Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top);
+    assert.ok(over <= 0.5, read.at + ": the mark on line " + (own + 1) + ", " + box(r)
+     + ", paints " + Math.round(over * 100) / 100 + "px into line " + (i + 1) + ", which runs "
+     + Math.round(b.top) + " to " + Math.round(b.bottom));
+   });
+  });
+ });
+});
+
+// The panel keeps nothing but its own buttons, so a mark that ends up under it still answers. It is
+// the reading "no seated panel takes a click aimed at a control of the page under it" takes of the
+// page's own links, asked of what this bookmarklet put on the page itself - and unlike a link, a
+// mark can be put anywhere a reader can scroll to, so the stop is made rather than looked for.
+test("a highlight scrolled under the panel still answers a click", function () {
+ assert.strictEqual(marks.clicks.length, VIEWPORTS.length,
+  "the stop should be made at every width, it was made " + marks.clicks.length + " times");
+ var covered = 0;
+ marks.clicks.forEach(function (one) {
+  assert.ok(one.seat.panel, one.at + ": the panel is not there");
+  assert.strictEqual(one.seat.marks, 1, one.at + ": there should be one mark on the page before "
+   + "the click, there are " + one.seat.marks);
+  if (!one.seat.covers) { return; }
+  covered++;
+  assert.ok(one.seat.atIsMark, one.at + ": the panel covers " + one.seat.covers.w + "x"
+   + one.seat.covers.h + " of the mark, and what answers at its own centre (" + one.seat.centre.x
+   + "," + one.seat.centre.y + ") is " + one.seat.at + " rather than the mark");
+  assert.strictEqual(one.after.marks, 0, one.at + ": a real click on the mark under the panel "
+   + "should take it off, " + one.after.marks + " mark(s) are still there and the panel says "
+   + JSON.stringify(one.after.says));
+  assert.match(one.after.says, /Took one highlight off/,
+   one.at + ": the panel should say the highlight came off, it says "
+   + JSON.stringify(one.after.says));
+ });
+ assert.ok(covered > 0, "no width put the mark under the panel, so none of these clicks read "
+  + "whether it takes one");
+});
+
+// The other half of that choice. Yellow is a light background, so every reading above takes the
+// branch that answers black; a file that had hard-coded black would pass all of them. These run
+// the same bookmarklet with its one colour line rewritten, which is what its own comment says the
+// variable is for, and read that a dark background answers white instead.
+test("a highlight picks its words' colour from the background, dark or light", function () {
+ assert.ok(marks.rewrote, "the colour line " + MARK_COLOUR_LINE + " should be in " + MARK_FILE
+  + "; the readings below ran the file unchanged and so read nothing");
+ assert.strictEqual(marks.inks.length, MARK_INKS.length,
+  "every background should be read, " + marks.inks.length + " of " + MARK_INKS.length + " were");
+ marks.inks.forEach(function (read) {
+  assert.ok(read.seen.found, read.at + ": H should leave a mark, it left none");
+  var ink = rgbOf(read.seen.colour);
+  var face = rgbOf(read.seen.under);
+  assert.ok(ink && face, read.at + ": the mark should name a colour and a background, it names "
+   + read.seen.colour + " on " + read.seen.under);
+  assert.deepStrictEqual(ink, read.want, read.at + ": the words should come out rgb("
+   + read.want.join(", ") + ") against it, they come out " + read.seen.colour);
+  var ratio = contrastOf(ink, face);
+  assert.ok(ratio >= MARK_CONTRAST, read.at + ": the marked words should read against it at "
+   + MARK_CONTRAST + ":1, " + read.seen.colour + " on " + read.seen.under + " is " + ratio + ":1");
  });
 });
