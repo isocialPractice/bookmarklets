@@ -6,6 +6,84 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.29.2026]
+
+### Added
+
+- `JSFormatted/window_Style_StrikethroughSelectedText.js`: the fifth of the
+  `window_Style_` family, beside bold, italic, underline and highlight. It reads the same
+  key combo in the same way the other four do - `Control + Shift + s`, one key at a time -
+  and wraps the selection in an `s` element, which is the one mark of the five that needs
+  no style of its own. One thing is new here: a second run of the file finds the first
+  through a key on the window and takes that run's key listener off rather than adding a
+  second, so the combo is read once however many times the bookmarklet is clicked.
+- `JSFormatted/window_Style_ClearSelectedTextStyle.js`: the other end of that family.
+  `Control + Shift + x` with styled text selected takes out every mark the family wrote
+  that the selection touches - `strong`, `em`, `u`, `s`, and a `span` carrying a
+  background of its own - and touches no stylesheet of the page's. The span is the one of
+  the five it can tell from the page's own element of the same name, because the family
+  writes the other four as bare tags: a `strong` or an `em` the page itself wrote inside
+  the selection comes off with them, and a `span` of the page's that carries no background
+  stays as it is. It walks from the
+  document element and asks `Range.intersectsNode`, so a mark above the selection is
+  found as readily as one inside it, which is what a reader who selects half a bolded
+  sentence has. Each mark is unwrapped rather than flattened, so a link inside one
+  survives; the parents are normalized afterwards, so the words come back as one text
+  node; and the `bm_window_style` id the family leaves on the parent of a selection is
+  taken off with them.
+- `JSFormatted/dom_Note_PersistentHighlights.js`: highlights saved per page and laid back
+  on the next run. A highlight is written down as the words themselves and how many times
+  those same words start earlier in the page, so the second "the library" of a page comes
+  back on the second one; a highlight whose words have gone is counted and kept rather
+  than thrown away. The mark it writes is the same shape the family above writes and
+  removes - a span carrying a background - built with `createElement` and
+  `style.setProperty`, so it draws on a site whose content security policy refuses an
+  inline style. A selection reaching across two paragraphs is marked and saved as one
+  piece per text node, because a range over an element boundary cannot be wrapped without
+  moving the page's own markup. H highlights the selection, a click takes one highlight
+  off, X forgets the page, and Esc puts the page back with the list kept. Each mark carries
+  the count of its own words that the list is keyed on, and a click reads it back, so a
+  reader who highlighted the same words in two places and clicks one of them takes that one
+  off and keeps the other: by the words alone both are the same highlight, and clicking
+  either took both out of the list. Its panel's own
+  box takes no pointer events and each of its buttons asks for them back, so the page
+  keeps every click the panel is not using: a reader goes on following the page's links
+  while their highlights sit over it, which is the whole point of a highlight. The marked
+  words are drawn in a colour worked out from the background rather than inherited from
+  the page: a highlight that keeps the page's own colour is white on yellow the moment the
+  page is a dark one, which is a highlight nobody can read, and it is the defect
+  `## Existing Bookmarklets` in `TODO.md` already carries an item about for another file.
+  The configured background may be any colour a page's CSS accepts, so it is resolved by
+  setting it on a probe, reading it back as rgb and taking its relative luminance, once per
+  run. The entry pins that the mark carries a colour of its own rather than inheriting.
+- `test-bm.json`: an entry for each of the three. The strikethrough one styles the
+  practice article's sentence, runs once more, and presses the combo again, so the
+  `count: 1` after it is what says the second run took the first run's listener off
+  rather than adding a second beside it. The clear one runs the bold bookmarklet
+  first, clears what it wrote, reads the paragraph's own words back whole, then runs the
+  highlight bookmarklet on the same paragraph and clears that too - the second half only
+  works because the first half normalized the text node, which is the step a selection
+  needs to be readable again. The highlights one makes a highlight, reads the one new
+  storage key, turns the bookmarklet off and reads the mark gone, runs it again and finds
+  the highlight laid back, then forgets the page and reads the key gone with it.
+- `test/pages.test.js`: a sixth row in `SEATED_PANELS`, for the panel
+  `dom_Note_PersistentHighlights` draws, added with the bookmarklet rather than after a
+  review found something. It is the first panel in that list seated in the top right
+  rather than a bottom corner, so neither of the two stops the list already takes - the
+  page at rest and the page at its end - puts one of the page's own controls under it at
+  any of the three widths, and the row asks for the third stop, which scrolls a control's
+  centre into the panel's band. That reading is what found the panel taking the click
+  aimed at the practice article's "stop table" link, at 880px and twice at 400px, while
+  `test-bm.json` and the rest of `npm test` passed.
+
+### Changed
+
+- `README.md`: entries for the three new bookmarklets, each linking its gist and its raw
+  file, with the two `window_Style_` ones carrying the family's own "Works with" line as
+  the four already here do. The video block for `dom_Edit_ToggleDesignMode.js` takes the
+  place of its entry's comment. `install.html` is regenerated for all four, so its tables
+  carry the three new bookmarklets and the new short.
+
 ## [12.28.2026]
 
 ### Added

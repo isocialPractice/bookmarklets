@@ -49,21 +49,66 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `window_Style_StrikethroughSelectedText.js` - the fifth of the
-  `window_Style_` family, beside bold, italic, underline and highlight
+- [ ] `window_URI_CleanTrackingParams.js` - remove `utm_*`, `fbclid`, `gclid`
+  and similar parameters from the address bar with `history.replaceState`, and
+  copy the clean URL
   - From: New Bookmarklets - Window
 
-- [ ] `window_Style_ClearSelectedTextStyle.js` - remove whatever the
-  `window_Style_` bookmarklets added inside the selection
+- [ ] `window_URI_CopyMarkdownLink.js` - copy `[Page title](url)` for the
+  current page
   - From: New Bookmarklets - Window
 
-- [ ] `dom_Note_PersistentHighlights.js` - highlights that are saved per URL
-  and reapplied the next time the bookmarklet runs on that page
-  - From: New Bookmarklets - DOM
+- [ ] `window_URI_ShowQrCode.js` - a QR code for the current URL, to open it on
+  a phone
+  - Encode it in the bookmarklet. Sending the URL to a QR service would hand
+    every page it is used on to a third party.
+  - From: New Bookmarklets - Window
 
 ### Create and Deploy GitHub Pages Override
 
 - No site
+
+### Code Review Override - the window_Style_ family's own words and its remove branch
+
+#### Found Issues
+
+- [ ] The remove-again branch never fires in bold, italic and underline
+  - **Issue**: all five `window_Style_` files read the tag name out of their
+    open tag with
+    `checkIfStyleApplied.substr(0, checkIfStyleApplied.indexOf(" "))`.
+    `<strong>`, `<em>` and `<u>` carry no space, so `indexOf(" ")` is `-1` and
+    `substr(0, -1)` is `""`, which never equals an element's `tagName`. The
+    branch that takes the style back off is unreachable in
+    `window_Style_BoldSelectedText.js`, `window_Style_ItalicSelectedText.js`
+    and `window_Style_UnderlineSelectedText.js`: pressing the combo again on
+    text already styled nests a second tag inside the first instead of
+    removing it, while each file's own instruction alert says "To remove press
+    '<combo>' some of previous styled text". The highlight one is unaffected,
+    because `<span style='background:yellow'>` has a space.
+  - **Goal**: guard the `substr` the way
+    `window_Style_StrikethroughSelectedText.js` already does this run - only
+    cut at the space when there is one - in the three files, then add a second
+    press to each of their `test-bm.json` entries so the removal is read rather
+    than assumed. Each file edited owes its gist revision
+    (`## Gist Posting` in `.claude/constants.md`).
+  - From: Code Review Override - the window_Style_ family's own words and its remove branch
+
+- [ ] `window_Style_ClearSelectedTextStyle.js` says it leaves the page's own styling alone
+  - **Issue**: its instruction alert ("and leaves the page's own styling
+    alone") and the comment on `styleMark_clearStyleText` ("so a page's own
+    spans are left alone") promise a discrimination the file makes for a span
+    only. The family writes `strong`, `em`, `u` and `s` as bare tags, so a
+    reader who selects a paragraph holding the page's own `<strong>` and
+    presses `Control + Shift + x` loses it: on
+    `test/fixtures/pages/article.html` the practice notice's list item goes
+    from 7 of the page's own `<strong>` elements to 6.
+  - **Goal**: say in both places what the file does - a span is taken only when
+    it carries a background, and the other four are tags the family shares with
+    the page, so one the page wrote inside the selection comes off with them.
+    The `README.md` and `CHANGELOG.md` copies of the claim were corrected in
+    the review of 12.29.2026; the file's own words were left, because editing
+    it owes a gist revision a review does not publish.
+  - From: Code Review Override - the window_Style_ family's own words and its remove branch
 
 ## Test Harness
 
@@ -651,6 +696,30 @@ the bookmarklet has a demo.
     un-fixed, the page scrolled to its own footer, the restore and the second sweep, and it names
     no other bookmarklet. Its GIF is 77 frames, posted to Giphy, 12.28.2026, with the short as
     its source, and is in the `Bookmarklets` collection, 12.28.2026.
+  - `dom_Edit_ToggleDesignMode` is posted, 12.29.2026:
+    [Short - Edit - Toggle Design Mode](https://www.youtube.com/shorts/rw6T9m7foWc),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in place of
+    the comment. It is the next of this item's bookmarklets without a short in the README's
+    order and without an item of its own below, and it is recorded on
+    `test/fixtures/pages/article.html`, this repository's own, from
+    `.videos/support/record-toggle-design-mode.json`, which detaches that page's `Try these
+    on this page` block - it names seven bookmarklets, this one among them - and reads it
+    back as gone. What this short has to show is that the page itself has become the text
+    box, so the recording edits in three places rather than one: the heading is selected and
+    typed over, then the `Routes` heading below it, then the end of the paragraph between
+    them, and the badge's own count and its line saying where the last edit landed are read
+    back at each beat (`Edited h1`, `Edited h2#routes`, `Edited p.try-styling`). It ends on
+    Escape, so the last frames are the edited page with the badge gone, which is the
+    bookmarklet's own promise that the text a reader typed stays. A first recording of two
+    edits ran 5.2 seconds; the third edit took it to 6.3, which is the length of the shorts
+    beside it. After Effects answered its probe (`AE_STATE=answered`, closed `clean`),
+    `make-short.jsx` built the 6.3 second recording into a 15 second comp and rendered the
+    MP4 at status 3019, and `check-still.mjs` read `STILL=none` for the recording, the MP4
+    and the GIF (longest 1.2 for each). The eight frame contact sheets of the recording and
+    of the render show the practice article, the badge naming this bookmarklet, each of the
+    three edits as it lands, and the page handed back, and they name no other bookmarklet.
+    Its GIF is 63 frames, posted to Giphy, 12.29.2026, with the short as its source, and is
+    in the `Bookmarklets` collection, 12.29.2026.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
@@ -847,6 +916,33 @@ the bookmarklet has a demo.
     no markup of its own. What the short has to show is the response as the browser serves
     it and then the tree over it, so the recording opens on the raw text before the first
     run.
+- [ ] `window_Style_StrikethroughSelectedText.js`: make and post its short, `Short - Style - Strikethrough Selected Text`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.29.2026: the bookmarklet was built, gisted and documented in its own item this run,
+    and its short could not be made in the same run because `## Create and Post Short` in
+    the constants allows one short a run and this run's was the owed one from the top of
+    this section. Its page is `test/fixtures/pages/article.html`, this repository's own, so
+    nothing real is on screen, and the recording needs no mask beyond that page's `Try these
+    on this page` block, which names seven other bookmarklets and this family among them.
+    What the short has to show is a key combo rather than a click, so the recording presses
+    the three keys one at a time with the sentence selected, as the entry does.
+- [ ] `window_Style_ClearSelectedTextStyle.js`: make and post its short, `Short - Style - Clear Selected Text Style`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.29.2026: queued for the same reason as the item above it, and the harder of the two
+    to record: a bookmarklet that takes styling off has nothing to show until something has
+    put styling on. Its entry already runs the bold and highlight bookmarklets first, so the
+    recording can do the same - but both are named in that page's `Try these on this page`
+    block, which is detached, and neither may be named anywhere else in frame, so what the
+    recording shows is the styled text appearing and then going rather than the bookmarklets
+    that wrote it.
+- [ ] `dom_Note_PersistentHighlights.js`: make and post its short, `Short - Note - Persistent Highlights`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.29.2026: queued for the same reason as the two items above it. Its page is
+    `test/fixtures/pages/article.html`, this repository's own, and the recording needs no
+    mask beyond that page's `Try these on this page` block. What the short has to show is
+    the round trip rather than the highlight: a highlight made, the bookmarklet turned off
+    so the mark comes off with it, and the bookmarklet run again so the highlight is laid
+    back on a page that had lost it. A `--short` run cannot reload a page, so the second run
+    is what stands in for the next visit, and the panel's own line - "Laid 1 of 1 saved
+    highlight(s) back" - is what says the storage was read rather than the mark never
+    having gone.
 
 ## X Posts
 
@@ -1012,8 +1108,21 @@ inside the panel at zero rather than taking the row text as proof on its own.
 `## Current` on 12.28.2026 with the two `window_Style_` items it is read beside,
 which is the pair it had been waiting for: it wants a storage round trip, and what
 it saves and lays back is the mark one of those bookmarklets writes into a
-selection. So this section has no items left. It fills again when a new `dom_`
-bookmarklet is proposed; nothing else puts one back.
+selection. It was finished on 12.29.2026, and the mark is the one those two settled:
+a `span` carrying a background of its own, built through the CSSOM. Its own new
+ground turned out to be not the storage but how a highlight is found again - by its
+own words and by how many times those same words start earlier in the page, read off
+a walk of the page's text nodes, which is the same `NodeFilter.SHOW_TEXT` walk
+`dom_Search_FindAndReplaceText` settled here on 12.26.2026 - and what it refuses to
+do, which is wrap a selection reaching over an element boundary: that is marked and
+saved as one piece per text node, because a range across a boundary cannot be wrapped
+without moving the page's own markup. Its panel got a row in `SEATED_PANELS` in
+`test/pages.test.js` the same run, which is the first time a panel here was read by that
+list before a review asked for it rather than after, and the reading earned its place: it
+found the panel taking the click aimed at the practice article's `stop table` link, which
+`test-bm.json` and the rest of `npm test` had both passed over. So this section has no
+items left. It fills again when a new `dom_` bookmarklet is proposed; nothing else puts
+one back.
 
 ## New Bookmarklets - Navigation
 
@@ -1120,17 +1229,22 @@ selection, and the family is only complete once the strikethrough one exists, so
 building it against four of the five would mean coming back to it. The DOM
 section's last item went with them for the same reading: what a highlight saved
 per URL lays back on a later visit is the mark one of these bookmarklets writes,
-so the shape of that mark is settled once and serves all three.
+so the shape of that mark is settled once and serves all three. All three were
+finished on 12.29.2026, and the mark they settled on is a `span` carrying a
+background of its own, built with `createElement` and `style.setProperty` rather
+than written as a style string: the shape is the one the highlight bookmarklet here
+has always put on the page, so the clear one has a single rule to find, and building
+it through the CSSOM is what lets the new one draw it on a site whose content
+security policy refuses an inline style. The strikethrough one is the one mark of
+the five that needs no style at all, which is why it went first and why it is the
+smallest file of the three. The three `window_URI_` items that finish the family
+`window_URI_AnchorHighlightedText.js` opened - `window_URI_CleanTrackingParams.js`,
+`window_URI_CopyMarkdownLink.js` and `window_URI_ShowQrCode.js` - went into
+`## Current` on 12.29.2026, all three at once because they turn on one reading:
+what the address bar holds, and what a reader does with it. The two left here are
+the ones listed below; neither is a `window_URI_` item and neither is read beside
+the other, which is why they stayed.
 
-- [ ] `window_URI_CleanTrackingParams.js` - remove `utm_*`, `fbclid`, `gclid`
-  and similar parameters from the address bar with `history.replaceState`, and
-  copy the clean URL
-- [ ] `window_URI_CopyMarkdownLink.js` - copy `[Page title](url)` for the
-  current page
-- [ ] `window_URI_ShowQrCode.js` - a QR code for the current URL, to open it on
-  a phone
-  - Encode it in the bookmarklet. Sending the URL to a QR service would hand
-    every page it is used on to a third party.
 - [ ] `window_PageOffset_ScrollToPercent.js` - prompt for a percentage and jump
   there; a companion to `window_PageOffset_CustomPageDown.js`
 - [ ] `window_Timer_FocusTimer.js` - a countdown overlay for timed work
@@ -4916,6 +5030,15 @@ roadmap section each one came from.
   collapsible, searchable tree
   - Build the tree with `textContent` only, so a string in the JSON never runs
     as markup on the page's origin.
+  - From: New Bookmarklets - DOM
+- [x] `window_Style_StrikethroughSelectedText.js` - the fifth of the
+  `window_Style_` family, beside bold, italic, underline and highlight
+  - From: New Bookmarklets - Window
+- [x] `window_Style_ClearSelectedTextStyle.js` - remove whatever the
+  `window_Style_` bookmarklets added inside the selection
+  - From: New Bookmarklets - Window
+- [x] `dom_Note_PersistentHighlights.js` - highlights that are saved per URL
+  and reapplied the next time the bookmarklet runs on that page
   - From: New Bookmarklets - DOM
 
 </details>

@@ -33,6 +33,7 @@
   - [Form - Allow Paste](#form---allow-paste) - ready to use
   - [Form - Save Form Draft](#form---save-form-draft) - ready to use
   - [Inspect - Copy Element Selector](#inspect---copy-element-selector) - ready to use
+  - [Note - Persistent Highlights](#note---persistent-highlights) - ready to use
   - [Note - Take Page Notes](#note-take-page-notes) - ready to use
   - [Parse - Dom Stop Page Parsing](#parse---dom-stop-page-parsing) - ready to use
   - [Parse - Dom Stop Page Parsed Height](#parse---dom-stop-page-parsed-height) - ready to use
@@ -87,6 +88,8 @@
 - [Window Bookmarklets](#window-bookmarklets)
   - [Page Offset - Custom Page Down](#page-offset---custom-page-down) - ready to use
   - [Style - Bold Selected Text](#style---bold-selected-text) - ready to use
+  - [Style - Clear Selected Text Style](#style---clear-selected-text-style) - ready to use
+  - [Style - Strikethrough Selected Text](#style---strikethrough-selected-text) - ready to use
   - [Style- Highlight Selected Text](#style--highlight-selected-text) - ready to use
   - [Style - Italic Selected Text](#style---italic-selected-text) - ready to use
   - [Style - Underline Selected Text](#style---underline-selected-text) - ready to use
@@ -370,7 +373,10 @@ Switch the whole page to editable with one click, so any text can be corrected, 
 
 Copy/paste: open [dom_Edit_ToggleDesignMode.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Edit_ToggleDesignMode.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Edit - Toggle Design Mode](https://www.youtube.com/shorts/rw6T9m7foWc)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Edit - Toggle Design Mode](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [dom_Edit_ToggleDesignMode.js](https://gist.github.com/jhauga/20bdb8f52c8ffd1a698ede3f6c2377fe)
 
@@ -421,6 +427,22 @@ Copy/paste: open [dom_Inspect_CopyElementSelector.js](https://raw.githubusercont
 <!-- PASTE VIDEO HERE -->
 
 Gist page for [dom_Inspect_CopyElementSelector.js](https://gist.github.com/jhauga/15984b51bdd74a699611f7c52d8e3277)
+
+</dd></dl></dd></dl>
+
+Note - Persistent Highlights:
+----
+<dl><dd><dl><dd>
+
+Highlight any text on a page and keep it. Each highlight is saved for that page in the page's own storage and laid back on it the next time the bookmarklet runs there, found again by its own words and by how many times those words start earlier in the page. H highlights the selection, a click takes one highlight off, X forgets the page, and Esc puts the page back with the highlights kept for the next visit <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Note_PersistentHighlights.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Note_PersistentHighlights.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [dom_Note_PersistentHighlights.js](https://gist.github.com/jhauga/4c8c3213675865037f9b6f5992c288a2)
 
 </dd></dl></dd></dl>
 
@@ -1416,6 +1438,42 @@ Copy/paste: open [window_Style_BoldSelectedText.js](https://raw.githubuserconten
 Gist page for [window_Style_BoldSelectedText.js](https://gist.github.com/jhauga/b8e11ddaf7f0fdf9e5c31dddc23b6794)
 
 <!-- PASTE VIDEO HERE -->
+
+</dd></dl></dd></dl>
+
+Style - Clear Selected Text Style:
+----
+<dl><dd><dl><dd>
+
+Run this bookmarklet when you want to clear the styling the window style bookmarklets wrote into a selection. Select the styled text and press Control + Shift + x to take the bold, italic, underline, strikethrough or highlight back off. A span is only taken when it carries a background of its own, so the page's own spans stay as they are; the other four are bare tags the family shares with the page, so a strong or an em the page itself wrote inside the selection comes off with them. It also takes off the id that family leaves on the parent of a selection, and a second run stops it reading the key combo. Works with:
+
+1. Style - **\*\[ALL\]** Selected Text -\> *Window Bookmarklets*
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [window_Style_ClearSelectedTextStyle.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/window_Style_ClearSelectedTextStyle.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [window_Style_ClearSelectedTextStyle.js](https://gist.github.com/jhauga/5a163e0a963fea919be187d68c71f833)
+
+</dd></dl></dd></dl>
+
+Style - Strikethrough Selected Text:
+----
+<dl><dd><dl><dd>
+
+Run this bookmarklet when you want to strike through selected text on a webpage. Press Control + Shift + s to draw a line through the selected text, and press it again on text already struck through to take the line back off. A second run of the bookmarklet stops it reading the key combo. Works with:
+
+1. Style - **\*\[ALL\]** Selected Text -\> *Window Bookmarklets*
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [window_Style_StrikethroughSelectedText.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/window_Style_StrikethroughSelectedText.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [window_Style_StrikethroughSelectedText.js](https://gist.github.com/jhauga/76d89fd33c13d46a15ae28b0be63b8fc)
 
 </dd></dl></dd></dl>
 

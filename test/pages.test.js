@@ -188,10 +188,12 @@ var SEATED_PANELS = [
  // something. It is the first panel here seated in the top right rather than a bottom corner,
  // which is the one thing about it the readings below have not been asked before: the stops
  // that put a control under a bottom-seated panel are a prose link at 880px and the footer link
- // at 400px, and neither is near the top of the page. article.html opens with a heading, a line
- // of prose and the practice notice, whose own button is what a top-right panel can land on, so
- // it needs no `bring` either. Its cap is 320px on the content box, 342px painted once the 10px
- // padding and the 1px edge are laid on either side.
+ // at 400px, and neither is near the top of the page. So neither of those two stops puts one of
+ // the page's own controls under this panel at any of the three widths, and the row asks for
+ // `bring` as the reader view above it does: the third stop scrolls a control's own centre into
+ // the panel's band, and that is where this panel's covered readings come from. Its cap is 320px
+ // on the content box, 342px painted once the 10px padding and the 1px edge are laid on either
+ // side.
  { file: "dom_Note_PersistentHighlights.js", page: "article.html",
    host: "notePersistentHighlights--__-unlikely_-_name-__--notePersistentHighlights",
    buttons: ["Highlight", "Forget page", "Done"], bring: "a[href]" }
