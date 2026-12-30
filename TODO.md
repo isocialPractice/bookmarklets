@@ -5045,6 +5045,15 @@ roadmap section each one came from.
     press to each of their `test-bm.json` entries so the removal is read rather
     than assumed. Each file edited owes its gist revision
     (`## Gist Posting` in `.claude/constants.md`).
+  - Done 12.30.2026, and the premise did not hold: the guard that only cuts at
+    a space when there is one is already in all three files, and has been since
+    `update: remove only selected style - Fixes #9` under their earlier names,
+    so the removal branch does fire and no source edit was made. The six new
+    `test-bm.json` steps are what reads the removal rather than a reading of
+    the source, and they do discriminate - with the `substr` forced to run
+    unconditionally, which is the behaviour this item described,
+    `window_Style_BoldSelectedText` fails at the `count: 0` step. The entry
+    for 12.30.2026 in `CHANGELOG.md` holds the whole of it.
   - From: Code Review Override - the window_Style_ family's own words and its remove branch
 - [x] `window_Style_ClearSelectedTextStyle.js` says it leaves the page's own styling alone
   - **Issue**: its instruction alert ("and leaves the page's own styling
