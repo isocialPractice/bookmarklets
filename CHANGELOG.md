@@ -6,6 +6,32 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.30.2026]
+
+### Changed
+
+- `test-bm.json`: the entries for `window_Style_BoldSelectedText`,
+  `window_Style_ItalicSelectedText` and `window_Style_UnderlineSelectedText` each press the
+  combo a second time, with the styled run itself selected, and read the mark gone and the
+  paragraph's own words back whole. Until now only the styling half of each was read, and the
+  code review of 12.29.2026 reported the removal half as unreachable: the family cuts the tag
+  name out of its own open tag at the first space, and `strong`, `em` and `u` carry none. The
+  guard that leaves a tag with no space alone has been in all three files since
+  `remove only selected style - Fixes #9`, so the branch does fire, and these six steps are
+  what says so rather than a reading of the source. Each was checked against a copy of the
+  file with that guard disabled, where the new step fails.
+- `JSFormatted/window_Style_ClearSelectedTextStyle.js`: its instruction alert and the comment
+  on `isStyleMark_clearStyleText` say what the file does. Both promised that the page's own
+  styling is left alone, which holds for a `span` - one is taken only when it carries a
+  background of its own - and not for the other four marks, which the family writes as bare
+  tags it shares with the page, so a `strong` or an `em` the page itself wrote inside the
+  selection comes off with them. `README.md` and this file were corrected on 12.29.2026; this
+  is the file's own copy of the claim.
+- `README.md`: the `window_Style_` bold, italic and underline entries say that the combo
+  pressed again, with some of the styled text selected, takes the style back off, as the
+  strikethrough entry already did. The video block for `dom_Inspect_CopyElementSelector.js`
+  takes the place of its entry's comment, and `install.html` is regenerated for the new short.
+
 ## [12.29.2026]
 
 ### Added

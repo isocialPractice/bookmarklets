@@ -68,48 +68,6 @@ from an item nobody got to.
 
 - No site
 
-### Code Review Override - the window_Style_ family's own words and its remove branch
-
-#### Found Issues
-
-- [ ] The remove-again branch never fires in bold, italic and underline
-  - **Issue**: all five `window_Style_` files read the tag name out of their
-    open tag with
-    `checkIfStyleApplied.substr(0, checkIfStyleApplied.indexOf(" "))`.
-    `<strong>`, `<em>` and `<u>` carry no space, so `indexOf(" ")` is `-1` and
-    `substr(0, -1)` is `""`, which never equals an element's `tagName`. The
-    branch that takes the style back off is unreachable in
-    `window_Style_BoldSelectedText.js`, `window_Style_ItalicSelectedText.js`
-    and `window_Style_UnderlineSelectedText.js`: pressing the combo again on
-    text already styled nests a second tag inside the first instead of
-    removing it, while each file's own instruction alert says "To remove press
-    '<combo>' some of previous styled text". The highlight one is unaffected,
-    because `<span style='background:yellow'>` has a space.
-  - **Goal**: guard the `substr` the way
-    `window_Style_StrikethroughSelectedText.js` already does this run - only
-    cut at the space when there is one - in the three files, then add a second
-    press to each of their `test-bm.json` entries so the removal is read rather
-    than assumed. Each file edited owes its gist revision
-    (`## Gist Posting` in `.claude/constants.md`).
-  - From: Code Review Override - the window_Style_ family's own words and its remove branch
-
-- [ ] `window_Style_ClearSelectedTextStyle.js` says it leaves the page's own styling alone
-  - **Issue**: its instruction alert ("and leaves the page's own styling
-    alone") and the comment on `styleMark_clearStyleText` ("so a page's own
-    spans are left alone") promise a discrimination the file makes for a span
-    only. The family writes `strong`, `em`, `u` and `s` as bare tags, so a
-    reader who selects a paragraph holding the page's own `<strong>` and
-    presses `Control + Shift + x` loses it: on
-    `test/fixtures/pages/article.html` the practice notice's list item goes
-    from 7 of the page's own `<strong>` elements to 6.
-  - **Goal**: say in both places what the file does - a span is taken only when
-    it carries a background, and the other four are tags the family shares with
-    the page, so one the page wrote inside the selection comes off with them.
-    The `README.md` and `CHANGELOG.md` copies of the claim were corrected in
-    the review of 12.29.2026; the file's own words were left, because editing
-    it owes a gist revision a review does not publish.
-  - From: Code Review Override - the window_Style_ family's own words and its remove branch
-
 ## Test Harness
 
 A script that answers one question for any bookmarklet: does it still work on
@@ -720,6 +678,34 @@ the bookmarklet has a demo.
     three edits as it lands, and the page handed back, and they name no other bookmarklet.
     Its GIF is 63 frames, posted to Giphy, 12.29.2026, with the short as its source, and is
     in the `Bookmarklets` collection, 12.29.2026.
+  - `dom_Inspect_CopyElementSelector` is posted, 12.30.2026:
+    [Short - Inspect - Copy Element Selector](https://www.youtube.com/shorts/KK78tFTfryw),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in place of
+    the comment. It is the next of this item's bookmarklets without a short in the README's
+    order and without an item of its own below, and it is recorded on
+    `test/fixtures/pages/table.html`, this repository's own, from
+    `.videos/support/record-copy-element-selector.json`, which detaches that page's `Try
+    these on this page` block - it names four other bookmarklets - and reads it back as gone.
+    What this short has to show is the selector a click would copy, which the panel writes
+    out as the pointer moves, so the recording points at a stop table's cell, copies it,
+    points at a heading, presses P for the whole way down from the body, copies that, and
+    then pastes the clipboard into a drawn note with the harness's `show` step. The panel's
+    own status line is read back at each beat, and both clipboard values are read as well,
+    the shortest by what it opens with and the path by `body > `. Two things about the paste
+    decided where it goes and how it is shot, and both are new: the stamp border sits across
+    the top of the frame for the first four and a half seconds and covered the pasted line
+    when the note was drawn earlier in the clip, so the paste is the last beat rather than
+    the middle one; and a note drawn under the pointer is an element like any other, so the
+    panel named the harness's own stand-in until the pointer was parked on the bookmarklet's
+    panel first, where a mouseover is retargeted to the host and the readout is left as it
+    was. After Effects answered its probe (`AE_STATE=answered`, closed `clean`),
+    `make-short.jsx` built the 7.5 second recording into a 15 second comp and rendered the
+    MP4 at status 3019, and `check-still.mjs` read `STILL=none` for the recording, the MP4
+    and the GIF (longest 1.5 for each). The eight frame contact sheets of the recording and
+    of the render show the practice stop table, the outlined cell and heading, the panel
+    naming each and counting the elements it matches, and the pasted selector, and they name
+    no other bookmarklet. Its GIF is 75 frames, posted to Giphy, 12.30.2026, with the short
+    as its source, and is in the `Bookmarklets` collection, 12.30.2026.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
@@ -5040,5 +5026,41 @@ roadmap section each one came from.
 - [x] `dom_Note_PersistentHighlights.js` - highlights that are saved per URL
   and reapplied the next time the bookmarklet runs on that page
   - From: New Bookmarklets - DOM
+- [x] The remove-again branch never fires in bold, italic and underline
+  - **Issue**: all five `window_Style_` files read the tag name out of their
+    open tag with
+    `checkIfStyleApplied.substr(0, checkIfStyleApplied.indexOf(" "))`.
+    `<strong>`, `<em>` and `<u>` carry no space, so `indexOf(" ")` is `-1` and
+    `substr(0, -1)` is `""`, which never equals an element's `tagName`. The
+    branch that takes the style back off is unreachable in
+    `window_Style_BoldSelectedText.js`, `window_Style_ItalicSelectedText.js`
+    and `window_Style_UnderlineSelectedText.js`: pressing the combo again on
+    text already styled nests a second tag inside the first instead of
+    removing it, while each file's own instruction alert says "To remove press
+    '<combo>' some of previous styled text". The highlight one is unaffected,
+    because `<span style='background:yellow'>` has a space.
+  - **Goal**: guard the `substr` the way
+    `window_Style_StrikethroughSelectedText.js` already does this run - only
+    cut at the space when there is one - in the three files, then add a second
+    press to each of their `test-bm.json` entries so the removal is read rather
+    than assumed. Each file edited owes its gist revision
+    (`## Gist Posting` in `.claude/constants.md`).
+  - From: Code Review Override - the window_Style_ family's own words and its remove branch
+- [x] `window_Style_ClearSelectedTextStyle.js` says it leaves the page's own styling alone
+  - **Issue**: its instruction alert ("and leaves the page's own styling
+    alone") and the comment on `styleMark_clearStyleText` ("so a page's own
+    spans are left alone") promise a discrimination the file makes for a span
+    only. The family writes `strong`, `em`, `u` and `s` as bare tags, so a
+    reader who selects a paragraph holding the page's own `<strong>` and
+    presses `Control + Shift + x` loses it: on
+    `test/fixtures/pages/article.html` the practice notice's list item goes
+    from 7 of the page's own `<strong>` elements to 6.
+  - **Goal**: say in both places what the file does - a span is taken only when
+    it carries a background, and the other four are tags the family shares with
+    the page, so one the page wrote inside the selection comes off with them.
+    The `README.md` and `CHANGELOG.md` copies of the claim were corrected in
+    the review of 12.29.2026; the file's own words were left, because editing
+    it owes a gist revision a review does not publish.
+  - From: Code Review Override - the window_Style_ family's own words and its remove branch
 
 </details>

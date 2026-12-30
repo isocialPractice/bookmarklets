@@ -424,7 +424,10 @@ Click any element on the page to copy a CSS selector that matches only it, which
 
 Copy/paste: open [dom_Inspect_CopyElementSelector.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Inspect_CopyElementSelector.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Inspect - Copy Element Selector](https://www.youtube.com/shorts/KK78tFTfryw)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Inspect - Copy Element Selector](https://www.youtube.com/watch?v=<id>) -->
 
 Gist page for [dom_Inspect_CopyElementSelector.js](https://gist.github.com/jhauga/15984b51bdd74a699611f7c52d8e3277)
 
@@ -1427,7 +1430,7 @@ Style - Bold Selected Text:
 ----
 <dl><dd><dl><dd>
 
-Run this bookmarklet when you want to bold selected text on a webpage. Press `ctrl + b` to make the selected text bold. Works with:
+Run this bookmarklet when you want to bold selected text on a webpage. Press `ctrl + b` to make the selected text bold, and press it again with some of that text selected to take the bold back off. Works with:
 
 1. Style - **\*\[ALL\]** Selected Text -\> *Window Bookmarklets*
 
@@ -1499,7 +1502,7 @@ Style - Italic Selected Text:
 ----
 <dl><dd><dl><dd>
 
-Run this bookmarklet when you want to italicize selected text on a webpage. Press `ctrl + i` to make the selected text italic. Works with:
+Run this bookmarklet when you want to italicize selected text on a webpage. Press `ctrl + i` to make the selected text italic, and press it again with some of that text selected to take the italic back off. Works with:
 
 1. Style - **\*\[ALL\]** Selected Text -\> *Window Bookmarklets*
 
@@ -1517,7 +1520,7 @@ Style - Underline Selected Text:
 ----
 <dl><dd><dl><dd>
 
-Run this bookmarklet when you want to underline selected text on a webpage. Press `Control + Shift + u` to make the selected text underlined. Works with:
+Run this bookmarklet when you want to underline selected text on a webpage. Press `Control + Shift + u` to make the selected text underlined, and press it again with some of that text selected to take the underline back off. Works with:
 
 1. Style - **\*\[ALL\]** Selected Text -\> *Window Bookmarklets*
 

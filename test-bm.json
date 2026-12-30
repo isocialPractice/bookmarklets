@@ -683,7 +683,12 @@
    { "select": "p.try-styling" },
    { "press": "Control" },
    { "press": "b" },
-   { "expect": { "selector": "p.try-styling strong", "text": "Six routes cross the town centre" } }
+   { "expect": { "selector": "p.try-styling strong", "text": "Six routes cross the town centre" } },
+   { "select": "p.try-styling strong" },
+   { "press": "Control" },
+   { "press": "b" },
+   { "expect": { "selector": "p.try-styling strong", "count": 0 } },
+   { "expect": { "selector": "p.try-styling", "text": "Six routes cross the town centre, and four of them share the same stop outside the public library." } }
   ]
  },
 
@@ -744,7 +749,12 @@
    { "select": "p.try-styling" },
    { "press": "Control" },
    { "press": "i" },
-   { "expect": { "selector": "p.try-styling em", "text": "Six routes cross the town centre" } }
+   { "expect": { "selector": "p.try-styling em", "text": "Six routes cross the town centre" } },
+   { "select": "p.try-styling em" },
+   { "press": "Control" },
+   { "press": "i" },
+   { "expect": { "selector": "p.try-styling em", "count": 0 } },
+   { "expect": { "selector": "p.try-styling", "text": "Six routes cross the town centre, and four of them share the same stop outside the public library." } }
   ]
  },
 
@@ -779,7 +789,13 @@
    { "press": "Control" },
    { "press": "Shift" },
    { "press": "u" },
-   { "expect": { "selector": "p.try-styling u", "text": "Six routes cross the town centre" } }
+   { "expect": { "selector": "p.try-styling u", "text": "Six routes cross the town centre" } },
+   { "select": "p.try-styling u" },
+   { "press": "Control" },
+   { "press": "Shift" },
+   { "press": "u" },
+   { "expect": { "selector": "p.try-styling u", "count": 0 } },
+   { "expect": { "selector": "p.try-styling", "text": "Six routes cross the town centre, and four of them share the same stop outside the public library." } }
   ]
  },
  "media_Audio_SimpleProfanityFilter": {

@@ -51,7 +51,9 @@ javascript:(function() {
 
  /***** Support Functions: *****/ 
  /* Whether an element is one of the marks the family writes. A span is only counted when it
-    carries a background of its own, so a page's own spans are left alone.                   */
+    carries a background of its own, so a page's own span stays as it is. The other four are
+    bare tags the family shares with the page, so a strong, em, u or s the page itself wrote
+    inside the selection is counted with them and comes off.                                */
  const isStyleMark_clearStyleText = (el) => {
   if (!el || el.nodeType !== 1) { return false; }
   if (styleTags_clearStyleText.indexOf(el.tagName.toLowerCase()) > -1) { return true; }
@@ -162,8 +164,11 @@ javascript:(function() {
         "*************     \n"   +
         "Select styled text and press '" + keyCombo_clearStyleText + "' to clear it.     \n" +
         "It takes out the bold, italic, underline, strikethrough and  \n" +
-        "highlight the window style bookmarklets wrote, and leaves    \n" +
-        "the page's own styling alone.                                \n\n" +
+        "highlight the window style bookmarklets wrote. A highlight   \n" +
+        "is told from the page's own spans by its background, but the \n" +
+        "other four are bare tags the family shares with the page, so \n" +
+        "a strong or an em the page wrote inside the selection comes  \n" +
+        "off with them.                                               \n\n" +
         "For best results: \n\n" +
         " - Select the whole of the styled text.           \n"     +
         " - Press each key specified one at a time.        \n"     +
