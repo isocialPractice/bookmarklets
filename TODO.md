@@ -49,20 +49,157 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `window_URI_CleanTrackingParams.js` - remove `utm_*`, `fbclid`, `gclid`
-  and similar parameters from the address bar with `history.replaceState`, and
-  copy the clean URL
+- [ ] `clear-then-copy-markdown`: Hide a page's clutter, then copy what is left as Markdown
+  - **Issue**: Clearing a page and copying it as Markdown takes two
+    bookmarklets, and the pair does not compose.
+    `dom_Clutter_ClickToHide.js` hides a picked element by setting
+    `display: none` on it through the CSSOM, and
+    `dom_Clipboard_ConvertPageToMarkdown.js` converts a clone of
+    `rootSelectorConvertPageToMarkdown` whole, so everything the first
+    bookmarklet hid is still in the Markdown the second copies.
+  - **Goal**: A new `JSFormatted/dom_Clutter_ClearThenCopyAsMarkdown.js` that
+    picks and hides elements the way `dom_Clutter_ClickToHide.js` does, marks
+    each element it hides with a `data-hidden-clutter="1"` attribute as it
+    goes, and carries a `Ready to Copy` button in place of that bookmarklet's
+    `Done`. Clicking `Ready to Copy` walks the page, skipping any element
+    carrying `data-hidden-clutter` together with its children and keeping the
+    rest, converts what remains to GitHub flavored Markdown the way
+    `dom_Clipboard_ConvertPageToMarkdown.js` does, with the same
+    integrity-pinned `turndown` and `turndown-plugin-gfm`, and writes the
+    result to the clipboard.
+  - **Done when**: `node test-bm.js dom_Clutter_ClearThenCopyAsMarkdown`
+    passes with an entry that hides one element on a practice page, clicks
+    `Ready to Copy`, and reads the clipboard for Markdown holding the kept
+    text and none of the hidden element's.
+  - From: New Bookmarklets - DOM
+
+- [ ] `window_PageOffset_ScrollToPercent.js` - prompt for a percentage and jump
+  there; a companion to `window_PageOffset_CustomPageDown.js`
   - From: New Bookmarklets - Window
 
-- [ ] `window_URI_CopyMarkdownLink.js` - copy `[Page title](url)` for the
-  current page
+- [ ] `window_Timer_FocusTimer.js` - a countdown overlay for timed work
+  - A reload clears it, so it should say so when started rather than vanish
+    unannounced.
   - From: New Bookmarklets - Window
 
-- [ ] `window_URI_ShowQrCode.js` - a QR code for the current URL, to open it on
-  a phone
-  - Encode it in the bookmarklet. Sending the URL to a QR service would hand
-    every page it is used on to a third party.
+### UI/UX Override - the three window URI panels
+
+#### Resolve Issues
+
+- [ ] Clean Params Band 1: the panel's buttons start at its left content edge and
+  its whole box takes pointer events, so a page link whose centre falls on one
+  loses the click a reader aimed at it
+  - **Issue**: `JSFormatted/window_URI_CleanTrackingParams.js` gives the panel's
+    own box `pointer-events: auto` and `text-align: left`, which is the shape
+    `dom_Text_WordCount.js` carried before 12.25.2026. The two buttons are the
+    panel's last line, so they are its bottom band, and the band starts at the
+    content edge rather than at the edge the panel is seated against. Measured on
+    `article.html` served from the suite's own origin at the entry's own address,
+    the bookmarklet run from the code a bookmark would run, at 1280, 880 and 400
+    pixels wide, at rest and at the end of the page: at 880px at rest the panel
+    sits at 601,587 to 868,708 with its band at 612..751, and the `Copy again`
+    button answers at 645,691, the centre of `main a[href='table.html']` ("stop
+    table", 610,680 to 681,701). A real click at that point left the address at
+    `/article.html` instead of following the link to `/table.html`, and ran the
+    copy again. At 1280px and at 400px the panel covers no control's centre,
+    because the cleaned address is shorter than the 330px cap and the panel is
+    narrower than the page's own column there.
+  - **Goal**: give the panel the pair `dom_Text_WordCount.js` carries -
+    `pointer-events: none` on the panel's own box, with the `auto` each button
+    already asks for, and `text-align: right` on the panel with every line of
+    words asking `left` back through a line helper. With both applied to the live
+    panel at the reading above, the same real click followed the link to
+    `/table.html`.
   - From: New Bookmarklets - Window
+
+- [ ] Markdown Link Band 1: the same band, on the one panel of the three that
+  reaches its full width at every width, which costs it a link at two of them
+  - **Issue**: `JSFormatted/window_URI_CopyMarkdownLink.js` carries the same
+    `pointer-events: auto` and `text-align: left` as the item above, and its
+    readout line is a monospace `word-break: break-all` run of the whole Markdown
+    link, so the panel reaches the full 352px painted box at every width rather
+    than shrinking to its content. That puts its band over the page's column at
+    two of the three widths. At 880px at rest the panel sits at 516,588 to
+    868,708 with its band at 527..657, and the `Done` button answers at 645,691,
+    the centre of `main a[href='table.html']`; at 400px at the end of the page it
+    sits at 36,588 to 388,708 with its band at 47..177, and the `Copy again`
+    button answers at 86,692, the centre of `footer.page a[href='index.html']`
+    ("All practice pages", 32,683 to 141,702). A real click at each point left
+    the address at `/article.html`, and the first of the two closed the panel, so
+    a reader aiming at the link loses the link and the panel together.
+  - **Goal**: the same pair as the item above. With both applied to the live
+    panel, the two real clicks followed the links to `/table.html` and
+    `/index.html`.
+  - From: New Bookmarklets - Window
+
+- [ ] QR Code Panel 1: the same band, under the drawn code
+  - **Issue**: `JSFormatted/window_URI_ShowQrCode.js` carries the same
+    `pointer-events: auto` and `text-align: left`. At 880px at rest the panel
+    sits at 610,359 to 868,708 with its band at 621..751, and the `Draw again`
+    button answers at 645,691, the centre of `main a[href='table.html']`. A real
+    click there left the address at `/article.html` and drew the code again. At
+    1280px and 400px the short address paints a 222px canvas, so the panel is
+    narrower than the cap and covers no control's centre.
+  - **Goal**: the same pair as the two items above. With both applied to the live
+    panel, the same real click followed the link to `/table.html`.
+  - From: New Bookmarklets - Window
+
+- [ ] QR Code Panel 2: a long address paints the code past the panel and off the
+  screen, and `Draw again` on an address no version holds leaves the code before
+  it on the canvas
+  - **Issue**: `drawURIShowQrCode` sizes the canvas
+    `scale = Math.max(2, Math.floor(widthURIShowQrCode / span))` whole pixels a
+    module over a span of the code's size plus its eight quiet modules, and sets
+    that figure as the canvas's own width with no cap. From version 36 up the
+    floor of 2 wins and `span * 2` passes the panel's 330px content cap. Measured
+    on `article.html` with a query long enough to reach each version, at all
+    three widths: a 1,927 byte address draws version 37 at 346px, 16px past the
+    panel's content edge and over its own padding and edge; a 2,327 byte address
+    draws version 40 at 370px, 40px past that edge and 17px outside the window at
+    every width (its right edge lands at 1297, 897 and 417 against windows of
+    1280, 880 and 400). A fixed box adds nothing to the document's scroll width,
+    so that strip is simply cut: the whole 8px right quiet zone and about four
+    module columns of the code, which is the side a camera reads the code's size
+    off. The panel's own box stays inside the window and never grows off the
+    bottom, because it is seated from the bottom. Separately, `showNowURIShowQrCode`
+    reports "This address is too long for a QR code" and returns without touching
+    the canvas, so pressing `Draw again` after the page moved to an address no
+    version holds leaves the previous address's code drawn - read back as the
+    same 431 dark modules and all three corner squares - under a sentence saying
+    there is no code. A reader pointing a phone at it is sent to the address
+    before the one they are on.
+  - **Goal**: cap what is drawn so the canvas never paints past the panel's
+    content edge or outside the window at any address length, and clear the
+    canvas whenever no version holds the address so the sentence stands alone.
+    The cap is a choice to make and to say in the file's comment: 185 modules in
+    a 330px face is 1.78px a module, which is below what a camera reads, so
+    either the panel's cap widens for the code - 330px of a 400px window is what
+    the seat allows now, so the narrow width is what a wider cap costs - or an
+    address past the version the present cap can draw gets the same sentence a
+    too-long one gets.
+  - From: New Bookmarklets - Window
+
+#### Found Issues
+
+- [ ] Nothing in `test/pages.test.js` reads the three window URI panels, which is
+  why the click they take reached a passing run
+  - **Issue**: each panel's `test-bm.json` entry reads its content, its clipboard
+    and the address bar, and none of them reads where it paints or what it covers,
+    so all three passed `node test-bm.js` and `npm test` while taking the click
+    the four items above measure. The file already states the reading as "no
+    seated panel takes a click aimed at a control of the page under it", and the
+    two stops its `SEATED_PANELS` comments name - the prose link at 880px at rest
+    and the footer link at 400px at the end of the page - are the two that these
+    panels take.
+  - **Goal**: once the seat above is fixed, add a row for each of the three to
+    `SEATED_PANELS` in `test/pages.test.js`, on `article.html`, with the host id
+    each file writes and its two buttons, and `window_URI_CleanTrackingParams`
+    carrying the entry's own query so the panel reaches the width that reading was
+    taken at. The QR panel also owes a reading of its own for the drawn surface,
+    which no row in that list covers: the canvas inside the panel and inside the
+    window at an address long enough to reach version 40, its quiet zone clean on
+    all four sides, and its three corner squares present.
+  - From: UI/UX Override - the three window URI panels
 
 ### Create and Deploy GitHub Pages Override
 
@@ -706,6 +843,30 @@ the bookmarklet has a demo.
     naming each and counting the elements it matches, and the pasted selector, and they name
     no other bookmarklet. Its GIF is 75 frames, posted to Giphy, 12.30.2026, with the short
     as its source, and is in the `Bookmarklets` collection, 12.30.2026.
+  - `dom_Parse_DomStopPageParsing` is posted, 12.31.2026:
+    [Short - Parse - Dom Stop Page Parsing](https://www.youtube.com/shorts/qNUUbQG6T70),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in place of
+    the comment. It is the next of this item's bookmarklets without a short in the README's
+    order and without an item of its own below, and it is recorded on
+    `test/fixtures/pages/lazy.html`, this repository's own, from
+    `.videos/support/record-dom-stop-page-parsing.json`, which detaches that page's `Try
+    these on this page` block - it names this bookmarklet and the parsed height one beside
+    it - and reads it back as gone. What this short had to show is a loader that never
+    finishes and then is not there, and that is the shortest result any of these has had:
+    `--short` keeps four tenths of a second before the run and cuts everything earlier, so
+    the tour of the page a first recording put in front of the run never reached the clip at
+    all, and the one that was kept spends that lead with the loader already in frame
+    instead. The recording scrolls to the foot of the list before the run for that reason,
+    and everything after it is the page a reader is left with, ending at the foot of the
+    list where the loader stood rather than back at the top. After Effects answered its
+    probe (`AE_STATE=answered`, closed `clean`), `make-short.jsx` built the 6.7 second
+    recording into a 15 second comp with no stretch and rendered the MP4 at status 3019, and
+    `check-still.mjs` read `STILL=none` for the recording (longest 1.5), the MP4 and the GIF
+    (longest 1.4 for each). The eight frame contact sheets of the recording and of the
+    render show the practice list page, the loader at the foot of it, and the notes running
+    straight into the section below once it is gone, and they name no other bookmarklet. Its
+    GIF is 67 frames, posted to Giphy, 12.31.2026, with the short as its source, and is in
+    the `Bookmarklets` collection, 12.31.2026.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
@@ -929,6 +1090,31 @@ the bookmarklet has a demo.
     is what stands in for the next visit, and the panel's own line - "Laid 1 of 1 saved
     highlight(s) back" - is what says the storage was read rather than the mark never
     having gone.
+- [ ] `window_URI_CleanTrackingParams.js`: make and post its short, `Short - URI - Clean Tracking Params`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.31.2026: the bookmarklet was built, gisted and documented in its own item this run,
+    and its short could not be made in the same run because `## Create and Post Short` in
+    the constants allows one short a run and this run's was the owed one from the top of
+    this section. Its page is this repository's own, so nothing real is on screen, and what
+    the short has to show is the address bar rather than the page: a practice page opened
+    with a query of tracking parameters, the run, and the same page afterwards with the
+    parameters gone. A `--short` run reads the address off the entry, so the recording opens
+    on a url carrying them, and the panel's own line naming each parameter it removed is what
+    says the address bar changed rather than only the panel.
+- [ ] `window_URI_CopyMarkdownLink.js`: make and post its short, `Short - URI - Copy Markdown Link`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.31.2026: queued for the same reason as the item above it. Its result is what lands on
+    the clipboard and nothing on the page changes, so the recording is made with a `show`
+    step, as `dom_Clipboard_ConvertPageToMarkdown`'s and
+    `dom_Clipboard_MakeMdLinkList`'s were: the run, then the clipboard pasted into a drawn
+    note, so the frames hold the link as a reader would paste it rather than only the panel
+    saying it was copied.
+- [ ] `window_URI_ShowQrCode.js`: make and post its short, `Short - URI - Show QR Code`, and its GIF, then put the video block in place of its README entry's comment
+  - 12.31.2026: queued for the same reason as the two items above it, and the one of the
+    three whose result is a picture rather than a line of text. What the short has to show is
+    the code itself, large enough in frame to read, so the recording ends on the panel rather
+    than on the page, and the panel's own line naming the version and the module count is what
+    says the code was worked out for this address rather than drawn as an ornament. The code
+    carries the practice page's own fixture address, which is this repository's, so nothing
+    real is in it.
 
 ## X Posts
 
@@ -1106,9 +1292,14 @@ without moving the page's own markup. Its panel got a row in `SEATED_PANELS` in
 `test/pages.test.js` the same run, which is the first time a panel here was read by that
 list before a review asked for it rather than after, and the reading earned its place: it
 found the panel taking the click aimed at the practice article's `stop table` link, which
-`test-bm.json` and the rest of `npm test` had both passed over. So this section has no
-items left. It fills again when a new `dom_` bookmarklet is proposed; nothing else puts
-one back.
+`test-bm.json` and the rest of `npm test` had both passed over. So this section had no
+items left, and what filled it again is the only thing that does: a new `dom_`
+bookmarklet proposed from outside. `clear-then-copy-markdown` came in from
+`.user-feedback/` on 12.31.2026 and was queued into `## Current` the same day, as the
+one item in that queue a reader asked for and the one whose two halves - the clutter
+bookmarklet that hides an element and the Markdown one that copies the page whole - are
+both already here. So the section is empty again. It fills when the next `dom_`
+bookmarklet is proposed; nothing else puts one back.
 
 ## New Bookmarklets - Navigation
 
@@ -1227,15 +1418,28 @@ smallest file of the three. The three `window_URI_` items that finish the family
 `window_URI_AnchorHighlightedText.js` opened - `window_URI_CleanTrackingParams.js`,
 `window_URI_CopyMarkdownLink.js` and `window_URI_ShowQrCode.js` - went into
 `## Current` on 12.29.2026, all three at once because they turn on one reading:
-what the address bar holds, and what a reader does with it. The two left here are
-the ones listed below; neither is a `window_URI_` item and neither is read beside
-the other, which is why they stayed.
-
-- [ ] `window_PageOffset_ScrollToPercent.js` - prompt for a percentage and jump
-  there; a companion to `window_PageOffset_CustomPageDown.js`
-- [ ] `window_Timer_FocusTimer.js` - a countdown overlay for timed work
-  - A reload clears it, so it should say so when started rather than vanish
-    unannounced.
+what the address bar holds, and what a reader does with it. All three were finished on
+12.31.2026, and the reading they settled is that the address is `location.href` and not
+`document.baseURI`: a page carrying a `base` element answers the second with somewhere
+else, which is right for resolving a link on the page and wrong for saying where the page
+itself is, so the clean one, the Markdown one and the code all read the first. The QR one
+is the largest file in this section and the only one here that works something out rather
+than reading something off the page: the whole encoder is in it, for every version of the
+code and the error correction level the code is read at, because a service that returned
+the picture would be handed the address of every page the bookmarklet is used on. It was
+checked against a second copy of the encoder written beside it, module for module over
+every version, and each code it drew was read back the way a camera reads one: the
+corner squares, the timing lines, the format and version bits by their own check digits,
+and the bytes de-interleaved out of the grid with all their error correction remainders
+zero and the address itself decoded back out of them. The two left here,
+`window_PageOffset_ScrollToPercent.js` and `window_Timer_FocusTimer.js`, went into
+`## Current` on 12.31.2026, both at once because between them they are the whole of what
+this section had left rather than because they are read beside each other: the first is
+the companion to `window_PageOffset_CustomPageDown.js` and reads the page the same way,
+and the second draws a countdown overlay and has to say a reload clears it rather than
+vanish unannounced. Neither is a `window_URI_` item, which is why they stayed while that
+family was being settled. So this section has no items left; it fills again when a new
+`window_` bookmarklet is proposed.
 
 ## New Category - Accessibility
 
@@ -5071,5 +5275,17 @@ roadmap section each one came from.
     the review of 12.29.2026; the file's own words were left, because editing
     it owes a gist revision a review does not publish.
   - From: Code Review Override - the window_Style_ family's own words and its remove branch
+- [x] **Clean Params Band**: `window_URI_CleanTrackingParams.js` - remove
+  `utm_*`, `fbclid`, `gclid` and similar parameters from the address bar with
+  `history.replaceState`, and copy the clean URL
+  - From: New Bookmarklets - Window
+- [x] **Markdown Link Band**: `window_URI_CopyMarkdownLink.js` - copy
+  `[Page title](url)` for the current page
+  - From: New Bookmarklets - Window
+- [x] **QR Code Panel**: `window_URI_ShowQrCode.js` - a QR code for the current
+  URL, to open it on a phone
+  - Encode it in the bookmarklet. Sending the URL to a QR service would hand
+    every page it is used on to a third party.
+  - From: New Bookmarklets - Window
 
 </details>
