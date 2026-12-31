@@ -673,6 +673,55 @@
   ]
  },
 
+ "window_URI_CleanTrackingParams": {
+  "url": "fixture:article.html?utm_source=newsletter&utm_medium=email&fbclid=AbCdEf123&id=42",
+  "scheduled": true,
+  "requires": ["body"],
+  "permissions": ["clipboard-read", "clipboard-write"],
+  "steps": [
+   { "run": true },
+   { "expect": { "selector": "#uriCleanTrackingParams--__-unlikely_-_name-__--uriCleanTrackingParams", "count": 1 } },
+   { "expect": { "selector": "#uriCleanTrackingParams--__-unlikely_-_name-__--uriCleanTrackingParams div", "text": "Removed 3: utm_source, utm_medium, fbclid" } },
+   { "expect": { "location": "/article.html?id=42" } },
+   { "wait": 800 },
+   { "expect": { "selector": "#uriCleanTrackingParams--__-unlikely_-_name-__--uriCleanTrackingParams div", "text": "Copied the clean address" } },
+   { "expect": { "clipboard": "https://fixtures.test/article.html?id=42" } },
+   { "run": true },
+   { "expect": { "selector": "#uriCleanTrackingParams--__-unlikely_-_name-__--uriCleanTrackingParams", "count": 0 } }
+  ]
+ },
+
+ "window_URI_CopyMarkdownLink": {
+  "url": "fixture:article.html",
+  "scheduled": true,
+  "requires": ["body", "h1"],
+  "permissions": ["clipboard-read", "clipboard-write"],
+  "steps": [
+   { "run": true },
+   { "expect": { "selector": "#uriCopyMarkdownLink--__-unlikely_-_name-__--uriCopyMarkdownLink", "count": 1 } },
+   { "wait": 800 },
+   { "expect": { "selector": "#uriCopyMarkdownLink--__-unlikely_-_name-__--uriCopyMarkdownLink div", "text": "Copied 63 character(s) as a Markdown link" } },
+   { "expect": { "clipboard": "[Practice page: an article](https://fixtures.test/article.html)" } },
+   { "run": true },
+   { "expect": { "selector": "#uriCopyMarkdownLink--__-unlikely_-_name-__--uriCopyMarkdownLink", "count": 0 } }
+  ]
+ },
+
+ "window_URI_ShowQrCode": {
+  "url": "fixture:article.html",
+  "scheduled": true,
+  "requires": ["body"],
+  "steps": [
+   { "run": true },
+   { "expect": { "selector": "#uriShowQrCode--__-unlikely_-_name-__--uriShowQrCode", "count": 1 } },
+   { "expect": { "selector": "#uriShowQrCode--__-unlikely_-_name-__--uriShowQrCode canvas", "count": 1 } },
+   { "expect": { "selector": "#uriShowQrCode--__-unlikely_-_name-__--uriShowQrCode div", "text": "Version 3, 29 \u00d7 29 modules, 34 byte(s)" } },
+   { "expect": { "selector": "#uriShowQrCode--__-unlikely_-_name-__--uriShowQrCode div", "text": "Point a phone camera at it to open this page" } },
+   { "run": true },
+   { "expect": { "selector": "#uriShowQrCode--__-unlikely_-_name-__--uriShowQrCode", "count": 0 } }
+  ]
+ },
+
  "window_Style_BoldSelectedText": {
   "url": "fixture:article.html",
   "scheduled": true,

@@ -94,6 +94,9 @@
   - [Style - Italic Selected Text](#style---italic-selected-text) - ready to use
   - [Style - Underline Selected Text](#style---underline-selected-text) - ready to use
   - [URI - Anchor Higlighted Text](#uri---anchor-higlighted-text) - ready to use
+  - [URI - Clean Tracking Params](#uri---clean-tracking-params) - ready to use
+  - [URI - Copy Markdown Link](#uri---copy-markdown-link) - ready to use
+  - [URI - Show QR Code](#uri---show-qr-code) - ready to use
 - [Media Bookmarklets](#media-bookmarklets)
   - [Audio - List Media Sources](#audio---list-media-sources) - ready to use
   - [Audio - Simple Profanity Filter](#audio---simple-profanity-filter) - ready to use
@@ -483,7 +486,10 @@ Page tested - **[Featured News](https://www.taxnotes.com/featured-news)**.
 
 Gist page for [dom_Parse_DomStopPageParsing.js](https://gist.github.com/jhauga/bd8d1598d8731d242e0f18100b27edd9)
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Parse - Dom Stop Page Parsing](https://www.youtube.com/shorts/qNUUbQG6T70)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Parse - Dom Stop Page Parsing](https://www.youtube.com/watch?v=<id>) -->
 
 </dd></dl></dd></dl>
 
@@ -1547,6 +1553,54 @@ Copy/paste: open [window_URI_AnchorHighlightedText.js](https://raw.githubusercon
 Gist page for [window_URI_AnchorHighlightedText.js](https://gist.github.com/jhauga/861f74e65191714ecbd2d0eee7712754)
 
 <!-- PASTE VIDEO HERE -->
+
+</dd></dl></dd></dl>
+
+URI - Clean Tracking Params:
+----
+<dl><dd><dl><dd>
+
+Run this bookmarklet when you want the tracking parameters out of a page's address. It takes the utm_ family, fbclid, gclid and the rest of the usual campaign and click identifiers out of the query, writes what is left back to the address bar with history.replaceState so the page is not loaded again, and copies the clean address. The panel names every parameter it removed, and a second run closes it. <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [window_URI_CleanTrackingParams.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/window_URI_CleanTrackingParams.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [window_URI_CleanTrackingParams.js](https://gist.github.com/jhauga/5f3e36dcbccdd2e058cb0787d8a44589)
+
+</dd></dl></dd></dl>
+
+URI - Copy Markdown Link:
+----
+<dl><dd><dl><dd>
+
+Run this bookmarklet when you want the page you are on as a Markdown link. It copies the page title in square brackets and the address in parentheses, ready to paste into a note or a README. A title holding a bracket is escaped so the link still reads, and an address holding a bracket or a space is wrapped in angle brackets. The panel shows what went on the clipboard, and a second run closes it. <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [window_URI_CopyMarkdownLink.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/window_URI_CopyMarkdownLink.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [window_URI_CopyMarkdownLink.js](https://gist.github.com/jhauga/720c824bfdc4d5dd287e6c306e959101)
+
+</dd></dl></dd></dl>
+
+URI - Show QR Code:
+----
+<dl><dd><dl><dd>
+
+Run this bookmarklet when you want the page you are on open on a phone. It draws a QR code of the address in a panel for a phone camera to read. The code is worked out in the bookmarklet itself, so the address is never sent to a QR service, and the panel says which version of the code it drew and how many bytes the address took. A second run closes it. <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [window_URI_ShowQrCode.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/window_URI_ShowQrCode.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [window_URI_ShowQrCode.js](https://gist.github.com/jhauga/c4829633c70ee27eb3cad2391a018d0d)
 
 </dd></dl></dd></dl>
 

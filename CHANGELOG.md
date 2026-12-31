@@ -6,6 +6,47 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [12.31.2026]
+
+### Added
+
+- `JSFormatted/window_URI_CleanTrackingParams.js`: takes the campaign and click identifiers
+  out of the address bar and copies what is left. The names it removes are one configurable
+  comma list, where a trailing star matches a family, so the `utm_` family is one entry
+  beside `fbclid`, `gclid` and the rest; the comparison ignores case, as a query string's own
+  names often do. What is left is written back with `history.replaceState`, so the page is
+  not loaded again and nothing a reader has typed or scrolled to is lost, and a query that
+  held nothing but trackers loses its question mark with them. The fragment is left exactly
+  as it is: a site reads one with its own router rather than as a query. Its readout names
+  every parameter it removed, and a second run closes it.
+- `JSFormatted/window_URI_CopyMarkdownLink.js`: copies the current page as
+  `[Page title](address)`. The title is the page's own, with its white space collapsed,
+  falling back to the first `h1` and then to the host, because a link with nothing between
+  its brackets is not one a reader can use. A bracket or a backslash in the title is escaped
+  and an address holding a bracket, a space or an angle bracket is wrapped in angle brackets,
+  which is the form Markdown has for it rather than percent-encoding that a reader would not
+  recognise.
+- `JSFormatted/window_URI_ShowQrCode.js`: draws a QR code of the current address in a panel,
+  so the page opens on a phone. The whole encoder is in the file - byte mode at error
+  correction level M, every version from 1 to 40, its own field arithmetic, its own Reed
+  Solomon remainders, the block interleave, all eight masks scored by the usual rules, and
+  the format and version bit patterns - because a service that returned the picture would be
+  handed the address of every page the bookmarklet is used on. The code is drawn on a canvas
+  in whole modules with the four module quiet zone a camera needs, and the panel says which
+  version it drew and how many bytes the address took. An address too long for version 40
+  gets that sentence rather than a half-drawn code.
+- `test-bm.json`: an entry for each of the three. The clean one opens its practice page with
+  a query of three trackers and one ordinary parameter, and reads the parameters it named,
+  the address bar afterwards and the clipboard; the Markdown one reads the exact link off the
+  clipboard; the code one reads the canvas, the version and the module count the panel
+  reports for its page's own address. Each runs a second time and reads its readout gone.
+
+### Changed
+
+- `README.md`: entries for the three new bookmarklets under `# Window Bookmarklets`, each
+  linking its new gist, and the video block for `dom_Parse_DomStopPageParsing.js` in place of
+  its entry's comment. `install.html` is regenerated for the three files and the new short.
+
 ## [12.30.2026]
 
 ### Changed
