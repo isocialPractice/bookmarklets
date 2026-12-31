@@ -201,6 +201,29 @@ from an item nobody got to.
     all four sides, and its three corner squares present.
   - From: UI/UX Override - the three window URI panels
 
+- [ ] The clean bookmarklet's bare question mark comment describes something
+  `URLSearchParams` never leaves, and the line it sits on reaches into the fragment
+  - **Issue**: `JSFormatted/window_URI_CleanTrackingParams.js` lines 79 to 82 say
+    "A query that held nothing but trackers leaves a bare question mark behind"
+    and strip it with `text.replace(/\?(?=#|$)/, "")`. `URLSearchParams.delete()`
+    sets the URL's query to null when its serialization is empty, so no question
+    mark is ever left: `new URL("https://example.com/a?utm_source=x")` with
+    `utm_source` deleted reads back `https://example.com/a`, and with a fragment
+    `https://example.com/a#frag`. The comment states the opposite of what the
+    platform does, so a later reader is told the line guards a case the code
+    cannot reach. What the line does reach is the fragment, which the comment four
+    lines above it says is "left exactly as it is": on
+    `https://example.com/page?utm_source=x#/view?` the question mark the regular
+    expression takes out is the fragment's own, and the shortened address is both
+    copied and written to the address bar by `history.replaceState`.
+  - **Goal**: either drop line 82 and its comment, since the platform already does
+    what they describe, or anchor the match to the query alone - split on the
+    first `#` and run the replace on the part before it - and rewrite the comment
+    to say which address it is actually for. Not an error under this repository's
+    good-enough bar: an ordinary address's fragment does not end in a question
+    mark, and the three entries pass as they stand.
+  - From: UI/UX Override - the three window URI panels
+
 ### Create and Deploy GitHub Pages Override
 
 - No site
