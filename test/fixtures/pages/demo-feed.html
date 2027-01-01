@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Demo page: a feed that keeps growing</title>
+ <meta name="description" content="A made-up page a short is recorded on: a stream that appends three more updates every time a reader reaches the foot of it, with a loader that never finishes and a readout of the page's own height, so a page whose height is held can be told from one that is not.">
+ <link rel="stylesheet" href="fixture.css">
+ <style>
+  body { padding-top: 76px; }
+  /* The page's own readout of itself: how many updates it has appended and how tall it has grown.
+     Both are read off the document every time either could have changed, so neither figure is
+     written down anywhere - the page says what it is rather than what it was told to say.      */
+  #readout { position: fixed; top: 0; left: 0; right: 0; background: #161b22; color: #f6f8fa;
+   font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+   padding: 10px 14px; border-bottom: 1px solid #30363d; z-index: 2; }
+  #readout b { display: inline-block; min-width: 2.6em; }
+  #stream { list-style: none; padding: 0; }
+  #stream li { border: 1px solid #d0d7de; border-radius: 8px; padding: 10px 12px; margin: 0 0 10px 0; }
+  #stream li b { display: block; }
+  .lazy_loader { padding: 14px; text-align: center; color: #57606a; border: 1px dashed #d0d7de;
+   border-radius: 8px; }
+ </style>
+</head>
+<body>
+<div id="readout">Updates appended: <b id="so_far">0</b> &nbsp; Page height: <b id="so_tall">0</b></div>
+<main>
+<h1>Acme Corp status updates</h1>
+<p>Three more updates are appended every time a reader reaches the foot of this page, so the page
+ never stops growing. The bar above says how many it has appended and how tall the page has become.</p>
+<ul id="stream">
+</ul>
+<div class="lazy_loader">Loading more updates...</div>
+<h2>Where the stream ends</h2>
+<p>It does not. Each batch is appended below the one before it and the loader is moved down with it,
+ so the foot of the page is always a little further away than it was a moment ago.</p>
+</main>
+<script>
+ var SUBJECTS = ["the build", "the nightly report", "the staging site", "the queue", "the mailer",
+  "the importer", "the cache", "the scheduler", "the exporter", "the search index"];
+ var SAID = ["ran clean", "finished early", "was retried once and went through", "caught up",
+  "was left as it is", "was read back and matched", "took a minute longer than usual"];
+ var WHO = ["Jane Doe", "John Smith", "demo-user", "Alice", "Bob"];
+ var made = 0;
+ var stream = document.getElementById("stream");
+ var soFar = document.getElementById("so_far");
+ var soTall = document.getElementById("so_tall");
+
+ function sayWhereItStands() {
+  soFar.textContent = String(made);
+  soTall.textContent = document.documentElement.scrollHeight + "px";
+ }
+
+ function addBatch(howMany) {
+  for (var i = 0; i < howMany; i++) {
+   var li = document.createElement("li");
+   var head = document.createElement("b");
+   head.textContent = "Update " + (made + 1) + ": " + SUBJECTS[made % SUBJECTS.length] + " "
+    + SAID[made % SAID.length];
+   var body = document.createElement("span");
+   body.textContent = "Logged by " + WHO[made % WHO.length] + " at Acme Corp, 123 Main Street.";
+   li.appendChild(head);
+   li.appendChild(body);
+   stream.appendChild(li);
+   made++;
+  }
+  sayWhereItStands();
+ }
+
+ addBatch(8);
+
+ // Three more every time the foot of the page comes into view, with a short wait so the loader is
+ // read as a loader rather than as a gap. Nothing stops it: a page that never stops growing is the
+ // whole of what this page is for. The height is read again after each batch and on every scroll,
+ // so a page held at the height it had reads as updates still arriving and the figure standing.
+ var busy = false;
+ window.addEventListener("scroll", function () {
+  sayWhereItStands();
+  if (busy) { return; }
+  var left = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
+  if (left > 240) { return; }
+  busy = true;
+  setTimeout(function () {
+   addBatch(3);
+   busy = false;
+  }, 300);
+ });
+</script>
+</body>
+</html>

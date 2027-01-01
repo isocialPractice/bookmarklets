@@ -508,7 +508,10 @@ Page tested - **[Featured News](https://www.taxnotes.com/featured-news)**.
 
 Gist page for [dom_Parse_DomStopPageParsedHeight.js](https://gist.github.com/jhauga/e150dbfc1471cfd4d62367ea3084aa19)
 
-<!-- PASTE VIDEO HERE -->
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Parse - Dom Stop Page Parsed Height](https://www.youtube.com/shorts/mnltOxKnvtE)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Parse - Dom Stop Page Parsed Height](https://www.youtube.com/watch?v=<id>) -->
 
 </dd></dl></dd></dl>
 

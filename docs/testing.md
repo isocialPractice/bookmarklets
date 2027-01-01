@@ -573,14 +573,19 @@ The folder holds fifteen practice pages (`index.html`, `article.html`,
 `captions.html`, `images.html`, `lazy.html`, `scroll.html`, `snippet.html`,
 `code.html`, `sticky.html` and `glossary.html`), which the deployed site also
 links to, four self-test pages: three that `test/harness.test.js` reads, and one that holds an
-answer for `siteSpecific_ChatGPT_PasteReadyBookmarkResponse`, and two demo pages, made
+answer for `siteSpecific_ChatGPT_PasteReadyBookmarkResponse`, and three demo pages, made
 up for a short rather than for a test, each with no `Try these on this page` block to
 detach: `demo-recipe.html`, for the short of `dom_Clipboard_ConvertPageToMarkdown`, a
-short recipe with no menu, sidebar or footer, which a converter would carry along; and
+short recipe with no menu, sidebar or footer, which a converter would carry along;
 `demo-links.html`, for the short of `dom_Clipboard_MakeMdLinkList`, three lists of links
 under their own headings, with no menu, sidebar or footer whose links a link list has to
 leave out, so the copied result shows the headings and the grouping rather than the
-`Section N` fallback a page's lone links give. Beside the pages it holds one
+`Section N` fallback a page's lone links give; and `demo-feed.html`, for the short of
+`dom_Parse_DomStopPageParsedHeight`, a stream that appends three more updates every time a
+reader reaches its foot and says in a fixed bar how many it has appended and how tall the
+page has grown, both read off the document, since that bookmarklet holds a page's height
+rather than drawing anything and `lazy.html`, which its entry runs on, parses nothing for
+it to hold. Beside the pages it holds one
 response, `api.json`, a made-up parts listing for `dom_Parse_PrettyPrintJson`:
 eight top level keys, three records nested two deep, and two strings that read as
 markup - a `b` element and an `img` - which a tree built with `textContent` draws

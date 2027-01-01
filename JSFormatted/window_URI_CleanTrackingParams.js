@@ -37,6 +37,12 @@ javascript:(function(){
   if (text) { el.textContent = text; }
   return el;
  };
+ /* One line of the readout. The panel aligns its own last line - the buttons - to the right edge it
+    is seated against, so every line of words asks the left alignment back.                        */
+ const rowURICleanTrackingParams = (css, text) => {
+  css["text-align"] = "left";
+  return makeURICleanTrackingParams("div", css, text);
+ };
 
  /* The config list as two lists: the whole names, and the prefixes a trailing star asked for. */
  const rulesURICleanTrackingParams = () => {
@@ -76,11 +82,9 @@ javascript:(function(){
    if (taken.indexOf(name) < 0) { taken.push(name); }
    here.searchParams.delete(name);
   });
-  /* A query that held nothing but trackers leaves a bare question mark behind, which is not the
-     address the page had before anyone added them.                                           */
-  let text = here.href;
-  if (!here.searchParams.toString()) { text = text.replace(/\?(?=#|$)/, ""); }
-  return { url: text, taken: taken };
+  /* A query emptied of everything it held leaves no question mark behind: delete() sets the
+     address's query to null once its serialization is empty, so href reads back without one. */
+  return { url: here.href, taken: taken };
  };
 
  /* The clipboard API where the page allows it, and a hidden textarea and execCommand below stands
@@ -127,7 +131,12 @@ javascript:(function(){
   e.stopImmediatePropagation();
  };
 
- /* One readout button. */
+ /* One readout button. Each asks pointer events back for itself, because the panel's own box takes
+    none: the readout is something to read, so every point of it but a button hands the click to the
+    page behind it. They are the readout's last line and so the band a reader's click meets along
+    its bottom, which is why the panel aligns that line to the right edge it is seated against - two
+    buttons starting at the panel's left edge took the click a reader aimed at a link beneath them
+    at 880px, as dom_Text_WordCount.js's three did before 12.25.2026.                              */
  const makeButtonURICleanTrackingParams = (label, run) => {
   let b = makeURICleanTrackingParams("button", {
    font: fontURICleanTrackingParams, color: "#f6f8fa", background: "#30363d", border: "1px solid #484f58",
@@ -154,16 +163,16 @@ javascript:(function(){
   panelURICleanTrackingParams = makeURICleanTrackingParams("div", {
    position: "fixed", right: "12px", bottom: "12px", "max-width": "330px", font: fontURICleanTrackingParams,
    color: "#f6f8fa", background: "#161b22", border: "1px solid #30363d", "border-radius": "8px",
-   padding: "8px 10px", "box-shadow": "0 4px 16px rgba(0,0,0,.4)", "pointer-events": "auto",
-   cursor: "default", "user-select": "none", "text-align": "left"
+   padding: "8px 10px", "box-shadow": "0 4px 16px rgba(0,0,0,.4)", "pointer-events": "none",
+   cursor: "default", "user-select": "none", "text-align": "right"
   });
-  panelURICleanTrackingParams.appendChild(makeURICleanTrackingParams("div", { "font-weight": "600", "margin-bottom": "4px" }, "URI - Clean Tracking Params"));
-  lineURICleanTrackingParams = makeURICleanTrackingParams("div", {
+  panelURICleanTrackingParams.appendChild(rowURICleanTrackingParams({ "font-weight": "600", "margin-bottom": "4px" }, "URI - Clean Tracking Params"));
+  lineURICleanTrackingParams = rowURICleanTrackingParams({
    "font-family": "ui-monospace,SFMono-Regular,Consolas,monospace", "font-size": "11px",
    "word-break": "break-all", "margin-bottom": "2px"
   }, "");
-  takenURICleanTrackingParams = makeURICleanTrackingParams("div", { "font-weight": "600" }, "");
-  statusURICleanTrackingParams = makeURICleanTrackingParams("div", { opacity: ".8", "min-height": "17px" }, "");
+  takenURICleanTrackingParams = rowURICleanTrackingParams({ "font-weight": "600" }, "");
+  statusURICleanTrackingParams = rowURICleanTrackingParams({ opacity: ".8", "min-height": "17px" }, "");
   panelURICleanTrackingParams.appendChild(lineURICleanTrackingParams);
   panelURICleanTrackingParams.appendChild(takenURICleanTrackingParams);
   panelURICleanTrackingParams.appendChild(statusURICleanTrackingParams);

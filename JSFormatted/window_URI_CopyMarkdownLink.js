@@ -28,6 +28,12 @@ javascript:(function(){
   if (text) { el.textContent = text; }
   return el;
  };
+ /* One line of the readout. The panel aligns its own last line - the buttons - to the right edge it
+    is seated against, so every line of words asks the left alignment back.                        */
+ const rowURICopyMarkdownLink = (css, text) => {
+  css["text-align"] = "left";
+  return makeURICopyMarkdownLink("div", css, text);
+ };
 
  /* The page's own name for itself. The title is what a reader would call the page, so it is taken
     first; a page that carries none falls back to its first heading and then to its host, because a
@@ -95,7 +101,13 @@ javascript:(function(){
   e.stopImmediatePropagation();
  };
 
- /* One readout button. */
+ /* One readout button. Each asks pointer events back for itself, because the panel's own box takes
+    none: the readout is something to read, so every point of it but a button hands the click to the
+    page behind it. They are the readout's last line and so the band a reader's click meets along
+    its bottom, which is why the panel aligns that line to the right edge it is seated against. This
+    panel's readout line is a monospace run of the whole link, so the box reaches its full cap at
+    every width, and before 12.31.2026 its band took the click a reader aimed at a link beneath it
+    at 880px and at 400px.                                                                         */
  const makeButtonURICopyMarkdownLink = (label, run) => {
   let b = makeURICopyMarkdownLink("button", {
    font: fontURICopyMarkdownLink, color: "#f6f8fa", background: "#30363d", border: "1px solid #484f58",
@@ -122,15 +134,15 @@ javascript:(function(){
   panelURICopyMarkdownLink = makeURICopyMarkdownLink("div", {
    position: "fixed", right: "12px", bottom: "12px", "max-width": "330px", font: fontURICopyMarkdownLink,
    color: "#f6f8fa", background: "#161b22", border: "1px solid #30363d", "border-radius": "8px",
-   padding: "8px 10px", "box-shadow": "0 4px 16px rgba(0,0,0,.4)", "pointer-events": "auto",
-   cursor: "default", "user-select": "none", "text-align": "left"
+   padding: "8px 10px", "box-shadow": "0 4px 16px rgba(0,0,0,.4)", "pointer-events": "none",
+   cursor: "default", "user-select": "none", "text-align": "right"
   });
-  panelURICopyMarkdownLink.appendChild(makeURICopyMarkdownLink("div", { "font-weight": "600", "margin-bottom": "4px" }, "URI - Copy Markdown Link"));
-  lineURICopyMarkdownLink = makeURICopyMarkdownLink("div", {
+  panelURICopyMarkdownLink.appendChild(rowURICopyMarkdownLink({ "font-weight": "600", "margin-bottom": "4px" }, "URI - Copy Markdown Link"));
+  lineURICopyMarkdownLink = rowURICopyMarkdownLink({
    "font-family": "ui-monospace,SFMono-Regular,Consolas,monospace", "font-size": "11px",
    "word-break": "break-all", "margin-bottom": "2px"
   }, "");
-  statusURICopyMarkdownLink = makeURICopyMarkdownLink("div", { opacity: ".8", "min-height": "17px" }, "");
+  statusURICopyMarkdownLink = rowURICopyMarkdownLink({ opacity: ".8", "min-height": "17px" }, "");
   panelURICopyMarkdownLink.appendChild(lineURICopyMarkdownLink);
   panelURICopyMarkdownLink.appendChild(statusURICopyMarkdownLink);
   panelURICopyMarkdownLink.appendChild(makeButtonURICopyMarkdownLink("Copy again", function() { copyNowURICopyMarkdownLink(); }));

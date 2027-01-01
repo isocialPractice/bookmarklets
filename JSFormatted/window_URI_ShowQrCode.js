@@ -12,6 +12,17 @@ javascript:(function(){
     the quiet zone is part of the code rather than padding.                                    */
  var widthURIShowQrCode = 240;
  var quietURIShowQrCode = 4;
+ /* The widest the drawn code may be, which is the panel's own content cap, and the fewest whole
+    pixels a module may be drawn at. A canvas is a fixed box inside a fixed panel, so a canvas wider
+    than the cap adds nothing to the page's scroll width and is simply cut: the right quiet zone
+    goes first, which is the side a camera reads the code's size off. Two pixels a module is the
+    least a camera reads off a screen, and 330px holds a span of 165 at that scale, which is the
+    code of version 35 with its quiet zone. An address needing a larger version than that gets the
+    sentence an address no version holds gets, rather than a code with its edge cut off. Widening
+    the cap is the other answer and costs the narrow width: 330px is already most of a 400px window,
+    and the panel is seated there beside the page's own column.                                   */
+ var capURIShowQrCode = 330;
+ var leastURIShowQrCode = 2;
  /* How much of the address is written under the code, which is there to say what the code holds
     rather than to be read instead of it.                                                      */
  var mostURIShowQrCode = 120;
@@ -40,6 +51,12 @@ javascript:(function(){
   styleURIShowQrCode(el, css);
   if (text) { el.textContent = text; }
   return el;
+ };
+ /* One line of the readout. The panel aligns its own last line - the buttons - to the right edge it
+    is seated against, so every line of words asks the left alignment back.                        */
+ const rowURIShowQrCode = (css, text) => {
+  css["text-align"] = "left";
+  return makeURIShowQrCode("div", css, text);
  };
 
  /*********************** The code itself, worked out here on the page ************************/
@@ -359,10 +376,25 @@ javascript:(function(){
 
  /* Draw the grid, black on white, with the quiet zone around it. The canvas is sized in whole
     modules, so every module is the same number of pixels and none of them is drawn half on a
-    pixel, which is what a camera needs.                                                      */
- const drawURIShowQrCode = (code) => {
+    pixel, which is what a camera needs. How many pixels a module gets is worked out first, because
+    whether the code can be drawn at all is the same question: 0 is a code the cap cannot hold.  */
+ const scaleForURIShowQrCode = (size) => {
+  let span = size + quietURIShowQrCode * 2;
+  let scale = Math.max(leastURIShowQrCode, Math.floor(widthURIShowQrCode / span));
+  return span * scale > capURIShowQrCode ? 0 : scale;
+ };
+
+ /* Take the code off the canvas, so a sentence saying there is none is not read against the code of
+    the address before this one: a reader pointing a phone at that one is sent to a page they left. */
+ const clearURIShowQrCode = () => {
+  if (!canvasURIShowQrCode) { return; }
+  canvasURIShowQrCode.width = 0;
+  canvasURIShowQrCode.height = 0;
+  styleURIShowQrCode(canvasURIShowQrCode, { width: "0", height: "0", display: "block" });
+ };
+
+ const drawURIShowQrCode = (code, scale) => {
   let span = code.size + quietURIShowQrCode * 2;
-  let scale = Math.max(2, Math.floor(widthURIShowQrCode / span));
   canvasURIShowQrCode.width = span * scale;
   canvasURIShowQrCode.height = span * scale;
   styleURIShowQrCode(canvasURIShowQrCode, { width: span * scale + "px", height: span * scale + "px", display: "block" });
@@ -404,7 +436,12 @@ javascript:(function(){
   e.stopImmediatePropagation();
  };
 
- /* One readout button. */
+ /* One readout button. Each asks pointer events back for itself, because the panel's own box takes
+    none: the readout is something to read, so every point of it but a button hands the click to the
+    page behind it. They are the readout's last line and so the band a reader's click meets along
+    its bottom, which is why the panel aligns that line to the right edge it is seated against - two
+    buttons starting at the panel's left edge, under the drawn code, took the click a reader aimed at
+    a link beneath them at 880px.                                                                  */
  const makeButtonURIShowQrCode = (label, run) => {
   let b = makeURIShowQrCode("button", {
    font: fontURIShowQrCode, color: "#f6f8fa", background: "#30363d", border: "1px solid #484f58",
@@ -429,21 +466,21 @@ javascript:(function(){
   hostURIShowQrCode.id = hostIDURIShowQrCode;
   let root = hostURIShowQrCode.attachShadow({ mode: "open" });
   panelURIShowQrCode = makeURIShowQrCode("div", {
-   position: "fixed", right: "12px", bottom: "12px", "max-width": "330px", font: fontURIShowQrCode,
+   position: "fixed", right: "12px", bottom: "12px", "max-width": capURIShowQrCode + "px", font: fontURIShowQrCode,
    color: "#f6f8fa", background: "#161b22", border: "1px solid #30363d", "border-radius": "8px",
-   padding: "8px 10px", "box-shadow": "0 4px 16px rgba(0,0,0,.4)", "pointer-events": "auto",
-   cursor: "default", "user-select": "none", "text-align": "left"
+   padding: "8px 10px", "box-shadow": "0 4px 16px rgba(0,0,0,.4)", "pointer-events": "none",
+   cursor: "default", "user-select": "none", "text-align": "right"
   });
-  panelURIShowQrCode.appendChild(makeURIShowQrCode("div", { "font-weight": "600", "margin-bottom": "4px" }, "URI - Show QR Code"));
+  panelURIShowQrCode.appendChild(rowURIShowQrCode({ "font-weight": "600", "margin-bottom": "4px" }, "URI - Show QR Code"));
   canvasURIShowQrCode = makeURIShowQrCode("canvas", {
    display: "block", background: "#ffffff", "border-radius": "4px", margin: "0 0 6px 0"
   });
-  sizeLineURIShowQrCode = makeURIShowQrCode("div", { "font-weight": "600" }, "");
-  lineURIShowQrCode = makeURIShowQrCode("div", {
+  sizeLineURIShowQrCode = rowURIShowQrCode({ "font-weight": "600" }, "");
+  lineURIShowQrCode = rowURIShowQrCode({
    "font-family": "ui-monospace,SFMono-Regular,Consolas,monospace", "font-size": "11px",
    "word-break": "break-all", "margin-bottom": "2px"
   }, "");
-  statusURIShowQrCode = makeURIShowQrCode("div", { opacity: ".8", "min-height": "17px" }, "");
+  statusURIShowQrCode = rowURIShowQrCode({ opacity: ".8", "min-height": "17px" }, "");
   panelURIShowQrCode.appendChild(canvasURIShowQrCode);
   panelURIShowQrCode.appendChild(sizeLineURIShowQrCode);
   panelURIShowQrCode.appendChild(lineURIShowQrCode);
@@ -459,11 +496,13 @@ javascript:(function(){
  const showNowURIShowQrCode = () => {
   let url = String(location.href);
   let code = codeOfURIShowQrCode(url);
-  if (!code) {
+  let scale = code ? scaleForURIShowQrCode(code.size) : 0;
+  if (!scale) {
+   clearURIShowQrCode();
    reportURIShowQrCode(url, null, "This address is too long for a QR code");
    return;
   }
-  reportURIShowQrCode(url, code, drawURIShowQrCode(code)
+  reportURIShowQrCode(url, code, drawURIShowQrCode(code, scale)
    ? "Point a phone camera at it to open this page"
    : "This page refused the canvas, so nothing could be drawn");
  };
