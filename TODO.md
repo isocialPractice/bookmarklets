@@ -82,148 +82,6 @@ from an item nobody got to.
     unannounced.
   - From: New Bookmarklets - Window
 
-### UI/UX Override - the three window URI panels
-
-#### Resolve Issues
-
-- [ ] Clean Params Band 1: the panel's buttons start at its left content edge and
-  its whole box takes pointer events, so a page link whose centre falls on one
-  loses the click a reader aimed at it
-  - **Issue**: `JSFormatted/window_URI_CleanTrackingParams.js` gives the panel's
-    own box `pointer-events: auto` and `text-align: left`, which is the shape
-    `dom_Text_WordCount.js` carried before 12.25.2026. The two buttons are the
-    panel's last line, so they are its bottom band, and the band starts at the
-    content edge rather than at the edge the panel is seated against. Measured on
-    `article.html` served from the suite's own origin at the entry's own address,
-    the bookmarklet run from the code a bookmark would run, at 1280, 880 and 400
-    pixels wide, at rest and at the end of the page: at 880px at rest the panel
-    sits at 601,587 to 868,708 with its band at 612..751, and the `Copy again`
-    button answers at 645,691, the centre of `main a[href='table.html']` ("stop
-    table", 610,680 to 681,701). A real click at that point left the address at
-    `/article.html` instead of following the link to `/table.html`, and ran the
-    copy again. At 1280px and at 400px the panel covers no control's centre,
-    because the cleaned address is shorter than the 330px cap and the panel is
-    narrower than the page's own column there.
-  - **Goal**: give the panel the pair `dom_Text_WordCount.js` carries -
-    `pointer-events: none` on the panel's own box, with the `auto` each button
-    already asks for, and `text-align: right` on the panel with every line of
-    words asking `left` back through a line helper. With both applied to the live
-    panel at the reading above, the same real click followed the link to
-    `/table.html`.
-  - From: New Bookmarklets - Window
-
-- [ ] Markdown Link Band 1: the same band, on the one panel of the three that
-  reaches its full width at every width, which costs it a link at two of them
-  - **Issue**: `JSFormatted/window_URI_CopyMarkdownLink.js` carries the same
-    `pointer-events: auto` and `text-align: left` as the item above, and its
-    readout line is a monospace `word-break: break-all` run of the whole Markdown
-    link, so the panel reaches the full 352px painted box at every width rather
-    than shrinking to its content. That puts its band over the page's column at
-    two of the three widths. At 880px at rest the panel sits at 516,588 to
-    868,708 with its band at 527..657, and the `Done` button answers at 645,691,
-    the centre of `main a[href='table.html']`; at 400px at the end of the page it
-    sits at 36,588 to 388,708 with its band at 47..177, and the `Copy again`
-    button answers at 86,692, the centre of `footer.page a[href='index.html']`
-    ("All practice pages", 32,683 to 141,702). A real click at each point left
-    the address at `/article.html`, and the first of the two closed the panel, so
-    a reader aiming at the link loses the link and the panel together.
-  - **Goal**: the same pair as the item above. With both applied to the live
-    panel, the two real clicks followed the links to `/table.html` and
-    `/index.html`.
-  - From: New Bookmarklets - Window
-
-- [ ] QR Code Panel 1: the same band, under the drawn code
-  - **Issue**: `JSFormatted/window_URI_ShowQrCode.js` carries the same
-    `pointer-events: auto` and `text-align: left`. At 880px at rest the panel
-    sits at 610,359 to 868,708 with its band at 621..751, and the `Draw again`
-    button answers at 645,691, the centre of `main a[href='table.html']`. A real
-    click there left the address at `/article.html` and drew the code again. At
-    1280px and 400px the short address paints a 222px canvas, so the panel is
-    narrower than the cap and covers no control's centre.
-  - **Goal**: the same pair as the two items above. With both applied to the live
-    panel, the same real click followed the link to `/table.html`.
-  - From: New Bookmarklets - Window
-
-- [ ] QR Code Panel 2: a long address paints the code past the panel and off the
-  screen, and `Draw again` on an address no version holds leaves the code before
-  it on the canvas
-  - **Issue**: `drawURIShowQrCode` sizes the canvas
-    `scale = Math.max(2, Math.floor(widthURIShowQrCode / span))` whole pixels a
-    module over a span of the code's size plus its eight quiet modules, and sets
-    that figure as the canvas's own width with no cap. From version 36 up the
-    floor of 2 wins and `span * 2` passes the panel's 330px content cap. Measured
-    on `article.html` with a query long enough to reach each version, at all
-    three widths: a 1,927 byte address draws version 37 at 346px, 16px past the
-    panel's content edge and over its own padding and edge; a 2,327 byte address
-    draws version 40 at 370px, 40px past that edge and 17px outside the window at
-    every width (its right edge lands at 1297, 897 and 417 against windows of
-    1280, 880 and 400). A fixed box adds nothing to the document's scroll width,
-    so that strip is simply cut: the whole 8px right quiet zone and about four
-    module columns of the code, which is the side a camera reads the code's size
-    off. The panel's own box stays inside the window and never grows off the
-    bottom, because it is seated from the bottom. Separately, `showNowURIShowQrCode`
-    reports "This address is too long for a QR code" and returns without touching
-    the canvas, so pressing `Draw again` after the page moved to an address no
-    version holds leaves the previous address's code drawn - read back as the
-    same 431 dark modules and all three corner squares - under a sentence saying
-    there is no code. A reader pointing a phone at it is sent to the address
-    before the one they are on.
-  - **Goal**: cap what is drawn so the canvas never paints past the panel's
-    content edge or outside the window at any address length, and clear the
-    canvas whenever no version holds the address so the sentence stands alone.
-    The cap is a choice to make and to say in the file's comment: 185 modules in
-    a 330px face is 1.78px a module, which is below what a camera reads, so
-    either the panel's cap widens for the code - 330px of a 400px window is what
-    the seat allows now, so the narrow width is what a wider cap costs - or an
-    address past the version the present cap can draw gets the same sentence a
-    too-long one gets.
-  - From: New Bookmarklets - Window
-
-#### Found Issues
-
-- [ ] Nothing in `test/pages.test.js` reads the three window URI panels, which is
-  why the click they take reached a passing run
-  - **Issue**: each panel's `test-bm.json` entry reads its content, its clipboard
-    and the address bar, and none of them reads where it paints or what it covers,
-    so all three passed `node test-bm.js` and `npm test` while taking the click
-    the four items above measure. The file already states the reading as "no
-    seated panel takes a click aimed at a control of the page under it", and the
-    two stops its `SEATED_PANELS` comments name - the prose link at 880px at rest
-    and the footer link at 400px at the end of the page - are the two that these
-    panels take.
-  - **Goal**: once the seat above is fixed, add a row for each of the three to
-    `SEATED_PANELS` in `test/pages.test.js`, on `article.html`, with the host id
-    each file writes and its two buttons, and `window_URI_CleanTrackingParams`
-    carrying the entry's own query so the panel reaches the width that reading was
-    taken at. The QR panel also owes a reading of its own for the drawn surface,
-    which no row in that list covers: the canvas inside the panel and inside the
-    window at an address long enough to reach version 40, its quiet zone clean on
-    all four sides, and its three corner squares present.
-  - From: UI/UX Override - the three window URI panels
-
-- [ ] The clean bookmarklet's bare question mark comment describes something
-  `URLSearchParams` never leaves, and the line it sits on reaches into the fragment
-  - **Issue**: `JSFormatted/window_URI_CleanTrackingParams.js` lines 79 to 82 say
-    "A query that held nothing but trackers leaves a bare question mark behind"
-    and strip it with `text.replace(/\?(?=#|$)/, "")`. `URLSearchParams.delete()`
-    sets the URL's query to null when its serialization is empty, so no question
-    mark is ever left: `new URL("https://example.com/a?utm_source=x")` with
-    `utm_source` deleted reads back `https://example.com/a`, and with a fragment
-    `https://example.com/a#frag`. The comment states the opposite of what the
-    platform does, so a later reader is told the line guards a case the code
-    cannot reach. What the line does reach is the fragment, which the comment four
-    lines above it says is "left exactly as it is": on
-    `https://example.com/page?utm_source=x#/view?` the question mark the regular
-    expression takes out is the fragment's own, and the shortened address is both
-    copied and written to the address bar by `history.replaceState`.
-  - **Goal**: either drop line 82 and its comment, since the platform already does
-    what they describe, or anchor the match to the query alone - split on the
-    first `#` and run the replace on the part before it - and rewrite the comment
-    to say which address it is actually for. Not an error under this repository's
-    good-enough bar: an ordinary address's fragment does not end in a question
-    mark, and the three entries pass as they stand.
-  - From: UI/UX Override - the three window URI panels
-
 ### Create and Deploy GitHub Pages Override
 
 - No site
@@ -374,7 +232,34 @@ finds the surface behind the panel through the layer with `elementsFromPoint`
 rather than under it, where every point answers the transparent host. What
 separates a modal layer from a panel that swallows a click is a pair of clicks at
 one point, with the layer up and with it gone, and that is the reading those five
-are built around. The section holds no open item again.
+are built around. The section holds no open item again, except the one below, which
+the UI/UX verification of 01.01.2027 proposed after reading by hand what nothing in the
+repository reads at all.
+
+- [ ] What the clean bookmarklet leaves where a query and a fragment were
+  - **Issue**: `window_URI_CleanTrackingParams.js` was changed on 01.01.2027 to
+    drop the line that stripped a bare question mark, because
+    `URLSearchParams.delete()` already leaves none and what the line reached was
+    the fragment's own trailing question mark. Neither half of that is read
+    anywhere. The `test-bm.json` entry opens
+    `article.html?utm_source=...&id=42`, which keeps `id=42`, so the query it
+    cleans never empties and the address it asserts never had a fragment, and the
+    `SEATED_PANELS` row added for the panel on 01.01.2027 carries that same query.
+    So no address any test opens ever reaches the line that was dropped.
+  - **Goal**: A pass in `test/pages.test.js`, beside the QR panel's drawn surface,
+    that runs the bookmarklet on `article.html` opened at each of four addresses
+    and reads the address bar and the clipboard after each, which is where the
+    bookmarklet writes what it cleaned: `?utm_source=x` leaves
+    `/article.html` with no question mark, `?utm_source=x#/view?` leaves
+    `#/view?` exactly as the reader arrived with it, `?utm_source=x#` leaves the
+    bare fragment mark, and `?utm_source=x&id=42` leaves `?id=42`. The four were
+    read by hand on 01.01.2027 and all four held; the pass is what keeps them held.
+  - **Done when**: `npm run test:pages` passes with the four readings in it, and
+    the fragment one fails when the stripping line is put back, which is the half
+    of it a reader pays for. The other three pin what `delete()` leaves, which the
+    line never reached: it only ran on an address whose query was already empty,
+    and such an address carries no question mark for it to find unless the
+    fragment ends in one.
 
 ## Test Configurations
 
@@ -890,6 +775,34 @@ the bookmarklet has a demo.
     straight into the section below once it is gone, and they name no other bookmarklet. Its
     GIF is 67 frames, posted to Giphy, 12.31.2026, with the short as its source, and is in
     the `Bookmarklets` collection, 12.31.2026.
+  - `dom_Parse_DomStopPageParsedHeight` is posted, 01.01.2027:
+    [Short - Parse - Dom Stop Page Parsed Height](https://www.youtube.com/shorts/mnltOxKnvtE),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in place of
+    the comment. It is the next of this item's bookmarklets without a short in the README's
+    order and without an item of its own below, and it is the first here recorded on a page
+    written for it rather than on the fixture its test entry runs on. Its entry runs on
+    `lazy.html`, which is the page yesterday's short was recorded on and is also the page that
+    cannot show this one's own work: the bookmarklet holds a feed's height while a page keeps
+    parsing more of itself into it, and `lazy.html` parses nothing, so everything it could show
+    there is the loader going - the same frames, on the same page, as the short beside it. So
+    `test/fixtures/pages/demo-feed.html` was made for it, this repository's own and carrying no
+    `Try these on this page` block to detach: a stream that appends three more updates every
+    time a reader reaches its foot, and a fixed bar saying how many it has appended and how
+    tall the page has grown. Those two figures are the short, because the bookmarklet draws
+    nothing of its own: the recording scrolls, and the bar reads 14 updates at 1735px, then 17
+    at 1905px, then 20 at 2155px, and from there 23, 26 and 29 updates with the height standing
+    at 2155px. The page reads both off the document every time either could have changed, so
+    neither figure is written down anywhere. Its config is kept as
+    `.videos/support/record-dom-stop-page-parsed-height.json`, which reads the inline cap the
+    bookmarklet writes (`#stream[style*='max-height']`) back as absent before the run and there
+    after it, so a recording of a bookmarklet that marked nothing fails rather than films. After
+    Effects answered its probe (`AE_STATE=answered`, closed `clean`), `make-short.jsx` built the
+    6.5 second recording into a 15 second comp and rendered the MP4 at status 3019, and
+    `check-still.mjs` read `STILL=none longest=0.9` for the recording, the MP4 and the GIF. The
+    eight frame contact sheets of the recording and of the render show the stream, the bar
+    climbing and then holding, and they name no other bookmarklet. Its GIF is 65 frames, posted
+    to Giphy, 01.01.2027, with the short as its source, and is in the `Bookmarklets` collection,
+    01.01.2027.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
@@ -5310,5 +5223,135 @@ roadmap section each one came from.
   - Encode it in the bookmarklet. Sending the URL to a QR service would hand
     every page it is used on to a third party.
   - From: New Bookmarklets - Window
+- [x] Clean Params Band 1: the panel's buttons start at its left content edge and
+  its whole box takes pointer events, so a page link whose centre falls on one
+  loses the click a reader aimed at it
+  - **Issue**: `JSFormatted/window_URI_CleanTrackingParams.js` gives the panel's
+    own box `pointer-events: auto` and `text-align: left`, which is the shape
+    `dom_Text_WordCount.js` carried before 12.25.2026. The two buttons are the
+    panel's last line, so they are its bottom band, and the band starts at the
+    content edge rather than at the edge the panel is seated against. Measured on
+    `article.html` served from the suite's own origin at the entry's own address,
+    the bookmarklet run from the code a bookmark would run, at 1280, 880 and 400
+    pixels wide, at rest and at the end of the page: at 880px at rest the panel
+    sits at 601,587 to 868,708 with its band at 612..751, and the `Copy again`
+    button answers at 645,691, the centre of `main a[href='table.html']` ("stop
+    table", 610,680 to 681,701). A real click at that point left the address at
+    `/article.html` instead of following the link to `/table.html`, and ran the
+    copy again. At 1280px and at 400px the panel covers no control's centre,
+    because the cleaned address is shorter than the 330px cap and the panel is
+    narrower than the page's own column there.
+  - **Goal**: give the panel the pair `dom_Text_WordCount.js` carries -
+    `pointer-events: none` on the panel's own box, with the `auto` each button
+    already asks for, and `text-align: right` on the panel with every line of
+    words asking `left` back through a line helper. With both applied to the live
+    panel at the reading above, the same real click followed the link to
+    `/table.html`.
+  - From: New Bookmarklets - Window
+- [x] Markdown Link Band 1: the same band, on the one panel of the three that
+  reaches its full width at every width, which costs it a link at two of them
+  - **Issue**: `JSFormatted/window_URI_CopyMarkdownLink.js` carries the same
+    `pointer-events: auto` and `text-align: left` as the item above, and its
+    readout line is a monospace `word-break: break-all` run of the whole Markdown
+    link, so the panel reaches the full 352px painted box at every width rather
+    than shrinking to its content. That puts its band over the page's column at
+    two of the three widths. At 880px at rest the panel sits at 516,588 to
+    868,708 with its band at 527..657, and the `Done` button answers at 645,691,
+    the centre of `main a[href='table.html']`; at 400px at the end of the page it
+    sits at 36,588 to 388,708 with its band at 47..177, and the `Copy again`
+    button answers at 86,692, the centre of `footer.page a[href='index.html']`
+    ("All practice pages", 32,683 to 141,702). A real click at each point left
+    the address at `/article.html`, and the first of the two closed the panel, so
+    a reader aiming at the link loses the link and the panel together.
+  - **Goal**: the same pair as the item above. With both applied to the live
+    panel, the two real clicks followed the links to `/table.html` and
+    `/index.html`.
+  - From: New Bookmarklets - Window
+- [x] QR Code Panel 1: the same band, under the drawn code
+  - **Issue**: `JSFormatted/window_URI_ShowQrCode.js` carries the same
+    `pointer-events: auto` and `text-align: left`. At 880px at rest the panel
+    sits at 610,359 to 868,708 with its band at 621..751, and the `Draw again`
+    button answers at 645,691, the centre of `main a[href='table.html']`. A real
+    click there left the address at `/article.html` and drew the code again. At
+    1280px and 400px the short address paints a 222px canvas, so the panel is
+    narrower than the cap and covers no control's centre.
+  - **Goal**: the same pair as the two items above. With both applied to the live
+    panel, the same real click followed the link to `/table.html`.
+  - From: New Bookmarklets - Window
+- [x] QR Code Panel 2: a long address paints the code past the panel and off the
+  screen, and `Draw again` on an address no version holds leaves the code before
+  it on the canvas
+  - **Issue**: `drawURIShowQrCode` sizes the canvas
+    `scale = Math.max(2, Math.floor(widthURIShowQrCode / span))` whole pixels a
+    module over a span of the code's size plus its eight quiet modules, and sets
+    that figure as the canvas's own width with no cap. From version 36 up the
+    floor of 2 wins and `span * 2` passes the panel's 330px content cap. Measured
+    on `article.html` with a query long enough to reach each version, at all
+    three widths: a 1,927 byte address draws version 37 at 346px, 16px past the
+    panel's content edge and over its own padding and edge; a 2,327 byte address
+    draws version 40 at 370px, 40px past that edge and 17px outside the window at
+    every width (its right edge lands at 1297, 897 and 417 against windows of
+    1280, 880 and 400). A fixed box adds nothing to the document's scroll width,
+    so that strip is simply cut: the whole 8px right quiet zone and about four
+    module columns of the code, which is the side a camera reads the code's size
+    off. The panel's own box stays inside the window and never grows off the
+    bottom, because it is seated from the bottom. Separately, `showNowURIShowQrCode`
+    reports "This address is too long for a QR code" and returns without touching
+    the canvas, so pressing `Draw again` after the page moved to an address no
+    version holds leaves the previous address's code drawn - read back as the
+    same 431 dark modules and all three corner squares - under a sentence saying
+    there is no code. A reader pointing a phone at it is sent to the address
+    before the one they are on.
+  - **Goal**: cap what is drawn so the canvas never paints past the panel's
+    content edge or outside the window at any address length, and clear the
+    canvas whenever no version holds the address so the sentence stands alone.
+    The cap is a choice to make and to say in the file's comment: 185 modules in
+    a 330px face is 1.78px a module, which is below what a camera reads, so
+    either the panel's cap widens for the code - 330px of a 400px window is what
+    the seat allows now, so the narrow width is what a wider cap costs - or an
+    address past the version the present cap can draw gets the same sentence a
+    too-long one gets.
+  - From: New Bookmarklets - Window
+- [x] Nothing in `test/pages.test.js` reads the three window URI panels, which is
+  why the click they take reached a passing run
+  - **Issue**: each panel's `test-bm.json` entry reads its content, its clipboard
+    and the address bar, and none of them reads where it paints or what it covers,
+    so all three passed `node test-bm.js` and `npm test` while taking the click
+    the four items above measure. The file already states the reading as "no
+    seated panel takes a click aimed at a control of the page under it", and the
+    two stops its `SEATED_PANELS` comments name - the prose link at 880px at rest
+    and the footer link at 400px at the end of the page - are the two that these
+    panels take.
+  - **Goal**: once the seat above is fixed, add a row for each of the three to
+    `SEATED_PANELS` in `test/pages.test.js`, on `article.html`, with the host id
+    each file writes and its two buttons, and `window_URI_CleanTrackingParams`
+    carrying the entry's own query so the panel reaches the width that reading was
+    taken at. The QR panel also owes a reading of its own for the drawn surface,
+    which no row in that list covers: the canvas inside the panel and inside the
+    window at an address long enough to reach version 40, its quiet zone clean on
+    all four sides, and its three corner squares present.
+  - From: UI/UX Override - the three window URI panels
+- [x] The clean bookmarklet's bare question mark comment describes something
+  `URLSearchParams` never leaves, and the line it sits on reaches into the fragment
+  - **Issue**: `JSFormatted/window_URI_CleanTrackingParams.js` lines 79 to 82 say
+    "A query that held nothing but trackers leaves a bare question mark behind"
+    and strip it with `text.replace(/\?(?=#|$)/, "")`. `URLSearchParams.delete()`
+    sets the URL's query to null when its serialization is empty, so no question
+    mark is ever left: `new URL("https://example.com/a?utm_source=x")` with
+    `utm_source` deleted reads back `https://example.com/a`, and with a fragment
+    `https://example.com/a#frag`. The comment states the opposite of what the
+    platform does, so a later reader is told the line guards a case the code
+    cannot reach. What the line does reach is the fragment, which the comment four
+    lines above it says is "left exactly as it is": on
+    `https://example.com/page?utm_source=x#/view?` the question mark the regular
+    expression takes out is the fragment's own, and the shortened address is both
+    copied and written to the address bar by `history.replaceState`.
+  - **Goal**: either drop line 82 and its comment, since the platform already does
+    what they describe, or anchor the match to the query alone - split on the
+    first `#` and run the replace on the part before it - and rewrite the comment
+    to say which address it is actually for. Not an error under this repository's
+    good-enough bar: an ordinary address's fragment does not end in a question
+    mark, and the three entries pass as they stand.
+  - From: UI/UX Override - the three window URI panels
 
 </details>
