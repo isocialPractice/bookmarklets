@@ -6,6 +6,60 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [01.01.2027]
+
+### Fixed
+
+- The three window URI panels, which all took a click a reader aimed at a link of the page
+  under them: `JSFormatted/window_URI_CleanTrackingParams.js`,
+  `JSFormatted/window_URI_CopyMarkdownLink.js` and `JSFormatted/window_URI_ShowQrCode.js` each
+  gave the panel's own box `pointer-events: auto` and `text-align: left`, so the box answered
+  for every point it painted and its two buttons started at the panel's left content edge,
+  where a page keeps its column. Each now carries the pair `dom_Text_WordCount.js` has had
+  since 12.25.2026: `pointer-events: none` on the box with the `auto` each button already
+  asks for, and `text-align: right` on the panel with every line of words asking the left
+  alignment back through a line helper of its own.
+- `JSFormatted/window_URI_ShowQrCode.js`: the drawn code is capped at the panel's own 330px
+  content face, which is 165 modules at the two whole pixels a module a camera needs off a
+  screen. Above that the scale floored to 2 and the canvas painted past the panel and, from
+  version 38 up, outside the window, where a fixed box adds nothing to the page's scroll
+  width and the strip is simply cut - the right quiet zone first, which is the side a camera
+  reads the code's size off. An address needing a larger version now gets the sentence an
+  address no version holds gets, and the canvas is cleared whenever there is no code, so
+  `Draw again` on a new address can no longer leave the code of the address before it under a
+  sentence saying there is none.
+- `JSFormatted/window_URI_CleanTrackingParams.js`: the line that stripped a bare question mark
+  is gone, with the comment that described it. `URLSearchParams.delete()` sets an address's
+  query to null once its serialization is empty, so no question mark is ever left; what the
+  line did reach was the fragment, whose own trailing question mark it took out of an address
+  it then copied and wrote to the address bar.
+
+### Added
+
+- `test/pages.test.js`: a row for each of the three panels in `SEATED_PANELS`, on
+  `article.html`, the clean one carrying its entry's own query so the panel reaches the face
+  the reading was taken at. Nothing in the file read these three before, which is how all
+  three passed `node test-bm.js` and `npm test` while taking that click. A row can now name a
+  `query`, which the two passes that open a row's page append. And a pass of its own for the
+  QR panel's drawn surface, which no row can read: at five address lengths and the three
+  widths, the canvas inside the panel's face and inside the window, its quiet zone white on
+  all four sides, its three corner squares whole, and nothing painted at all for an address
+  the cap refuses.
+- `test/fixtures/pages/demo-feed.html`: a page written for the parsed height short. It appends
+  three more updates every time a reader reaches its foot and says in a fixed bar how many it
+  has appended and how tall it has grown, both read off the document, so a page held at the
+  height it had can be told from one that is not. It carries no `Try these on this page`
+  block, as the other demo pages do not.
+
+### Changed
+
+- `README.md`: the video block for `dom_Parse_DomStopPageParsedHeight.js` in place of its
+  entry's comment. `install.html` is regenerated for the three changed files and the new
+  short.
+- `docs/testing.md`: the fixture folder now holds three demo pages rather than two, and the
+  entry for the new one says why a bookmarklet that holds a page's height needs a page that
+  reports its own.
+
 ## [12.31.2026]
 
 ### Added

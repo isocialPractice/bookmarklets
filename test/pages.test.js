@@ -47,8 +47,12 @@ var types = {
 // heading that paints its words in one table and over one served at font-size 0 in the next,
 // self-test-drag.html moves a box by pointer events and says where it landed, for the harness's drag
 // step, and self-test-answer.html holds an answer with backslash sequences in it, for the entry of
-// the bookmarklet that copies one. demo-recipe.html and demo-links.html are not among them either:
-// each is a page a short is recorded on, so neither carries a box naming bookmarklets.
+// the bookmarklet that copies one. demo-recipe.html, demo-links.html and demo-feed.html are not
+// among them either: each is a page a short is recorded on, so none of them carries a box naming
+// bookmarklets. demo-feed.html is the third, added 01.01.2027 for the parsed height short: it
+// appends three more updates every time a reader reaches its foot and says in a fixed bar how many
+// it has appended and how tall it has grown, which is how a page held at the height it had reads
+// apart from one that is not.
 var PAGES = ["index.html", "article.html", "table.html", "form.html", "sidebar.html",
  "video.html", "footage.html", "captions.html", "images.html", "lazy.html", "scroll.html",
  "snippet.html", "code.html", "sticky.html", "glossary.html"];
@@ -196,7 +200,37 @@ var SEATED_PANELS = [
  // side.
  { file: "dom_Note_PersistentHighlights.js", page: "article.html",
    host: "notePersistentHighlights--__-unlikely_-_name-__--notePersistentHighlights",
-   buttons: ["Highlight", "Forget page", "Done"], bring: "a[href]" }
+   buttons: ["Highlight", "Forget page", "Done"], bring: "a[href]" },
+ // The seventh, eighth and ninth rows: the three window URI panels, added on 12.31.2026 after the
+ // review that found all three taking the click the fourth row was written for. Each carried
+ // pointer-events: auto on its own box and text-align: left, which is the shape the word count
+ // panel had before 12.25.2026, and each passed its test-bm.json entry and npm test while doing it
+ // - because every entry of the three reads its content, its clipboard and the address bar, and
+ // none of them reads where the panel paints or what it covers. That is the gap these rows close,
+ // and it is the same gap for all three, so they are read by the rule rather than row by row.
+ //
+ // None asks for a stop: the two above put a control under each of them at 880px at rest, where
+ // article.html's prose column keeps its "stop table" link, which is the stop the word count row
+ // uses. The markdown link panel is covered at 400px at the end of the page as well, because its
+ // readout line is a monospace break-all run of the whole link and the box reaches its full 352px
+ // painted face at every width rather than shrinking to its content.
+ //
+ // The clean panel carries its entry's own query, which is the one row here that needs a `query` at
+ // all. Its readout is the address it cleaned, so the address the page is opened at is what the
+ // panel's width is measured from: opened bare, the panel reads a 34 character address and is
+ // narrower than the page's own column at every width, which is a row that covers nothing and
+ // therefore reads nothing. With the query the run strips, the readout is the cleaned
+ // /article.html?id=42 and the panel reaches the face the review's reading was taken at.
+ { file: "window_URI_CleanTrackingParams.js", page: "article.html",
+   query: "?utm_source=newsletter&utm_medium=email&fbclid=AbCdEf123&id=42",
+   host: "uriCleanTrackingParams--__-unlikely_-_name-__--uriCleanTrackingParams",
+   buttons: ["Copy again", "Done"] },
+ { file: "window_URI_CopyMarkdownLink.js", page: "article.html",
+   host: "uriCopyMarkdownLink--__-unlikely_-_name-__--uriCopyMarkdownLink",
+   buttons: ["Copy again", "Done"] },
+ { file: "window_URI_ShowQrCode.js", page: "article.html",
+   host: "uriShowQrCode--__-unlikely_-_name-__--uriShowQrCode",
+   buttons: ["Draw again", "Done"] }
 ];
 
 // Each page's own controls, as a reader meets them: the links in the prose, the one link in the
@@ -2737,7 +2771,7 @@ async function seatedPanels() {
     var ctx = await browser.newContext({ viewport: viewport });
     var page = await ctx.newPage();
     await serveFixtures(page);
-    await page.goto(origin + "/" + one.page, { waitUntil: "load" });
+    await page.goto(origin + "/" + one.page + (one.query || ""), { waitUntil: "load" });
     await page.evaluate(pasteable(one.file));
     await page.waitForTimeout(200);
     var rounds = [{ when: "at rest", seen: await page.evaluate(readSeatedPanel, asked) }];
@@ -2835,6 +2869,148 @@ async function readerButtons() {
      where: at || null, itself: itself, before: before,
      after: await page.evaluate(readReadColumn, row.host),
      says: seated ? seated.says : null });
+    await ctx.close();
+   }
+  }
+ } finally {
+  await browser.close();
+ }
+ return out;
+}
+
+// ---- the pass that reads the QR panel's drawn surface ----
+
+// The one reading a SEATED_PANELS row cannot take: what the QR panel paints inside itself. A row
+// reads the panel's children as boxes, and the canvas is a box with no words in it, so a code drawn
+// past the panel's content edge, drawn outside the window, or left over from the address before
+// this one all read as a panel with a canvas in it.
+//
+// Three things are read, at each of the five addresses below and at each of the three widths. Where
+// a code is drawn: the canvas inside the panel's own content box and inside the window, its quiet
+// zone white on all four sides, and its three corner squares as the spec draws them - a camera
+// finds a code by those three and reads its size off the light border around them, so a canvas cut
+// at the right edge is a code a phone will not see rather than a code that looks slightly wrong.
+// Where no code is drawn: nothing painted and the sentence standing alone, which is the half of the
+// 12.31.2026 finding that Draw again on a new address used to fail - the canvas kept the code of
+// the address before it under a sentence saying there was none.
+//
+// The addresses are byte lengths rather than queries written out, because what they select is the
+// version, and the version is what the cap is answerable to. The panel's content cap is 330px and a
+// module has to be two whole pixels to be read off a screen, so 165 modules of span is what 330px
+// holds: version 35 with its eight quiet modules, drawn at exactly the cap. Version 36 is the first
+// the cap refuses, version 40 the largest any version holds - the one the review measured at 370px,
+// 40px past the panel's content edge and 17px outside the window at every width - and 2332 bytes
+// the first length no version holds at all. Each round asserts the length its address actually
+// reached, and the two that draw assert the version the panel reports for it; the three that do not
+// draw report no version at all, which is the point of them, and are pinned by the drawn round
+// below them instead - the version a length needs never falls as the length grows, so a length
+// above the one that reports 35 needs 36 or more.
+var QR_FILE = "window_URI_ShowQrCode.js";
+var QR_PAGE = "article.html";
+var QR_HOST = "uriShowQrCode--__-unlikely_-_name-__--uriShowQrCode";
+var QR_CAP = 330;
+var QR_QUIET = 4;
+var QR_LEAST = 2;
+var QR_TOO_LONG = "This address is too long for a QR code";
+// The whole address a round is opened at is what the code carries, so the padding is the target
+// length less the address the page is served at with an empty query on it.
+var QR_BASE = (origin + "/" + QR_PAGE + "?q=").length;
+var QR_ROUNDS = [
+ { what: "the address the page is served at", bytes: 0, version: 3, draws: true },
+ { what: "the longest address the cap draws", bytes: 1800, version: 35, draws: true },
+ { what: "the first address the cap refuses", bytes: 1810, version: 36, draws: false },
+ { what: "the shortest address the largest version holds", bytes: 2214, version: 40, draws: false },
+ { what: "an address no version holds", bytes: 2332, version: 0, draws: false }
+];
+
+// Read inside the page: the panel, the canvas, and the code on it. The code is read in module
+// coordinates worked out from the version the panel reports rather than from a figure written here,
+// so a canvas drawn at another scale is read at that scale and judged on what it paints.
+function readDrawnCode(asked) {
+ var host = document.getElementById(asked.host);
+ var panel = host && host.shadowRoot ? host.shadowRoot.firstElementChild : null;
+ var canvas = panel ? panel.querySelector("canvas") : null;
+ var out = { panel: null, canvas: null, says: [], version: null, modules: null,
+  viewport: { width: window.innerWidth, height: window.innerHeight } };
+ if (!panel || !canvas) { return out; }
+ var pr = panel.getBoundingClientRect();
+ var ps = getComputedStyle(panel);
+ var cr = canvas.getBoundingClientRect();
+ out.panel = { left: pr.left, right: pr.right, top: pr.top, bottom: pr.bottom,
+  contentLeft: pr.left + parseFloat(ps.borderLeftWidth) + parseFloat(ps.paddingLeft),
+  contentRight: pr.right - parseFloat(ps.borderRightWidth) - parseFloat(ps.paddingRight) };
+ out.canvas = { left: cr.left, right: cr.right, top: cr.top, bottom: cr.bottom,
+  width: Math.round(cr.width), height: Math.round(cr.height), pixels: canvas.width };
+ out.says = Array.prototype.map.call(panel.children, function (kid) {
+  return kid.textContent.replace(/\s+/g, " ").trim();
+ }).filter(Boolean);
+ var said = out.says.join(" ").match(/Version (\d+), (\d+) /);
+ out.version = said ? Number(said[1]) : 0;
+ out.modules = said ? Number(said[2]) : 0;
+ if (!said || !canvas.width) { return out; }
+ var span = out.modules + asked.quiet * 2;
+ var scale = canvas.width / span;
+ out.scale = scale;
+ var ctx = canvas.getContext("2d");
+ if (!ctx) { return out; }
+ var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+ function darkAt(x, y) {
+  return data[(y * canvas.width + x) * 4] < 128;
+ }
+ // A module's own middle pixel, so a scale that is not a whole number is still read on the module
+ // rather than on the seam between two of them.
+ function dark(mx, my) {
+  return darkAt(Math.floor((mx + asked.quiet) * scale + scale / 2),
+   Math.floor((my + asked.quiet) * scale + scale / 2));
+ }
+ // The quiet zone, every pixel of all four bands rather than a sample: it is the border a camera
+ // reads the code's size off, and a strip cut from one edge is the whole of what a cut canvas
+ // loses.
+ var band = Math.round(asked.quiet * scale);
+ var dirty = 0;
+ for (var y = 0; y < canvas.width; y++) {
+  for (var x = 0; x < canvas.width; x++) {
+   var inBand = x < band || y < band || x >= canvas.width - band || y >= canvas.width - band;
+   if (inBand && darkAt(x, y)) { dirty++; }
+  }
+ }
+ out.quiet = { band: band, dark: dirty };
+ // The three corner squares, as the spec draws them: a 7 by 7 with a dark ring, a light ring and a
+ // dark 3 by 3 middle. The fourth corner carries none, which is how a camera tells a code's
+ // orientation, so three is the figure and not four.
+ var face = [[1,1,1,1,1,1,1],[1,0,0,0,0,0,1],[1,0,1,1,1,0,1],[1,0,1,1,1,0,1],[1,0,1,1,1,0,1],
+  [1,0,0,0,0,0,1],[1,1,1,1,1,1,1]];
+ out.corners = [{ what: "top left", x: 0, y: 0 },
+  { what: "top right", x: out.modules - 7, y: 0 },
+  { what: "bottom left", x: 0, y: out.modules - 7 }].map(function (one) {
+   var wrong = 0;
+   for (var dy = 0; dy < 7; dy++) {
+    for (var dx = 0; dx < 7; dx++) {
+     if (dark(one.x + dx, one.y + dy) !== (face[dy][dx] === 1)) { wrong++; }
+    }
+   }
+   return { what: one.what, wrong: wrong };
+  });
+ return out;
+}
+
+async function drawnCode() {
+ var browser = await playwright.chromium.launch();
+ var out = { reads: [] };
+ try {
+  for (var r = 0; r < QR_ROUNDS.length; r++) {
+   var round = QR_ROUNDS[r];
+   var query = round.bytes ? "?q=" + new Array(round.bytes - QR_BASE + 1).join("a") : "";
+   for (var v = 0; v < VIEWPORTS.length; v++) {
+    var ctx = await browser.newContext({ viewport: VIEWPORTS[v] });
+    var page = await ctx.newPage();
+    await serveFixtures(page);
+    await page.goto(origin + "/" + QR_PAGE + query, { waitUntil: "load" });
+    await page.evaluate(pasteable(QR_FILE));
+    await page.waitForTimeout(300);
+    out.reads.push({ at: round.what + " @" + VIEWPORTS[v].width + "px", round: round,
+     href: await page.evaluate(function () { return String(location.href).length; }),
+     seen: await page.evaluate(readDrawnCode, { host: QR_HOST, quiet: QR_QUIET }) });
     await ctx.close();
    }
   }
@@ -3501,7 +3677,8 @@ async function realClicks() {
   // leave the panel where it is with its words out of the selection, as it did before.
   for (var d = 0; d < SEATED_PANELS.length; d++) {
    var one = SEATED_PANELS[d];
-   var drag = await open(one.page, one.file, VIEWPORTS[VIEWPORTS.length - 1], true);
+   var drag = await open(one.page + (one.query || ""), one.file,
+    VIEWPORTS[VIEWPORTS.length - 1], true);
    try {
     var face = await drag.page.evaluate(readPanelBox, one.host);
     if (face) {
@@ -3530,7 +3707,8 @@ async function realClicks() {
 
    // And a second run still toggles rather than stacking, which the change had every chance to
    // break: both exits run from a button inside a box that now takes no pointer events.
-   var again = await open(one.page, one.file, VIEWPORTS[VIEWPORTS.length - 1], false);
+   var again = await open(one.page + (one.query || ""), one.file,
+    VIEWPORTS[VIEWPORTS.length - 1], false);
    try {
     var counts = [await again.page.evaluate(function (id) {
      return document.querySelectorAll("#" + id).length;
@@ -3922,6 +4100,7 @@ var shorts = null;
 var elsewhere = null;
 var fields = null;
 var pressed = null;
+var drawn = null;
 var cards = null;
 var finder = null;
 var sheeted = null;
@@ -3952,6 +4131,7 @@ test.before(async function () {
  elsewhere = await shortElsewhere();
  fields = await fieldRow();
  pressed = await readerButtons();
+ drawn = await drawnCode();
  cards = await flashCards();
  finder = await findPanel();
  sheeted = await sheetOverPage();
@@ -4973,6 +5153,119 @@ test("the reader view's Undo, Wider and Done each do their own job at their own 
    }
   });
  });
+
+// ----------------------------------------------------------------------------------------------- //
+// The QR panel's drawn surface, which is the one part of a seated panel a row above cannot read
+// ----------------------------------------------------------------------------------------------- //
+
+// Where the code is painted. The canvas is a fixed box inside a fixed panel, so a canvas wider than
+// the face it sits on adds nothing to the page's scroll width and is simply cut - there is no
+// scrollbar, no overflow and nothing in a screenshot to see, which is why this passed every reading
+// above while losing the right edge of the code. So the geometry is read of every round that
+// painted anything rather than of the two meant to paint: an address the cap should have refused
+// and drew anyway is read here as the canvas it painted, at the figure the review measured.
+test("the QR panel's drawn code paints inside its own face and inside the window", function () {
+ assert.strictEqual(drawn.reads.length, QR_ROUNDS.length * VIEWPORTS.length,
+  "every address should be read at every viewport, " + drawn.reads.length + " of "
+  + (QR_ROUNDS.length * VIEWPORTS.length) + " were");
+ var out = [];
+ drawn.reads.forEach(function (read) {
+  var seen = read.seen;
+  assert.ok(seen.panel, read.at + ": the panel is not there");
+  assert.ok(seen.canvas, read.at + ": the panel carries no canvas");
+  assert.strictEqual(read.href, read.round.bytes || QR_BASE - 3,
+   read.at + ": the address is " + read.href + " byte(s) long");
+  if (read.round.draws) {
+   assert.strictEqual(seen.version, read.round.version, read.at + ": the panel says "
+    + JSON.stringify(seen.says));
+   assert.ok(seen.canvas.pixels > 0, read.at + ": nothing was drawn");
+   assert.ok(seen.scale >= QR_LEAST, read.at + ": a module is " + seen.scale + "px");
+  }
+  // Every round that painted anything, not only the two meant to: a canvas the cap let through on
+  // an address it should have refused is a canvas past the face, and this is the reading that says
+  // so. The refusal reading below says the same thing from the other side, and the pair is what
+  // makes each of them answerable on its own.
+  if (!seen.canvas.width && !seen.canvas.height) { return; }
+  if (seen.canvas.width > QR_CAP) {
+   out.push(read.at + ": the canvas is " + seen.canvas.width + "px against the panel's "
+    + QR_CAP + "px face");
+  }
+  if (seen.canvas.left < seen.panel.contentLeft - 1
+   || seen.canvas.right > seen.panel.contentRight + 1) {
+   out.push(read.at + ": the canvas runs " + Math.round(seen.canvas.left) + " to "
+    + Math.round(seen.canvas.right) + " on a face of " + Math.round(seen.panel.contentLeft)
+    + " to " + Math.round(seen.panel.contentRight));
+  }
+  if (seen.canvas.left < -1 || seen.canvas.top < -1
+   || seen.canvas.right > seen.viewport.width + 1
+   || seen.canvas.bottom > seen.viewport.height + 1) {
+   out.push(read.at + ": the canvas runs " + Math.round(seen.canvas.left) + ","
+    + Math.round(seen.canvas.top) + " to " + Math.round(seen.canvas.right) + ","
+    + Math.round(seen.canvas.bottom) + " in a window of " + seen.viewport.width + "x"
+    + seen.viewport.height);
+  }
+ });
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+});
+
+// And what is painted on it, which is the half that says the code can still be read. A cut canvas
+// loses its right quiet zone first and a column or four of the code with it, so the border and the
+// three squares a camera finds the code by are what this asks for rather than the picture as a
+// whole.
+test("every drawn code keeps its quiet zone clean and its three corner squares whole", function () {
+ var out = [];
+ var read = 0;
+ drawn.reads.forEach(function (one) {
+  if (!one.round.draws) { return; }
+  read++;
+  assert.ok(one.seen.quiet, one.at + ": the canvas could not be read");
+  if (one.seen.quiet.dark) {
+   out.push(one.at + ": " + one.seen.quiet.dark + " dark pixel(s) in the "
+    + one.seen.quiet.band + "px quiet zone");
+  }
+  assert.strictEqual(one.seen.corners.length, 3,
+   one.at + ": " + one.seen.corners.length + " corner(s) were read");
+  one.seen.corners.forEach(function (corner) {
+   if (corner.wrong) {
+    out.push(one.at + ": the " + corner.what + " corner square has " + corner.wrong
+     + " module(s) of 49 wrong");
+   }
+  });
+ });
+ assert.ok(read >= 2 * VIEWPORTS.length, "a drawn code should be read at every viewport for both "
+  + "addresses that draw one, " + read + " were");
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+});
+
+// The other half of the 12.31.2026 finding, and the one a reader pays for: Draw again on an address
+// the panel has nothing to draw for used to leave the code of the address before it on the canvas,
+// under a sentence saying there was none. A phone pointed at that code opens the page its reader has
+// already left. So an address the cap refuses paints nothing at all, and the sentence stands alone.
+test("an address the cap cannot draw leaves the canvas empty and its sentence alone", function () {
+ var out = [];
+ var read = 0;
+ drawn.reads.forEach(function (one) {
+  if (one.round.draws) { return; }
+  read++;
+  var seen = one.seen;
+  if (seen.canvas.pixels || seen.canvas.width || seen.canvas.height) {
+   out.push(one.at + ": the canvas is " + seen.canvas.width + "x" + seen.canvas.height
+    + " painted from " + seen.canvas.pixels + " pixel(s) of its own");
+  }
+  if (seen.version) {
+   out.push(one.at + ": the panel still reports version " + seen.version);
+  }
+  if (seen.says.indexOf(QR_TOO_LONG) < 0) {
+   out.push(one.at + ": the panel says " + JSON.stringify(seen.says));
+  }
+  if (seen.says.join(" ").indexOf("Point a phone camera") >= 0) {
+   out.push(one.at + ": the panel still offers the code to a camera");
+  }
+ });
+ assert.strictEqual(read, 3 * VIEWPORTS.length, "the three addresses the cap refuses should be "
+  + "read at every viewport, " + read + " were");
+ assert.deepStrictEqual(out, [], JSON.stringify(out, null, 1));
+});
 
 // ----------------------------------------------------------------------------------------------- //
 // The find and replace panel, and the two kinds of part no panel here had before it
