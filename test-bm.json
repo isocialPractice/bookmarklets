@@ -122,6 +122,28 @@
   ]
  },
 
+ "dom_Clutter_ClearThenCopyAsMarkdown": {
+  "url": "fixture:snippet.html",
+  "scheduled": false,
+  "network": [{ "host": "unpkg.com", "reason": "loads turndown and its GFM plugin, each pinned by its integrity hash" }],
+  "requires": ["h1", "main > p", "ul li", "table th", "a[href]"],
+  "permissions": ["clipboard-read", "clipboard-write"],
+  "timeout": 45000,
+  "settle": 500,
+  "steps": [
+   { "run": true },
+   { "expect": { "selector": "#clutterClearThenCopyAsMarkdown--__-unlikely_-_name-__--clutterClearThenCopyAsMarkdown", "count": 1 } },
+   { "click": "main > p", "at": { "dx": 0, "dy": 0 } },
+   { "expect": { "selector": "#clutterClearThenCopyAsMarkdown--__-unlikely_-_name-__--clutterClearThenCopyAsMarkdown [data-clear-then-copy-as-markdown=\"status\"]", "text": "Hid p" } },
+   { "expect": { "selector": "main > p[data-hidden-clutter]", "count": 1 } },
+   { "click": "#clutterClearThenCopyAsMarkdown--__-unlikely_-_name-__--clutterClearThenCopyAsMarkdown [data-clear-then-copy-as-markdown=\"copy\"]", "at": { "dx": 0, "dy": 0 } },
+   { "wait": 12000 },
+   { "expect": { "selector": "#clutterClearThenCopyAsMarkdown--__-unlikely_-_name-__--clutterClearThenCopyAsMarkdown [data-clear-then-copy-as-markdown=\"status\"]", "text": "Copied 525 characters as Markdown" } },
+   { "expect": { "clipboard": "# One of each\r\n\r\n## Try these on this page\r\n\r\n-   **Clipboard - convert page to markdown**: the page is one of each thing the converter handles, so its whole output fits on a screen.\r\n-   **Clipboard - make a markdown link list**: one link to collect, under the one heading above it.\r\n\r\n## A list\r\n\r\n-   First\r\n-   Second\r\n\r\n## A table\r\n\r\n| Stop | Name |\r\n| --- | --- |\r\n| 1 | Depot |\r\n| 2 | Main Street |\r\n\r\n## A link and an image\r\n\r\n[All practice pages](https://fixtures.test/index.html)\r\n\r\n![A placeholder badge](https://fixtures.test/badge.svg)" } },
+   { "run": true },
+   { "expect": { "selector": "#clutterClearThenCopyAsMarkdown--__-unlikely_-_name-__--clutterClearThenCopyAsMarkdown", "count": 0 } }
+  ]
+ },
  "dom_Clutter_ClickToHide": {
   "url": "https://example.com/",
   "scheduled": true,
@@ -660,6 +682,23 @@
   ]
  },
 
+ "window_PageOffset_ScrollToPercent": {
+  "url": "fixture:scroll.html",
+  "scheduled": true,
+  "requires": ["body", "#offset"],
+  "dialogs": [{ "accept": true, "text": "100" }, { "accept": true, "text": "50" }, { "accept": false }],
+  "steps": [
+   { "run": true },
+   { "wait": 500 },
+   { "expect": { "selector": "#offset", "text": "offset 1371 (scrolled)" } },
+   { "run": true },
+   { "wait": 500 },
+   { "expect": { "selector": "#offset", "text": "offset 686 (scrolled)" } },
+   { "run": true },
+   { "wait": 500 },
+   { "expect": { "selector": "#offset", "text": "offset 686 (scrolled)" } }
+  ]
+ },
  "window_URI_AnchorHighlightedText": {
   "url": "fixture:scroll.html",
   "scheduled": true,
@@ -845,6 +884,23 @@
    { "press": "u" },
    { "expect": { "selector": "p.try-styling u", "count": 0 } },
    { "expect": { "selector": "p.try-styling", "text": "Six routes cross the town centre, and four of them share the same stop outside the public library." } }
+  ]
+ },
+ "window_Timer_FocusTimer": {
+  "url": "fixture:article.html",
+  "scheduled": true,
+  "requires": ["body"],
+  "settle": 0,
+  "dialogs": [{ "accept": true, "text": "0.05" }],
+  "steps": [
+   { "run": true },
+   { "expect": { "selector": "#timerFocusTimer--__-unlikely_-_name-__--timerFocusTimer", "count": 1 } },
+   { "expect": { "selector": "#timerFocusTimer--__-unlikely_-_name-__--timerFocusTimer [data-focus-timer=\"note\"]", "text": "A reload clears this timer" } },
+   { "expect": { "selector": "#timerFocusTimer--__-unlikely_-_name-__--timerFocusTimer [data-focus-timer=\"left\"]", "text": "00:03" } },
+   { "wait": 4000 },
+   { "expect": { "selector": "#timerFocusTimer--__-unlikely_-_name-__--timerFocusTimer [data-focus-timer=\"left\"]", "text": "Time is up" } },
+   { "run": true },
+   { "expect": { "selector": "#timerFocusTimer--__-unlikely_-_name-__--timerFocusTimer", "count": 0 } }
   ]
  },
  "media_Audio_SimpleProfanityFilter": {

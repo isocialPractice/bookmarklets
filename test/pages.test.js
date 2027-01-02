@@ -47,12 +47,15 @@ var types = {
 // heading that paints its words in one table and over one served at font-size 0 in the next,
 // self-test-drag.html moves a box by pointer events and says where it landed, for the harness's drag
 // step, and self-test-answer.html holds an answer with backslash sequences in it, for the entry of
-// the bookmarklet that copies one. demo-recipe.html, demo-links.html and demo-feed.html are not
+// the bookmarklet that copies one. demo-recipe.html, demo-links.html, demo-feed.html and
+// demo-notice.html are not
 // among them either: each is a page a short is recorded on, so none of them carries a box naming
 // bookmarklets. demo-feed.html is the third, added 01.01.2027 for the parsed height short: it
 // appends three more updates every time a reader reaches its foot and says in a fixed bar how many
 // it has appended and how tall it has grown, which is how a page held at the height it had reads
-// apart from one that is not.
+// apart from one that is not. demo-notice.html is the fourth, added 01.02.2027 for the clear then
+// copy short: a library card page carrying one promotional notice, so hiding it changes what a copy
+// of the page holds, which is the whole of what that bookmarklet does.
 var PAGES = ["index.html", "article.html", "table.html", "form.html", "sidebar.html",
  "video.html", "footage.html", "captions.html", "images.html", "lazy.html", "scroll.html",
  "snippet.html", "code.html", "sticky.html", "glossary.html"];

@@ -25,6 +25,7 @@
   - [Clipboard - Copy Table As Markdown](#clipboard---copy-table-as-markdown) - ready to use
   - [Clipboard - Log Make Md Link List](#clipboard-make-md-link-list) - ready to use
   - [Clipboard - Quote Selection With Source](#clipboard---quote-selection-with-source) - ready to use
+  - [Clutter - Clear Then Copy As Markdown](#clutter---clear-then-copy-as-markdown) - ready to use
   - [Clutter - Click To Hide](#clutter---click-to-hide) - ready to use
   - [Clutter - Reader View](#clutter---reader-view) - ready to use
   - [Clutter - Remove Sticky Elements](#clutter---remove-sticky-elements) - ready to use
@@ -87,12 +88,14 @@
   - [YouTube - Watch Random Video](#youtube---watch-random-video) - ready to use
 - [Window Bookmarklets](#window-bookmarklets)
   - [Page Offset - Custom Page Down](#page-offset---custom-page-down) - ready to use
+  - [PageOffset - Scroll To Percent](#pageoffset---scroll-to-percent) - ready to use
   - [Style - Bold Selected Text](#style---bold-selected-text) - ready to use
   - [Style - Clear Selected Text Style](#style---clear-selected-text-style) - ready to use
   - [Style - Strikethrough Selected Text](#style---strikethrough-selected-text) - ready to use
   - [Style- Highlight Selected Text](#style--highlight-selected-text) - ready to use
   - [Style - Italic Selected Text](#style---italic-selected-text) - ready to use
   - [Style - Underline Selected Text](#style---underline-selected-text) - ready to use
+  - [Timer - Focus Timer](#timer---focus-timer) - ready to use
   - [URI - Anchor Higlighted Text](#uri---anchor-higlighted-text) - ready to use
   - [URI - Clean Tracking Params](#uri---clean-tracking-params) - ready to use
   - [URI - Copy Markdown Link](#uri---copy-markdown-link) - ready to use
@@ -293,6 +296,25 @@ Gist page for [dom_Clipboard_MakeMdLinkList.js](https://gist.github.com/jhauga/7
 
 - `Ctrl + click` link to view short on YouTube [Short - Clipboard - Make Md Link List](https://www.youtube.com/shorts/Q8UDjtRfPM4)
 <!-- - `Ctrl + click` link to view demo on YouTube [Demo - Clipboard - Make Md Link List](https://www.youtube.com/watch?v=<id>) -->
+
+</dd></dl></dd></dl>
+
+Clutter - Clear Then Copy As Markdown:
+----
+<dl><dd><dl><dd>
+
+Hide a page's clutter by clicking it, then copy what is left as Markdown. <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [dom_Clutter_ClearThenCopyAsMarkdown.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/dom_Clutter_ClearThenCopyAsMarkdown.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+Gist page for [dom_Clutter_ClearThenCopyAsMarkdown.js](https://gist.github.com/jhauga/156ea6ba31fcf41b9e2192363512e293)
+
+<b>Video Demonstration for Use:</b>
+
+- `Ctrl + click` link to view short on YouTube [Short - Clutter - Clear Then Copy As Markdown](https://www.youtube.com/shorts/wjGgZrUJsCI)
+<!-- - `Ctrl + click` link to view demo on YouTube [Demo - Clutter - Clear Then Copy As Markdown](https://www.youtube.com/watch?v=<id>) -->
 
 </dd></dl></dd></dl>
 
@@ -1435,6 +1457,22 @@ Gist page for [window_PageOffset_CustomPageDown.js](https://gist.github.com/jhau
 </dd></dl></dd></dl>
 
 
+PageOffset - Scroll To Percent:
+----
+<dl><dd><dl><dd>
+
+Ask for a percentage of the page and jump to that offset. <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [window_PageOffset_ScrollToPercent.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/window_PageOffset_ScrollToPercent.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [window_PageOffset_ScrollToPercent.js](https://gist.github.com/jhauga/70f09d23a6642db54d3b484f371b3dff)
+
+</dd></dl></dd></dl>
+
 Style - Bold Selected Text:
 ----
 <dl><dd><dl><dd>
@@ -1540,6 +1578,22 @@ Copy/paste: open [window_Style_UnderlineSelectedText.js](https://raw.githubuserc
 Gist page for [window_Style_UnderlineSelectedText.js](https://gist.github.com/jhauga/645e97a7af14a14965d040d3bb2aa45f)
 
 <!-- PASTE VIDEO HERE -->
+
+</dd></dl></dd></dl>
+
+Timer - Focus Timer:
+----
+<dl><dd><dl><dd>
+
+A countdown overlay for timed work, which says at the start that a reload clears it. <br><br>
+
+<strong>USE - ready to use</strong>
+
+Copy/paste: open [window_Timer_FocusTimer.js](https://raw.githubusercontent.com/isocialPractice/bookmarklets/main/JSFormatted/window_Timer_FocusTimer.js), press `Ctrl + A` then `Ctrl + C`, and paste it as the URL of a new bookmark.
+
+<!-- PASTE VIDEO HERE -->
+
+Gist page for [window_Timer_FocusTimer.js](https://gist.github.com/jhauga/4ceefea9d6b859c6906f4a1acc0313f8)
 
 </dd></dl></dd></dl>
 

@@ -6,6 +6,45 @@ this file.
 > Release mode: dated - this project does not publish versions, tags, or
 > releases. Entries are keyed by the date the work was applied.
 
+## [01.02.2027]
+
+### Added
+
+- `JSFormatted/dom_Clutter_ClearThenCopyAsMarkdown.js`: the two halves of clearing a page and
+  copying it, in one bookmarklet. It picks and hides elements the way
+  `dom_Clutter_ClickToHide.js` does - the glass, the outline, the wider and narrower steps,
+  undo, the fixed-bar sweep and the scroll unlock - and marks each element it hides with
+  `data-hidden-clutter=1` as it goes. `Ready to Copy`, in place of that bookmarklet's
+  `Done`, stands the picking down, drops every marked subtree from a clone of the page, and
+  converts what is left to GitHub flavored Markdown with the same integrity-pinned
+  `turndown` and `turndown-plugin-gfm` `dom_Clipboard_ConvertPageToMarkdown.js` loads, then
+  writes it to the clipboard. Hiding and marking are one step, so undo takes the mark off
+  with the style and a restored element is copied again.
+- `JSFormatted/window_PageOffset_ScrollToPercent.js`: a prompt for a percentage of the page
+  and a jump to that offset, the companion to `window_PageOffset_CustomPageDown.js`. It
+  reads a bare number or one written with a percent sign, treats anything over a hundred as
+  the bottom, and leaves the page exactly where it was when the prompt is cancelled.
+- `JSFormatted/window_Timer_FocusTimer.js`: a countdown overlay for timed work, started from
+  a prompt for the minutes. It says `A reload clears this timer` in the panel from the
+  moment it opens rather than vanishing unannounced, counts off a clock reading instead of
+  its own ticks so a slow page cannot make it drift, pauses and resumes, and ends on
+  `Time is up`. A second run closes it, as Esc and `Done` do.
+- `test/fixtures/pages/demo-notice.html`: a page written for the clear then copy short. It is
+  a library card page of cliche data with one promotional notice in the middle of it, which
+  is the thing a reader clears before copying, so the Markdown the short shows reads
+  differently from the page it was taken from. It carries no `Try these on this page` block,
+  as the other demo pages do not.
+- `test-bm.json` entries for the three bookmarklets, and
+  `.videos/support/record-clear-then-copy-as-markdown.json`, the recording config for the
+  short. The clear then copy entry hides one element on `snippet.html` and pins the whole
+  Markdown the clipboard then holds, which is that page's converted output with the hidden
+  paragraph and its separator gone. The scroll to percent entry answers its prompt three
+  times - 100, 50 and cancelled - and reads the page's own offset readout after each. The
+  focus timer entry runs a three second countdown to `Time is up`.
+- README entries for the three, each linking its gist, and a video block linking the clear
+  then copy short in place of that entry's `<!-- PASTE VIDEO HERE -->` comment.
+  `install.html` is regenerated for all three.
+
 ## [01.01.2027]
 
 ### Fixed
