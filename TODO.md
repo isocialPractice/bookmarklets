@@ -49,38 +49,68 @@ from an item nobody got to.
 
 ## Current
 
-- [ ] `clear-then-copy-markdown`: Hide a page's clutter, then copy what is left as Markdown
-  - **Issue**: Clearing a page and copying it as Markdown takes two
-    bookmarklets, and the pair does not compose.
-    `dom_Clutter_ClickToHide.js` hides a picked element by setting
-    `display: none` on it through the CSSOM, and
-    `dom_Clipboard_ConvertPageToMarkdown.js` converts a clone of
-    `rootSelectorConvertPageToMarkdown` whole, so everything the first
-    bookmarklet hid is still in the Markdown the second copies.
-  - **Goal**: A new `JSFormatted/dom_Clutter_ClearThenCopyAsMarkdown.js` that
-    picks and hides elements the way `dom_Clutter_ClickToHide.js` does, marks
-    each element it hides with a `data-hidden-clutter="1"` attribute as it
-    goes, and carries a `Ready to Copy` button in place of that bookmarklet's
-    `Done`. Clicking `Ready to Copy` walks the page, skipping any element
-    carrying `data-hidden-clutter` together with its children and keeping the
-    rest, converts what remains to GitHub flavored Markdown the way
-    `dom_Clipboard_ConvertPageToMarkdown.js` does, with the same
-    integrity-pinned `turndown` and `turndown-plugin-gfm`, and writes the
-    result to the clipboard.
-  - **Done when**: `node test-bm.js dom_Clutter_ClearThenCopyAsMarkdown`
-    passes with an entry that hides one element on a practice page, clicks
-    `Ready to Copy`, and reads the clipboard for Markdown holding the kept
-    text and none of the hidden element's.
+- [ ] `nav_Toc_FloatingTableOfContents.js` - a floating table of contents
+  built from the page's headings, highlighting the section in view
+  - From: New Bookmarklets - Navigation
+- [ ] `nav_Anchor_ShowHeadingLinks.js` - a `#` link beside every heading that
+  has an `id`; clicking it copies the deep link
+  - From: New Bookmarklets - Navigation
+- [ ] `nav_Pagination_NextPrevKeys.js` - find the page's next and previous
+  links (`rel="next"`, then link text such as "Next" or "Older") and bind them
+  to the `[` and `]` keys
+  - From: New Bookmarklets - Navigation
+- [ ] `nav_Scroll_AutoScroll.js` - teleprompter-style scrolling with speed
+  keys and space to pause
+  - From: New Bookmarklets - Navigation
+- [ ] `nav_Scroll_RememberPosition.js` - save the scroll position for this URL
+  on one click and restore it on the next
+  - From: New Bookmarklets - Navigation
+- [ ] `nav_Links_ListPageLinks.js` - a filterable panel of every link on the
+  page, external links marked, click to jump to where each one sits
+  - Link text goes in with `textContent`, and a `javascript:` link is listed
+    and marked, never followed.
+  - From: New Bookmarklets - Navigation
+
+### UI/UX Override - the clutter panel's copy step
+
+#### Resolve Issues
+
+- [ ] Copy Hands Back 1: the copy gives the page its clicks back and keeps its
+  keys, so the first thing a reader types into a page field afterwards comes
+  out mangled
+  - **Issue**: `JSFormatted/dom_Clutter_ClearThenCopyAsMarkdown.js` takes
+    `pointer-events` off the glass when `Ready to Copy` is pressed, which is
+    what lets the page be clicked again, and leaves
+    `onKeyClutterClearThenCopyAsMarkdown` on `window` in the capture phase with
+    no check on where the key landed. The crosshair going is the one thing on
+    screen that says the page is the reader's again, and it says it of the
+    mouse only. Measured on `form.html` served from the suite's own origin, the
+    bookmarklet run from the code a bookmark would run, at 1280 by 720: after
+    the copy a click focused `#comment`, and of ten keys pressed into it only
+    `x` arrived. `c` re-ran the whole conversion and overwrote the clipboard
+    ("Converting what is left..." then "Copied 3496 characters as Markdown"),
+    `s` answered "Scrolling was not locked", `f` answered "No fixed or sticky
+    elements found", `u` answered "Nothing to undo", and `n`, `w`, Space,
+    Backspace and Enter were taken with nothing shown at all. Typing
+    " cast a shadow" into that box left "atahado" in it. Backspace is the one a
+    reader cannot work around: a typo cannot be corrected, and nothing on the
+    panel says why. `dom_Clutter_ClickToHide.js` carries the same handler and
+    is not reached this way, because its glass keeps `pointer-events: auto` for
+    as long as it is on, so no page field can be focused under it.
+  - **Goal**: guard the handler with the one this repository already uses -
+    `typingVideoPlaybackSpeed` in `JSFormatted/media_Video_PlaybackSpeed.js`,
+    also in `media_Video_FrameStep.js`, `dom_Form_SaveFormDraft.js` and
+    `dom_Note_PersistentHighlights.js` - which reads
+    `event.composedPath()[0]`, so it sees past the panel's shadow root, and
+    answers true for an editable region, a `TEXTAREA`, a `SELECT` and a text
+    `INPUT`. Return early on it, before `Escape` is read, so a reader in a
+    field keeps every key including `Escape` and `Backspace`, and the panel's
+    letters go on working everywhere else. Then pin it in the entry's steps:
+    after the existing `Ready to Copy` step, a `click` on a page field, a
+    `press` of `c`, and an `expect` that the field holds the character and the
+    status line still reads `Copied 525 characters as Markdown`. That needs a
+    fixture with a field the copy also reaches, which `form.html` is.
   - From: New Bookmarklets - DOM
-
-- [ ] `window_PageOffset_ScrollToPercent.js` - prompt for a percentage and jump
-  there; a companion to `window_PageOffset_CustomPageDown.js`
-  - From: New Bookmarklets - Window
-
-- [ ] `window_Timer_FocusTimer.js` - a countdown overlay for timed work
-  - A reload clears it, so it should say so when started rather than vanish
-    unannounced.
-  - From: New Bookmarklets - Window
 
 ### Create and Deploy GitHub Pages Override
 
@@ -803,6 +833,34 @@ the bookmarklet has a demo.
     climbing and then holding, and they name no other bookmarklet. Its GIF is 65 frames, posted
     to Giphy, 01.01.2027, with the short as its source, and is in the `Bookmarklets` collection,
     01.01.2027.
+  - `dom_Clutter_ClearThenCopyAsMarkdown` is posted, 01.02.2027:
+    [Short - Clutter - Clear Then Copy As Markdown](https://www.youtube.com/shorts/wjGgZrUJsCI),
+    public, in the `Bookmarklet Shorts` playlist, and its README entry links it in place of
+    the comment. It is the next of this item's bookmarklets without a short in the README's
+    order and without an item of its own below, and it is the first of them built in the same
+    run as its short: its own `## Current` item finished at the README entry, and this section
+    reached it from the top on the same run. What it has to show is a copy reading differently
+    from the page it was taken from, which needs a page with something on it worth clearing, so
+    `test/fixtures/pages/demo-notice.html` was made for it, this repository's own and carrying
+    no `Try these on this page` block to detach: a library card page of cliche data with one
+    promotional notice in the middle of it. The recording points at the notice's second line,
+    presses the up arrow to widen the pick to `div#promo`, presses Enter to hide it, and then
+    clicks `Ready to Copy`; the harness's `show` step pastes the clipboard into a drawn note
+    and renders it, so what the last beats hold is the Markdown itself, with the notice's two
+    lines missing from it and everything else there. The widened pick is hidden with a key
+    rather than a click for the reason `dom_Clutter_ClickToHide`'s short is: a mouse move
+    re-picks and throws the widening away. Its config is kept as
+    `.videos/support/record-clear-then-copy-as-markdown.json`, which reads the panel's own
+    status line back after each beat (`Hid div#promo`, then `characters as Markdown`) and the
+    mark the bookmarklet writes (`#promo[data-hidden-clutter]`), so a recording of a
+    bookmarklet that hid nothing or copied nothing fails rather than films. After Effects
+    answered its probe (`AE_STATE=answered`, closed `clean`), `make-short.jsx` built the 11.8
+    second recording into a 15 second comp with no stretch and rendered the MP4 at status 3019,
+    and `check-still.mjs` read `STILL=none longest=1.5` for the recording, the MP4 and the GIF.
+    The eight frame contact sheets of the recording and of the render show the notice outlined,
+    then gone, then the pasted Markdown without it, and they name no other bookmarklet. Its GIF
+    is 118 frames, posted to Giphy, 01.02.2027, with the short as its source, and is in the
+    `Bookmarklets` collection, 01.02.2027.
 - [ ] Make and post the shorts for the public site-specific bookmarklets
   - The same steps. A site that blocks a headless recording is listed for a
     hand recording rather than skipped without a word.
@@ -1051,6 +1109,23 @@ the bookmarklet has a demo.
     says the code was worked out for this address rather than drawn as an ornament. The code
     carries the practice page's own fixture address, which is this repository's, so nothing
     real is in it.
+- [ ] `window_PageOffset_ScrollToPercent.js`: make and post its short, `Short - PageOffset - Scroll To Percent`, and its GIF, then put the video block in place of its README entry's comment
+  - 01.02.2027: the bookmarklet was built, gisted and documented in its own item this run,
+    and its short could not be made in the same run because `## Create and Post Short` in the
+    constants allows one short a run and this run's was the owed one from the top of this
+    section. Its page is this repository's own, so nothing real is on screen. What the short
+    has to show is the page moving to a place the reader named, and the prompt it names it in
+    is a native dialog, which films as a page nothing happens to: the recording needs a
+    `show` step for the dialog and a page whose own scroll readout says where it landed, which
+    `scroll.html` has - and that page closes with a line naming the page-down bookmarklet in
+    all but its heading's words, so that line is detached with the `Try these on this page`
+    block before anything is recorded.
+- [ ] `window_Timer_FocusTimer.js`: make and post its short, `Short - Timer - Focus Timer`, and its GIF, then put the video block in place of its README entry's comment
+  - 01.02.2027: queued for the same reason as the item above it. Its result is a countdown
+    that moves on its own, so it is the rare one with nothing still in it to cut, and a short
+    length typed into the prompt is what makes the whole run - the panel, the count, the pause
+    and `Time is up` - fit inside fifteen seconds. The prompt is a native dialog, so the
+    recording needs a `show` step for it as the item above does.
 
 ## X Posts
 
@@ -1089,7 +1164,11 @@ again the one this section can give at a time, and was the last this section hel
 so it has no items again. It was posted on 12.28.2026, and no item was added beside
 it that run: the new bookmarklet that run finished is a `dom_` one, and the recipe's
 watch is `JSFormatted/media_*.js`, so `cross-os-social run` drafted nothing and
-handled none. A new `media_` bookmarklet puts one back here; nothing else does.
+handled none. On 01.02.2027 this section held no item again and gained none: the three bookmarklets
+that run finished are a `dom_` one and two `window_` ones, and the recipe's watch is
+`JSFormatted/media_*.js`, which matches twelve files in the working tree and drafted
+nothing (`handled: 0`), so the quiet run was the ordinary kind rather than a stale
+watch. A new `media_` bookmarklet puts one back here; nothing else does.
 
 ## Demo Videos - paused
 
@@ -1240,23 +1319,9 @@ bookmarklet is proposed; nothing else puts one back.
 ## New Bookmarklets - Navigation
 
 Bookmarklets for moving around a page or between pages, filed under
-`# Navigation Bookmarklets` in the README.
-
-- [ ] `nav_Toc_FloatingTableOfContents.js` - a floating table of contents
-  built from the page's headings, highlighting the section in view
-- [ ] `nav_Anchor_ShowHeadingLinks.js` - a `#` link beside every heading that
-  has an `id`; clicking it copies the deep link
-- [ ] `nav_Pagination_NextPrevKeys.js` - find the page's next and previous
-  links (`rel="next"`, then link text such as "Next" or "Older") and bind them
-  to the `[` and `]` keys
-- [ ] `nav_Scroll_AutoScroll.js` - teleprompter-style scrolling with speed
-  keys and space to pause
-- [ ] `nav_Scroll_RememberPosition.js` - save the scroll position for this URL
-  on one click and restore it on the next
-- [ ] `nav_Links_ListPageLinks.js` - a filterable panel of every link on the
-  page, external links marked, click to jump to where each one sits
-  - Link text goes in with `textContent`, and a `javascript:` link is listed
-    and marked, never followed.
+`# Navigation Bookmarklets` in the README. All six of its items were queued into
+`## Current` on 01.02.2027, which emptied the section; it fills again when another
+navigation bookmarklet is proposed.
 
 ## New Bookmarklets - Style
 
@@ -5353,5 +5418,35 @@ roadmap section each one came from.
     good-enough bar: an ordinary address's fragment does not end in a question
     mark, and the three entries pass as they stand.
   - From: UI/UX Override - the three window URI panels
+- [x] **Copy Hands Back**: `clear-then-copy-markdown`: Hide a page's clutter, then copy what is left as Markdown
+  - **Issue**: Clearing a page and copying it as Markdown takes two
+    bookmarklets, and the pair does not compose.
+    `dom_Clutter_ClickToHide.js` hides a picked element by setting
+    `display: none` on it through the CSSOM, and
+    `dom_Clipboard_ConvertPageToMarkdown.js` converts a clone of
+    `rootSelectorConvertPageToMarkdown` whole, so everything the first
+    bookmarklet hid is still in the Markdown the second copies.
+  - **Goal**: A new `JSFormatted/dom_Clutter_ClearThenCopyAsMarkdown.js` that
+    picks and hides elements the way `dom_Clutter_ClickToHide.js` does, marks
+    each element it hides with a `data-hidden-clutter="1"` attribute as it
+    goes, and carries a `Ready to Copy` button in place of that bookmarklet's
+    `Done`. Clicking `Ready to Copy` walks the page, skipping any element
+    carrying `data-hidden-clutter` together with its children and keeping the
+    rest, converts what remains to GitHub flavored Markdown the way
+    `dom_Clipboard_ConvertPageToMarkdown.js` does, with the same
+    integrity-pinned `turndown` and `turndown-plugin-gfm`, and writes the
+    result to the clipboard.
+  - **Done when**: `node test-bm.js dom_Clutter_ClearThenCopyAsMarkdown`
+    passes with an entry that hides one element on a practice page, clicks
+    `Ready to Copy`, and reads the clipboard for Markdown holding the kept
+    text and none of the hidden element's.
+  - From: New Bookmarklets - DOM
+- [x] `window_PageOffset_ScrollToPercent.js` - prompt for a percentage and jump
+  there; a companion to `window_PageOffset_CustomPageDown.js`
+  - From: New Bookmarklets - Window
+- [x] `window_Timer_FocusTimer.js` - a countdown overlay for timed work
+  - A reload clears it, so it should say so when started rather than vanish
+    unannounced.
+  - From: New Bookmarklets - Window
 
 </details>
